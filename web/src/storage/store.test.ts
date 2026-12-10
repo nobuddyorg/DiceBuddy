@@ -381,6 +381,27 @@ describe('feature switches', () => {
   });
 });
 
+describe('feature switches, once they exist', () => {
+  it('are not worked out from the data again: a switch the stored settings lack takes its default', async () => {
+    const store = await openStore({ indexedDB: new IDBFactory() });
+    await store.savePool({
+      id: 'fav',
+      name: 'Fireball',
+      notation: '8d6',
+      createdAt: 1,
+    });
+    // Stored by a version that had the switches, but not yet the favourites one.
+    await store.writeSettings({
+      ...DEFAULT_SETTINGS,
+      features: { learn: true },
+    } as unknown as Settings);
+    expect((await store.readSettings()).features).toEqual({
+      ...DEFAULT_FEATURES,
+      learn: true,
+    });
+  });
+});
+
 describe('persistence and quota', () => {
   it('asks for persistent storage', async () => {
     expect(await requestPersistence(undefined)).toBe(false);

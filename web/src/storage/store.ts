@@ -72,10 +72,11 @@ export function createStore(
         key: string;
         value: Partial<Settings>;
       }>('settings', SETTINGS_KEY);
-      if (!lacksFeatures(stored?.value)) return withDefaults(stored?.value);
+      const value = stored?.value;
+      if (!lacksFeatures(value)) return withDefaults(value);
       // Stored before the feature switches existed (or never stored): what is in use stays on, once and for all.
       const settings = withDefaults(
-        stored?.value,
+        value,
         featuresInUse({
           pools: await backend.getAll('pools'),
           dice: await backend.getAll('dice'),
