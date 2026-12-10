@@ -1,4 +1,4 @@
-import { expect, test } from './fixture';
+import { expect, test, whenReady } from './fixture';
 
 test.describe('rolling', () => {
   test('a roll shows its total and its exact odds, and lands in the session log', async ({
@@ -66,5 +66,33 @@ test.describe('rolling', () => {
     await page.reload();
     await expect(page.getByTestId('pool-builder-input')).toHaveValue('3d8');
     await expect(page.getByTestId('roll-total')).toBeVisible();
+  });
+
+  // Pages also serves the site over plain http, where crypto.randomUUID and service workers do not exist.
+  test('rolling works on a plain-http page too', async ({
+    browser,
+    baseURL,
+    browserName,
+  }) => {
+    test.skip(
+      !!process.env.E2E_BASE_URL || browserName !== 'chromium',
+      'Needs the local server and Chromium host mapping.',
+    );
+    const insecure = new URL(baseURL ?? '');
+    insecure.hostname = 'insecure.test';
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await page.goto(insecure.href);
+    await whenReady(page);
+    expect(await page.evaluate(() => window.isSecureContext)).toBe(false);
+    await page.getByTestId('roll-button').click();
+    await expect(page.getByTestId('roll-total')).toBeVisible();
+    await page.goto(`${insecure.href}dice/`);
+    await whenReady(page);
+    await page.getByTestId('die-new').click();
+    await page.getByTestId('die-name').fill('Blue d6');
+    await page.getByTestId('die-save').click();
+    await expect(page.getByTestId('named-die')).toContainText('Blue d6');
+    await context.close();
   });
 });

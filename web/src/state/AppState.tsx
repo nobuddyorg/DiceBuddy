@@ -36,6 +36,7 @@ import {
 } from '@/storage/store';
 
 import { rollRecord, type NewRoll } from './rolls';
+import { newId } from '@/lib/id';
 
 export const PLAYER_COLOURS = [
   '#0072b2',
@@ -122,8 +123,6 @@ export function useAppState(): AppState {
     throw new Error('useAppState must be used within an AppStateProvider');
   return context;
 }
-
-const newId = () => globalThis.crypto.randomUUID();
 
 /** A die record as an engine die: id, faces and the name it is written with in notation. */
 export function namedDie(record: NamedDieRecord): Die {

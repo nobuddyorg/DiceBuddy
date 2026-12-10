@@ -15,7 +15,11 @@ const chromiumExecutable = process.env.CHROMIUM_EXECUTABLE_PATH;
 // Firefox and WebKit on request only: CI runs the two Chromium projects the suite was written and verified against.
 const allEngines = Boolean(process.env.E2E_ALL_ENGINES);
 // Two pages of one browser connect over WebRTC with plain host candidates: mDNS names would need a resolver the CI runner lacks.
-const chromiumArgs = ['--disable-features=WebRtcHideLocalIpsWithMdns'];
+// insecure.test reaches the local server under a name Chromium does not treat as secure, as a plain-http site is.
+const chromiumArgs = [
+  '--disable-features=WebRtcHideLocalIpsWithMdns',
+  '--host-resolver-rules=MAP insecure.test 127.0.0.1',
+];
 const chromiumLaunch = {
   launchOptions: {
     args: chromiumArgs,

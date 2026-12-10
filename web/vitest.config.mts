@@ -22,6 +22,7 @@ export default defineConfig({
         'src/share/protocol.ts',
         'src/share/signal.ts',
         'src/lib/format.ts',
+        'src/lib/id.ts',
         'src/components/charts/scale.ts',
         'src/feedback/shake.ts',
       ],

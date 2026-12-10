@@ -76,8 +76,13 @@ export function QrScanner({ onCode }: { onCode: (text: string) => void }) {
       }
       timer = window.setTimeout(() => void scan(), 200);
     };
-    navigator.mediaDevices
-      ?.getUserMedia({ video: { facingMode: 'environment' } })
+    // No camera API at all on an insecure (http) page or an old browser: the catch says so, the text code still works.
+    const camera = navigator.mediaDevices
+      ? navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'environment' },
+        })
+      : Promise.reject(new Error('no camera API'));
+    camera
       .then((media) => {
         stream = media;
         if (stopped) {

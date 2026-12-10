@@ -27,6 +27,7 @@ import {
   type Participant,
   type SharedRoll,
 } from './protocol';
+import { newId } from '@/lib/id';
 
 export type LinkStatus = 'connecting' | 'connected' | 'disconnected' | 'failed';
 
@@ -91,8 +92,6 @@ function sendWhenOpen(channel: RTCDataChannel, text: string): void {
 // A guest repeats its hello until the host's welcome arrives: the first one can beat the host's side of the channel open.
 const HELLO_INTERVAL_MS = 1000;
 const HELLO_ATTEMPTS = 15;
-
-const newId = () => globalThis.crypto.randomUUID();
 
 /** A shared session: the host rolls for everyone (commit-reveal fair), guests send requests and verify at the end. */
 export function useSharedSession() {
