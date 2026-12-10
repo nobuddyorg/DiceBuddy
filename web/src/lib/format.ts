@@ -26,6 +26,15 @@ export function formatNumber(
   return new Intl.NumberFormat(locale, { maximumFractionDigits }).format(value);
 }
 
+/** An expected count: one decimal (3.4), but a small one keeps its first digit (0.02) instead of reading as 0. */
+export function formatExpectedCount(value: number, locale: string): string {
+  if (value > 0 && value < 0.05)
+    return new Intl.NumberFormat(locale, {
+      maximumSignificantDigits: 1,
+    }).format(value);
+  return formatNumber(value, locale, 1);
+}
+
 /** A deviation with its sign: +0.8, −1.2, 0. */
 export function formatSigned(
   value: number,

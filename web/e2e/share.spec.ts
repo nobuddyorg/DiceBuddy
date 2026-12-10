@@ -14,12 +14,27 @@ async function device(
   });
   const page = await context.newPage();
   // Same machine: no STUN needed, and the test must not depend on a public server. The STUN switch shows with shared sessions on.
-  await page.goto('settings/');
-  await whenReady(page);
-  await page.getByTestId('feature-share').check();
-  await page.getByTestId('setting-stun').uncheck();
-  // Someone invited often has the extra off: joining must work all the same.
-  if (shareSwitch === 'off') await page.getByTestId('feature-share').uncheck();
+  // Settings are saved in the background, and leaving the page can cut the save short: set the switches until they
+  // survive a reload.
+  await expect(async () => {
+    await page.goto('settings/');
+    await whenReady(page);
+    await page.getByTestId('feature-share').check();
+    await page.getByTestId('setting-stun').uncheck();
+    // Someone invited often has the extra off: joining must work all the same.
+    if (shareSwitch === 'off')
+      await page.getByTestId('feature-share').uncheck();
+    await page.reload();
+    await whenReady(page);
+    await expect(page.getByTestId('feature-share')).toBeChecked({
+      checked: shareSwitch === 'on',
+      timeout: 1000,
+    });
+    if (shareSwitch === 'on')
+      await expect(page.getByTestId('setting-stun')).not.toBeChecked({
+        timeout: 1000,
+      });
+  }).toPass();
   await page.goto('share/');
   await whenReady(page);
   return page;
