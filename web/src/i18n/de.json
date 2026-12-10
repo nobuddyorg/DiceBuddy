@@ -568,7 +568,7 @@
     },
     "learn": {
       "label": "Lernen",
-      "help": "Sieh der Glockenkurve und dem Gesetz der großen Zahlen bei der Arbeit zu. Fügt den Tab „Lernen“ hinzu."
+      "help": "Lass echte Würfe durch das Würfelbrett fallen und sieh der Glockenkurve und dem Gesetz der großen Zahlen bei der Arbeit zu. Fügt den Tab „Lernen“ hinzu."
     },
     "off": {
       "title": "Ausgeschaltet",
@@ -699,7 +699,7 @@
     },
     "learn": {
       "title": "Lernen",
-      "text": "Sieh zu, wie die Summe immer mehr Würfel zur Glockenkurve wird und wie sich simulierte Häufigkeiten den exakten Chancen nähern."
+      "text": "Lass echte Würfe durch das Würfelbrett fallen und sieh zu, wie sie sich zur exakten Verteilung stapeln, wie die Summe immer mehr Würfel zur Glockenkurve wird und wie sich simulierte Häufigkeiten den exakten Chancen nähern."
     },
     "table": {
       "title": "Tischmodus",

@@ -568,7 +568,7 @@
     },
     "learn": {
       "label": "Learn",
-      "help": "Watch the bell curve and the law of large numbers at work. Adds the Learn tab."
+      "help": "Drop real rolls through the dice board, and watch the bell curve and the law of large numbers at work. Adds the Learn tab."
     },
     "off": {
       "title": "Switched off",
@@ -699,7 +699,7 @@
     },
     "learn": {
       "title": "Learn",
-      "text": "Watch the sum of more and more dice become a bell curve, and see simulated frequencies settle on the exact chances."
+      "text": "Drop real rolls through the dice board and watch them pile up into the exact distribution, watch the sum of more and more dice become a bell curve, and see simulated frequencies settle on the exact chances."
     },
     "table": {
       "title": "Table mode",
