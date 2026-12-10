@@ -1,0 +1,650 @@
+{
+  "app": {
+    "description": "Roll dice and see the odds: probabilities, luck and fairness tests, offline and private."
+  },
+  "shell": {
+    "skipLink": "Skip to content"
+  },
+  "nav": {
+    "label": "Main",
+    "roll": "Roll",
+    "session": "Session",
+    "calculator": "Calculator",
+    "dice": "Dice",
+    "learn": "Learn",
+    "help": "Help",
+    "settings": "Settings"
+  },
+  "header": {
+    "language": "Language: {language}. Switch language",
+    "theme": "Theme: {theme}. Switch theme"
+  },
+  "languages": {
+    "en": "English",
+    "de": "Deutsch"
+  },
+  "theme": {
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "storage": {
+    "unavailable": "This browser does not let DiceBuddy store data. Rolls are kept until you close the page.",
+    "full": "The device storage is full. New rolls could not be saved; export or delete old sessions.",
+    "failed": "Saving failed. The roll is shown but may be missing after a reload."
+  },
+  "common": {
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "info": {
+    "open": "How is “{title}” calculated?"
+  },
+  "chart": {
+    "showTable": "Show as table",
+    "hideTable": "Hide table",
+    "value": "Value",
+    "highlighted": "Highlighted",
+    "empty": "No data yet."
+  },
+  "builder": {
+    "notation": "Dice",
+    "addDice": "Add a die",
+    "addDie": "Add {die}",
+    "custom": "Custom die…",
+    "inPool": "Dice in the pool",
+    "removeDie": "Remove one {die}",
+    "clear": "Clear",
+    "diceCount": "{count} dice",
+    "customTitle": "Custom die",
+    "customHelp": "List the faces, separated by commas. Numbers can be summed; words or symbols such as ★ are counted.",
+    "faces": "Faces",
+    "count": "How many",
+    "addCustom": "Add to pool",
+    "customProblem": "Give between 2 and 100 faces.",
+    "favourites": "Favourites",
+    "noFavourites": "No favourites yet.",
+    "deleteFavourite": "Delete favourite {name}",
+    "favouriteName": "Name",
+    "saveFavourite": "Save as favourite"
+  },
+  "notation": {
+    "empty": "Add at least one die.",
+    "unexpected": "“{text}” at position {position} is not dice notation.",
+    "sides": "A die needs 2 to 1000 sides (position {position}).",
+    "count": "The number of dice must be at least 1 (position {position}).",
+    "tooManyDice": "At most 100 dice at once.",
+    "faces": "A custom die needs at least 2 faces (position {position}).",
+    "tooManyFaces": "A custom die can have at most 100 faces.",
+    "fraction": "Numbers on faces must be whole numbers (position {position}).",
+    "unknownDie": "There is no die called “{text}”.",
+    "jailedDie": "“{text}” is in dice jail. Release it on the Dice page first."
+  },
+  "roll": {
+    "title": "Roll",
+    "yourDice": "Your dice",
+    "roll": "Roll",
+    "result": "Result",
+    "empty": "Pick dice and roll. The odds appear with every result.",
+    "total": "Total",
+    "theTotal": "the total",
+    "symbolWhat": "the number of {symbol}",
+    "symbolCount": "{count} × {symbol}",
+    "announcement": "Rolled {faces}. Total {total}, chance {chance}.",
+    "symbolAnnouncement": "Rolled {faces}.",
+    "hidden": "Roll hidden",
+    "hiddenBadge": "hidden",
+    "hiddenHelp": "The result stays covered until you tap it.",
+    "hiddenAnnouncement": "Rolled hidden. Tap to reveal.",
+    "tapToReveal": "Tap to reveal",
+    "rareTitle": "Why is this rare?",
+    "rareHigh": "Rare! A result this high or higher comes up about 1 in {n} rolls.",
+    "rareLow": "Rare! A result this low or lower comes up about 1 in {n} rolls.",
+    "source": "Random source: {source}",
+    "sourceManual": "Entered by hand",
+    "sourceTitle": "Where do the numbers come from?"
+  },
+  "odds": {
+    "exactly": "Exactly",
+    "atLeast": "At least",
+    "atMost": "At most",
+    "exactlyTitle": "Chance of {what} = {value}",
+    "atLeastTitle": "Chance of {what} ≥ {value}",
+    "atMostTitle": "Chance of {what} ≤ {value}"
+  },
+  "explain": {
+    "odds": "The chance is counted exactly over all combinations of the dice, not simulated. It describes {what} before the roll.",
+    "convolution": "Each die is a list of equally likely faces. Combining dice (convolution) adds every pair of outcomes and multiplies their chances.",
+    "pool": "Pool",
+    "value": "Value",
+    "result": "Result",
+    "rolls": "Rolls",
+    "length": "Length",
+    "oneIn": "About 1 in",
+    "rare": "A roll is called rare when its tail – this result or anything more extreme in the same direction – has a chance below 5 %.",
+    "source": "Every die comes from {source}, the browser's cryptographic random number generator.",
+    "rejection": "Random 32-bit numbers that would favour some faces (modulo bias) are thrown away and drawn again, so every face is exactly equally likely.",
+    "luck": "Every roll gets its mid-percentile: the chance of rolling lower plus half the chance of rolling exactly this. 50 % is a perfectly average roll.",
+    "luckMeaning": "The percentiles are turned into z-values and combined (Stouffer). The result says how often a session at least this lucky happens by chance. It says nothing about the next roll.",
+    "deviation": "The average of (result − expected value), measured in standard deviations of each roll's pool.",
+    "luckyOne": "The player with the highest combined luck percentile among those who rolled. With few rolls this is mostly chance.",
+    "curve": "The running sum of each roll's deviation from its expected value, in standard deviations. The bands show where 68 % and 95 % of purely random sessions stay.",
+    "streak": "The longest run of the same result in a row, and how rare a run of that length is for a single stretch of rolls.",
+    "frequency": "How often a value came up, against how often it was expected: the number of rolls times its chance.",
+    "drought": "The longest stretch without a value that has at least a 5 % chance per roll. Past rolls do not make it more likely next time.",
+    "mean": "The expected value: each outcome times its chance, summed up.",
+    "median": "The value that half of all rolls reach or stay below.",
+    "calcSum": "The chances of every sum in the asked range are added up.",
+    "calcCount": "Each die succeeds with its own chance; the number of successes follows a Poisson-binomial distribution, counted exactly.",
+    "untilAverage": "With chance p per roll, it takes 1 / p rolls on average until the first success.",
+    "untilWithin": "The chance of at least one success in n rolls is 1 − (1 − p)ⁿ.",
+    "untilFor": "The smallest n for which 1 − (1 − p)ⁿ reaches the target chance.",
+    "untilP": "Chance per roll",
+    "reverse": "Every pool of up to ten equal dice (d4 to d20, plus mixed pairs) is checked exactly, and the closest chances are listed.",
+    "chiSquare": "The chi-square test adds (observed − expected)² / expected over all faces. A small p-value means a fair die would rarely look this uneven.",
+    "power": "How many rolls are needed to catch, 80 % of the time, a face that comes up {factor} times as often as it should.",
+    "residual": "The standardised residual (observed − expected) / √expected. The face with the largest one deviates most.",
+    "dieRolls": "Luck of this named die across every session it was rolled in.",
+    "jail": "A named die is suggested for jail when it rolled at least 10 times and its luck percentile is below 10 %. It is a joke: a fair die has bad sessions too.",
+    "tvd": "The total variation distance: half the sum of |simulated − exact| over all values. It shrinks towards 0 as the number of rolls grows.",
+    "simulatedRolls": "Simulated with a seeded generator (seed {seed}), so the same seed replays the same run.",
+    "bellMean": "The mean of n dice is n times the mean of one die.",
+    "bellSd": "The standard deviation grows with √n, so the curve gets relatively narrower.",
+    "rarest": "The roll with the smallest tail chance across all sessions.",
+    "statsSessions": "Sessions with at least one roll.",
+    "statsRolls": "All digital, manual and shared rolls, without test-bench rolls.",
+    "sessionRanking": "Only sessions with at least {min} rolls are ranked; the luck percentile is computed as in the session evaluation."
+  },
+  "manual": {
+    "title": "Enter real dice",
+    "switch": "I roll real dice",
+    "switchHelp": "Enter what your physical dice show to get the same odds and statistics.",
+    "help": "Pick the face each die shows, then save.",
+    "die": "Die {number} ({die})",
+    "save": "Save roll"
+  },
+  "fallacy": {
+    "label": "Gambler's fallacy hint",
+    "text": "{value} hasn't come up for {missing} rolls. It is still {chance} on the next roll – dice have no memory.",
+    "infoTitle": "The gambler's fallacy",
+    "explain": "Each roll is independent. A long wait makes a value feel “due”, but its chance never changes.",
+    "missing": "Rolls without it",
+    "threshold": "Shown when the drought chance is below",
+    "dismiss": "Got it"
+  },
+  "source": {
+    "digital": "digital",
+    "manual": "by hand",
+    "shared": "shared"
+  },
+  "players": {
+    "title": "Players",
+    "none": "No players. Rolls count for the whole table.",
+    "name": "Name",
+    "add": "Add player",
+    "remove": "Remove {name}",
+    "passAndPlay": "Pass and play",
+    "passAndPlayHelp": "After each roll the next player's turn starts.",
+    "turn": "Who rolls?",
+    "passAndPlayTurn": "Whose turn",
+    "luckTitle": "Players",
+    "luckyOne": "Luckiest so far: {name} ({percent})",
+    "luckyOneTitle": "Who is the lucky one?",
+    "playerLuckTitle": "Luck of {name}"
+  },
+  "session": {
+    "title": "Session",
+    "none": "No session",
+    "defaultName": "Session {date}",
+    "switch": "Switch session",
+    "name": "Name",
+    "rename": "Rename",
+    "new": "New session",
+    "delete": "Delete session",
+    "deleteTitle": "Delete session?",
+    "deleteConfirm": "“{name}” and all its rolls will be deleted from this device.",
+    "log": "Rolls",
+    "rollCount": "{count} rolls",
+    "noRolls": "No rolls yet.",
+    "deleteRoll": "Delete roll {number}",
+    "evaluation": "Evaluation",
+    "evaluationEmpty": "Roll a few times to see how lucky this session is.",
+    "histogram": "Rolled vs. expected",
+    "histogramPool": "Pool",
+    "histogramChart": "{pool}: {rolls} rolls against the exact distribution",
+    "histogramDescription": "Bars show how often each total came up; markers show how often it was expected.",
+    "rolled": "Rolled",
+    "expected": "Expected"
+  },
+  "luck": {
+    "title": "Luck",
+    "meter": "Luck meter",
+    "unlucky": "Unlucky",
+    "average": "Average",
+    "lucky": "Lucky",
+    "noRolls": "No rolls with a total yet.",
+    "sentenceAbove": "On average {deviation} standard deviations above expectation. A session this lucky or luckier: {percent}.",
+    "sentenceBelow": "On average {deviation} standard deviations below expectation. A session this unlucky or worse: {percent}.",
+    "averageDeviation": "Average deviation",
+    "percentile": "Luck percentile"
+  },
+  "notable": {
+    "title": "Notable in {pool}",
+    "streak": "Longest streak",
+    "streakValue": "{length} × {value} (about 1 in {n})",
+    "most": "Most frequent",
+    "least": "Least frequent",
+    "frequencyValue": "{value}: {count} × (expected {expected})",
+    "drought": "Longest drought",
+    "droughtValue": "No {value} for {missing} rolls",
+    "mean": "Average total"
+  },
+  "curve": {
+    "title": "Luck curve",
+    "chart": "Cumulative deviation from expectation",
+    "description": "One line per player and one for everyone; shaded bands show the range of pure chance.",
+    "roll": "Roll",
+    "all": "Everyone",
+    "band1": "68 % of random sessions",
+    "band2": "95 % of random sessions"
+  },
+  "card": {
+    "title": "Session card",
+    "help": "A picture of this session to share. It is made on this device.",
+    "create": "Create card",
+    "shared": "Shared.",
+    "downloaded": "Saved as image.",
+    "rolls": "{count} rolls",
+    "luck": "Luck {percent} · {deviation} σ",
+    "luckyOne": "Lucky one: {name}",
+    "rarest": "Rarest roll: {notation} = {total} ({percent})"
+  },
+  "jail": {
+    "jailed": "In jail",
+    "lockUp": "Lock up",
+    "release": "Release",
+    "note": "Jailed dice can't be used in pools until released.",
+    "suggest": "{name} has been unlucky ({percent}). Lock it up?",
+    "why": "Why dice jail?"
+  },
+  "stats": {
+    "title": "Long-term statistics",
+    "open": "Long-term statistics",
+    "empty": "No rolls stored yet.",
+    "allTime": "All time",
+    "sessions": "Sessions",
+    "rolls": "Rolls",
+    "rarest": "Rarest roll",
+    "perPlayer": "Luck per player",
+    "perDie": "Luck per named die",
+    "rollCount": "{count} rolls",
+    "year": "Year",
+    "chooseYear": "Choose a year",
+    "perMonth": "Rolls per month in {year}",
+    "perMonthDescription": "Number of rolls in each month.",
+    "luckiest": "Luckiest session",
+    "unluckiest": "Unluckiest session",
+    "noRanking": "Sessions need at least {min} rolls to be ranked."
+  },
+  "calculator": {
+    "title": "Calculator",
+    "tabs": "Calculator mode",
+    "tab": {
+      "chances": "Chances",
+      "until": "Until it works",
+      "reverse": "Which dice?"
+    },
+    "question": "Question",
+    "questionKind": "Ask about",
+    "sum": "Sum",
+    "count": "Count dice",
+    "comparison": "Comparison",
+    "exactly": "exactly",
+    "atLeast": "at least",
+    "atMost": "at most",
+    "value": "Value",
+    "atLeastDice": "At least this many dice",
+    "showing": "showing",
+    "faceEquals": "= {value}",
+    "faceAtLeast": "≥ {value}",
+    "faceAtMost": "≤ {value}",
+    "sumText": {
+      "exactly": "sum = {value}",
+      "atLeast": "sum ≥ {value}",
+      "atMost": "sum ≤ {value}"
+    },
+    "countText": "at least {count} dice showing {face}",
+    "poolLabel": "Pool {letter}",
+    "addPool": "Compare another pool",
+    "removePool": "Remove {pool}",
+    "probability": "Chance",
+    "probabilityTitle": "How is the chance calculated?",
+    "mean": "Mean",
+    "median": "Median",
+    "sd": "Standard deviation",
+    "chartSum": "Distribution of the sum of {pool}",
+    "chartCount": "Distribution of matching dice in {pool}",
+    "chartDescription": "Hatched bars are the outcomes your question asks about.",
+    "symbolsNoSum": "These dice have symbols, so there is no sum. Ask how many dice show a face instead.",
+    "compare": "Comparison",
+    "best": "best"
+  },
+  "until": {
+    "setup": "What counts as success?",
+    "success": "Success",
+    "target": "Target chance",
+    "results": "Until {success}",
+    "perRoll": "Chance per roll",
+    "average": "Rolls on average",
+    "withinLabel": "Rolls allowed",
+    "within": "Within {n} rolls",
+    "forChance": "Rolls for {chance}"
+  },
+  "reverse": {
+    "setup": "Which dice give this chance?",
+    "condition": "Condition",
+    "target": "Target chance (%)",
+    "range": "Pools of up to {max} dice are searched.",
+    "results": "Closest to {target} for {condition}",
+    "infoTitle": "Chance of {pool}",
+    "gap": "Difference"
+  },
+  "dice": {
+    "title": "Dice",
+    "tabs": "Dice section",
+    "tab": {
+      "set": "My dice",
+      "bench": "Test bench"
+    },
+    "none": "No named dice yet. Name a die to follow its luck and test it.",
+    "add": "Name a die",
+    "addTitle": "New named die",
+    "editTitle": "Edit {name}",
+    "edit": "Edit",
+    "delete": "Delete",
+    "name": "Name",
+    "colour": "Colour",
+    "faces": "Faces",
+    "save": "Save",
+    "nameBraces": "Names cannot contain { or }.",
+    "nameTaken": "Another die already has this name.",
+    "notationHint": "In notation: 2{{name}}",
+    "luck": "Luck",
+    "luckTitle": "Luck of {name}",
+    "rolls": "Rolls",
+    "frequencies": "Faces rolled with {name}",
+    "frequenciesDescription": "How often each face came up against how often it should."
+  },
+  "bench": {
+    "pick": "Which die?",
+    "die": "Die",
+    "plan": "Plan",
+    "required": "Rolls needed",
+    "faces": "Faces",
+    "power": "Power",
+    "minimum": "Minimum for the test",
+    "namedKeeps": "Rolls are kept with the named die, so you can test over several evenings.",
+    "standardRun": "Roll your physical die and tap the face it shows.",
+    "progress": "{rolls} of {needed} rolls",
+    "progressLabel": "Test progress",
+    "currentPower": "Current power: {power}",
+    "reset": "Start over",
+    "tap": "Tap what you rolled",
+    "result": "Result",
+    "chart": "Faces of {die}",
+    "pValue": "p-value",
+    "df": "Degrees of freedom",
+    "notEnough": "Not enough rolls yet: at least {needed} needed.",
+    "fair": "No sign of bias (p = {p}).",
+    "often": "Suspicious: {face} comes up too often (p = {p}).",
+    "rarely": "Suspicious: {face} comes up too rarely (p = {p}).",
+    "deviating": "Most deviating face: {face}",
+    "deviatingTitle": "Which face deviates most?",
+    "compare": "Compare dice",
+    "verdict": "Verdict",
+    "fairest": "fairest",
+    "compareNote": "Only dice with enough rolls get a verdict. Fairest = highest p-value.",
+    "short": {
+      "notEnough": "too few rolls",
+      "fair": "fair",
+      "suspicious": "suspicious"
+    },
+    "sessionName": "Test bench: {die}"
+  },
+  "learn": {
+    "title": "Learn",
+    "tabs": "Topic",
+    "tab": {
+      "bell": "Bell curve",
+      "lln": "Law of large numbers"
+    },
+    "setup": "Simulation",
+    "simulated": "Simulated rolls, not saved",
+    "seed": "Seed",
+    "limit": "Rolls",
+    "speed": "Speed",
+    "speeds": {
+      "slow": "Slow",
+      "medium": "Medium",
+      "fast": "Fast"
+    },
+    "start": "Start",
+    "resume": "Resume",
+    "pause": "Pause",
+    "reset": "Reset",
+    "newSeed": "New seed",
+    "progress": "{rolls} of {max} rolls",
+    "frequencies": "Relative frequencies",
+    "frequenciesDescription": "Bars: share of simulated rolls. Markers: exact chance.",
+    "relative": "Share",
+    "exact": "Exact",
+    "deviationChart": "Distance from the exact distribution",
+    "deviationDescription": "Total variation distance after each batch of rolls.",
+    "deviation": "Distance",
+    "rolls": "Rolls"
+  },
+  "bell": {
+    "title": "From flat to bell",
+    "text": "Add dice and watch the sum's distribution turn into a bell curve.",
+    "die": "Die",
+    "count": "Number of dice",
+    "add": "One die more",
+    "remove": "One die less",
+    "overlay": "Show normal curve",
+    "distribution": "Distribution of {pool}",
+    "chart": "Sum of {pool}",
+    "chartDescription": "Exact chance of each sum, with the matching normal curve as markers.",
+    "normal": "Normal curve",
+    "flat": "One die: every face equally likely – flat.",
+    "forming": "A few dice: middle sums have more combinations, a peak forms.",
+    "bell": "Many dice: the sum is close to a normal distribution (central limit theorem)."
+  },
+  "settings": {
+    "title": "Settings",
+    "appearance": "Appearance",
+    "language": "Language",
+    "theme": "Theme",
+    "feedback": "Feedback",
+    "sound": "Sound",
+    "soundHelp": "A short clatter when you roll.",
+    "vibration": "Vibration",
+    "vibrationHelp": "A short buzz when you roll, where the device supports it.",
+    "vibrationReduced": "Off while your system asks for reduced motion.",
+    "shake": "Shake to roll",
+    "shakeHelp": "Shake the phone to roll the current dice.",
+    "shakeUnsupported": "This device has no motion sensor the browser can read.",
+    "shakeDenied": "Motion access was denied.",
+    "hints": "Hints",
+    "fallacy": "Gambler's fallacy hints",
+    "fallacyHelp": "Explain when a long-missing value feels “due”.",
+    "sharing": "Shared sessions",
+    "stun": "Use a STUN server",
+    "stunHelp": "Helps devices on different networks find each other. It sees your IP address, never your rolls. Off: only devices on the same network can connect.",
+    "data": "Your data",
+    "storageMemory": "Storage is not available: data is lost when the page closes.",
+    "storagePersisted": "Stored on this device; the browser will keep it.",
+    "storageBestEffort": "Stored on this device. The browser may clear it when space runs low – export now and then."
+  },
+  "data": {
+    "export": "Export",
+    "allJson": "Everything (JSON)",
+    "allCsv": "Everything (CSV)",
+    "sessionJson": "This session (JSON)",
+    "sessionCsv": "This session (CSV)",
+    "import": "Import",
+    "importMode": "When importing",
+    "merge": "Add to my data",
+    "replace": "Replace my data",
+    "chooseFile": "Choose a JSON file",
+    "imported": "Imported {sessions} sessions with {rolls} rolls.",
+    "importError": {
+      "notDiceBuddy": "This is not a DiceBuddy export.",
+      "tooNew": "This export comes from a newer DiceBuddy. Update the app first.",
+      "malformed": "The file could not be read."
+    },
+    "delete": "Delete",
+    "deleteAll": "Delete all data",
+    "deleteTitle": "Delete everything?",
+    "deleteConfirm": "All sessions, rolls, dice and settings on this device will be deleted. This cannot be undone.",
+    "deleted": "All data deleted."
+  },
+  "table": {
+    "title": "Table mode",
+    "open": "Table mode",
+    "empty": "Tap to roll",
+    "chance": "Chance {chance}",
+    "fullscreen": "Full screen",
+    "exitFullscreen": "Leave full screen",
+    "exit": "Exit"
+  },
+  "fair": {
+    "title": "Fair rolls",
+    "commitment": "Commitment",
+    "explain": "Before the first roll the host commits to a secret seed by publishing its SHA-256 hash. Each roll mixes that seed with every guest's seed. At the end the seed is revealed, and every guest checks the hash and recomputes every roll.",
+    "end": "End the session",
+    "endHelp": "Revealing the seed lets every guest verify all rolls. No more rolls can be made afterwards.",
+    "reveal": "End and reveal",
+    "revealedHost": "Seed revealed:",
+    "verified": "Verified: all {rolls} rolls match the commitment.",
+    "badSeed": "Not verified: the revealed seed does not match the commitment.",
+    "mismatch": "Not verified: roll {roll} does not match."
+  },
+  "share": {
+    "open": "Shared session",
+    "title": "Shared session",
+    "start": "Start or join",
+    "intro": "Devices connect directly to each other. The host rolls for everyone, and everyone can verify the rolls at the end. No server stores anything.",
+    "yourName": "Your name",
+    "sessionName": "Session name",
+    "sessionPlaceholder": "Game night",
+    "host": "Host a session",
+    "joinTitle": "Join: scan or paste the host's code",
+    "nameFirst": "Enter your name first.",
+    "stunOn": "A public STUN server (Google) helps devices find each other. It sees IP addresses, never rolls. You can turn it off in Settings.",
+    "stunOff": "STUN is off: only devices on the same network can connect.",
+    "hosting": "Hosting: {name}",
+    "participants": "Participants",
+    "you": "you",
+    "invite": "Add a guest",
+    "offerTitle": "1. Let the guest scan this",
+    "answerTitle": "2. Scan or paste the guest's reply",
+    "answerShow": "Show this to the host",
+    "joining": "Joining…",
+    "rolls": "Shared rolls",
+    "yourRoll": "Ask the host to roll",
+    "leave": "Leave",
+    "rejoin": "Reconnect: scan or paste a new code from the host",
+    "lostHelp": "The connection is lost. Your rolls so far are saved on this device, and the session continues locally.",
+    "failedHelp": "The devices could not reach each other. Try the same network, or turn on STUN in Settings.",
+    "status": {
+      "connecting": "Connecting…",
+      "connected": "Connected",
+      "disconnected": "Disconnected",
+      "failed": "Connection failed"
+    },
+    "asText": "Show as text",
+    "copy": "Copy code",
+    "copied": "Copied",
+    "paste": "Or paste the code",
+    "useCode": "Use code",
+    "scan": "Scan with camera",
+    "stopCamera": "Stop camera",
+    "cameraView": "Camera view",
+    "cameraProblem": "The camera is not available. Paste the code instead.",
+    "codeError": {
+      "format": "This is not a DiceBuddy code.",
+      "kind": "Wrong code: this one belongs to the other step."
+    },
+    "connectError": "The connection could not be set up."
+  },
+  "help": {
+    "title": "Help",
+    "intro": "DiceBuddy rolls dice and tells you how likely the result was.",
+    "about": "About",
+    "version": "Version",
+    "roll": {
+      "title": "Rolling",
+      "text": "Pick dice with the buttons or type notation, then roll. Each result shows the chance of exactly this, at least this and at most this. Roll hidden to keep the result covered, or switch to real dice and enter what they show."
+    },
+    "notation": {
+      "title": "Dice notation",
+      "text": "2d6+1d8 – two six-sided and one eight-sided die\nd% – a d100\n3d[1,1,2] – three dice with the faces 1, 1, 2\nd[★,☐] – a die with symbols\n2{Red d20} – two of your named dice"
+    },
+    "session": {
+      "title": "Sessions and luck",
+      "text": "Rolls are collected in sessions. The evaluation compares what you rolled with what was expected, measures luck per player and finds streaks and droughts. Long-term statistics cover all sessions."
+    },
+    "calculator": {
+      "title": "Calculator",
+      "text": "Ask for the chance of a sum or of a number of dice showing a face, compare pools, find out how many tries it takes, or which dice give a chance you want."
+    },
+    "dice": {
+      "title": "Named dice and test bench",
+      "text": "Name your physical dice to follow their luck. The test bench runs a chi-square test and says how many rolls it needs to spot a loaded die."
+    },
+    "learn": {
+      "title": "Learn",
+      "text": "Watch the sum of more and more dice become a bell curve, and see simulated frequencies settle on the exact chances."
+    },
+    "table": {
+      "title": "Table mode",
+      "text": "Large dice for the middle of the table. Tap anywhere to roll."
+    },
+    "share": {
+      "title": "Shared sessions",
+      "text": "Connect devices by scanning codes. The host rolls for everyone with a commit-reveal scheme, so guests can check at the end that no roll was changed."
+    },
+    "offline": {
+      "title": "Offline and installing",
+      "text": "After the first visit DiceBuddy works without a network. Add it to your home screen to use it like an app."
+    }
+  },
+  "privacy": {
+    "title": "Privacy",
+    "toSettings": "Manage your data in Settings",
+    "claim": {
+      "title": "Everything stays on your device",
+      "text": "DiceBuddy has no server, no account and no tracking. It loads no third-party scripts."
+    },
+    "stored": {
+      "title": "What is stored",
+      "text": "Your sessions, rolls, players, named dice, favourites and settings."
+    },
+    "where": {
+      "title": "Where",
+      "text": "In your browser's storage (IndexedDB) on this device. Nothing is sent anywhere."
+    },
+    "delete": {
+      "title": "Deleting",
+      "text": "Delete single rolls, sessions or everything in the app, or clear the site data in your browser."
+    },
+    "share": {
+      "title": "Shared sessions",
+      "text": "In a shared session the devices talk directly (WebRTC). Names and rolls go only to the other participants."
+    },
+    "stun": {
+      "title": "STUN server",
+      "text": "To find a path between devices, a public STUN server by Google may be asked for your public IP address. It sees no rolls or names. Turn it off in Settings; then only devices on the same network can connect."
+    }
+  }
+}

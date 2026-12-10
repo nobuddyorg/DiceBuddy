@@ -1,0 +1,198 @@
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+
+import { useClientValue } from '@/lib/useClientValue';
+
+import { announcement } from '@/components/roll/RollResult';
+import { primaryButton, secondaryButton } from '@/components/ui/classes';
+import { InfoButton } from '@/components/ui/Info';
+import { OddsExplanation } from '@/components/roll/explanations';
+import { Switch } from '@/components/ui/Switch';
+import { diceCount } from '@/engine/dice';
+import { formatPool } from '@/engine/notation';
+import { rollOdds } from '@/engine/odds';
+import { useShakeToRoll } from '@/feedback/useRollFeedback';
+import { useI18n } from '@/i18n/useI18n';
+import { formatPercent } from '@/lib/format';
+import { useWakeLock } from '@/lib/useWakeLock';
+import { useAppState } from '@/state/AppState';
+import { useRoller } from '@/state/useRoller';
+import type { RollRecord } from '@/storage/schema';
+
+/** The result as the table reads it: the big number (or symbol counts) and how likely it was. */
+function TableResult({ roll }: { roll: RollRecord }) {
+  const { t, locale } = useI18n();
+  const app = useAppState();
+  if (roll.hidden && !app.revealed.has(roll.id)) {
+    return (
+      <button
+        type="button"
+        className="text-4xl font-black"
+        onClick={() => app.reveal(roll.id)}
+        data-testid="table-hidden"
+      >
+        ? <span className="block text-lg">{t('roll.tapToReveal')}</span>
+      </button>
+    );
+  }
+  const odds = rollOdds(
+    roll.pool,
+    roll.dice.map((d) => d.face),
+  );
+  if (odds.kind === 'sum') {
+    return (
+      <div className="text-center" data-figure>
+        <div
+          className="text-[min(40vw,14rem)] font-black leading-none tabular"
+          data-testid="table-total"
+        >
+          {odds.total.value}
+        </div>
+        <div className="flex items-center justify-center gap-2 text-2xl font-semibold">
+          {t('table.chance', {
+            chance: formatPercent(odds.total.exactly, locale),
+          })}
+          <InfoButton
+            title={t('odds.exactlyTitle', {
+              what: t('roll.theTotal'),
+              value: odds.total.value,
+            })}
+          >
+            <OddsExplanation
+              pool={roll.pool}
+              odds={odds.total}
+              kind="exactly"
+              what={t('roll.theTotal')}
+            />
+          </InfoButton>
+        </div>
+        <div className="mt-1 text-lg text-muted-foreground">
+          {formatPool(roll.pool)} · [
+          {roll.dice.map((d) => String(d.face)).join(', ')}]
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="text-center" data-figure>
+      {odds.symbols.map((symbol) => (
+        <div
+          key={symbol.label}
+          className="flex items-center justify-center gap-2 text-5xl font-black"
+        >
+          {symbol.value} × {symbol.label}
+          <span className="text-xl font-semibold">
+            ({formatPercent(symbol.exactly, locale)})
+          </span>
+          <InfoButton
+            title={t('odds.exactlyTitle', {
+              what: symbol.label,
+              value: symbol.value,
+            })}
+          >
+            <OddsExplanation
+              pool={roll.pool}
+              odds={symbol}
+              kind="exactly"
+              what={symbol.label}
+            />
+          </InfoButton>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** One device in the middle of the table: big result, readable from both sides, screen kept on. */
+export default function TablePage() {
+  const { t, locale } = useI18n();
+  const app = useAppState();
+  const roller = useRoller();
+  const [hidden, setHidden] = useState(false);
+  const [message, setMessage] = useState('');
+  const [fullscreen, setFullscreen] = useState(false);
+  const canFullscreen = useClientValue(() => document.fullscreenEnabled, false);
+  useWakeLock(true);
+  const last = app.lastRoll;
+  const canRoll = roller.parsed.ok && diceCount(roller.parsed.pool) > 0;
+  const roll = async () => {
+    const record = await roller.roll(hidden);
+    if (record) setMessage(announcement(record, t, locale));
+  };
+  useShakeToRoll(app.settings.shake && canRoll, () => void roll());
+
+  useEffect(() => {
+    const update = () => setFullscreen(document.fullscreenElement !== null);
+    document.addEventListener('fullscreenchange', update);
+    return () => document.removeEventListener('fullscreenchange', update);
+  }, []);
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else
+      void document.documentElement
+        .requestFullscreen?.()
+        .catch(() => undefined);
+  };
+
+  return (
+    <div
+      className="flex min-h-dvh flex-col bg-background p-4"
+      data-testid="table-mode"
+    >
+      <h1 className="sr-only">{t('table.title')}</h1>
+      {/* The upside-down copy: whoever sits across the table reads the same result. */}
+      <div
+        className="flex flex-1 rotate-180 items-center justify-center"
+        aria-hidden="true"
+        // The copy for the far side of the table: seen, never focused or read out twice.
+        inert
+        data-testid="table-mirror"
+      >
+        {last && <TableResult roll={last} />}
+      </div>
+      <div className="flex flex-wrap items-center justify-center gap-2 border-y border-border py-3">
+        <button
+          type="button"
+          className={`${primaryButton} min-h-14 px-8 text-xl`}
+          onClick={() => void roll()}
+          disabled={!canRoll}
+          data-testid="table-roll"
+        >
+          {t('roll.roll')}{' '}
+          {roller.parsed.ok ? formatPool(roller.parsed.pool) : ''}
+        </button>
+        <div className="rounded-xl border border-border px-3">
+          <Switch
+            label={t('roll.hidden')}
+            checked={hidden}
+            onChange={setHidden}
+          />
+        </div>
+        {canFullscreen && (
+          <button
+            type="button"
+            className={secondaryButton}
+            onClick={toggleFullscreen}
+          >
+            {fullscreen ? t('table.exitFullscreen') : t('table.fullscreen')}
+          </button>
+        )}
+        <Link href="/" className={secondaryButton} data-testid="table-exit">
+          {t('table.exit')}
+        </Link>
+      </div>
+      <div className="flex flex-1 items-center justify-center">
+        {last ? (
+          <TableResult roll={last} />
+        ) : (
+          <p className="text-2xl text-muted-foreground">{t('table.empty')}</p>
+        )}
+      </div>
+      <div aria-live="polite" className="sr-only">
+        {message}
+      </div>
+    </div>
+  );
+}

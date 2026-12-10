@@ -1,0 +1,650 @@
+{
+  "app": {
+    "description": "Würfeln und die Chancen sehen: Wahrscheinlichkeiten, Glück und Fairnesstests, offline und privat."
+  },
+  "shell": {
+    "skipLink": "Zum Inhalt springen"
+  },
+  "nav": {
+    "label": "Hauptnavigation",
+    "roll": "Würfeln",
+    "session": "Runde",
+    "calculator": "Rechner",
+    "dice": "Würfel",
+    "learn": "Lernen",
+    "help": "Hilfe",
+    "settings": "Einstellungen"
+  },
+  "header": {
+    "language": "Sprache: {language}. Sprache wechseln",
+    "theme": "Darstellung: {theme}. Darstellung wechseln"
+  },
+  "languages": {
+    "en": "English",
+    "de": "Deutsch"
+  },
+  "theme": {
+    "system": "System",
+    "light": "Hell",
+    "dark": "Dunkel"
+  },
+  "storage": {
+    "unavailable": "Dieser Browser lässt DiceBuddy nichts speichern. Würfe bleiben nur, bis du die Seite schließt.",
+    "full": "Der Gerätespeicher ist voll. Neue Würfe konnten nicht gespeichert werden; exportiere oder lösche alte Runden.",
+    "failed": "Speichern ist fehlgeschlagen. Der Wurf wird angezeigt, fehlt aber eventuell nach dem Neuladen."
+  },
+  "common": {
+    "cancel": "Abbrechen",
+    "close": "Schließen"
+  },
+  "info": {
+    "open": "Wie wird „{title}“ berechnet?"
+  },
+  "chart": {
+    "showTable": "Als Tabelle zeigen",
+    "hideTable": "Tabelle ausblenden",
+    "value": "Wert",
+    "highlighted": "Hervorgehoben",
+    "empty": "Noch keine Daten."
+  },
+  "builder": {
+    "notation": "Würfel",
+    "addDice": "Würfel hinzufügen",
+    "addDie": "{die} hinzufügen",
+    "custom": "Eigener Würfel …",
+    "inPool": "Würfel im Pool",
+    "removeDie": "Einen {die} entfernen",
+    "clear": "Leeren",
+    "diceCount": "{count} Würfel",
+    "customTitle": "Eigener Würfel",
+    "customHelp": "Gib die Seiten mit Kommas getrennt an. Zahlen werden addiert, Wörter oder Symbole wie ★ gezählt.",
+    "faces": "Seiten",
+    "count": "Anzahl",
+    "addCustom": "Zum Pool hinzufügen",
+    "customProblem": "Gib zwischen 2 und 100 Seiten an.",
+    "favourites": "Favoriten",
+    "noFavourites": "Noch keine Favoriten.",
+    "deleteFavourite": "Favorit {name} löschen",
+    "favouriteName": "Name",
+    "saveFavourite": "Als Favorit speichern"
+  },
+  "notation": {
+    "empty": "Füge mindestens einen Würfel hinzu.",
+    "unexpected": "„{text}“ an Position {position} ist keine Würfelnotation.",
+    "sides": "Ein Würfel braucht 2 bis 1000 Seiten (Position {position}).",
+    "count": "Die Anzahl der Würfel muss mindestens 1 sein (Position {position}).",
+    "tooManyDice": "Höchstens 100 Würfel auf einmal.",
+    "faces": "Ein eigener Würfel braucht mindestens 2 Seiten (Position {position}).",
+    "tooManyFaces": "Ein eigener Würfel kann höchstens 100 Seiten haben.",
+    "fraction": "Zahlen auf Seiten müssen ganze Zahlen sein (Position {position}).",
+    "unknownDie": "Es gibt keinen Würfel namens „{text}“.",
+    "jailedDie": "„{text}“ sitzt im Würfelknast. Lass ihn erst auf der Würfel-Seite frei."
+  },
+  "roll": {
+    "title": "Würfeln",
+    "yourDice": "Deine Würfel",
+    "roll": "Würfeln",
+    "result": "Ergebnis",
+    "empty": "Wähle Würfel und würfle. Zu jedem Ergebnis erscheinen die Chancen.",
+    "total": "Summe",
+    "theTotal": "die Summe",
+    "symbolWhat": "die Anzahl {symbol}",
+    "symbolCount": "{count} × {symbol}",
+    "announcement": "Gewürfelt: {faces}. Summe {total}, Chance {chance}.",
+    "symbolAnnouncement": "Gewürfelt: {faces}.",
+    "hidden": "Verdeckt würfeln",
+    "hiddenBadge": "verdeckt",
+    "hiddenHelp": "Das Ergebnis bleibt verdeckt, bis du darauf tippst.",
+    "hiddenAnnouncement": "Verdeckt gewürfelt. Zum Aufdecken tippen.",
+    "tapToReveal": "Zum Aufdecken tippen",
+    "rareTitle": "Warum ist das selten?",
+    "rareHigh": "Selten! So hoch oder höher kommt etwa 1 von {n} Würfen.",
+    "rareLow": "Selten! So niedrig oder niedriger kommt etwa 1 von {n} Würfen.",
+    "source": "Zufallsquelle: {source}",
+    "sourceManual": "Von Hand eingetragen",
+    "sourceTitle": "Woher kommen die Zahlen?"
+  },
+  "odds": {
+    "exactly": "Genau",
+    "atLeast": "Mindestens",
+    "atMost": "Höchstens",
+    "exactlyTitle": "Chance, dass {what} = {value}",
+    "atLeastTitle": "Chance, dass {what} ≥ {value}",
+    "atMostTitle": "Chance, dass {what} ≤ {value}"
+  },
+  "explain": {
+    "odds": "Die Chance wird exakt über alle Kombinationen der Würfel gezählt, nicht simuliert. Sie beschreibt {what} vor dem Wurf.",
+    "convolution": "Jeder Würfel ist eine Liste gleich wahrscheinlicher Seiten. Beim Kombinieren (Faltung) wird jedes Paar von Ergebnissen addiert und ihre Chancen multipliziert.",
+    "pool": "Pool",
+    "value": "Wert",
+    "result": "Ergebnis",
+    "rolls": "Würfe",
+    "length": "Länge",
+    "oneIn": "Etwa 1 zu",
+    "rare": "Ein Wurf gilt als selten, wenn sein Rand – dieses Ergebnis oder alles noch Extremere in dieselbe Richtung – eine Chance unter 5 % hat.",
+    "source": "Jeder Würfel kommt aus {source}, dem kryptografischen Zufallsgenerator des Browsers.",
+    "rejection": "Zufällige 32-Bit-Zahlen, die manche Seiten bevorzugen würden (Modulo-Verzerrung), werden verworfen und neu gezogen. So ist jede Seite exakt gleich wahrscheinlich.",
+    "luck": "Jeder Wurf bekommt sein Mittel-Perzentil: die Chance, niedriger zu würfeln, plus die halbe Chance, genau das zu würfeln. 50 % ist ein genau durchschnittlicher Wurf.",
+    "luckMeaning": "Die Perzentile werden in z-Werte umgerechnet und kombiniert (Stouffer). Das Ergebnis sagt, wie oft eine mindestens so glückliche Runde zufällig vorkommt. Über den nächsten Wurf sagt es nichts.",
+    "deviation": "Der Durchschnitt von (Ergebnis − Erwartungswert), gemessen in Standardabweichungen des jeweiligen Pools.",
+    "luckyOne": "Die Person mit dem höchsten kombinierten Glücks-Perzentil unter allen, die gewürfelt haben. Bei wenigen Würfen ist das vor allem Zufall.",
+    "curve": "Die laufende Summe der Abweichungen vom Erwartungswert, in Standardabweichungen. Die Bänder zeigen, wo 68 % und 95 % rein zufälliger Runden bleiben.",
+    "streak": "Die längste Folge desselben Ergebnisses hintereinander und wie selten eine Folge dieser Länge ist.",
+    "frequency": "Wie oft ein Wert kam, verglichen mit der Erwartung: Anzahl der Würfe mal seine Chance.",
+    "drought": "Die längste Strecke ohne einen Wert, der pro Wurf mindestens 5 % Chance hat. Frühere Würfe machen ihn beim nächsten Mal nicht wahrscheinlicher.",
+    "mean": "Der Erwartungswert: jedes Ergebnis mal seine Chance, aufsummiert.",
+    "median": "Der Wert, den die Hälfte aller Würfe erreicht oder unterschreitet.",
+    "calcSum": "Die Chancen aller Summen im gefragten Bereich werden addiert.",
+    "calcCount": "Jeder Würfel hat seine eigene Erfolgschance; die Zahl der Erfolge folgt einer Poisson-Binomialverteilung und wird exakt gezählt.",
+    "untilAverage": "Mit Chance p pro Wurf dauert es im Mittel 1 / p Würfe bis zum ersten Erfolg.",
+    "untilWithin": "Die Chance auf mindestens einen Erfolg in n Würfen ist 1 − (1 − p)ⁿ.",
+    "untilFor": "Das kleinste n, bei dem 1 − (1 − p)ⁿ die Zielchance erreicht.",
+    "untilP": "Chance pro Wurf",
+    "reverse": "Jeder Pool aus bis zu zehn gleichen Würfeln (W4 bis W20, dazu gemischte Paare) wird exakt geprüft; die nächsten Chancen werden aufgelistet.",
+    "chiSquare": "Der Chi-Quadrat-Test addiert (beobachtet − erwartet)² / erwartet über alle Seiten. Ein kleiner p-Wert heißt: Ein fairer Würfel sähe selten so ungleich aus.",
+    "power": "Wie viele Würfe nötig sind, um in 80 % der Fälle eine Seite zu erkennen, die {factor}-mal so oft fällt wie sie sollte.",
+    "residual": "Das standardisierte Residuum (beobachtet − erwartet) / √erwartet. Die Seite mit dem größten Wert weicht am meisten ab.",
+    "dieRolls": "Glück dieses benannten Würfels über alle Runden, in denen er gewürfelt wurde.",
+    "jail": "Ein benannter Würfel wird für den Knast vorgeschlagen, wenn er mindestens 10-mal gewürfelt hat und sein Glücks-Perzentil unter 10 % liegt. Das ist ein Spaß: Auch ein fairer Würfel hat schlechte Runden.",
+    "tvd": "Die Totalvariationsdistanz: die halbe Summe von |simuliert − exakt| über alle Werte. Sie schrumpft gegen 0, je mehr gewürfelt wird.",
+    "simulatedRolls": "Simuliert mit einem Generator mit Startwert {seed}; derselbe Startwert spielt denselben Lauf ab.",
+    "bellMean": "Der Mittelwert von n Würfeln ist n-mal der Mittelwert eines Würfels.",
+    "bellSd": "Die Standardabweichung wächst mit √n, die Kurve wird also relativ schmaler.",
+    "rarest": "Der Wurf mit der kleinsten Randchance über alle Runden.",
+    "statsSessions": "Runden mit mindestens einem Wurf.",
+    "statsRolls": "Alle digitalen, manuellen und geteilten Würfe, ohne Prüfstand-Würfe.",
+    "sessionRanking": "Nur Runden mit mindestens {min} Würfen kommen in die Wertung; das Glücks-Perzentil wird wie in der Rundenauswertung berechnet."
+  },
+  "manual": {
+    "title": "Echte Würfel eintragen",
+    "switch": "Ich würfle mit echten Würfeln",
+    "switchHelp": "Trag ein, was deine echten Würfel zeigen, und bekomm dieselben Chancen und Statistiken.",
+    "help": "Wähle für jeden Würfel die gezeigte Seite und speichere.",
+    "die": "Würfel {number} ({die})",
+    "save": "Wurf speichern"
+  },
+  "fallacy": {
+    "label": "Hinweis zum Spielerfehlschluss",
+    "text": "{value} kam seit {missing} Würfen nicht. Die Chance beim nächsten Wurf ist trotzdem {chance} – Würfel haben kein Gedächtnis.",
+    "infoTitle": "Der Spielerfehlschluss",
+    "explain": "Jeder Wurf ist unabhängig. Langes Warten lässt einen Wert „fällig“ wirken, seine Chance ändert sich aber nie.",
+    "missing": "Würfe ohne ihn",
+    "threshold": "Angezeigt, wenn die Chance der Durststrecke unter",
+    "dismiss": "Verstanden"
+  },
+  "source": {
+    "digital": "digital",
+    "manual": "von Hand",
+    "shared": "geteilt"
+  },
+  "players": {
+    "title": "Spielende",
+    "none": "Keine Spielenden. Würfe zählen für den ganzen Tisch.",
+    "name": "Name",
+    "add": "Person hinzufügen",
+    "remove": "{name} entfernen",
+    "passAndPlay": "Reihum würfeln",
+    "passAndPlayHelp": "Nach jedem Wurf ist die nächste Person dran.",
+    "turn": "Wer würfelt?",
+    "passAndPlayTurn": "Wer ist dran",
+    "luckTitle": "Spielende",
+    "luckyOne": "Bisher am meisten Glück: {name} ({percent})",
+    "luckyOneTitle": "Wer hat am meisten Glück?",
+    "playerLuckTitle": "Glück von {name}"
+  },
+  "session": {
+    "title": "Runde",
+    "none": "Keine Runde",
+    "defaultName": "Runde {date}",
+    "switch": "Runde wechseln",
+    "name": "Name",
+    "rename": "Umbenennen",
+    "new": "Neue Runde",
+    "delete": "Runde löschen",
+    "deleteTitle": "Runde löschen?",
+    "deleteConfirm": "„{name}“ und alle Würfe darin werden von diesem Gerät gelöscht.",
+    "log": "Würfe",
+    "rollCount": "{count} Würfe",
+    "noRolls": "Noch keine Würfe.",
+    "deleteRoll": "Wurf {number} löschen",
+    "evaluation": "Auswertung",
+    "evaluationEmpty": "Würfle ein paar Mal, um zu sehen, wie viel Glück diese Runde hat.",
+    "histogram": "Gewürfelt vs. erwartet",
+    "histogramPool": "Pool",
+    "histogramChart": "{pool}: {rolls} Würfe gegen die exakte Verteilung",
+    "histogramDescription": "Balken zeigen, wie oft jede Summe kam; Markierungen zeigen die Erwartung.",
+    "rolled": "Gewürfelt",
+    "expected": "Erwartet"
+  },
+  "luck": {
+    "title": "Glück",
+    "meter": "Glücksanzeige",
+    "unlucky": "Pech",
+    "average": "Durchschnitt",
+    "lucky": "Glück",
+    "noRolls": "Noch keine Würfe mit Summe.",
+    "sentenceAbove": "Im Schnitt {deviation} Standardabweichungen über der Erwartung. Eine mindestens so glückliche Runde: {percent}.",
+    "sentenceBelow": "Im Schnitt {deviation} Standardabweichungen unter der Erwartung. Eine mindestens so unglückliche Runde: {percent}.",
+    "averageDeviation": "Mittlere Abweichung",
+    "percentile": "Glücks-Perzentil"
+  },
+  "notable": {
+    "title": "Auffällig bei {pool}",
+    "streak": "Längste Serie",
+    "streakValue": "{length} × {value} (etwa 1 zu {n})",
+    "most": "Am häufigsten",
+    "least": "Am seltensten",
+    "frequencyValue": "{value}: {count} × (erwartet {expected})",
+    "drought": "Längste Durststrecke",
+    "droughtValue": "Keine {value} seit {missing} Würfen",
+    "mean": "Durchschnittliche Summe"
+  },
+  "curve": {
+    "title": "Glückskurve",
+    "chart": "Kumulierte Abweichung von der Erwartung",
+    "description": "Eine Linie pro Person und eine für alle; die Bänder zeigen den Bereich reinen Zufalls.",
+    "roll": "Wurf",
+    "all": "Alle",
+    "band1": "68 % zufälliger Runden",
+    "band2": "95 % zufälliger Runden"
+  },
+  "card": {
+    "title": "Rundenkarte",
+    "help": "Ein Bild dieser Runde zum Teilen. Es wird auf diesem Gerät erstellt.",
+    "create": "Karte erstellen",
+    "shared": "Geteilt.",
+    "downloaded": "Als Bild gespeichert.",
+    "rolls": "{count} Würfe",
+    "luck": "Glück {percent} · {deviation} σ",
+    "luckyOne": "Glückspilz: {name}",
+    "rarest": "Seltenster Wurf: {notation} = {total} ({percent})"
+  },
+  "jail": {
+    "jailed": "Im Knast",
+    "lockUp": "Einsperren",
+    "release": "Freilassen",
+    "note": "Eingesperrte Würfel können erst nach dem Freilassen wieder genutzt werden.",
+    "suggest": "{name} hatte Pech ({percent}). Einsperren?",
+    "why": "Warum Würfelknast?"
+  },
+  "stats": {
+    "title": "Langzeitstatistik",
+    "open": "Langzeitstatistik",
+    "empty": "Noch keine Würfe gespeichert.",
+    "allTime": "Gesamt",
+    "sessions": "Runden",
+    "rolls": "Würfe",
+    "rarest": "Seltenster Wurf",
+    "perPlayer": "Glück pro Person",
+    "perDie": "Glück pro benanntem Würfel",
+    "rollCount": "{count} Würfe",
+    "year": "Jahr",
+    "chooseYear": "Jahr wählen",
+    "perMonth": "Würfe pro Monat {year}",
+    "perMonthDescription": "Anzahl der Würfe in jedem Monat.",
+    "luckiest": "Glücklichste Runde",
+    "unluckiest": "Unglücklichste Runde",
+    "noRanking": "Runden brauchen mindestens {min} Würfe für die Wertung."
+  },
+  "calculator": {
+    "title": "Rechner",
+    "tabs": "Rechner-Modus",
+    "tab": {
+      "chances": "Chancen",
+      "until": "Bis es klappt",
+      "reverse": "Welche Würfel?"
+    },
+    "question": "Frage",
+    "questionKind": "Frage nach",
+    "sum": "Summe",
+    "count": "Würfel zählen",
+    "comparison": "Vergleich",
+    "exactly": "genau",
+    "atLeast": "mindestens",
+    "atMost": "höchstens",
+    "value": "Wert",
+    "atLeastDice": "Mindestens so viele Würfel",
+    "showing": "zeigen",
+    "faceEquals": "= {value}",
+    "faceAtLeast": "≥ {value}",
+    "faceAtMost": "≤ {value}",
+    "sumText": {
+      "exactly": "Summe = {value}",
+      "atLeast": "Summe ≥ {value}",
+      "atMost": "Summe ≤ {value}"
+    },
+    "countText": "mindestens {count} Würfel zeigen {face}",
+    "poolLabel": "Pool {letter}",
+    "addPool": "Weiteren Pool vergleichen",
+    "removePool": "{pool} entfernen",
+    "probability": "Chance",
+    "probabilityTitle": "Wie wird die Chance berechnet?",
+    "mean": "Mittelwert",
+    "median": "Median",
+    "sd": "Standardabweichung",
+    "chartSum": "Verteilung der Summe von {pool}",
+    "chartCount": "Verteilung passender Würfel bei {pool}",
+    "chartDescription": "Schraffierte Balken sind die Ergebnisse, nach denen du fragst.",
+    "symbolsNoSum": "Diese Würfel haben Symbole, also gibt es keine Summe. Frag stattdessen, wie viele Würfel eine Seite zeigen.",
+    "compare": "Vergleich",
+    "best": "am besten"
+  },
+  "until": {
+    "setup": "Was zählt als Erfolg?",
+    "success": "Erfolg",
+    "target": "Zielchance",
+    "results": "Bis {success}",
+    "perRoll": "Chance pro Wurf",
+    "average": "Würfe im Mittel",
+    "withinLabel": "Erlaubte Würfe",
+    "within": "Innerhalb von {n} Würfen",
+    "forChance": "Würfe für {chance}"
+  },
+  "reverse": {
+    "setup": "Welche Würfel ergeben diese Chance?",
+    "condition": "Bedingung",
+    "target": "Zielchance (%)",
+    "range": "Gesucht wird in Pools mit bis zu {max} Würfeln.",
+    "results": "Am nächsten an {target} für {condition}",
+    "infoTitle": "Chance bei {pool}",
+    "gap": "Abstand"
+  },
+  "dice": {
+    "title": "Würfel",
+    "tabs": "Würfelbereich",
+    "tab": {
+      "set": "Meine Würfel",
+      "bench": "Prüfstand"
+    },
+    "none": "Noch keine benannten Würfel. Gib einem Würfel einen Namen, um sein Glück zu verfolgen und ihn zu testen.",
+    "add": "Würfel benennen",
+    "addTitle": "Neuer benannter Würfel",
+    "editTitle": "{name} bearbeiten",
+    "edit": "Bearbeiten",
+    "delete": "Löschen",
+    "name": "Name",
+    "colour": "Farbe",
+    "faces": "Seiten",
+    "save": "Speichern",
+    "nameBraces": "Namen dürfen kein { oder } enthalten.",
+    "nameTaken": "Ein anderer Würfel hat schon diesen Namen.",
+    "notationHint": "In der Notation: 2{{name}}",
+    "luck": "Glück",
+    "luckTitle": "Glück von {name}",
+    "rolls": "Würfe",
+    "frequencies": "Gewürfelte Seiten von {name}",
+    "frequenciesDescription": "Wie oft jede Seite kam, verglichen mit der Erwartung."
+  },
+  "bench": {
+    "pick": "Welcher Würfel?",
+    "die": "Würfel",
+    "plan": "Plan",
+    "required": "Nötige Würfe",
+    "faces": "Seiten",
+    "power": "Trennschärfe",
+    "minimum": "Minimum für den Test",
+    "namedKeeps": "Die Würfe bleiben beim benannten Würfel, du kannst also über mehrere Abende testen.",
+    "standardRun": "Würfle deinen echten Würfel und tippe die gezeigte Seite an.",
+    "progress": "{rolls} von {needed} Würfen",
+    "progressLabel": "Testfortschritt",
+    "currentPower": "Aktuelle Trennschärfe: {power}",
+    "reset": "Neu beginnen",
+    "tap": "Tippe, was du gewürfelt hast",
+    "result": "Ergebnis",
+    "chart": "Seiten von {die}",
+    "pValue": "p-Wert",
+    "df": "Freiheitsgrade",
+    "notEnough": "Noch nicht genug Würfe: mindestens {needed} nötig.",
+    "fair": "Kein Hinweis auf Unwucht (p = {p}).",
+    "often": "Verdächtig: {face} fällt zu oft (p = {p}).",
+    "rarely": "Verdächtig: {face} fällt zu selten (p = {p}).",
+    "deviating": "Am stärksten abweichende Seite: {face}",
+    "deviatingTitle": "Welche Seite weicht am meisten ab?",
+    "compare": "Würfel vergleichen",
+    "verdict": "Urteil",
+    "fairest": "am fairsten",
+    "compareNote": "Nur Würfel mit genug Würfen bekommen ein Urteil. Am fairsten = höchster p-Wert.",
+    "short": {
+      "notEnough": "zu wenige Würfe",
+      "fair": "fair",
+      "suspicious": "verdächtig"
+    },
+    "sessionName": "Prüfstand: {die}"
+  },
+  "learn": {
+    "title": "Lernen",
+    "tabs": "Thema",
+    "tab": {
+      "bell": "Glockenkurve",
+      "lln": "Gesetz der großen Zahlen"
+    },
+    "setup": "Simulation",
+    "simulated": "Simulierte Würfe, nicht gespeichert",
+    "seed": "Startwert",
+    "limit": "Würfe",
+    "speed": "Tempo",
+    "speeds": {
+      "slow": "Langsam",
+      "medium": "Mittel",
+      "fast": "Schnell"
+    },
+    "start": "Start",
+    "resume": "Weiter",
+    "pause": "Pause",
+    "reset": "Zurücksetzen",
+    "newSeed": "Neuer Startwert",
+    "progress": "{rolls} von {max} Würfen",
+    "frequencies": "Relative Häufigkeiten",
+    "frequenciesDescription": "Balken: Anteil der simulierten Würfe. Markierungen: exakte Chance.",
+    "relative": "Anteil",
+    "exact": "Exakt",
+    "deviationChart": "Abstand zur exakten Verteilung",
+    "deviationDescription": "Totalvariationsdistanz nach jedem Schub Würfe.",
+    "deviation": "Abstand",
+    "rolls": "Würfe"
+  },
+  "bell": {
+    "title": "Von flach zur Glocke",
+    "text": "Füge Würfel hinzu und sieh zu, wie die Verteilung der Summe zur Glockenkurve wird.",
+    "die": "Würfel",
+    "count": "Anzahl der Würfel",
+    "add": "Ein Würfel mehr",
+    "remove": "Ein Würfel weniger",
+    "overlay": "Normalverteilung zeigen",
+    "distribution": "Verteilung von {pool}",
+    "chart": "Summe von {pool}",
+    "chartDescription": "Exakte Chance jeder Summe, mit der passenden Normalverteilung als Markierungen.",
+    "normal": "Normalverteilung",
+    "flat": "Ein Würfel: jede Seite gleich wahrscheinlich – flach.",
+    "forming": "Wenige Würfel: Mittlere Summen haben mehr Kombinationen, ein Gipfel entsteht.",
+    "bell": "Viele Würfel: Die Summe ist nahe an einer Normalverteilung (zentraler Grenzwertsatz)."
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "appearance": "Darstellung",
+    "language": "Sprache",
+    "theme": "Farbschema",
+    "feedback": "Rückmeldung",
+    "sound": "Ton",
+    "soundHelp": "Ein kurzes Klappern beim Würfeln.",
+    "vibration": "Vibration",
+    "vibrationHelp": "Ein kurzes Vibrieren beim Würfeln, wo das Gerät es kann.",
+    "vibrationReduced": "Aus, solange dein System reduzierte Bewegung wünscht.",
+    "shake": "Schütteln zum Würfeln",
+    "shakeHelp": "Schüttle das Handy, um die aktuellen Würfel zu werfen.",
+    "shakeUnsupported": "Dieses Gerät hat keinen Bewegungssensor, den der Browser lesen kann.",
+    "shakeDenied": "Der Zugriff auf Bewegungsdaten wurde verweigert.",
+    "hints": "Hinweise",
+    "fallacy": "Hinweise zum Spielerfehlschluss",
+    "fallacyHelp": "Erklären, wenn ein lange fehlender Wert „fällig“ wirkt.",
+    "sharing": "Geteilte Runden",
+    "stun": "STUN-Server nutzen",
+    "stunHelp": "Hilft Geräten in verschiedenen Netzen, sich zu finden. Er sieht deine IP-Adresse, nie deine Würfe. Aus: Nur Geräte im selben Netz können sich verbinden.",
+    "data": "Deine Daten",
+    "storageMemory": "Speicher ist nicht verfügbar: Daten gehen beim Schließen verloren.",
+    "storagePersisted": "Auf diesem Gerät gespeichert; der Browser behält die Daten.",
+    "storageBestEffort": "Auf diesem Gerät gespeichert. Der Browser kann sie bei Platzmangel löschen – exportiere ab und zu."
+  },
+  "data": {
+    "export": "Exportieren",
+    "allJson": "Alles (JSON)",
+    "allCsv": "Alles (CSV)",
+    "sessionJson": "Diese Runde (JSON)",
+    "sessionCsv": "Diese Runde (CSV)",
+    "import": "Importieren",
+    "importMode": "Beim Importieren",
+    "merge": "Zu meinen Daten hinzufügen",
+    "replace": "Meine Daten ersetzen",
+    "chooseFile": "JSON-Datei wählen",
+    "imported": "{sessions} Runden mit {rolls} Würfen importiert.",
+    "importError": {
+      "notDiceBuddy": "Das ist kein DiceBuddy-Export.",
+      "tooNew": "Dieser Export stammt aus einer neueren DiceBuddy-Version. Aktualisiere zuerst die App.",
+      "malformed": "Die Datei konnte nicht gelesen werden."
+    },
+    "delete": "Löschen",
+    "deleteAll": "Alle Daten löschen",
+    "deleteTitle": "Alles löschen?",
+    "deleteConfirm": "Alle Runden, Würfe, Würfel und Einstellungen auf diesem Gerät werden gelöscht. Das lässt sich nicht rückgängig machen.",
+    "deleted": "Alle Daten gelöscht."
+  },
+  "table": {
+    "title": "Tischmodus",
+    "open": "Tischmodus",
+    "empty": "Zum Würfeln tippen",
+    "chance": "Chance {chance}",
+    "fullscreen": "Vollbild",
+    "exitFullscreen": "Vollbild beenden",
+    "exit": "Beenden"
+  },
+  "fair": {
+    "title": "Faire Würfe",
+    "commitment": "Festlegung",
+    "explain": "Vor dem ersten Wurf legt sich der Host auf einen geheimen Startwert fest und veröffentlicht dessen SHA-256-Hash. Jeder Wurf mischt diesen Startwert mit den Startwerten aller Gäste. Am Ende wird der Startwert aufgedeckt; alle Gäste prüfen den Hash und rechnen jeden Wurf nach.",
+    "end": "Runde beenden",
+    "endHelp": "Das Aufdecken des Startwerts lässt alle Gäste jeden Wurf prüfen. Danach sind keine Würfe mehr möglich.",
+    "reveal": "Beenden und aufdecken",
+    "revealedHost": "Startwert aufgedeckt:",
+    "verified": "Geprüft: Alle {rolls} Würfe passen zur Festlegung.",
+    "badSeed": "Nicht bestätigt: Der aufgedeckte Startwert passt nicht zur Festlegung.",
+    "mismatch": "Nicht bestätigt: Wurf {roll} passt nicht."
+  },
+  "share": {
+    "open": "Geteilte Runde",
+    "title": "Geteilte Runde",
+    "start": "Starten oder beitreten",
+    "intro": "Die Geräte verbinden sich direkt miteinander. Der Host würfelt für alle, und alle können die Würfe am Ende prüfen. Kein Server speichert etwas.",
+    "yourName": "Dein Name",
+    "sessionName": "Name der Runde",
+    "sessionPlaceholder": "Spieleabend",
+    "host": "Runde eröffnen",
+    "joinTitle": "Beitreten: Code des Hosts scannen oder einfügen",
+    "nameFirst": "Gib zuerst deinen Namen ein.",
+    "stunOn": "Ein öffentlicher STUN-Server (Google) hilft den Geräten, sich zu finden. Er sieht IP-Adressen, nie Würfe. Du kannst ihn in den Einstellungen abschalten.",
+    "stunOff": "STUN ist aus: Nur Geräte im selben Netz können sich verbinden.",
+    "hosting": "Host von: {name}",
+    "participants": "Teilnehmende",
+    "you": "du",
+    "invite": "Gast hinzufügen",
+    "offerTitle": "1. Lass den Gast das scannen",
+    "answerTitle": "2. Antwort des Gasts scannen oder einfügen",
+    "answerShow": "Zeig das dem Host",
+    "joining": "Beitreten …",
+    "rolls": "Geteilte Würfe",
+    "yourRoll": "Den Host würfeln lassen",
+    "leave": "Verlassen",
+    "rejoin": "Neu verbinden: neuen Code vom Host scannen oder einfügen",
+    "lostHelp": "Die Verbindung ist weg. Deine bisherigen Würfe sind auf diesem Gerät gespeichert, die Runde läuft lokal weiter.",
+    "failedHelp": "Die Geräte haben sich nicht erreicht. Versuch es im selben Netz oder schalte STUN in den Einstellungen ein.",
+    "status": {
+      "connecting": "Verbinde …",
+      "connected": "Verbunden",
+      "disconnected": "Getrennt",
+      "failed": "Verbindung fehlgeschlagen"
+    },
+    "asText": "Als Text zeigen",
+    "copy": "Code kopieren",
+    "copied": "Kopiert",
+    "paste": "Oder Code einfügen",
+    "useCode": "Code verwenden",
+    "scan": "Mit Kamera scannen",
+    "stopCamera": "Kamera beenden",
+    "cameraView": "Kamerabild",
+    "cameraProblem": "Die Kamera ist nicht verfügbar. Füge den Code stattdessen ein.",
+    "codeError": {
+      "format": "Das ist kein DiceBuddy-Code.",
+      "kind": "Falscher Code: Dieser gehört zum anderen Schritt."
+    },
+    "connectError": "Die Verbindung konnte nicht aufgebaut werden."
+  },
+  "help": {
+    "title": "Hilfe",
+    "intro": "DiceBuddy würfelt und sagt dir, wie wahrscheinlich das Ergebnis war.",
+    "about": "Über",
+    "version": "Version",
+    "roll": {
+      "title": "Würfeln",
+      "text": "Wähle Würfel über die Knöpfe oder tippe die Notation, dann würfle. Jedes Ergebnis zeigt die Chance auf genau, mindestens und höchstens diesen Wert. Würfle verdeckt, um das Ergebnis abzudecken, oder trag echte Würfel ein."
+    },
+    "notation": {
+      "title": "Würfelnotation",
+      "text": "2d6+1d8 – zwei sechsseitige und ein achtseitiger Würfel (auch 2w6)\nd% – ein W100\n3d[1,1,2] – drei Würfel mit den Seiten 1, 1, 2\nd[★,☐] – ein Würfel mit Symbolen\n2{Roter W20} – zwei deiner benannten Würfel"
+    },
+    "session": {
+      "title": "Runden und Glück",
+      "text": "Würfe werden in Runden gesammelt. Die Auswertung vergleicht Gewürfeltes mit Erwartetem, misst das Glück pro Person und findet Serien und Durststrecken. Die Langzeitstatistik umfasst alle Runden."
+    },
+    "calculator": {
+      "title": "Rechner",
+      "text": "Frag nach der Chance einer Summe oder einer Anzahl von Würfeln mit einer Seite, vergleiche Pools, finde heraus, wie viele Versuche es braucht oder welche Würfel eine gewünschte Chance ergeben."
+    },
+    "dice": {
+      "title": "Benannte Würfel und Prüfstand",
+      "text": "Benenne deine echten Würfel, um ihr Glück zu verfolgen. Der Prüfstand macht einen Chi-Quadrat-Test und sagt, wie viele Würfe er braucht, um einen gezinkten Würfel zu erkennen."
+    },
+    "learn": {
+      "title": "Lernen",
+      "text": "Sieh zu, wie die Summe immer mehr Würfel zur Glockenkurve wird und wie sich simulierte Häufigkeiten den exakten Chancen nähern."
+    },
+    "table": {
+      "title": "Tischmodus",
+      "text": "Große Würfel für die Tischmitte. Tippe irgendwo, um zu würfeln."
+    },
+    "share": {
+      "title": "Geteilte Runden",
+      "text": "Verbinde Geräte durch Scannen von Codes. Der Host würfelt für alle mit einem Festlegen-und-Aufdecken-Verfahren, sodass Gäste am Ende prüfen können, dass kein Wurf verändert wurde."
+    },
+    "offline": {
+      "title": "Offline und installieren",
+      "text": "Nach dem ersten Besuch funktioniert DiceBuddy ohne Netz. Leg es auf den Startbildschirm, um es wie eine App zu nutzen."
+    }
+  },
+  "privacy": {
+    "title": "Datenschutz",
+    "toSettings": "Deine Daten in den Einstellungen verwalten",
+    "claim": {
+      "title": "Alles bleibt auf deinem Gerät",
+      "text": "DiceBuddy hat keinen Server, kein Konto und kein Tracking. Es lädt keine Skripte von Dritten."
+    },
+    "stored": {
+      "title": "Was gespeichert wird",
+      "text": "Deine Runden, Würfe, Spielenden, benannten Würfel, Favoriten und Einstellungen."
+    },
+    "where": {
+      "title": "Wo",
+      "text": "Im Speicher deines Browsers (IndexedDB) auf diesem Gerät. Nichts wird irgendwohin gesendet."
+    },
+    "delete": {
+      "title": "Löschen",
+      "text": "Lösche einzelne Würfe, Runden oder alles in der App, oder lösche die Websitedaten im Browser."
+    },
+    "share": {
+      "title": "Geteilte Runden",
+      "text": "In einer geteilten Runde sprechen die Geräte direkt miteinander (WebRTC). Namen und Würfe gehen nur an die anderen Teilnehmenden."
+    },
+    "stun": {
+      "title": "STUN-Server",
+      "text": "Um einen Weg zwischen den Geräten zu finden, kann ein öffentlicher STUN-Server von Google nach deiner öffentlichen IP-Adresse gefragt werden. Er sieht keine Würfe oder Namen. Schalte ihn in den Einstellungen ab; dann können sich nur Geräte im selben Netz verbinden."
+    }
+  }
+}

@@ -1,0 +1,40 @@
+'use client';
+
+/** A row of mutually exclusive options as radio buttons styled as a segmented control. */
+export function Segmented<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+  testId,
+}: {
+  label: string;
+  options: readonly { value: T; label: string }[];
+  value: T;
+  onChange: (value: T) => void;
+  testId?: string;
+}) {
+  return (
+    <fieldset data-testid={testId}>
+      <legend className="sr-only">{label}</legend>
+      <div className="flex flex-wrap gap-1 rounded-xl border border-control-border bg-muted p-1">
+        {options.map((option) => (
+          <label
+            key={option.value}
+            className="flex min-h-10 flex-1 cursor-pointer items-center justify-center rounded-lg px-3 text-sm font-semibold has-[:checked]:bg-card has-[:checked]:shadow has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent"
+          >
+            <input
+              type="radio"
+              className="sr-only"
+              name={label}
+              value={option.value}
+              checked={value === option.value}
+              onChange={() => onChange(option.value)}
+            />
+            {option.label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}

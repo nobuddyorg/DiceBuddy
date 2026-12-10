@@ -1,0 +1,209 @@
+'use client';
+
+import { dieNotation } from '@/engine/notation';
+import { oneIn, rarity, rollOdds, type TotalOdds } from '@/engine/odds';
+import { useI18n } from '@/i18n/useI18n';
+import { formatNumber, formatPercent } from '@/lib/format';
+import { useAppState } from '@/state/AppState';
+import type { RollRecord } from '@/storage/schema';
+
+import { Figure, Formula, InfoButton, Inputs } from '../ui/Info';
+import { DieTile } from './DieTile';
+import { OddsExplanation } from './explanations';
+
+/** The odds triple next to a result: exactly this, this or more, this or less, each with its explanation. */
+export function OddsFigures({
+  roll,
+  odds,
+  what,
+  large,
+}: {
+  roll: RollRecord;
+  odds: TotalOdds;
+  what: string;
+  large?: boolean;
+}) {
+  const { t, locale } = useI18n();
+  const kinds = ['exactly', 'atLeast', 'atMost'] as const;
+  return (
+    <div className="grid grid-cols-3 gap-3" data-testid="roll-odds">
+      {kinds.map((kind) => (
+        <Figure
+          key={kind}
+          label={t(`odds.${kind}`)}
+          value={formatPercent(odds[kind], locale)}
+          infoTitle={t(`odds.${kind}Title`, { what, value: odds.value })}
+          info={
+            <OddsExplanation
+              pool={roll.pool}
+              odds={odds}
+              kind={kind}
+              what={what}
+            />
+          }
+          testId={`odds-${kind}`}
+          large={large}
+        />
+      ))}
+    </div>
+  );
+}
+
+function RareCallout({ odds }: { odds: TotalOdds }) {
+  const { t, locale } = useI18n();
+  const rare = rarity(odds);
+  if (!rare.rare) return null;
+  return (
+    <div
+      className="flex items-start justify-between gap-2 rounded-xl border-2 border-accent px-3 py-2"
+      data-figure
+      data-testid="rare-callout"
+    >
+      <p className="font-semibold">
+        {t(rare.direction === 'high' ? 'roll.rareHigh' : 'roll.rareLow', {
+          n: formatNumber(oneIn(rare.probability), locale),
+        })}
+      </p>
+      <RareInfo odds={odds} />
+    </div>
+  );
+}
+
+function RareInfo({ odds }: { odds: TotalOdds }) {
+  const { t, locale } = useI18n();
+  const rare = rarity(odds);
+  return (
+    <InfoButton title={t('roll.rareTitle')}>
+      <p>{t('explain.rare')}</p>
+      <Formula>{'min(P(X ≥ x), P(X ≤ x)) ≤ 5 %  →  1 / P'}</Formula>
+      <Inputs
+        rows={[
+          [t('explain.value'), String(odds.value)],
+          ['P(X ≥ x)', formatPercent(odds.atLeast, locale)],
+          ['P(X ≤ x)', formatPercent(odds.atMost, locale)],
+          [
+            t('explain.oneIn'),
+            `1 : ${formatNumber(oneIn(rare.probability), locale)}`,
+          ],
+        ]}
+      />
+    </InfoButton>
+  );
+}
+
+/** A roll: each die's face, the total and how likely it was; covered until tapped when it was rolled hidden. */
+export function RollResult({
+  roll,
+  revealed,
+  onReveal,
+  animate,
+}: {
+  roll: RollRecord;
+  revealed: boolean;
+  onReveal: () => void;
+  animate: boolean;
+}) {
+  const { t } = useI18n();
+  const app = useAppState();
+  const dice = roll.pool.entries.flatMap((entry) =>
+    Array.from({ length: entry.count }, () => entry.die),
+  );
+  const odds = rollOdds(
+    roll.pool,
+    roll.dice.map((die) => die.face),
+  );
+  const colourOf = (dieId: string) =>
+    app.namedDice.find((die) => die.id === dieId)?.colour;
+
+  if (roll.hidden && !revealed) {
+    return (
+      <button
+        type="button"
+        onClick={onReveal}
+        className="flex min-h-40 w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-control-border bg-muted text-lg font-bold"
+        data-testid="hidden-result"
+      >
+        <span aria-hidden="true" className="text-4xl">
+          ?
+        </span>
+        {t('roll.tapToReveal')}
+      </button>
+    );
+  }
+
+  return (
+    <div className="space-y-4" data-testid="roll-result">
+      <div className="flex flex-wrap justify-center gap-3" aria-hidden="true">
+        {roll.dice.map((outcome, index) => (
+          <DieTile
+            key={`${roll.id}-${index}`}
+            face={outcome.face}
+            label={dieNotation(dice[index])}
+            colour={colourOf(outcome.dieId)}
+            animate={animate}
+          />
+        ))}
+      </div>
+      {odds.kind === 'sum' ? (
+        <>
+          <p className="text-center">
+            <span className="block text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+              {t('roll.total')}
+            </span>
+            <span
+              className="text-5xl font-black tabular"
+              data-testid="roll-total"
+            >
+              {odds.total.value}
+            </span>
+          </p>
+          <OddsFigures
+            roll={roll}
+            odds={odds.total}
+            what={t('roll.theTotal')}
+          />
+          <RareCallout odds={odds.total} />
+        </>
+      ) : (
+        odds.symbols.map((symbol) => (
+          <div key={symbol.label} className="space-y-2">
+            <p className="text-center text-lg font-bold">
+              {t('roll.symbolCount', {
+                count: symbol.value,
+                symbol: symbol.label,
+              })}
+            </p>
+            <OddsFigures
+              roll={roll}
+              odds={symbol}
+              what={t('roll.symbolWhat', { symbol: symbol.label })}
+            />
+            <RareCallout odds={symbol} />
+          </div>
+        ))
+      )}
+    </div>
+  );
+}
+
+/** What a screen reader hears after a roll: the faces, the total and how likely it was. */
+export function announcement(
+  roll: RollRecord,
+  t: ReturnType<typeof useI18n>['t'],
+  locale: string,
+): string {
+  if (roll.hidden) return t('roll.hiddenAnnouncement');
+  const faces = roll.dice.map((die) => String(die.face)).join(', ');
+  const odds = rollOdds(
+    roll.pool,
+    roll.dice.map((die) => die.face),
+  );
+  if (odds.kind === 'sum') {
+    return t('roll.announcement', {
+      faces,
+      total: odds.total.value,
+      chance: formatPercent(odds.total.exactly, locale),
+    });
+  }
+  return t('roll.symbolAnnouncement', { faces });
+}
