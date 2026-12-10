@@ -23,6 +23,7 @@ import {
   secondaryButton,
 } from '../ui/classes';
 import { Figure, Formula, Inputs } from '../ui/Info';
+import { newId } from '@/lib/id';
 
 const COLOURS = [
   '#c0392b',
@@ -240,7 +241,7 @@ function DieEditor({
           event.preventDefault();
           if (!valid || !parsedFaces) return;
           void app.saveDie({
-            id: die?.id ?? `named:${globalThis.crypto.randomUUID()}`,
+            id: die?.id ?? `named:${newId()}`,
             name: name.trim(),
             colour,
             faces: parsedFaces,
