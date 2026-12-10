@@ -216,17 +216,16 @@ test.describe('odds lab', () => {
     test.describe(`${theme} theme`, () => {
       test.use({ colorScheme: theme, reducedMotion: 'reduce' });
 
-      test('has no WCAG violations', async ({ page }) => {
-        await enableFeature(page, 'oddsLab');
-        for (const [route, section] of [
-          ['calculator/?vs=3d6:2d10', 'lab-versus'],
-          ['calculator/?tries=1d6&exactly=6&n=10&k=2', 'lab-tries'],
-          ['calculator/?goal=d6&atLeast=20&chance=90&reach=3d6', 'lab-reach'],
-        ]) {
+      for (const [route, section] of [
+        ['calculator/?vs=3d6:2d10', 'lab-versus'],
+        ['calculator/?tries=1d6&exactly=6&n=10&k=2', 'lab-tries'],
+        ['calculator/?goal=d6&atLeast=20&chance=90&reach=3d6', 'lab-reach'],
+      ])
+        test(`${section} has no WCAG violations`, async ({ page }) => {
+          await enableFeature(page, 'oddsLab');
           await page.goto(route);
           await page.getByTestId(section).waitFor();
           await expectNoViolations(page);
-        }
-      });
+        });
     });
 });
