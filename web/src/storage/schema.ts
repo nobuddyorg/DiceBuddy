@@ -130,6 +130,8 @@ export interface Settings {
   readonly currentSessionId?: string;
   /** Which extras are switched on; settings stored before there were switches have none (see settings.ts). */
   readonly features: Features;
+  /** The Roll page's "Save this set? Switch on favourites" hint was waved away: it does not come back. */
+  readonly favouritesHintDismissed?: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {

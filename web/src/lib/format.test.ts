@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  formatBin,
+  formatBinTick,
+  formatExpectedCount,
   formatNumber,
   formatPercent,
   formatSigned,
@@ -25,5 +28,30 @@ describe('format', () => {
     expect(formatSigned(0.8, 'en')).toBe('+0.8');
     expect(formatSigned(-1.25, 'en')).toBe('−1.25');
     expect(formatSigned(0.001, 'en')).toBe('0');
+  });
+
+  it('never shows a small expected count as 0', () => {
+    expect(formatExpectedCount(3.44, 'en')).toBe('3.4');
+    expect(formatExpectedCount(0.05, 'en')).toBe('0.1');
+    expect(formatExpectedCount(0.049, 'en')).toBe('0.05');
+    expect(formatExpectedCount(0.0123, 'en')).toBe('0.01');
+    expect(formatExpectedCount(0.0004, 'de')).toBe('0,0004');
+    expect(formatExpectedCount(0, 'en')).toBe('0');
+    expect(formatExpectedCount(1234.56, 'de')).toBe('1.234,6');
+  });
+
+  it('names ranges of totals', () => {
+    expect(formatBin({ from: 7, to: 7 }, 'en')).toBe('7');
+    expect(formatBin({ from: 1300, to: 1349 }, 'en')).toBe('1,300–1,349');
+    expect(formatBin({ from: 1300, to: 1349 }, 'de')).toBe('1.300–1.349');
+    expect(formatBin({ from: 47, to: 799, tail: 'low' }, 'en')).toBe('≤ 799');
+    expect(formatBin({ from: 1850, to: 2630, tail: 'high' }, 'en')).toBe(
+      '≥ 1,850',
+    );
+    expect(formatBinTick({ from: 1300, to: 1349 }, 'en')).toBe('1,300');
+    expect(formatBinTick({ from: 6, to: 6, tail: 'low' }, 'en')).toBe('6');
+    expect(formatBinTick({ from: 47, to: 799, tail: 'low' }, 'en')).toBe(
+      '≤ 799',
+    );
   });
 });

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 
+import { ShortcutList } from '@/components/palette/ShortcutSheet';
 import { Card } from '@/components/ui/Card';
 import { useI18n } from '@/i18n/useI18n';
 
@@ -14,6 +15,8 @@ const SECTIONS = [
   'learn',
   'table',
   'share',
+  'power',
+  'links',
   'offline',
 ] as const;
 
@@ -40,6 +43,12 @@ export default function HelpPage() {
           </p>
         </Card>
       ))}
+      <Card title={t('shortcuts.title')} testId="help-shortcuts">
+        <p className="mb-3 text-sm text-muted-foreground">
+          {t('shortcuts.intro')}
+        </p>
+        <ShortcutList />
+      </Card>
       <Card title={t('help.about')}>
         <p className="text-sm">
           {t('help.version')}:{' '}
