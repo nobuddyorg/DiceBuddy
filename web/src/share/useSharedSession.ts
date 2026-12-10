@@ -81,6 +81,17 @@ function snapshot(state: SharedState): SharedState {
   return state;
 }
 
+/** Sends now on an open channel, or as soon as one still connecting opens; a closed channel drops it. */
+function sendWhenOpen(channel: RTCDataChannel, text: string): void {
+  if (channel.readyState === 'open') channel.send(text);
+  else if (channel.readyState === 'connecting')
+    channel.addEventListener('open', () => channel.send(text), { once: true });
+}
+
+// A guest repeats its hello until the host's welcome arrives: the first one can beat the host's side of the channel open.
+const HELLO_INTERVAL_MS = 1000;
+const HELLO_ATTEMPTS = 15;
+
 const newId = () => globalThis.crypto.randomUUID();
 
 /** A shared session: the host rolls for everyone (commit-reveal fair), guests send requests and verify at the end. */
@@ -135,7 +146,7 @@ export function useSharedSession() {
     if (state.role !== 'host') return;
     const text = JSON.stringify(message);
     for (const guest of state.guests.values())
-      if (guest.channel?.readyState === 'open') guest.channel.send(text);
+      if (guest.channel) sendWhenOpen(guest.channel, text);
   }, []);
 
   const participants = useCallback(
@@ -200,7 +211,9 @@ export function useSharedSession() {
             status: 'connected',
           });
           void addLocalPlayer(participant);
-          channel.send(
+          // A repeated hello (the guest did not hear back yet) gets the same welcome again; the guest ignores what it has.
+          sendWhenOpen(
+            channel,
             JSON.stringify({
               type: 'welcome',
               sessionName: state.sessionName,
@@ -215,7 +228,8 @@ export function useSharedSession() {
             participants: participants(state),
           });
           if (state.revealed)
-            channel.send(
+            sendWhenOpen(
+              channel,
               JSON.stringify({
                 type: 'reveal',
                 seed: state.seed,
@@ -384,12 +398,31 @@ export function useSharedSession() {
       refresh();
       const channel = await answered.channel;
       state.channel = channel;
+      const hello = JSON.stringify({
+        type: 'hello',
+        name: me.name,
+        seed,
+        id: me.id,
+      });
+      // The host sends on a channel only once it has registered the guest, so any message means the hello landed.
+      let heard = false;
       const open = () => {
         state.status = 'connected';
         state.answerCode = undefined;
-        channel.send(
-          JSON.stringify({ type: 'hello', name: me.name, seed, id: me.id }),
-        );
+        channel.send(hello);
+        let attempts = 1;
+        const repeat = setInterval(() => {
+          if (
+            heard ||
+            channel.readyState !== 'open' ||
+            attempts >= HELLO_ATTEMPTS
+          )
+            clearInterval(repeat);
+          else {
+            attempts++;
+            channel.send(hello);
+          }
+        }, HELLO_INTERVAL_MS);
         refresh();
       };
       if (channel.readyState === 'open') open();
@@ -397,6 +430,7 @@ export function useSharedSession() {
       // One message at a time: a welcome creates the local session, and the participants list right behind it must find it.
       let queue = Promise.resolve();
       channel.onmessage = (event) => {
+        heard = true;
         queue = queue
           .then(() => handleHostMessage(event.data))
           .catch((error: unknown) =>
