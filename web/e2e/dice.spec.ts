@@ -1,0 +1,45 @@
+import { expect, test } from './fixture';
+
+test('a named die can be rolled by name and jailed', async ({ page }) => {
+  await page.goto('dice/');
+  await page.getByTestId('die-new').click();
+  await page.getByTestId('die-name').fill('Red d20');
+  await page.getByTestId('die-save').click();
+  await expect(page.getByTestId('named-die')).toContainText('Red d20');
+
+  await page.goto('./');
+  await page.getByTestId('pool-builder-input').fill('2{Red d20}');
+  await page.getByTestId('roll-button').click();
+  await expect(page.getByTestId('roll-total')).toBeVisible();
+
+  await page.goto('dice/');
+  await page.getByTestId('jail-toggle').click();
+  await expect(page.getByTestId('jail-bars')).toBeVisible();
+  await page.goto('./');
+  await page.getByTestId('pool-builder-input').fill('1{Red d20}');
+  await expect(page.getByTestId('pool-builder-message')).toContainText(
+    'dice jail',
+  );
+});
+
+test('the test bench says how many rolls it needs, then gives a verdict', async ({
+  page,
+}) => {
+  await page.goto('dice/#bench');
+  await expect(page.getByTestId('bench-required')).toContainText(/\d/);
+  // A perfectly even record of 60 d6 rolls: ten of each face.
+  for (let round = 0; round < 10; round++)
+    for (let face = 1; face <= 6; face++)
+      await page.getByTestId(`bench-face-${face}`).click();
+  await expect(page.getByTestId('bench-verdict')).toBeVisible();
+});
+
+test('the law of large numbers runs from a seed', async ({ page }) => {
+  await page.goto('learn/#lln');
+  await page.getByTestId('lln-limit').selectOption('100');
+  await page.getByTestId('lln-start').click();
+  await expect(page.getByTestId('lln-results')).toContainText('100', {
+    timeout: 15_000,
+  });
+  await expect(page.getByTestId('simulated-label')).toBeVisible();
+});
