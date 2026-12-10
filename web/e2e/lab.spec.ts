@@ -207,10 +207,11 @@ test('raw entries round-trip through CSV and through the JSON export and import'
   await expect(page.getByTestId('lab-count-0')).toHaveText('1');
 });
 
+// One test per view: setting up two dice and analysing four views in a single test outgrew the 30 s test timeout.
 for (const theme of ['light', 'dark'] as const)
   test.describe(`${theme} theme`, () => {
     test.use({ colorScheme: theme, reducedMotion: 'reduce' });
-    test('the fairness lab has no WCAG violations', async ({ page }) => {
+    test.beforeEach(async ({ page }) => {
       await enableFeature(page, 'diceWorkshop');
       await nameDie(page, 'Red');
       await nameDie(page, 'Blue');
@@ -219,10 +220,17 @@ for (const theme of ['light', 'dark'] as const)
       await importList(page, `${'6 '.repeat(30)}${evenList(10)}`);
       await page.getByTestId('bench-die').selectOption({ label: 'Blue' });
       await importList(page, evenList(20));
-      for (const view of ['Intervals', 'Die net', 'Over time']) {
+    });
+
+    for (const view of ['Intervals', 'Die net', 'Over time'])
+      test(`the fairness lab's ${view} view has no WCAG violations`, async ({
+        page,
+      }) => {
         await page.getByTestId('lab-view').getByText(view).click();
         await expectNoViolations(page);
-      }
+      });
+
+    test('comparing dice has no WCAG violations', async ({ page }) => {
       await page.goto('dice/#compare');
       await expect(page.getByTestId('compare-fairest')).toBeVisible();
       await expectNoViolations(page);
