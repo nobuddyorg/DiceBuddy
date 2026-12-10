@@ -225,16 +225,24 @@ function DiceOverlay({
       else fallBack();
     };
     const keepFocus = (event: Event) => event.preventDefault();
+    // The key that skips does only that: Space or Enter on the focused Roll button, or a shortcut such as R, would
+    // otherwise roll again at once. Combinations with Ctrl, Alt or Cmd belong to the browser and pass.
+    const skipKey = (event: KeyboardEvent) => {
+      skipNow();
+      if (event.ctrlKey || event.altKey || event.metaKey) return;
+      event.preventDefault();
+      event.stopPropagation();
+    };
     const target = layer.current!;
     target.addEventListener('click', skipNow);
     target.addEventListener('mousedown', keepFocus);
-    window.addEventListener('keydown', skipNow, true);
+    window.addEventListener('keydown', skipKey, true);
     return () => {
       cancelled = true;
       window.clearTimeout(late);
       target.removeEventListener('click', skipNow);
       target.removeEventListener('mousedown', keepFocus);
-      window.removeEventListener('keydown', skipNow, true);
+      window.removeEventListener('keydown', skipKey, true);
       skip?.();
       release?.();
     };

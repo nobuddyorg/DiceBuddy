@@ -88,7 +88,8 @@ export function DiceSettings() {
         onChange={(dice3d) => app.updateSettings({ dice3d })}
         testId="setting-dice3d"
       />
-      {settings.dice3d && supported && (
+      {/* The look only matters where dice are thrown: not under reduced motion, nor without WebGL. */}
+      {settings.dice3d && supported && !reducedMotion && (
         <div className="space-y-3 pb-3" data-testid="dice3d-options">
           <fieldset>
             <legend className="mb-1.5 text-sm font-semibold">
@@ -139,7 +140,7 @@ export function DiceSettings() {
               testId="setting-dice-table"
             />
           </div>
-          <DicePreview look={look} motion={!reducedMotion} />
+          <DicePreview look={look} />
         </div>
       )}
     </>
@@ -147,7 +148,7 @@ export function DiceSettings() {
 }
 
 /** The dice in the chosen look, drawn once whenever the look changes; a throw on request. */
-function DicePreview({ look, motion }: { look: Look; motion: boolean }) {
+function DicePreview({ look }: { look: Look }) {
   const { t } = useI18n();
   const host = useRef<HTMLDivElement>(null);
   const { skin, table, theme } = look;
@@ -178,17 +179,14 @@ function DicePreview({ look, motion }: { look: Look; motion: boolean }) {
     <div className="space-y-2">
       <div className="flex items-center justify-between">
         <p className="text-sm font-semibold">{t('settings.dicePreview')}</p>
-        {/* Only shown where the dice can fly: the preview itself is there only with WebGL and the switch on. */}
-        {motion && (
-          <button
-            type="button"
-            className={secondaryButton}
-            onClick={throwPreview}
-            data-testid="dice-preview-throw"
-          >
-            {t('settings.dicePreviewRoll')}
-          </button>
-        )}
+        <button
+          type="button"
+          className={secondaryButton}
+          onClick={throwPreview}
+          data-testid="dice-preview-throw"
+        >
+          {t('settings.dicePreviewRoll')}
+        </button>
       </div>
       <div
         ref={host}

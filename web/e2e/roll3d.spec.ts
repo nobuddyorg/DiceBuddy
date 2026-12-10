@@ -80,9 +80,16 @@ test.describe('3D dice', () => {
       1,
       CANVAS,
     );
-    await page.keyboard.press('Shift');
+    // Space on the still focused Roll button (also the roll shortcut) only skips: it does not roll again.
+    await expect(page.getByTestId('roll-button')).toBeFocused();
+    const announced = await page.getByTestId('roll-announcement').textContent();
+    await page.keyboard.press('Space');
     await expect(page.getByTestId('dice-3d')).toHaveCount(0);
     await expect(page.getByTestId('roll-total')).toBeVisible();
+    // With the clock held, a second throw would still be on screen.
+    await page.waitForTimeout(500);
+    await expect(page.getByTestId('dice-3d')).toHaveCount(0);
+    await expect(page.getByTestId('roll-announcement')).toHaveText(announced!);
 
     await page.getByTestId('roll-button').click();
     await expect(page.getByTestId('dice-3d').locator('canvas')).toHaveCount(
@@ -238,5 +245,16 @@ test.describe('3D dice under reduced motion', () => {
     await page.getByTestId('roll-button').click();
     await expect(page.getByTestId('roll-total')).toBeVisible();
     await expect(page.getByTestId('dice-3d')).toHaveCount(0);
+  });
+
+  test('Settings say why, and offer no skins or preview to load', async ({
+    page,
+  }) => {
+    await page.goto('settings/');
+    await expect(page.getByTestId('setting-dice3d')).toBeChecked();
+    await expect(
+      page.getByText('Off while your system asks for reduced motion.'),
+    ).toBeVisible();
+    await expect(page.getByTestId('dice3d-options')).toHaveCount(0);
   });
 });
