@@ -21,6 +21,11 @@ updates:
     open-pull-requests-limit: 10
     cooldown:
       default-days: 7
+    ignore:
+      # ESLint 10 needs eslint-plugin-jsx-a11y and eslint-plugin-react (via eslint-config-next) to support it;
+      # their releases still declare peer eslint up to ^9. Drop this once they do.
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
     groups:
       # Packages that only work together move as one, majors included; listed first because Dependabot uses the first matching group.
       vitest:
