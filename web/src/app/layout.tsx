@@ -1,6 +1,7 @@
 import type { Viewport } from 'next';
 
 import './globals.css';
+import { PowerTools } from '@/components/palette/PowerTools';
 import { AppShell } from '@/components/shell/AppShell';
 import { I18nProvider } from '@/i18n/I18nProvider';
 import { AppStateProvider } from '@/state/AppState';
@@ -90,7 +91,9 @@ export default function RootLayout({
       <body className="antialiased">
         <I18nProvider>
           <AppStateProvider>
-            <AppShell>{children}</AppShell>
+            <PowerTools>
+              <AppShell>{children}</AppShell>
+            </PowerTools>
           </AppStateProvider>
         </I18nProvider>
       </body>

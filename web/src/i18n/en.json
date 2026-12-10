@@ -684,6 +684,14 @@
       "title": "Shared sessions",
       "text": "Connect devices by scanning codes. The host rolls for everyone with a commit-reveal scheme, so guests can check at the end that no roll was changed."
     },
+    "power": {
+      "title": "Power tools",
+      "text": "Press Ctrl+K (⌘K on a Mac) or the search button for the command palette: it finds every page, setting, session and favourite, rolls dice you type (3d6+1d8) and answers questions such as 3d6 >= 15 or “at least 15 with 3d6” on the spot.\nPress Q, or hold the Roll tab, for a quick roll from any page: total, odds and the curve, without leaving what you are doing.\nDeleted a roll, a session or a favourite by mistake? Undo it from the note at the bottom, or with Ctrl+Z."
+    },
+    "links": {
+      "title": "Links and the home screen",
+      "text": "A link can carry dice: …/?dice=2d6%2B1d8 puts them in, &roll=1 rolls them as well. …/calculator/?dice=3d6&atLeast=15 opens the calculator with the question asked. “Copy link” makes such a link for the dice or question in front of you.\nInstalled on the home screen, a long press on the icon offers Roll, Calculator, Session and New session, and text with dice in it can be shared straight to DiceBuddy."
+    },
     "offline": {
       "title": "Offline and installing",
       "text": "After the first visit DiceBuddy works without a network. Add it to your home screen to use it like an app."
@@ -716,5 +724,109 @@
       "title": "STUN server",
       "text": "To find a path between devices, a public STUN server by Google may be asked for your public IP address. It sees no rolls or names. Turn it off in Settings; then only devices on the same network can connect."
     }
+  },
+  "palette": {
+    "open": "Search and commands",
+    "openHint": "Search or roll…",
+    "title": "Command palette",
+    "input": "Search commands, pages and settings, or type dice",
+    "placeholder": "Search, or type dice: 3d6+1d8, 3d6 >= 15 …",
+    "help": "Arrow keys move through the results, Enter chooses, Escape closes. Type dice notation to roll it, or a question such as 3d6 >= 15 for its chance.",
+    "results": "Results",
+    "count": "{count} results",
+    "count_one": "{count} result",
+    "none": "Nothing found. Try dice such as 2d6+1d8, or a question such as 3d6 >= 15.",
+    "navigate": "move",
+    "select": "choose",
+    "group": {
+      "dice": "Your dice",
+      "actions": "Actions",
+      "favourites": "Favourites",
+      "namedDice": "Named dice",
+      "sessions": "Sessions",
+      "pages": "Go to",
+      "settings": "Settings"
+    },
+    "chance": "Chance of {question} with {notation}",
+    "average": "avg {mean}",
+    "rollNotation": "Roll {notation}",
+    "quickRollNotation": "Quick roll {notation} right here",
+    "calculateNotation": "Open {notation} in the calculator",
+    "copyNotation": "Copy a link to {notation}",
+    "quickRoll": "Quick roll",
+    "removeLastRoll": "Remove the last roll",
+    "copyLink": "Copy a link to the current dice",
+    "exportJson": "Export all data (JSON)",
+    "exportCsv": "Export all data (CSV)",
+    "rollFavourite": "Roll favourite “{name}”",
+    "openSession": "Open session “{name}”",
+    "switchSession": "Switch to session “{name}”",
+    "current": "current",
+    "theme": "Theme: {theme}",
+    "language": "Language: {language}",
+    "turnOn": "Switch on: {setting}",
+    "turnOff": "Switch off: {setting}",
+    "on": "on",
+    "off": "off"
+  },
+  "shortcuts": {
+    "title": "Keyboard shortcuts",
+    "intro": "Single keys work whenever you are not typing in a field. Ctrl is ⌘ on a Mac.",
+    "space": "Space",
+    "ctrl": "Ctrl",
+    "or": "or",
+    "to": "to",
+    "needs": "With the extra “{feature}” on",
+    "group": {
+      "general": "General",
+      "navigation": "Getting around",
+      "rolling": "Rolling",
+      "session": "Session"
+    },
+    "palette": "Open the command palette",
+    "help": "Show these shortcuts",
+    "undo": "Undo what was just deleted",
+    "settings": "Open the settings",
+    "area": "Go to an area of the bottom bar",
+    "tableMode": "Open table mode",
+    "roll": "Roll (on the Roll page and in table mode)",
+    "quickRoll": "Quick roll, from any page",
+    "focusDice": "Jump to the dice field",
+    "toggleHidden": "Hidden roll on or off",
+    "toggleManual": "Real dice on or off",
+    "copyLink": "Copy a link to the dice",
+    "newSession": "Start a new session",
+    "removeLastRoll": "Remove the last roll",
+    "hiddenOn": "Hidden roll on.",
+    "hiddenOff": "Hidden roll off.",
+    "manualOn": "Real dice on.",
+    "manualOff": "Real dice off."
+  },
+  "undo": {
+    "action": "Undo",
+    "dismiss": "Dismiss",
+    "rollRemoved": "Roll removed.",
+    "sessionDeleted": "Session “{name}” deleted.",
+    "favouriteDeleted": "Favourite “{name}” deleted.",
+    "sessionStarted": "New session “{name}” started.",
+    "noRoll": "There is no roll to remove."
+  },
+  "link": {
+    "copy": "Copy link",
+    "copied": "Link copied.",
+    "copyFailed": "Copying was not allowed. The link: {url}",
+    "sharedIn": "Dice from the shared text: {notation}"
+  },
+  "quickRoll": {
+    "title": "Quick roll",
+    "choices": "What to roll",
+    "current": "Current dice",
+    "again": "Again",
+    "saved": "Saved in “{session}”.",
+    "savedNew": "Saved in a new session.",
+    "openLog": "Open the log",
+    "oneIn": "exactly this: 1 in {n}",
+    "faces": "The dice",
+    "more": "+{count} more"
   }
 }

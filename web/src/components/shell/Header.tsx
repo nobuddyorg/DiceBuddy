@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 
+import { PaletteButton } from '@/components/palette/PaletteButton';
 import { LANGUAGES } from '@/i18n/I18nProvider';
 import { useI18n } from '@/i18n/useI18n';
 import { nextThemePreference, useTheme } from '@/lib/useTheme';
@@ -36,6 +37,7 @@ export function Header() {
           <img src={`${basePath}/logo.svg`} alt="" width={28} height={28} />
           <span className="text-[1.0625rem] tracking-tight">DiceBuddy</span>
         </Link>
+        <PaletteButton />
         <button
           type="button"
           className={iconButton}
