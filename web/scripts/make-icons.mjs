@@ -8,10 +8,15 @@ const logo = readFileSync(new URL('logo.svg', publicDirectory), 'utf8');
 const logoUri = `data:image/svg+xml;base64,${Buffer.from(logo).toString('base64')}`;
 
 // The dark page background (`--background` of the dark theme, the manifest's background_color).
-const FELT = '#0e1310';
+const NIGHT = '#09090b';
 
-// A maskable icon may be cropped to the inner 80% circle, so the artwork must sit inside it.
-const SAFE_CIRCLE = 0.8;
+// A maskable icon may be cropped to the inner 80% circle, so the artwork must sit inside it. The sticker is
+// square, not round: its farthest points (the dice's lower corners) lie about 1.1 half-widths from its centre,
+// so it is drawn at 0.8 / 1.1 of the icon, a little less for room.
+const SAFE_CIRCLE = 0.7;
+
+// iOS rounds the corners itself: a margin keeps the curve's tails and the dice clear of them.
+const APPLE_MARGIN = 0.8;
 
 const targets = [
   // The two sizes Android looks for: home screen, then splash screen and install prompt.
@@ -21,14 +26,14 @@ const targets = [
     file: 'icon-maskable-512.png',
     size: 512,
     artwork: SAFE_CIRCLE,
-    background: FELT,
+    background: NIGHT,
   },
-  // iOS asks for exactly 180, composites onto black, and rounds the corners itself, so opaque and full-bleed.
+  // iOS asks for exactly 180 and composites transparency onto black, so opaque, on the dark page background.
   {
     file: 'apple-touch-icon.png',
     size: 180,
-    artwork: 1,
-    background: FELT,
+    artwork: APPLE_MARGIN,
+    background: NIGHT,
   },
   {
     file: 'favicon-32x32.png',
