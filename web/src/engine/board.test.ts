@@ -164,5 +164,8 @@ describe('total variation distance', () => {
 
   it('has nothing to say before the first roll', () => {
     expect(totalVariation([0, 0], [0.5, 0.5])).toBeNaN();
+    // Bins past the last count were never hit.
+    expect(totalVariation([2], [0.5, 0.5])).toBe(0.5);
+    expect(totalVariation([1], [1, 0])).toBe(0);
   });
 });
