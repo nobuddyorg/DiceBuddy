@@ -1,0 +1,115 @@
+import { describe, expect, it } from 'vitest';
+
+import { customDie, standardDie } from './dice';
+import { chiSquareCdf } from './chiSquare';
+import {
+  cryptoSource,
+  rollDie,
+  rollPool,
+  seededSource,
+  totalOf,
+  uniformInt,
+  type RandomSource,
+} from './random';
+
+function scripted(values: number[]): RandomSource {
+  return { name: 'scripted', nextUint32: () => values.shift() as number };
+}
+
+function chiSquarePValue(counts: number[]): number {
+  const total = counts.reduce((a, b) => a + b, 0);
+  const expected = total / counts.length;
+  const statistic = counts.reduce(
+    (sum, count) => sum + (count - expected) ** 2 / expected,
+    0,
+  );
+  return 1 - chiSquareCdf(statistic, counts.length - 1);
+}
+
+describe('uniformInt', () => {
+  it('rejects draws in the incomplete last block instead of folding them back (no modulo bias)', () => {
+    // 2³² mod 6 = 4: the four largest draws would make 0..3 a hair likelier, so they are thrown away.
+    const source = scripted([2 ** 32 - 1, 2 ** 32 - 4, 2 ** 32 - 5]);
+    expect(uniformInt(source, 6)).toBe((2 ** 32 - 5) % 6);
+  });
+
+  it('accepts any draw when n divides 2³²', () => {
+    expect(uniformInt(scripted([2 ** 32 - 1]), 2)).toBe(1);
+    expect(uniformInt(scripted([123]), 1)).toBe(0);
+  });
+
+  it('refuses ranges it cannot serve', () => {
+    const source = seededSource(1);
+    expect(() => uniformInt(source, 0)).toThrow(RangeError);
+    expect(() => uniformInt(source, 2.5)).toThrow(RangeError);
+    expect(() => uniformInt(source, 2 ** 33)).toThrow(RangeError);
+  });
+
+  it('is uniform for a d6 over 60 000 seeded draws (chi-square)', () => {
+    const source = seededSource(42);
+    const counts = new Array<number>(6).fill(0);
+    for (let i = 0; i < 60_000; i++) counts[uniformInt(source, 6)]++;
+    expect(chiSquarePValue(counts)).toBeGreaterThan(0.01);
+  });
+
+  it('is uniform for a d20 from the crypto source (chi-square, α = 10⁻⁶ so it never flakes)', () => {
+    const source = cryptoSource();
+    const counts = new Array<number>(20).fill(0);
+    for (let i = 0; i < 100_000; i++) counts[uniformInt(source, 20)]++;
+    expect(chiSquarePValue(counts)).toBeGreaterThan(1e-6);
+  });
+});
+
+describe('sources', () => {
+  it('replays a seed and differs between seeds', () => {
+    const draw = (seed: number) => {
+      const source = seededSource(seed);
+      return Array.from({ length: 5 }, () => source.nextUint32());
+    };
+    expect(draw(7)).toEqual(draw(7));
+    expect(draw(7)).not.toEqual(draw(8));
+    expect(
+      draw(7).every(
+        (value) => Number.isInteger(value) && value >= 0 && value < 2 ** 32,
+      ),
+    ).toBe(true);
+    expect(seededSource(7).name).toContain('seed 7');
+  });
+
+  it('draws from getRandomValues in batches', () => {
+    let calls = 0;
+    const source = cryptoSource({
+      getRandomValues: <T extends ArrayBufferView>(array: T) => {
+        calls++;
+        (array as unknown as Uint32Array).fill(calls);
+        return array;
+      },
+    });
+    expect(source.name).toBe('crypto.getRandomValues');
+    expect(Array.from({ length: 65 }, () => source.nextUint32()).at(-1)).toBe(
+      2,
+    );
+    expect(calls).toBe(2);
+  });
+});
+
+describe('rolling', () => {
+  it('rolls each die of the pool with its face and the die it came from', () => {
+    const pool = {
+      entries: [
+        { die: standardDie(6), count: 2 },
+        { die: customDie(['★', 3]), count: 1 },
+      ],
+    };
+    const results = rollPool(pool, scripted([0, 5, 1]));
+    expect(results.map((result) => result.face)).toEqual([1, 6, 3]);
+    expect(results.map((result) => result.die.id)).toEqual([
+      'd6',
+      'd6',
+      'custom:[★,3]',
+    ]);
+    expect(totalOf(results)).toBe(10);
+    expect(totalOf([{ face: '★' }, { face: 2 }])).toBe(2);
+    expect(rollDie(standardDie(4), scripted([3])).faceIndex).toBe(3);
+  });
+});

@@ -1,0 +1,488 @@
+'use client';
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+
+import type { Die } from '@/engine/dice';
+import {
+  parsePool,
+  type NamedDiceLookup,
+  type ParseResult,
+} from '@/engine/notation';
+import { cryptoSource, type RandomSource } from '@/engine/random';
+import { useI18n } from '@/i18n/useI18n';
+import {
+  DEFAULT_SETTINGS,
+  type NamedDieRecord,
+  type PlayerRecord,
+  type RollRecord,
+  type SavedPoolRecord,
+  type SessionRecord,
+  type Settings,
+} from '@/storage/schema';
+import {
+  isQuotaError,
+  openStore,
+  requestPersistence,
+  type Store,
+} from '@/storage/store';
+
+import { rollRecord, type NewRoll } from './rolls';
+
+export const PLAYER_COLOURS = [
+  '#0072b2',
+  '#c75b00',
+  '#00805d',
+  '#b3487f',
+  '#4a7fa3',
+  '#7a6a00',
+];
+
+export type StorageProblem = 'unavailable' | 'full' | 'failed';
+
+export interface AppState {
+  readonly ready: boolean;
+  readonly store: Store | undefined;
+  readonly storageKind: 'indexeddb' | 'memory' | 'pending';
+  readonly persisted: boolean;
+  readonly storageProblem: StorageProblem | undefined;
+  readonly random: RandomSource;
+  readonly settings: Settings;
+  updateSettings(change: Partial<Settings>): void;
+
+  readonly namedDice: readonly NamedDieRecord[];
+  readonly namedLookup: NamedDiceLookup;
+  saveDie(die: NamedDieRecord): Promise<void>;
+  deleteDie(id: string): Promise<void>;
+  parse(notation: string): ParseResult;
+
+  readonly savedPools: readonly SavedPoolRecord[];
+  savePool(name: string, notation: string): Promise<void>;
+  deletePool(id: string): Promise<void>;
+
+  readonly sessions: readonly SessionRecord[];
+  readonly session: SessionRecord | undefined;
+  newSession(name?: string): Promise<SessionRecord>;
+  selectSession(id: string): void;
+  updateSession(session: SessionRecord): Promise<void>;
+  deleteSession(id: string): Promise<void>;
+
+  readonly rolls: readonly RollRecord[];
+  /** Adds a roll to the current session (or to `sessionId`), attributed to the active player unless `playerId` is given. */
+  addRoll(
+    roll: Omit<NewRoll, 'id' | 'sessionId' | 'time' | 'playerId'> & {
+      readonly playerId?: string;
+      readonly sessionId?: string;
+    },
+  ): Promise<RollRecord>;
+  deleteRoll(id: string): Promise<void>;
+  readonly lastRoll: RollRecord | undefined;
+  /** Hidden rolls uncovered in this visit; the stored roll does not change when it is revealed. */
+  readonly revealed: ReadonlySet<string>;
+  reveal(id: string): void;
+
+  readonly players: readonly PlayerRecord[];
+  readonly activePlayer: PlayerRecord | undefined;
+  addPlayer(
+    name: string,
+    options?: {
+      readonly id?: string;
+      readonly sessionId?: string;
+      readonly colour?: string;
+    },
+  ): Promise<void>;
+  updatePlayer(player: PlayerRecord): Promise<void>;
+  removePlayer(id: string): Promise<void>;
+  setActivePlayer(id: string | undefined): Promise<void>;
+
+  /** Test bench: each tapped result is a manual roll of the die in a bench session of its own. */
+  addBenchRoll(die: Die, faceIndex: number): Promise<void>;
+  /** Starts the bench over for a die: deletes its bench session and the results in it. */
+  resetBench(dieId: string): Promise<void>;
+
+  /** Bumped on every write, so screens that query the store directly (long-term statistics) know to re-read. */
+  readonly revision: number;
+  /** Re-reads everything, after an import or a delete-all. */
+  reload(): Promise<void>;
+}
+
+const AppStateContext = createContext<AppState | undefined>(undefined);
+
+export function useAppState(): AppState {
+  const context = useContext(AppStateContext);
+  if (!context)
+    throw new Error('useAppState must be used within an AppStateProvider');
+  return context;
+}
+
+const newId = () => globalThis.crypto.randomUUID();
+
+/** A die record as an engine die: id, faces and the name it is written with in notation. */
+export function namedDie(record: NamedDieRecord): Die {
+  return { id: record.id, name: record.name, faces: record.faces };
+}
+
+export function lookupFor(dice: readonly NamedDieRecord[]): NamedDiceLookup {
+  return {
+    find(name) {
+      const record = dice.find(
+        (die) => die.name.toLowerCase() === name.toLowerCase(),
+      );
+      return record && { die: namedDie(record), jailed: record.jailed };
+    },
+  };
+}
+
+export function AppStateProvider({ children }: { children: React.ReactNode }) {
+  const { t } = useI18n();
+  const [store, setStore] = useState<Store>();
+  const [ready, setReady] = useState(false);
+  const [persisted, setPersisted] = useState(false);
+  const [storageProblem, setStorageProblem] = useState<StorageProblem>();
+  const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
+  const [namedDice, setNamedDice] = useState<NamedDieRecord[]>([]);
+  const [savedPools, setSavedPools] = useState<SavedPoolRecord[]>([]);
+  const [sessions, setSessions] = useState<SessionRecord[]>([]);
+  const [rolls, setRolls] = useState<RollRecord[]>([]);
+  const [players, setPlayers] = useState<PlayerRecord[]>([]);
+  const [revision, setRevision] = useState(0);
+  const [revealed, setRevealed] = useState<ReadonlySet<string>>(new Set());
+  const random = useMemo(() => cryptoSource(), []);
+  const settingsRef = useRef(settings);
+  useLayoutEffect(() => {
+    settingsRef.current = settings;
+  });
+
+  const guard = useCallback(async <T,>(write: () => Promise<T>): Promise<T> => {
+    try {
+      const result = await write();
+      setRevision((value) => value + 1);
+      return result;
+    } catch (error) {
+      setStorageProblem(isQuotaError(error) ? 'full' : 'failed');
+      throw error;
+    }
+  }, []);
+
+  const loadSession = useCallback(
+    async (opened: Store, sessionId: string | undefined) => {
+      setRolls(sessionId ? await opened.listRolls(sessionId) : []);
+      setPlayers(sessionId ? await opened.listPlayers(sessionId) : []);
+    },
+    [],
+  );
+
+  const loadAll = useCallback(
+    async (opened: Store) => {
+      const [loadedSettings, dice, pools, loadedSessions] = await Promise.all([
+        opened.readSettings(),
+        opened.listDice(),
+        opened.listPools(),
+        opened.listSessions(),
+      ]);
+      const playSessions = loadedSessions.filter(
+        (session) => session.kind === 'play',
+      );
+      const current =
+        playSessions.find(
+          (session) => session.id === loadedSettings.currentSessionId,
+        ) ?? playSessions.at(-1);
+      setSettings({ ...loadedSettings, currentSessionId: current?.id });
+      setNamedDice(dice);
+      setSavedPools(pools);
+      setSessions(loadedSessions);
+      await loadSession(opened, current?.id);
+    },
+    [loadSession],
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const opened = await openStore();
+      if (cancelled) return;
+      if (opened.kind === 'memory') setStorageProblem('unavailable');
+      try {
+        await loadAll(opened);
+      } catch {
+        setStorageProblem('failed');
+      }
+      setStore(opened);
+      setReady(true);
+      setPersisted(await requestPersistence());
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [loadAll]);
+
+  const session = sessions.find(
+    (candidate) => candidate.id === settings.currentSessionId,
+  );
+
+  const updateSettings = useCallback(
+    (change: Partial<Settings>) => {
+      const next = { ...settingsRef.current, ...change };
+      settingsRef.current = next;
+      setSettings(next);
+      if (store)
+        void guard(() => store.writeSettings(next)).catch(() => undefined);
+    },
+    [store, guard],
+  );
+
+  const newSession = useCallback(
+    async (name?: string) => {
+      const created: SessionRecord = {
+        id: newId(),
+        name:
+          name?.trim() ||
+          t('session.defaultName', { date: new Date().toLocaleDateString() }),
+        createdAt: Date.now(),
+        kind: 'play',
+        passAndPlay: false,
+      };
+      setSessions((list) => [...list, created]);
+      setRolls([]);
+      setPlayers([]);
+      updateSettings({ currentSessionId: created.id });
+      if (store) await guard(() => store.saveSession(created));
+      return created;
+    },
+    [store, guard, t, updateSettings],
+  );
+
+  const ensureSession = useCallback(
+    async () => session ?? newSession(),
+    [session, newSession],
+  );
+
+  const value = useMemo<AppState>(() => {
+    const persist = (write: (opened: Store) => Promise<void>) =>
+      store ? guard(() => write(store)) : Promise.resolve();
+    const activePlayer = players.find(
+      (player) => player.id === session?.activePlayerId,
+    );
+    return {
+      ready,
+      store,
+      storageKind: store ? store.kind : 'pending',
+      persisted,
+      storageProblem,
+      random,
+      settings,
+      updateSettings,
+      namedDice,
+      namedLookup: lookupFor(namedDice),
+      parse: (notation) => parsePool(notation, lookupFor(namedDice)),
+      async saveDie(die) {
+        setNamedDice((list) =>
+          list.some((d) => d.id === die.id)
+            ? list.map((d) => (d.id === die.id ? die : d))
+            : [...list, die],
+        );
+        await persist((s) => s.saveDie(die));
+      },
+      async deleteDie(id) {
+        setNamedDice((list) => list.filter((die) => die.id !== id));
+        await persist((s) => s.deleteDie(id));
+      },
+      savedPools,
+      async savePool(name, notation) {
+        const pool: SavedPoolRecord = {
+          id: newId(),
+          name,
+          notation,
+          createdAt: Date.now(),
+        };
+        setSavedPools((list) => [...list, pool]);
+        await persist((s) => s.savePool(pool));
+      },
+      async deletePool(id) {
+        setSavedPools((list) => list.filter((pool) => pool.id !== id));
+        await persist((s) => s.deletePool(id));
+      },
+      sessions,
+      session,
+      newSession,
+      selectSession(id) {
+        updateSettings({ currentSessionId: id });
+        if (store) void loadSession(store, id);
+      },
+      async updateSession(changed) {
+        setSessions((list) =>
+          list.map((s) => (s.id === changed.id ? changed : s)),
+        );
+        await persist((s) => s.saveSession(changed));
+      },
+      async deleteSession(id) {
+        const remaining = sessions.filter((s) => s.id !== id);
+        setSessions(remaining);
+        await persist((s) => s.deleteSession(id));
+        if (id === settings.currentSessionId) {
+          const next = remaining.filter((s) => s.kind === 'play').at(-1);
+          updateSettings({ currentSessionId: next?.id });
+          if (store) await loadSession(store, next?.id);
+        }
+      },
+      rolls,
+      lastRoll: rolls.at(-1),
+      revealed,
+      reveal: (id) => setRevealed((set) => new Set([...set, id])),
+      async addRoll({ sessionId, ...input }) {
+        // An explicit session (a shared one, just created) may not be in this render's list yet: it is used by id alone.
+        const current = sessionId
+          ? sessions.find((s) => s.id === sessionId)
+          : await ensureSession();
+        const playerId =
+          input.playerId ??
+          (current && current.id === session?.id
+            ? activePlayer?.id
+            : undefined);
+        const record = rollRecord({
+          ...input,
+          id: newId(),
+          sessionId: sessionId ?? (current as SessionRecord).id,
+          time: Date.now(),
+          playerId,
+        });
+        setRolls((list) => [...list, record]);
+        if (current?.passAndPlay && players.length > 1 && activePlayer) {
+          const next =
+            players[(players.indexOf(activePlayer) + 1) % players.length];
+          const advanced = { ...current, activePlayerId: next.id };
+          setSessions((list) =>
+            list.map((s) => (s.id === advanced.id ? advanced : s)),
+          );
+          await persist((s) => s.saveSession(advanced));
+        }
+        await persist((s) => s.saveRoll(record));
+        return record;
+      },
+      async deleteRoll(id) {
+        setRolls((list) => list.filter((roll) => roll.id !== id));
+        await persist((s) => s.deleteRoll(id));
+      },
+      players,
+      activePlayer,
+      async addPlayer(name, options = {}) {
+        const current =
+          sessions.find((s) => s.id === options.sessionId) ??
+          (options.sessionId ? undefined : await ensureSession());
+        const player: PlayerRecord = {
+          id: options.id ?? newId(),
+          sessionId: options.sessionId ?? (current as SessionRecord).id,
+          name: name.trim(),
+          colour:
+            options.colour ??
+            PLAYER_COLOURS[players.length % PLAYER_COLOURS.length],
+          order: (players.at(-1)?.order ?? 0) + 1,
+        };
+        setPlayers((list) => [...list, player]);
+        await persist((s) => s.savePlayer(player));
+        if (current && !current.activePlayerId) {
+          const updated = { ...current, activePlayerId: player.id };
+          setSessions((list) =>
+            list.map((s) => (s.id === updated.id ? updated : s)),
+          );
+          await persist((s) => s.saveSession(updated));
+        }
+      },
+      async updatePlayer(player) {
+        setPlayers((list) =>
+          list.map((p) => (p.id === player.id ? player : p)),
+        );
+        await persist((s) => s.savePlayer(player));
+      },
+      async removePlayer(id) {
+        setPlayers((list) => list.filter((player) => player.id !== id));
+        await persist((s) => s.deletePlayer(id));
+      },
+      async setActivePlayer(id) {
+        if (!session) return;
+        const updated: SessionRecord = { ...session, activePlayerId: id };
+        setSessions((list) =>
+          list.map((s) => (s.id === updated.id ? updated : s)),
+        );
+        await persist((s) => s.saveSession(updated));
+      },
+      async addBenchRoll(die, faceIndex) {
+        let bench = sessions.find(
+          (s) => s.kind === 'bench' && s.benchDieId === die.id,
+        );
+        if (!bench) {
+          bench = {
+            id: newId(),
+            name: t('bench.sessionName', { die: die.name ?? die.id }),
+            createdAt: Date.now(),
+            kind: 'bench',
+            benchDieId: die.id,
+            passAndPlay: false,
+          };
+          const created = bench;
+          setSessions((list) => [...list, created]);
+          await persist((s) => s.saveSession(created));
+        }
+        const record = rollRecord({
+          id: newId(),
+          sessionId: bench.id,
+          time: Date.now(),
+          pool: { entries: [{ die, count: 1 }] },
+          results: [{ die, faceIndex, face: die.faces[faceIndex] }],
+          source: 'manual',
+          hidden: false,
+        });
+        await persist((s) => s.saveRoll(record));
+      },
+      async resetBench(dieId) {
+        const bench = sessions.find(
+          (s) => s.kind === 'bench' && s.benchDieId === dieId,
+        );
+        if (!bench) return;
+        setSessions((list) => list.filter((s) => s.id !== bench.id));
+        await persist((s) => s.deleteSession(bench.id));
+      },
+      revision,
+      async reload() {
+        if (store) await loadAll(store);
+        setRevision((value) => value + 1);
+      },
+    };
+  }, [
+    ready,
+    store,
+    persisted,
+    storageProblem,
+    random,
+    settings,
+    updateSettings,
+    namedDice,
+    savedPools,
+    sessions,
+    session,
+    newSession,
+    ensureSession,
+    loadSession,
+    loadAll,
+    rolls,
+    revealed,
+    players,
+    revision,
+    guard,
+    t,
+  ]);
+
+  return (
+    <AppStateContext.Provider value={value}>
+      {children}
+    </AppStateContext.Provider>
+  );
+}

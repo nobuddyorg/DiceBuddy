@@ -1,0 +1,373 @@
+'use client';
+
+import { useId, useState } from 'react';
+
+import {
+  customDie,
+  diceCount,
+  MAX_DICE,
+  normalizePool,
+  standardDie,
+  type Die,
+  type Pool,
+} from '@/engine/dice';
+import {
+  dieNotation,
+  formatPool,
+  parseFace,
+  type NotationError,
+  type ParseResult,
+} from '@/engine/notation';
+import { useI18n } from '@/i18n/useI18n';
+import { namedDie, useAppState } from '@/state/AppState';
+
+import { chipButton, input, quietButton, secondaryButton } from '../ui/classes';
+import { Dialog } from '../ui/Dialog';
+
+const QUICK_SIDES = [4, 6, 8, 10, 12, 20, 100];
+
+/** The error message for a notation, with the position it was found at. */
+export function useNotationMessage() {
+  const { t } = useI18n();
+  return (error: NotationError) =>
+    t(`notation.${error.code}`, {
+      position: error.position + 1,
+      text: error.text,
+    });
+}
+
+function addDie(pool: Pool, die: Die, count = 1): Pool {
+  return normalizePool({ entries: [...pool.entries, { die, count }] });
+}
+
+/** Puts a pool together: editable notation, tap-to-add buttons, custom dice, named dice and favourites. */
+export function PoolBuilder({
+  notation,
+  onChange,
+  showFavourites,
+  testId = 'pool-builder',
+  label,
+}: {
+  notation: string;
+  onChange: (notation: string, result: ParseResult) => void;
+  showFavourites?: boolean;
+  testId?: string;
+  label?: string;
+}) {
+  const { t } = useI18n();
+  const app = useAppState();
+  const message = useNotationMessage();
+  const inputId = useId();
+  const [text, setText] = useState(notation);
+  const [customOpen, setCustomOpen] = useState(false);
+  // Follows the notation when it changes from outside (a favourite picked, the Calculator's pool switched).
+  const [followed, setFollowed] = useState(notation);
+  if (followed !== notation) {
+    setFollowed(notation);
+    setText(notation);
+  }
+
+  const parsed = app.parse(text);
+  const pool = parsed.ok ? parsed.pool : { entries: [] };
+  const update = (next: string) => {
+    setText(next);
+    onChange(next, app.parse(next));
+  };
+  const setPool = (next: Pool) => update(formatPool(next));
+  const full = diceCount(pool) >= MAX_DICE;
+  const usableNamed = app.namedDice.filter((die) => !die.jailed);
+
+  return (
+    <div className="space-y-3" data-testid={testId}>
+      <div>
+        <label htmlFor={inputId} className="text-sm font-semibold">
+          {label ?? t('builder.notation')}
+        </label>
+        <input
+          id={inputId}
+          className={`${input} mt-1 font-mono`}
+          value={text}
+          onChange={(event) => update(event.target.value)}
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
+          aria-invalid={!parsed.ok}
+          aria-describedby={`${inputId}-message`}
+          data-testid={`${testId}-input`}
+        />
+        <p
+          id={`${inputId}-message`}
+          className={`mt-1 text-sm ${parsed.ok ? 'text-muted-foreground' : 'text-danger'}`}
+          role={parsed.ok ? undefined : 'alert'}
+          data-testid={`${testId}-message`}
+        >
+          {parsed.ok
+            ? t('builder.diceCount', { count: diceCount(pool) })
+            : message(parsed.error)}
+        </p>
+      </div>
+
+      <div
+        className="flex flex-wrap gap-2"
+        role="group"
+        aria-label={t('builder.addDice')}
+      >
+        {QUICK_SIDES.map((sides) => (
+          <button
+            key={sides}
+            type="button"
+            className={chipButton}
+            disabled={full}
+            onClick={() => setPool(addDie(pool, standardDie(sides)))}
+            aria-label={t('builder.addDie', { die: `d${sides}` })}
+            data-testid={`${testId}-add-d${sides}`}
+          >
+            +d{sides}
+          </button>
+        ))}
+        {usableNamed.map((record) => (
+          <button
+            key={record.id}
+            type="button"
+            className={chipButton}
+            disabled={full}
+            onClick={() => setPool(addDie(pool, namedDie(record)))}
+            aria-label={t('builder.addDie', { die: record.name })}
+          >
+            <span
+              className="mr-1 inline-block h-3 w-3 rounded-full border border-control-border"
+              style={{ background: record.colour }}
+              aria-hidden="true"
+            />
+            +{record.name}
+          </button>
+        ))}
+        <button
+          type="button"
+          className={chipButton}
+          onClick={() => setCustomOpen(true)}
+          disabled={full}
+          data-testid={`${testId}-custom`}
+        >
+          {t('builder.custom')}
+        </button>
+      </div>
+
+      {pool.entries.length > 0 && (
+        <ul className="flex flex-wrap gap-2" aria-label={t('builder.inPool')}>
+          {pool.entries.map((entry) => (
+            <li
+              key={entry.die.id}
+              className="flex items-center gap-1 rounded-xl border border-border bg-muted pl-3"
+            >
+              <span className="font-mono text-sm font-semibold">
+                {entry.count}
+                {dieNotation(entry.die)}
+              </span>
+              <button
+                type="button"
+                className={`${quietButton} min-w-11 px-2`}
+                aria-label={t('builder.removeDie', {
+                  die: dieNotation(entry.die),
+                })}
+                onClick={() =>
+                  setPool(
+                    normalizePool({
+                      entries: pool.entries.map((e) =>
+                        e === entry ? { ...e, count: e.count - 1 } : e,
+                      ),
+                    }),
+                  )
+                }
+              >
+                −
+              </button>
+            </li>
+          ))}
+          <li>
+            <button
+              type="button"
+              className={`${quietButton} text-muted-foreground`}
+              onClick={() => update('')}
+              data-testid={`${testId}-clear`}
+            >
+              {t('builder.clear')}
+            </button>
+          </li>
+        </ul>
+      )}
+
+      {showFavourites && (
+        <Favourites
+          notation={parsed.ok ? formatPool(pool) : undefined}
+          onPick={update}
+        />
+      )}
+
+      <CustomDieDialog
+        open={customOpen}
+        onClose={() => setCustomOpen(false)}
+        onAdd={(die, count) => setPool(addDie(pool, die, count))}
+      />
+    </div>
+  );
+}
+
+function CustomDieDialog({
+  open,
+  onClose,
+  onAdd,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onAdd: (die: Die, count: number) => void;
+}) {
+  const { t } = useI18n();
+  const [faces, setFaces] = useState('★, ★, ☐, ☐, ☐, ☐');
+  const [count, setCount] = useState(1);
+  const facesId = useId();
+  let die: Die | undefined;
+  let problem = '';
+  try {
+    const list = faces.split(',').map((face) => parseFace(face));
+    die = customDie(list);
+  } catch {
+    problem = t('builder.customProblem');
+  }
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      title={t('builder.customTitle')}
+      testId="custom-die-dialog"
+    >
+      <p>{t('builder.customHelp')}</p>
+      <label htmlFor={facesId} className="block text-sm font-semibold">
+        {t('builder.faces')}
+      </label>
+      <input
+        id={facesId}
+        className={input}
+        value={faces}
+        onChange={(event) => setFaces(event.target.value)}
+        data-testid="custom-die-faces"
+      />
+      {problem && (
+        <p className="text-danger" role="alert">
+          {problem}
+        </p>
+      )}
+      <label className="block text-sm font-semibold">
+        {t('builder.count')}
+        <input
+          type="number"
+          min={1}
+          max={MAX_DICE}
+          className={`${input} mt-1`}
+          value={count}
+          onChange={(event) =>
+            setCount(
+              Math.max(1, Math.min(MAX_DICE, Number(event.target.value) || 1)),
+            )
+          }
+        />
+      </label>
+      <button
+        type="button"
+        className={secondaryButton}
+        disabled={!die}
+        onClick={() => {
+          if (die) onAdd(die, count);
+          onClose();
+        }}
+        data-testid="custom-die-add"
+      >
+        {t('builder.addCustom')}
+      </button>
+    </Dialog>
+  );
+}
+
+function Favourites({
+  notation,
+  onPick,
+}: {
+  notation: string | undefined;
+  onPick: (notation: string) => void;
+}) {
+  const { t } = useI18n();
+  const app = useAppState();
+  const [name, setName] = useState('');
+  const nameId = useId();
+  return (
+    <div
+      className="space-y-2 border-t border-border pt-3"
+      data-testid="favourites"
+    >
+      <h3 className="text-sm font-semibold">{t('builder.favourites')}</h3>
+      {app.savedPools.length === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          {t('builder.noFavourites')}
+        </p>
+      ) : (
+        <ul className="flex flex-wrap gap-2">
+          {app.savedPools.map((saved) => (
+            <li
+              key={saved.id}
+              className="flex items-center rounded-xl border border-control-border"
+            >
+              <button
+                type="button"
+                className={`${quietButton} rounded-r-none`}
+                onClick={() => onPick(saved.notation)}
+                data-testid="favourite"
+              >
+                {saved.name}{' '}
+                <span className="font-mono text-muted-foreground">
+                  {saved.notation}
+                </span>
+              </button>
+              <button
+                type="button"
+                className={`${quietButton} min-w-11 rounded-l-none px-2`}
+                aria-label={t('builder.deleteFavourite', { name: saved.name })}
+                onClick={() => void app.deletePool(saved.id)}
+              >
+                ✕
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <form
+        className="flex gap-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!notation || !name.trim()) return;
+          void app.savePool(name.trim(), notation);
+          setName('');
+        }}
+      >
+        <label htmlFor={nameId} className="sr-only">
+          {t('builder.favouriteName')}
+        </label>
+        <input
+          id={nameId}
+          className={input}
+          placeholder={t('builder.favouriteName')}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          data-testid="favourite-name"
+        />
+        <button
+          type="submit"
+          className={secondaryButton}
+          disabled={!notation || !name.trim()}
+          data-testid="favourite-save"
+        >
+          {t('builder.saveFavourite')}
+        </button>
+      </form>
+    </div>
+  );
+}

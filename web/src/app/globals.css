@@ -1,0 +1,166 @@
+@import 'tailwindcss';
+
+/* Dark follows an explicit attribute, not the media query: a visitor on a dark OS may ask for light. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* Paper and green baize. Text pairs clear WCAG 4.5:1, control edges 3:1 (src/lib/contrast.test.ts). */
+:root {
+  color-scheme: light;
+  --background: #f4f1ea;
+  --foreground: #1b1d1a;
+  --card: #fffdf8;
+  --muted: #e8e3d8;
+  --muted-foreground: #565a52;
+  --border: #ddd6c7;
+  --control-border: #7f8279;
+  --accent: #0d6b4b;
+  --accent-foreground: #ffffff;
+  --danger: #a3261b;
+  --shadow-rgb: 27 29 26;
+
+  /* Chart series: Okabe-Ito, distinguishable with every common colour-vision deficiency. */
+  --series-1: #0072b2;
+  --series-2: #c75b00;
+  --series-3: #00805d;
+  --series-4: #b3487f;
+  --series-5: #4a7fa3;
+  --series-6: #7a6a00;
+  --chart-band-1: rgb(13 107 75 / 0.16);
+  --chart-band-2: rgb(13 107 75 / 0.08);
+  --chart-highlight: #0d6b4b;
+  --chart-bar: #9aa39a;
+  --chart-expected: #1b1d1a;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --background: #0e1310;
+  --foreground: #eef0ea;
+  --card: #161d19;
+  --muted: #222b25;
+  --muted-foreground: #a6ada4;
+  --border: #2a332d;
+  --control-border: #6a736b;
+  --accent: #f2c14e;
+  --accent-foreground: #1a1405;
+  --danger: #ff8a7a;
+  --shadow-rgb: 0 0 0;
+
+  --series-1: #56b4e9;
+  --series-2: #e69f00;
+  --series-3: #2fc29a;
+  --series-4: #e38fc0;
+  --series-5: #a9c8e8;
+  --series-6: #f0e442;
+  --chart-band-1: rgb(242 193 78 / 0.18);
+  --chart-band-2: rgb(242 193 78 / 0.08);
+  --chart-highlight: #f2c14e;
+  --chart-bar: #5c665e;
+  --chart-expected: #eef0ea;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-control-border: var(--control-border);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-danger: var(--danger);
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    background: var(--background);
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  *,
+  ::after,
+  ::before {
+    border-color: var(--border);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  main:focus-visible {
+    outline: none;
+  }
+
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.45);
+  }
+}
+
+@layer components {
+  .card-lift {
+    box-shadow:
+      0 1px 2px rgb(var(--shadow-rgb) / 0.08),
+      0 10px 24px -12px rgb(var(--shadow-rgb) / 0.2);
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer utilities {
+  @keyframes tumble {
+    0% {
+      transform: rotate(-25deg) scale(0.6);
+      opacity: 0;
+    }
+    60% {
+      transform: rotate(12deg) scale(1.08);
+      opacity: 1;
+    }
+    100% {
+      transform: rotate(0) scale(1);
+    }
+  }
+
+  .tumble {
+    animation: tumble 420ms cubic-bezier(0.2, 0.8, 0.3, 1.2) backwards;
+  }
+
+  @keyframes fade-up {
+    0% {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .fade-up {
+    animation: fade-up 300ms ease-out backwards;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

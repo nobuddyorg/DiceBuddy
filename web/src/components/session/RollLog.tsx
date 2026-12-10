@@ -1,0 +1,85 @@
+'use client';
+
+import { formatPool } from '@/engine/notation';
+import { useI18n } from '@/i18n/useI18n';
+import { useAppState } from '@/state/AppState';
+
+import { quietButton } from '../ui/classes';
+
+/** Every roll of the session, newest first, with who rolled, the faces and how it was rolled. */
+export function RollLog() {
+  const { t } = useI18n();
+  const app = useAppState();
+  const time = new Intl.DateTimeFormat(undefined, {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  });
+  const rolls = [...app.rolls].reverse();
+  if (rolls.length === 0)
+    return (
+      <p className="text-sm text-muted-foreground">{t('session.noRolls')}</p>
+    );
+  return (
+    <ol
+      className="max-h-96 divide-y divide-border overflow-auto"
+      data-testid="roll-log"
+      aria-label={t('session.log')}
+    >
+      {rolls.map((roll, index) => {
+        const player = app.players.find((p) => p.id === roll.playerId);
+        const hidden = roll.hidden && !app.revealed.has(roll.id);
+        return (
+          <li
+            key={roll.id}
+            className="flex items-center gap-3 py-2 text-sm"
+            data-testid="log-entry"
+          >
+            <span className="w-8 text-right text-muted-foreground tabular">
+              #{rolls.length - index}
+            </span>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-x-2">
+                <span className="font-mono font-semibold">
+                  {formatPool(roll.pool)}
+                </span>
+                {hidden ? (
+                  <button
+                    type="button"
+                    className="font-semibold text-accent underline"
+                    onClick={() => app.reveal(roll.id)}
+                  >
+                    {t('roll.tapToReveal')}
+                  </button>
+                ) : (
+                  <span className="tabular">
+                    [{roll.dice.map((d) => String(d.face)).join(', ')}]
+                    {roll.total !== undefined && (
+                      <strong> = {roll.total}</strong>
+                    )}
+                  </span>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-x-2 text-xs text-muted-foreground">
+                <span>{time.format(roll.time)}</span>
+                {player && <span>{player.name}</span>}
+                <span>{t(`source.${roll.source}`)}</span>
+                {roll.hidden && <span>{t('roll.hiddenBadge')}</span>}
+              </div>
+            </div>
+            <button
+              type="button"
+              className={`${quietButton} px-2`}
+              onClick={() => void app.deleteRoll(roll.id)}
+              aria-label={t('session.deleteRoll', {
+                number: rolls.length - index,
+              })}
+            >
+              ✕
+            </button>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}

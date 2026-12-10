@@ -1,0 +1,156 @@
+'use client';
+
+import Link from 'next/link';
+import { useState } from 'react';
+
+import { FallacyHint } from '@/components/roll/FallacyHint';
+import { ManualEntry } from '@/components/roll/ManualEntry';
+import { PoolBuilder } from '@/components/roll/PoolBuilder';
+import { announcement, RollResult } from '@/components/roll/RollResult';
+import { RandomSourceExplanation } from '@/components/roll/explanations';
+import { PlayerTurn } from '@/components/session/PlayerTurn';
+import { Card } from '@/components/ui/Card';
+import { primaryButton, secondaryButton } from '@/components/ui/classes';
+import { InfoButton } from '@/components/ui/Info';
+import { Switch } from '@/components/ui/Switch';
+import { diceCount } from '@/engine/dice';
+import { useShakeToRoll } from '@/feedback/useRollFeedback';
+import { useI18n } from '@/i18n/useI18n';
+import { useAppState } from '@/state/AppState';
+import { useRoller } from '@/state/useRoller';
+
+export default function RollPage() {
+  const { t, locale } = useI18n();
+  const app = useAppState();
+  const roller = useRoller();
+  const [hidden, setHidden] = useState(false);
+  const [manual, setManual] = useState(false);
+  const [message, setMessage] = useState('');
+  const last = app.lastRoll;
+  const canRoll = roller.parsed.ok && diceCount(roller.parsed.pool) > 0;
+
+  const roll = async () => {
+    const record = await roller.roll(hidden);
+    if (record) setMessage(announcement(record, t, locale));
+  };
+  useShakeToRoll(app.settings.shake && !manual && canRoll, () => void roll());
+
+  // Clear the announcement when the language changes mid-visit, so the live region never speaks the old language.
+  const [messageLocale, setMessageLocale] = useState(locale);
+  if (messageLocale !== locale) {
+    setMessageLocale(locale);
+    setMessage('');
+  }
+
+  return (
+    <div className="space-y-4">
+      <h1 className="sr-only">{t('roll.title')}</h1>
+      <Card title={t('roll.yourDice')} testId="pool-card">
+        <PoolBuilder
+          notation={app.settings.lastPool}
+          onChange={(notation) => app.updateSettings({ lastPool: notation })}
+          showFavourites
+        />
+      </Card>
+
+      <PlayerTurn />
+
+      <div className="space-y-2">
+        {manual && roller.parsed.ok && canRoll ? (
+          <Card title={t('manual.title')}>
+            <ManualEntry
+              key={app.settings.lastPool}
+              pool={roller.parsed.pool}
+              onSave={(results) =>
+                void roller
+                  .saveManual(results, hidden)
+                  .then(
+                    (record) =>
+                      record && setMessage(announcement(record, t, locale)),
+                  )
+              }
+            />
+          </Card>
+        ) : (
+          <button
+            type="button"
+            className={`${primaryButton} min-h-16 w-full text-xl`}
+            onClick={() => void roll()}
+            disabled={!canRoll}
+            data-testid="roll-button"
+          >
+            {t('roll.roll')}
+          </button>
+        )}
+        <div className="rounded-2xl border border-border bg-card px-4 py-1">
+          <Switch
+            label={t('roll.hidden')}
+            description={t('roll.hiddenHelp')}
+            checked={hidden}
+            onChange={setHidden}
+            testId="hidden-switch"
+          />
+          <Switch
+            label={t('manual.switch')}
+            description={t('manual.switchHelp')}
+            checked={manual}
+            onChange={setManual}
+            testId="manual-switch"
+          />
+        </div>
+      </div>
+
+      <div
+        aria-live="polite"
+        className="sr-only"
+        data-testid="roll-announcement"
+      >
+        {message}
+      </div>
+
+      {last && (
+        <Card
+          title={t('roll.result')}
+          actions={
+            <Link
+              href="/table/"
+              className={secondaryButton}
+              data-testid="table-mode-link"
+            >
+              {t('table.open')}
+            </Link>
+          }
+          testId="result-card"
+        >
+          <RollResult
+            roll={last}
+            revealed={app.revealed.has(last.id)}
+            onReveal={() => app.reveal(last.id)}
+            animate={last.id === roller.latestId}
+          />
+          <p
+            className="mt-4 flex items-center gap-2 text-xs text-muted-foreground"
+            data-figure
+          >
+            {last.source === 'manual'
+              ? t('roll.sourceManual')
+              : t('roll.source', { source: app.random.name })}
+            <InfoButton title={t('roll.sourceTitle')}>
+              <RandomSourceExplanation sourceName={app.random.name} />
+            </InfoButton>
+          </p>
+        </Card>
+      )}
+      {!last && app.ready && (
+        <p
+          className="text-center text-muted-foreground"
+          data-testid="roll-empty"
+        >
+          {t('roll.empty')}
+        </p>
+      )}
+
+      <FallacyHint />
+    </div>
+  );
+}

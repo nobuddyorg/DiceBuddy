@@ -1,0 +1,201 @@
+'use client';
+
+import { useId, useState } from 'react';
+
+import { useI18n } from '@/i18n/useI18n';
+import { useAppState } from '@/state/AppState';
+import { toCsv } from '@/storage/csv';
+import { ImportError } from '@/storage/migrations';
+
+import { dangerButton, secondaryButton } from '../ui/classes';
+import { Dialog } from '../ui/Dialog';
+import { Segmented } from '../ui/Segmented';
+
+function download(name: string, type: string, content: string) {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+const stamp = () => new Date().toISOString().slice(0, 10);
+
+/** Export (CSV and JSON), import (any schema version) and delete everything. */
+export function DataManagement() {
+  const { t } = useI18n();
+  const app = useAppState();
+  const fileId = useId();
+  const [mode, setMode] = useState<'merge' | 'replace'>('merge');
+  const [status, setStatus] = useState('');
+  const [confirming, setConfirming] = useState(false);
+  const store = app.store;
+  if (!store) return null;
+
+  const exportJson = async (sessionOnly: boolean) => {
+    const data = await store.exportAll(Date.now());
+    const sessionId = app.session?.id;
+    const content =
+      sessionOnly && sessionId
+        ? {
+            ...data,
+            sessions: data.sessions.filter((s) => s.id === sessionId),
+            rolls: data.rolls.filter((r) => r.sessionId === sessionId),
+            players: data.players.filter((p) => p.sessionId === sessionId),
+            pools: [],
+          }
+        : data;
+    download(
+      `dicebuddy-${sessionOnly ? 'session' : 'all'}-${stamp()}.json`,
+      'application/json',
+      JSON.stringify(content, null, 2),
+    );
+  };
+  const exportCsv = async (sessionOnly: boolean) => {
+    const data = await store.exportAll(Date.now());
+    download(
+      `dicebuddy-${sessionOnly ? 'session' : 'all'}-${stamp()}.csv`,
+      'text/csv',
+      toCsv(data, sessionOnly ? app.session?.id : undefined),
+    );
+  };
+  const importFile = async (file: File) => {
+    try {
+      const data = await store.importAll(
+        JSON.parse(await file.text()) as unknown,
+        mode,
+      );
+      await app.reload();
+      setStatus(
+        t('data.imported', {
+          rolls: data.rolls.length,
+          sessions: data.sessions.length,
+        }),
+      );
+    } catch (error) {
+      setStatus(
+        error instanceof ImportError
+          ? t(`data.importError.${error.reason}`)
+          : t('data.importError.malformed'),
+      );
+    }
+  };
+
+  return (
+    <div className="space-y-4" data-testid="data-management">
+      <div className="space-y-2">
+        <h3 className="font-semibold">{t('data.export')}</h3>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            className={secondaryButton}
+            onClick={() => void exportJson(false)}
+            data-testid="export-json"
+          >
+            {t('data.allJson')}
+          </button>
+          <button
+            type="button"
+            className={secondaryButton}
+            onClick={() => void exportCsv(false)}
+            data-testid="export-csv"
+          >
+            {t('data.allCsv')}
+          </button>
+          {app.session && (
+            <>
+              <button
+                type="button"
+                className={secondaryButton}
+                onClick={() => void exportJson(true)}
+              >
+                {t('data.sessionJson')}
+              </button>
+              <button
+                type="button"
+                className={secondaryButton}
+                onClick={() => void exportCsv(true)}
+                data-testid="export-session-csv"
+              >
+                {t('data.sessionCsv')}
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+      <div className="space-y-2">
+        <h3 className="font-semibold">{t('data.import')}</h3>
+        <Segmented
+          label={t('data.importMode')}
+          options={[
+            { value: 'merge', label: t('data.merge') },
+            { value: 'replace', label: t('data.replace') },
+          ]}
+          value={mode}
+          onChange={setMode}
+        />
+        <label htmlFor={fileId} className={`${secondaryButton} cursor-pointer`}>
+          {t('data.chooseFile')}
+        </label>
+        <input
+          id={fileId}
+          type="file"
+          accept="application/json,.json"
+          className="sr-only"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) void importFile(file);
+            event.target.value = '';
+          }}
+          data-testid="import-file"
+        />
+        <p role="status" className="text-sm" data-testid="data-status">
+          {status}
+        </p>
+      </div>
+      <div className="space-y-2">
+        <h3 className="font-semibold">{t('data.delete')}</h3>
+        <button
+          type="button"
+          className={dangerButton}
+          onClick={() => setConfirming(true)}
+          data-testid="delete-all"
+        >
+          {t('data.deleteAll')}
+        </button>
+      </div>
+      <Dialog
+        open={confirming}
+        onClose={() => setConfirming(false)}
+        title={t('data.deleteTitle')}
+        testId="delete-all-dialog"
+      >
+        <p>{t('data.deleteConfirm')}</p>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            className={dangerButton}
+            onClick={() => {
+              void store
+                .clearAll()
+                .then(() => app.reload())
+                .then(() => setStatus(t('data.deleted')));
+              setConfirming(false);
+            }}
+            data-testid="delete-all-confirm"
+          >
+            {t('data.deleteAll')}
+          </button>
+          <button
+            type="button"
+            className={secondaryButton}
+            onClick={() => setConfirming(false)}
+          >
+            {t('common.cancel')}
+          </button>
+        </div>
+      </Dialog>
+    </div>
+  );
+}

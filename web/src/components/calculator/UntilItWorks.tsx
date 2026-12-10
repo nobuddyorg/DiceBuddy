@@ -1,0 +1,165 @@
+'use client';
+
+import { useId, useState } from 'react';
+
+import { formatPool } from '@/engine/notation';
+import { attemptsFor, expectedAttempts, successWithin } from '@/engine/until';
+import { useI18n } from '@/i18n/useI18n';
+import { formatNumber, formatPercent } from '@/lib/format';
+import { useAppState } from '@/state/AppState';
+import { answer, type Question } from '@/state/calculator';
+
+import { PoolBuilder } from '../roll/PoolBuilder';
+import { Card } from '../ui/Card';
+import { input } from '../ui/classes';
+import { Figure, Formula, Inputs } from '../ui/Info';
+import { QuestionEditor, useQuestionText } from './QuestionEditor';
+
+/** Repeated attempts: how many rolls until the first success, and the chance within a number of rolls. */
+export function UntilItWorks() {
+  const { t, locale } = useI18n();
+  const app = useAppState();
+  const questionText = useQuestionText();
+  const attemptsId = useId();
+  const [notation, setNotation] = useState('1d6');
+  const [question, setQuestion] = useState<Question>({
+    kind: 'sum',
+    comparison: 'exactly',
+    value: 6,
+  });
+  const [attempts, setAttempts] = useState(5);
+  const parsed = app.parse(notation);
+  const reply =
+    parsed.ok && parsed.pool.entries.length > 0
+      ? answer(parsed.pool, question)
+      : undefined;
+  const p = reply?.kind === 'answer' ? reply.probability : undefined;
+  const inputs = (extra: (readonly [string, string])[] = []) => (
+    <Inputs
+      rows={[
+        [t('explain.pool'), parsed.ok ? formatPool(parsed.pool) : notation],
+        [t('until.success'), questionText(question)],
+        ['p', p === undefined ? '–' : formatPercent(p, locale)],
+        ...extra,
+      ]}
+    />
+  );
+
+  return (
+    <div className="space-y-4" data-testid="until">
+      <Card title={t('until.setup')} headingLevel={3}>
+        <div className="space-y-4">
+          <PoolBuilder
+            notation={notation}
+            onChange={setNotation}
+            testId="until-builder"
+          />
+          <QuestionEditor
+            question={question}
+            onChange={setQuestion}
+            pool={parsed.ok ? parsed.pool : undefined}
+          />
+        </div>
+      </Card>
+      {reply?.kind === 'symbols' && (
+        <p className="text-sm text-danger">{t('calculator.symbolsNoSum')}</p>
+      )}
+      {p !== undefined && (
+        <Card
+          title={t('until.results', { success: questionText(question) })}
+          headingLevel={3}
+        >
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Figure
+              label={t('until.perRoll')}
+              value={formatPercent(p, locale)}
+              infoTitle={t('until.perRoll')}
+              info={
+                <>
+                  <p>{t('explain.untilP')}</p>
+                  {inputs()}
+                </>
+              }
+              testId="until-p"
+            />
+            <Figure
+              label={t('until.average')}
+              value={p > 0 ? formatNumber(expectedAttempts(p), locale, 1) : '∞'}
+              infoTitle={t('until.average')}
+              testId="until-average"
+              info={
+                <>
+                  <p>{t('explain.untilAverage')}</p>
+                  <Formula>{'E[N] = 1 / p'}</Formula>
+                  {inputs()}
+                </>
+              }
+            />
+            <div className="space-y-2">
+              <label htmlFor={attemptsId} className="text-sm font-semibold">
+                {t('until.withinLabel')}
+              </label>
+              <input
+                id={attemptsId}
+                type="number"
+                min={1}
+                max={10000}
+                className={`${input} w-28`}
+                value={attempts}
+                onChange={(event) =>
+                  setAttempts(
+                    Math.max(
+                      1,
+                      Math.min(
+                        10000,
+                        Math.round(Number(event.target.value)) || 1,
+                      ),
+                    ),
+                  )
+                }
+                data-testid="until-attempts"
+              />
+              <Figure
+                label={t('until.within', { n: attempts })}
+                value={formatPercent(successWithin(p, attempts), locale)}
+                infoTitle={t('until.within', { n: attempts })}
+                testId="until-within"
+                info={
+                  <>
+                    <p>{t('explain.untilWithin')}</p>
+                    <Formula>{`P(N ≤ n) = 1 − (1 − p)^n`}</Formula>
+                    {inputs([['n', String(attempts)]])}
+                  </>
+                }
+              />
+            </div>
+            <div className="space-y-3">
+              {[0.5, 0.9].map((target) => (
+                <Figure
+                  key={target}
+                  label={t('until.forChance', {
+                    chance: formatPercent(target, locale),
+                  })}
+                  value={formatNumber(attemptsFor(p, target), locale)}
+                  infoTitle={t('until.forChance', {
+                    chance: formatPercent(target, locale),
+                  })}
+                  testId={`until-for-${target * 100}`}
+                  info={
+                    <>
+                      <p>{t('explain.untilFor')}</p>
+                      <Formula>{'n = ⌈ ln(1 − target) / ln(1 − p) ⌉'}</Formula>
+                      {inputs([
+                        [t('until.target'), formatPercent(target, locale)],
+                      ])}
+                    </>
+                  }
+                />
+              ))}
+            </div>
+          </div>
+        </Card>
+      )}
+    </div>
+  );
+}

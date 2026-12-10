@@ -1,0 +1,89 @@
+import { poolSymbols, type Face, type Pool } from './dice';
+import {
+  countDistribution,
+  probabilityAtLeast,
+  probabilityAtMost,
+  probabilityEqual,
+  sumDistribution,
+  type Distribution,
+} from './distribution';
+
+/** How likely a total was: exactly it, it or more, it or less. */
+export interface TotalOdds {
+  readonly value: number;
+  readonly exactly: number;
+  readonly atLeast: number;
+  readonly atMost: number;
+}
+
+export function totalOdds(
+  distribution: Distribution,
+  value: number,
+): TotalOdds {
+  return {
+    value,
+    exactly: probabilityEqual(distribution, value),
+    atLeast: probabilityAtLeast(distribution, value),
+    atMost: probabilityAtMost(distribution, value),
+  };
+}
+
+/** The same three for how many dice showed a symbol. */
+export interface SymbolOdds extends TotalOdds {
+  readonly label: string;
+}
+
+export type RollOdds =
+  | { readonly kind: 'sum'; readonly total: TotalOdds }
+  | { readonly kind: 'symbols'; readonly symbols: readonly SymbolOdds[] };
+
+/** The odds of a rolled result: of the total for numeric pools, of each symbol's count otherwise. */
+export function rollOdds(pool: Pool, faces: readonly Face[]): RollOdds {
+  const sum = sumDistribution(pool);
+  if (sum.kind === 'sum') {
+    const total = faces.reduce<number>(
+      (acc, face) => acc + (face as number),
+      0,
+    );
+    return { kind: 'sum', total: totalOdds(sum.distribution, total) };
+  }
+  return {
+    kind: 'symbols',
+    symbols: poolSymbols(pool).map((label) => {
+      const count = faces.filter((face) => face === label).length;
+      return {
+        label,
+        ...totalOdds(countDistribution(pool, { kind: 'symbol', label }), count),
+      };
+    }),
+  };
+}
+
+/** Results this unlikely or rarer are called out ("only 1 in 36 rolls"). */
+export const RARE_THRESHOLD = 0.05;
+
+/** The rarer tail of a result: the smaller of P(≥ x) and P(≤ x). A middle total is never rare, however unlikely exactly. */
+export function tailProbability(odds: TotalOdds): number {
+  return Math.min(odds.atLeast, odds.atMost);
+}
+
+/** "1 in N" for a probability, N rounded to a readable number. */
+export function oneIn(probability: number): number {
+  if (probability <= 0) return Infinity;
+  const n = 1 / probability;
+  if (n < 10) return Math.round(n * 10) / 10;
+  if (n < 1000) return Math.round(n);
+  const magnitude = 10 ** (Math.floor(Math.log10(n)) - 1);
+  return Math.round(n / magnitude) * magnitude;
+}
+
+/** Whether a result is extreme enough to call out ("this or more comes up in only 1 of 54 rolls"), and which tail it is in. */
+export function rarity(odds: TotalOdds): {
+  readonly rare: boolean;
+  readonly probability: number;
+  readonly direction: 'high' | 'low';
+} {
+  const direction = odds.atLeast <= odds.atMost ? 'high' : 'low';
+  const probability = tailProbability(odds);
+  return { rare: probability <= RARE_THRESHOLD, probability, direction };
+}

@@ -1,0 +1,210 @@
+import {
+  indexedDbBackend,
+  memoryBackend,
+  openDatabase,
+  type Backend,
+} from './backend';
+import { MIGRATIONS, upgradeExport, type Migration } from './migrations';
+import {
+  DEFAULT_SETTINGS,
+  SCHEMA_VERSION,
+  STORE_NAMES,
+  type ExportData,
+  type NamedDieRecord,
+  type PlayerRecord,
+  type RollRecord,
+  type SavedPoolRecord,
+  type SessionRecord,
+  type Settings,
+} from './schema';
+
+const SETTINGS_KEY = 'settings';
+
+/** The only way the app reads and writes its data. Nothing else touches IndexedDB. */
+export interface Store {
+  readonly kind: Backend['kind'];
+  readSettings(): Promise<Settings>;
+  writeSettings(settings: Settings): Promise<void>;
+
+  listPools(): Promise<SavedPoolRecord[]>;
+  savePool(pool: SavedPoolRecord): Promise<void>;
+  deletePool(id: string): Promise<void>;
+
+  listSessions(): Promise<SessionRecord[]>;
+  saveSession(session: SessionRecord): Promise<void>;
+  /** Deletes the session with its rolls and players. */
+  deleteSession(id: string): Promise<void>;
+
+  listRolls(sessionId: string): Promise<RollRecord[]>;
+  listAllRolls(): Promise<RollRecord[]>;
+  saveRoll(roll: RollRecord): Promise<void>;
+  deleteRoll(id: string): Promise<void>;
+
+  listDice(): Promise<NamedDieRecord[]>;
+  saveDie(die: NamedDieRecord): Promise<void>;
+  deleteDie(id: string): Promise<void>;
+
+  listPlayers(sessionId: string): Promise<PlayerRecord[]>;
+  listAllPlayers(): Promise<PlayerRecord[]>;
+  savePlayer(player: PlayerRecord): Promise<void>;
+  deletePlayer(id: string): Promise<void>;
+
+  exportAll(now: number): Promise<ExportData>;
+  /** Imports an export of any schema version: `replace` empties the store first, `merge` keeps what is there. */
+  importAll(raw: unknown, mode: 'replace' | 'merge'): Promise<ExportData>;
+  clearAll(): Promise<void>;
+  close(): void;
+}
+
+const byTime = <T extends { time: number }>(list: T[]) =>
+  list.sort((a, b) => a.time - b.time);
+const byCreation = <T extends { createdAt: number }>(list: T[]) =>
+  list.sort((a, b) => a.createdAt - b.createdAt);
+
+export function createStore(
+  backend: Backend,
+  migrations: readonly Migration[] = MIGRATIONS,
+): Store {
+  const store: Store = {
+    kind: backend.kind,
+    async readSettings() {
+      const stored = await backend.get<{
+        key: string;
+        value: Partial<Settings>;
+      }>('settings', SETTINGS_KEY);
+      return { ...DEFAULT_SETTINGS, ...stored?.value };
+    },
+    writeSettings: (settings) =>
+      backend.put('settings', { key: SETTINGS_KEY, value: settings }),
+
+    listPools: async () =>
+      byCreation(await backend.getAll<SavedPoolRecord>('pools')),
+    savePool: (pool) => backend.put('pools', pool),
+    deletePool: (id) => backend.delete('pools', id),
+
+    listSessions: async () =>
+      byCreation(await backend.getAll<SessionRecord>('sessions')),
+    saveSession: (session) => backend.put('sessions', session),
+    async deleteSession(id) {
+      const rolls = await backend.getAllByIndex<RollRecord>(
+        'rolls',
+        'sessionId',
+        id,
+      );
+      const players = await backend.getAllByIndex<PlayerRecord>(
+        'players',
+        'sessionId',
+        id,
+      );
+      await backend.delete('rolls', ...rolls.map((roll) => roll.id));
+      await backend.delete('players', ...players.map((player) => player.id));
+      await backend.delete('sessions', id);
+    },
+
+    listRolls: async (sessionId) =>
+      byTime(
+        await backend.getAllByIndex<RollRecord>(
+          'rolls',
+          'sessionId',
+          sessionId,
+        ),
+      ),
+    listAllRolls: async () => byTime(await backend.getAll<RollRecord>('rolls')),
+    saveRoll: (roll) => backend.put('rolls', roll),
+    deleteRoll: (id) => backend.delete('rolls', id),
+
+    listDice: async () =>
+      byCreation(await backend.getAll<NamedDieRecord>('dice')),
+    saveDie: (die) => backend.put('dice', die),
+    deleteDie: (id) => backend.delete('dice', id),
+
+    listPlayers: async (sessionId) =>
+      (
+        await backend.getAllByIndex<PlayerRecord>(
+          'players',
+          'sessionId',
+          sessionId,
+        )
+      ).sort((a, b) => a.order - b.order),
+    listAllPlayers: () => backend.getAll<PlayerRecord>('players'),
+    savePlayer: (player) => backend.put('players', player),
+    deletePlayer: (id) => backend.delete('players', id),
+
+    async exportAll(now) {
+      return {
+        app: 'DiceBuddy',
+        schemaVersion: SCHEMA_VERSION,
+        exportedAt: now,
+        settings: await store.readSettings(),
+        pools: await backend.getAll('pools'),
+        sessions: await backend.getAll('sessions'),
+        rolls: await store.listAllRolls(),
+        dice: await backend.getAll('dice'),
+        players: await backend.getAll('players'),
+      };
+    },
+    async importAll(raw, mode) {
+      const data = upgradeExport(raw, migrations);
+      if (mode === 'replace') {
+        await backend.clear(...STORE_NAMES);
+        await store.writeSettings({ ...DEFAULT_SETTINGS, ...data.settings });
+      }
+      await backend.put('pools', ...data.pools);
+      await backend.put('sessions', ...data.sessions);
+      await backend.put('rolls', ...data.rolls);
+      await backend.put('dice', ...data.dice);
+      await backend.put('players', ...data.players);
+      return data;
+    },
+    clearAll: () => backend.clear(...STORE_NAMES),
+    close: () => backend.close(),
+  };
+  return store;
+}
+
+export const DATABASE_NAME = 'dicebuddy';
+
+export interface OpenOptions {
+  readonly indexedDB?: IDBFactory;
+  readonly name?: string;
+  readonly migrations?: readonly Migration[];
+}
+
+/** Opens the on-device store; when IndexedDB is missing or refuses, the app keeps working on a memory store for this visit. */
+export async function openStore(options: OpenOptions = {}): Promise<Store> {
+  const factory = options.indexedDB ?? globalThis.indexedDB;
+  const migrations = options.migrations ?? MIGRATIONS;
+  if (factory === undefined) return createStore(memoryBackend(), migrations);
+  try {
+    const database = await openDatabase(
+      factory,
+      options.name ?? DATABASE_NAME,
+      migrations,
+    );
+    return createStore(indexedDbBackend(database), migrations);
+  } catch {
+    return createStore(memoryBackend(), migrations);
+  }
+}
+
+/** Asks the browser not to evict the data under storage pressure; answers whether it agreed. */
+export async function requestPersistence(
+  storage:
+    Pick<StorageManager, 'persist' | 'persisted'> | undefined = globalThis
+    .navigator?.storage,
+): Promise<boolean> {
+  if (!storage?.persist) return false;
+  try {
+    return (await storage.persisted()) || (await storage.persist());
+  } catch {
+    return false;
+  }
+}
+
+/** Whether an error is the browser saying the storage quota is used up. */
+export function isQuotaError(error: unknown): boolean {
+  return (
+    error instanceof DOMException &&
+    (error.name === 'QuotaExceededError' || error.code === 22)
+  );
+}
