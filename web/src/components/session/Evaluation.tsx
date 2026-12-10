@@ -8,6 +8,12 @@ import {
   type Band,
   type Series,
 } from '@/components/charts/LineChart';
+import {
+  binnedFrequencies,
+  binsFor,
+  type Bin,
+  type BinFrequency,
+} from '@/engine/bins';
 import { summarize } from '@/engine/distribution';
 import { sessionLuck } from '@/engine/luck';
 import {
@@ -15,11 +21,19 @@ import {
   extremes,
   frequencies,
   longestStreak,
+  perValueMeaningful,
+  PER_VALUE_MIN_PROBABILITY,
 } from '@/engine/notable';
 import { formatPool } from '@/engine/notation';
 import { oneIn } from '@/engine/odds';
 import { useI18n } from '@/i18n/useI18n';
-import { formatNumber, formatPercent, formatSigned } from '@/lib/format';
+import {
+  formatBin,
+  formatBinTick,
+  formatNumber,
+  formatPercent,
+  formatSigned,
+} from '@/lib/format';
 import { useAppState } from '@/state/AppState';
 import { curves, luckyOne, playerLuck } from '@/state/evaluation';
 import { cachedSumDistribution, rollsByPool, scoredRolls } from '@/state/rolls';
@@ -131,7 +145,8 @@ function RolledVsExpected() {
   const distribution = cachedSumDistribution(group.pool);
   if (!distribution) return null;
   const totals = group.rolls.map((roll) => roll.total as number);
-  const list = frequencies(totals, distribution);
+  // A bar per total for small pools; per range of totals for wide ones, the same ranges in chart and table.
+  const list = binnedFrequencies(totals, distribution, binsFor(distribution));
   return (
     <Card title={t('session.histogram')} headingLevel={3} testId="histogram">
       {groups.length > 1 && (
@@ -157,7 +172,8 @@ function RolledVsExpected() {
         })}
         description={t('session.histogramDescription')}
         bars={list.map((frequency) => ({
-          label: String(frequency.value),
+          label: formatBin(frequency.bin, locale),
+          tick: formatBinTick(frequency.bin, locale),
           value: frequency.count,
           expected: frequency.expected,
         }))}
@@ -180,11 +196,22 @@ function Notable() {
   const distribution = cachedSumDistribution(group.pool);
   if (!distribution) return null;
   const totals = group.rolls.map((roll) => roll.total as number);
-  const streak = longestStreak(totals, distribution);
-  const extreme = extremes(frequencies(totals, distribution));
-  const drought = droughts(totals, distribution).find(
-    (d) => d.probability >= 0.05,
-  );
+  // Single totals only when they are likely enough to repeat (see PER_VALUE_MIN_PROBABILITY); else ranges of totals.
+  const perValue = perValueMeaningful(distribution);
+  const streak = perValue ? longestStreak(totals, distribution) : undefined;
+  const extreme = perValue
+    ? extremes(
+        frequencies(totals, distribution).map((frequency) => ({
+          ...frequency,
+          bin: { from: frequency.value, to: frequency.value },
+        })),
+      )
+    : extremes<BinFrequency>(
+        binnedFrequencies(totals, distribution, binsFor(distribution)),
+      );
+  const drought = perValue
+    ? droughts(totals, distribution).find((d) => d.probability >= 0.05)
+    : undefined;
   const pool = formatPool(group.pool);
   return (
     <Card
@@ -228,44 +255,30 @@ function Notable() {
             testId="notable-streak"
           />
         )}
-        {extreme && (
-          <>
+        {extreme &&
+          (['most', 'least'] as const).map((kind) => (
             <Figure
-              label={t('notable.most')}
+              key={kind}
+              label={t(perValue ? `notable.${kind}` : `notable.${kind}Range`)}
               value={t('notable.frequencyValue', {
-                value: extreme.most.value,
-                count: extreme.most.count,
-                expected: formatNumber(extreme.most.expected, locale, 1),
+                value: formatBin(extreme[kind].bin, locale),
+                count: extreme[kind].count,
+                expected: formatNumber(extreme[kind].expected, locale, 1),
               })}
-              infoTitle={t('notable.most')}
+              infoTitle={t(
+                perValue ? `notable.${kind}` : `notable.${kind}Range`,
+              )}
               info={
                 <FrequencyInfo
-                  value={extreme.most.value}
-                  count={extreme.most.count}
-                  expected={extreme.most.expected}
+                  bin={extreme[kind].bin}
+                  count={extreme[kind].count}
+                  expected={extreme[kind].expected}
                   rolls={totals.length}
                 />
               }
+              testId={`notable-${kind}`}
             />
-            <Figure
-              label={t('notable.least')}
-              value={t('notable.frequencyValue', {
-                value: extreme.least.value,
-                count: extreme.least.count,
-                expected: formatNumber(extreme.least.expected, locale, 1),
-              })}
-              infoTitle={t('notable.least')}
-              info={
-                <FrequencyInfo
-                  value={extreme.least.value}
-                  count={extreme.least.count}
-                  expected={extreme.least.expected}
-                  rolls={totals.length}
-                />
-              }
-            />
-          </>
-        )}
+          ))}
         {drought && (
           <Figure
             label={t('notable.drought')}
@@ -303,19 +316,44 @@ function Notable() {
               <Inputs rows={[[t('explain.rolls'), String(totals.length)]]} />
             </>
           }
+          testId="notable-mean"
         />
       </div>
+      {!perValue && (
+        <p
+          className="mt-3 text-sm text-muted-foreground"
+          data-testid="notable-per-range"
+        >
+          {t('notable.perRange', {
+            percent: formatPercent(
+              distribution.probabilities.reduce((a, b) => Math.max(a, b), 0),
+              locale,
+            ),
+            threshold: formatPercent(PER_VALUE_MIN_PROBABILITY, locale),
+          })}
+        </p>
+      )}
     </Card>
   );
 }
 
+/** The event a bin stands for, in formula form: X = 7, 1,300 ≤ X ≤ 1,349, X ≥ 1,850. */
+function binEvent(bin: Bin, locale: string): string {
+  const from = formatNumber(bin.from, locale);
+  const to = formatNumber(bin.to, locale);
+  if (bin.from === bin.to) return `X = ${from}`;
+  if (bin.tail === 'low') return `X ≤ ${to}`;
+  if (bin.tail === 'high') return `X ≥ ${from}`;
+  return `${from} ≤ X ≤ ${to}`;
+}
+
 function FrequencyInfo({
-  value,
+  bin,
   count,
   expected,
   rolls,
 }: {
-  value: number;
+  bin: Bin;
   count: number;
   expected: number;
   rolls: number;
@@ -324,7 +362,7 @@ function FrequencyInfo({
   return (
     <>
       <p>{t('explain.frequency')}</p>
-      <Formula>{`E[count] = n · P(X = ${value})`}</Formula>
+      <Formula>{`E[count] = n · P(${binEvent(bin, locale)})`}</Formula>
       <Inputs
         rows={[
           ['n', String(rolls)],

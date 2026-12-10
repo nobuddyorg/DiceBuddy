@@ -31,10 +31,15 @@ export function DeviationExplanation({ luck }: { luck: SessionLuck }) {
     <>
       <p>{t('explain.deviation')}</p>
       <Formula>{'(1/n) · Σ (xᵢ − E[Xᵢ])'}</Formula>
+      <Formula>{'(1/n) · Σ (xᵢ − E[Xᵢ]) / σᵢ'}</Formula>
       <Inputs
         rows={[
           [t('explain.rolls'), String(luck.rolls)],
-          [t('explain.result'), formatSigned(luck.averageDeviation, locale)],
+          [t('explain.inPoints'), formatSigned(luck.averageDeviation, locale)],
+          [
+            t('explain.inSd'),
+            `${formatSigned(luck.averageStandardised, locale)} σ`,
+          ],
         ]}
       />
     </>
@@ -88,7 +93,13 @@ export function LuckMeter({
                 deviation: formatNumber(
                   Math.abs(luck.averageDeviation),
                   locale,
+                  1,
                 ),
+                // Mixed pools can disagree (far above on a wide pool, a bit below on 2d6): then the sign tells.
+                sd:
+                  luck.averageStandardised < 0 === luck.averageDeviation < 0
+                    ? formatNumber(Math.abs(luck.averageStandardised), locale)
+                    : formatSigned(luck.averageStandardised, locale),
                 percent: formatPercent(luck.percentile, locale),
               },
             )}
@@ -96,7 +107,17 @@ export function LuckMeter({
       <div className="grid grid-cols-2 gap-3">
         <Figure
           label={t('luck.averageDeviation')}
-          value={formatSigned(luck.averageDeviation, locale)}
+          value={
+            <>
+              {formatSigned(luck.averageDeviation, locale, 1)}
+              <span
+                className="block text-sm font-medium text-muted-foreground"
+                data-testid={`${testId}-sd`}
+              >
+                {formatSigned(luck.averageStandardised, locale)} σ
+              </span>
+            </>
+          }
           infoTitle={t('luck.averageDeviation')}
           info={<DeviationExplanation luck={luck} />}
         />
