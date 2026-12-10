@@ -65,6 +65,7 @@ export function binsFor(distribution: Distribution): Bin[] {
   }
   const start = startFor(width);
   const bins: Bin[] = [];
+  // Stryker disable next-line ConditionalExpression,EqualityOperator: a low tail from min to start − 1 ≤ min − 1 is empty, has probability 0 and is filtered out below.
   if (start > min) bins.push({ from: min, to: start - 1, tail: 'low' });
   for (let from = start; from <= high; from += width) {
     bins.push({
@@ -73,6 +74,7 @@ export function binsFor(distribution: Distribution): Bin[] {
     });
   }
   const last = bins[bins.length - 1].to;
+  // Stryker disable next-line ConditionalExpression,EqualityOperator: a high tail from max + 1 to max is empty, has probability 0 and is filtered out below.
   if (last < max) bins.push({ from: last + 1, to: max, tail: 'high' });
   // Totals that cannot come up get no bar of their own (2d[1,10] has no 3), nor does an empty tail; ranges all stay.
   return bins.filter(
@@ -110,6 +112,7 @@ export function binnedFrequencies(
   const counts = bins.map(() => 0);
   for (const total of totals) {
     const index = binIndex(bins, total);
+    // Stryker disable next-line ConditionalExpression: counts[−1] is no bin's count; the check keeps the array clean.
     if (index >= 0) counts[index]++;
   }
   return bins.map((bin, index) => ({

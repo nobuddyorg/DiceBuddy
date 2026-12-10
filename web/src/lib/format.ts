@@ -51,7 +51,5 @@ export function formatBin(bin: Bin, locale: string): string {
 
 /** The short name under a chart's axis: a range by where it starts ("1,300"), an open end as in formatBin. */
 export function formatBinTick(bin: Bin, locale: string): string {
-  return bin.tail || bin.from === bin.to
-    ? formatBin(bin, locale)
-    : formatNumber(bin.from, locale);
+  return bin.tail ? formatBin(bin, locale) : formatNumber(bin.from, locale);
 }

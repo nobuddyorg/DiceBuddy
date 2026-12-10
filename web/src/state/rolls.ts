@@ -146,6 +146,7 @@ export function diceGroups(
 
 /** P(subtotal or more) for a group of numeric dice: how lucky that kind of die was this roll; undefined for symbols. */
 export function groupAtLeast(group: DiceGroup): number | undefined {
+  // Stryker disable next-line ConditionalExpression: a group without a subtotal has a symbol face, so its die has no sum distribution either; the check is for the types.
   if (group.subtotal === undefined) return undefined;
   const distribution = cachedSumDistribution({ entries: [group.entry] });
   return distribution && probabilityAtLeast(distribution, group.subtotal);

@@ -293,3 +293,40 @@ describe('the hint to save a set', () => {
     expect(worthSaving({ entries: [] })).toBe(false);
   });
 });
+
+describe('roll odds and groups, cached and mixed', () => {
+  it('works the odds of a numeric roll out from the cached distribution', async () => {
+    const { cachedRollOdds, cachedSumDistribution } = await freshRolls();
+    const twoD6 = pool(6, 2);
+    cachedSumDistribution(twoD6);
+    expect(computed.count).toBe(1);
+    const roll = {
+      pool: twoD6,
+      dice: [
+        { dieId: 'd6', faceIndex: 2, face: 3 },
+        { dieId: 'd6', faceIndex: 3, face: 4 },
+      ],
+    };
+    expect(cachedRollOdds(roll)).toEqual(
+      rollOdds(
+        twoD6,
+        roll.dice.map((die) => die.face),
+      ),
+    );
+    // rollOdds above computed it once more; cachedRollOdds itself did not.
+    expect(computed.count).toBe(2);
+  });
+
+  it('gives a group no subtotal when any of its dice shows a symbol', () => {
+    const mixed = customDie([1, '★']);
+    const [group] = diceGroups({
+      pool: { entries: [{ die: mixed, count: 2 }] },
+      dice: [
+        { dieId: mixed.id, faceIndex: 0, face: 1 },
+        { dieId: mixed.id, faceIndex: 1, face: '★' },
+      ],
+    });
+    expect(group).not.toHaveProperty('subtotal');
+    expect(groupAtLeast(group)).toBeUndefined();
+  });
+});

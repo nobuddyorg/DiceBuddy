@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { formatPool } from './notation';
 import { candidatePools, closestPools, sumProbability } from './reverse';
@@ -53,7 +53,10 @@ describe('reverse calculator details', () => {
     expect(notations).not.toContain('');
   });
 
-  it('counts the dice of each candidate and prefers fewer on a tie', () => {
+  it('counts the dice of each candidate and prefers fewer on a tie', async () => {
+    // A fresh module, so the candidates (worked out once and kept) are counted within this test.
+    vi.resetModules();
+    const { closestPools } = await import('./reverse');
     // No pool rolls exactly 0, so every candidate is equally close: the fewest dice come first.
     const list = closestPools({ comparison: 'exactly', value: 0 }, 0, 7);
     expect(list.map((candidate) => candidate.dice)).toEqual([

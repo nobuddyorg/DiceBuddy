@@ -15,6 +15,7 @@ export function perValueMeaningful(distribution: Distribution): boolean {
     (best, p) => Math.max(best, p),
     0,
   );
+  // Stryker disable next-line EqualityOperator: no face probability is exactly 2 % − 10⁻¹², so >= and > agree.
   return likeliest >= PER_VALUE_MIN_PROBABILITY - 1e-12;
 }
 
