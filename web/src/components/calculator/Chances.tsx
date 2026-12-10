@@ -4,7 +4,11 @@ import { useState } from 'react';
 
 import { BarChart } from '@/components/charts/BarChart';
 import { formatPool } from '@/engine/notation';
+import { CopyLinkButton } from '@/components/palette/CopyLinkButton';
+import { calculatorUrl, copyLink } from '@/components/palette/links';
+import { usePageShortcut } from '@/components/palette/PowerTools';
 import { useI18n } from '@/i18n/useI18n';
+import type { CalculatorLink } from '@/lib/deepLink';
 import { formatNumber, formatPercent } from '@/lib/format';
 import { useAppState } from '@/state/AppState';
 import { answer, type Question } from '@/state/calculator';
@@ -18,22 +22,36 @@ import { QuestionEditor, useQuestionText } from './QuestionEditor';
 const MAX_POOLS = 3;
 
 /** Chances without rolling: a question, one to three pools, the answer for each with its distribution. */
-export function Chances() {
+export function Chances({ initial }: { initial?: CalculatorLink } = {}) {
   const { t, locale } = useI18n();
   const app = useAppState();
   const questionText = useQuestionText();
-  const [notations, setNotations] = useState<string[]>(['3d6']);
-  const [question, setQuestion] = useState<Question>({
-    kind: 'sum',
-    comparison: 'atLeast',
-    value: 15,
-  });
+  const [notations, setNotations] = useState<string[]>(() =>
+    initial?.dice.length ? [...initial.dice] : ['3d6'],
+  );
+  const [question, setQuestion] = useState<Question>(
+    () =>
+      initial?.question ?? {
+        kind: 'sum',
+        comparison: 'atLeast',
+        value: 15,
+      },
+  );
+  // L copies a link to this question, as the button does.
+  usePageShortcut(
+    'copyLink',
+    () => void copyLink(calculatorUrl({ dice: notations, question }), t),
+  );
   const parsed = notations.map((notation) => app.parse(notation));
   const firstPool = parsed.find((p) => p.ok);
 
   return (
     <div className="space-y-4" data-testid="chances">
-      <Card title={t('calculator.question')} headingLevel={3}>
+      <Card
+        title={t('calculator.question')}
+        headingLevel={3}
+        actions={<CopyLinkButton calculator={{ dice: notations, question }} />}
+      >
         <QuestionEditor
           question={question}
           onChange={setQuestion}

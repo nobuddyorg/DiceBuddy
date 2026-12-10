@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useState } from 'react';
 
+import { CopyLinkButton } from '@/components/palette/CopyLinkButton';
+import { usePageShortcut } from '@/components/palette/PowerTools';
 import { FallacyHint } from '@/components/roll/FallacyHint';
 import { ManualEntry } from '@/components/roll/ManualEntry';
 import { PoolBuilder } from '@/components/roll/PoolBuilder';
@@ -17,6 +19,7 @@ import { Switch } from '@/components/ui/Switch';
 import { diceCount } from '@/engine/dice';
 import { useShakeToRoll } from '@/feedback/useRollFeedback';
 import { useI18n } from '@/i18n/useI18n';
+import { toasts } from '@/lib/toasts';
 import { useAppState } from '@/state/AppState';
 import { useRoller } from '@/state/useRoller';
 
@@ -39,6 +42,24 @@ export default function RollPage() {
     if (record) setMessage(announcement(record, t, locale));
   };
   useShakeToRoll(app.settings.shake && !manual && canRoll, () => void roll());
+  // Keyboard: Space, Enter or R rolls, H and M flip the two switches (lib/shortcuts.ts).
+  usePageShortcut('roll', () => void roll(), canRoll && !manual);
+  usePageShortcut(
+    'toggleHidden',
+    () => {
+      setHidden(!hidden);
+      toasts.show(t(hidden ? 'shortcuts.hiddenOff' : 'shortcuts.hiddenOn'));
+    },
+    features.hiddenRolls,
+  );
+  usePageShortcut(
+    'toggleManual',
+    () => {
+      setManual(!manual);
+      toasts.show(t(manual ? 'shortcuts.manualOff' : 'shortcuts.manualOn'));
+    },
+    features.manualEntry,
+  );
 
   // Clear the announcement when the language changes mid-visit, so the live region never speaks the old language.
   const [messageLocale, setMessageLocale] = useState(locale);
@@ -50,7 +71,11 @@ export default function RollPage() {
   return (
     <div className="space-y-4">
       <h1 className="sr-only">{t('roll.title')}</h1>
-      <Card title={t('roll.yourDice')} testId="pool-card">
+      <Card
+        title={t('roll.yourDice')}
+        testId="pool-card"
+        actions={canRoll && <CopyLinkButton dice={app.settings.lastPool} />}
+      >
         <PoolBuilder
           notation={app.settings.lastPool}
           onChange={(notation) => app.updateSettings({ lastPool: notation })}
