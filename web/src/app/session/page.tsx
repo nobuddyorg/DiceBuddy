@@ -16,6 +16,7 @@ import { useAppState } from '@/state/AppState';
 export default function SessionPage() {
   const { t } = useI18n();
   const app = useAppState();
+  const features = app.settings.features;
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">{t('session.title')}</h1>
@@ -25,9 +26,11 @@ export default function SessionPage() {
       >
         <SessionPicker />
       </Card>
-      <Card title={t('players.title')}>
-        <PlayersPanel />
-      </Card>
+      {features.players && (
+        <Card title={t('players.title')}>
+          <PlayersPanel />
+        </Card>
+      )}
       <Card
         title={t('session.log')}
         actions={
@@ -44,26 +47,30 @@ export default function SessionPage() {
         </h2>
         <Evaluation />
       </section>
-      {app.rolls.length > 0 && (
+      {features.sessionCard && app.rolls.length > 0 && (
         <Card title={t('card.title')}>
           <SessionCard />
           <JailSuggestions />
         </Card>
       )}
-      <Link
-        href="/stats/"
-        className={`${secondaryButton} w-full`}
-        data-testid="stats-link"
-      >
-        {t('stats.open')}
-      </Link>
-      <Link
-        href="/share/"
-        className={`${secondaryButton} w-full`}
-        data-testid="share-link"
-      >
-        {t('share.open')}
-      </Link>
+      {features.stats && (
+        <Link
+          href="/stats/"
+          className={`${secondaryButton} w-full`}
+          data-testid="stats-link"
+        >
+          {t('stats.open')}
+        </Link>
+      )}
+      {features.share && (
+        <Link
+          href="/share/"
+          className={`${secondaryButton} w-full`}
+          data-testid="share-link"
+        >
+          {t('share.open')}
+        </Link>
+      )}
     </div>
   );
 }

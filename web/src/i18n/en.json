@@ -485,6 +485,62 @@
     "storagePersisted": "Stored on this device; the browser will keep it.",
     "storageBestEffort": "Stored on this device. The browser may clear it when space runs low – export now and then."
   },
+  "features": {
+    "title": "Features",
+    "intro": "DiceBuddy starts with the essentials. Switch on the extras you want; your data stays either way.",
+    "group": {
+      "rolling": "Rolling",
+      "sessions": "Sessions",
+      "explore": "Explore"
+    },
+    "favourites": {
+      "label": "Favourites",
+      "help": "Save dice pools you use often and pick them on the Roll page."
+    },
+    "hiddenRolls": {
+      "label": "Hidden rolls",
+      "help": "A “Roll hidden” switch: the result stays covered until you tap it."
+    },
+    "manualEntry": {
+      "label": "Real dice",
+      "help": "Roll your own dice and enter what they show, with the same odds and statistics."
+    },
+    "tableMode": {
+      "label": "Table mode",
+      "help": "A big result for the middle of the table, readable from both sides."
+    },
+    "players": {
+      "label": "Players and turns",
+      "help": "Add players to a session: each roll counts for whoever's turn it is, and the evaluation compares their luck."
+    },
+    "sessionCard": {
+      "label": "Session card",
+      "help": "A picture of the session to share, and dice jail suggestions for named dice that let you down."
+    },
+    "stats": {
+      "label": "Long-term statistics",
+      "help": "Luck and rolls across all sessions: per player, per die and per month."
+    },
+    "share": {
+      "label": "Shared sessions",
+      "help": "Roll together on several devices, provably fair and without a server."
+    },
+    "diceWorkshop": {
+      "label": "Dice workshop",
+      "help": "Name your real dice, follow their luck and test them for fairness. Adds the Dice tab."
+    },
+    "learn": {
+      "label": "Learn",
+      "help": "Watch the bell curve and the law of large numbers at work. Adds the Learn tab."
+    },
+    "off": {
+      "title": "Switched off",
+      "text": "This extra is switched off. Switch it on to use it here; you can switch it off again in Settings at any time.",
+      "enable": "Switch on",
+      "settings": "All features"
+    },
+    "shareOff": "Shared sessions are switched off, so the Session page does not link here. Hosting and joining work all the same."
+  },
   "data": {
     "export": "Export",
     "allJson": "Everything (JSON)",
@@ -580,6 +636,8 @@
   "help": {
     "title": "Help",
     "intro": "DiceBuddy rolls dice and tells you how likely the result was.",
+    "extras": "Some features are extras and start switched off, so the app stays calm: favourites, hidden rolls, real dice, table mode, players, the session card, long-term statistics, shared sessions, the dice workshop and Learn.",
+    "extrasLink": "Switch them on in Settings",
     "about": "About",
     "version": "Version",
     "roll": {

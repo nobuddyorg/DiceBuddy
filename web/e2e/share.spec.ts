@@ -6,16 +6,20 @@ import { expect, test, whenReady } from './fixture';
 async function device(
   browser: Browser,
   baseURL: string | undefined,
+  { shareSwitch }: { shareSwitch: 'on' | 'off' },
 ): Promise<Page> {
   const context = await browser.newContext({
     baseURL,
     permissions: ['clipboard-read', 'clipboard-write'],
   });
   const page = await context.newPage();
-  // Same machine: no STUN needed, and the test must not depend on a public server.
+  // Same machine: no STUN needed, and the test must not depend on a public server. The STUN switch shows with shared sessions on.
   await page.goto('settings/');
   await whenReady(page);
+  await page.getByTestId('feature-share').check();
   await page.getByTestId('setting-stun').uncheck();
+  // Someone invited often has the extra off: joining must work all the same.
+  if (shareSwitch === 'off') await page.getByTestId('feature-share').uncheck();
   await page.goto('share/');
   await whenReady(page);
   return page;
@@ -36,8 +40,10 @@ test('a host and a guest share a session, and the guest verifies every roll', as
     'Two contexts over loopback WebRTC are reliable in Chromium only.',
   );
   test.setTimeout(60_000);
-  const host = await device(browser, baseURL);
-  const guest = await device(browser, baseURL);
+  const host = await device(browser, baseURL, { shareSwitch: 'on' });
+  const guest = await device(browser, baseURL, { shareSwitch: 'off' });
+  await expect(guest.getByTestId('feature-note')).toBeVisible();
+  await expect(host.getByTestId('feature-note')).toHaveCount(0);
 
   await host.getByTestId('share-name').fill('Ana');
   await host.getByTestId('share-session-name').fill('Friday');
@@ -84,7 +90,9 @@ test('a host and a guest share a session, and the guest verifies every roll', as
 });
 
 test('a wrong code is explained, not swallowed', async ({ page }) => {
+  // Shared sessions are off on a first visit; the page works anyway.
   await page.goto('share/');
+  await expect(page.getByTestId('feature-note')).toBeVisible();
   await page.getByTestId('share-name').fill('Ana');
   await page.getByTestId('join-offer-input').fill('hello');
   await page.getByTestId('join-offer-submit').click();

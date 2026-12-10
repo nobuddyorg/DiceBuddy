@@ -3,6 +3,7 @@
 import { useState } from 'react';
 
 import { PoolBuilder } from '@/components/roll/PoolBuilder';
+import { FeatureNote } from '@/components/settings/Features';
 import { ReadCode, ShowCode } from '@/components/share/CodeExchange';
 import { PlayerBadge } from '@/components/session/PlayerTurn';
 import { Card } from '@/components/ui/Card';
@@ -122,6 +123,8 @@ export default function SharePage() {
   return (
     <div className="space-y-4" data-testid="share-page">
       <h1 className="text-2xl font-bold">{t('share.title')}</h1>
+      {/* Never gated: whoever was invited lands here with the extras off, and the others at the table are waiting. */}
+      <FeatureNote feature="share" text={t('features.shareOff')} />
       {error && (
         <p
           role="alert"

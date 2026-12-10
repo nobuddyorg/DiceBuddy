@@ -3,6 +3,7 @@
 import { useState } from 'react';
 
 import { DataManagement } from '@/components/settings/DataManagement';
+import { FeatureSettings } from '@/components/settings/Features';
 import { Card } from '@/components/ui/Card';
 import { Segmented } from '@/components/ui/Segmented';
 import { Switch } from '@/components/ui/Switch';
@@ -73,6 +74,7 @@ export default function SettingsPage() {
           />
         </div>
       </Card>
+      <FeatureSettings />
       <Card title={t('settings.feedback')}>
         <Switch
           label={t('settings.sound')}
@@ -114,15 +116,18 @@ export default function SettingsPage() {
           testId="setting-fallacy"
         />
       </Card>
-      <Card title={t('settings.sharing')}>
-        <Switch
-          label={t('settings.stun')}
-          description={t('settings.stunHelp')}
-          checked={settings.stun}
-          onChange={(stun) => app.updateSettings({ stun })}
-          testId="setting-stun"
-        />
-      </Card>
+      {/* Only matters for shared sessions, so only there with them. */}
+      {settings.features.share && (
+        <Card title={t('settings.sharing')}>
+          <Switch
+            label={t('settings.stun')}
+            description={t('settings.stunHelp')}
+            checked={settings.stun}
+            onChange={(stun) => app.updateSettings({ stun })}
+            testId="setting-stun"
+          />
+        </Card>
+      )}
       <Card title={t('settings.data')}>
         <p className="mb-3 text-sm text-muted-foreground">
           {t(

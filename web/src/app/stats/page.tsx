@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import { BarChart } from '@/components/charts/BarChart';
 import { LuckExplanation, LuckMeter } from '@/components/session/LuckMeter';
+import { FeatureGate } from '@/components/settings/Features';
 import { Card } from '@/components/ui/Card';
 import { input } from '@/components/ui/classes';
 import { Figure, Formula, Inputs } from '@/components/ui/Info';
@@ -23,6 +24,14 @@ import {
 import { useAllRolls } from '@/state/useAllRolls';
 
 export default function StatsPage() {
+  return (
+    <FeatureGate feature="stats">
+      <Stats />
+    </FeatureGate>
+  );
+}
+
+function Stats() {
   const { t, locale } = useI18n();
   const app = useAppState();
   const { rolls, players, loaded } = useAllRolls();

@@ -10,15 +10,17 @@ import { useAppState } from '@/state/AppState';
 
 import { Header } from './Header';
 import { Icon } from './Icon';
-import { AREAS, isInArea } from './nav';
+import { isInArea, visibleAreas } from './nav';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { t } = useI18n();
   const pathname = usePathname();
   useServiceWorker();
   useFocusOnNavigation(pathname);
-  const tableMode = pathname.startsWith('/table');
-  const { ready } = useAppState();
+  const { ready, settings } = useAppState();
+  // Table mode has no bar; switched off, its page is an ordinary one that offers to switch it on.
+  const tableMode =
+    pathname.startsWith('/table') && (!ready || settings.features.tableMode);
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -49,7 +51,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-md"
         >
           <ul className="mx-auto flex max-w-3xl px-1 pt-1.5 pb-1">
-            {AREAS.map((area) => {
+            {visibleAreas(settings.features).map((area) => {
               const current = isInArea(pathname, area.href);
               return (
                 <li key={area.href} className="flex-1">

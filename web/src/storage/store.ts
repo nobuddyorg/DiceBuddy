@@ -6,7 +6,6 @@ import {
 } from './backend';
 import { MIGRATIONS, upgradeExport, type Migration } from './migrations';
 import {
-  DEFAULT_SETTINGS,
   SCHEMA_VERSION,
   STORE_NAMES,
   type ExportData,
@@ -17,6 +16,7 @@ import {
   type SessionRecord,
   type Settings,
 } from './schema';
+import { featuresInUse, lacksFeatures, withDefaults } from './settings';
 
 const SETTINGS_KEY = 'settings';
 
@@ -72,7 +72,21 @@ export function createStore(
         key: string;
         value: Partial<Settings>;
       }>('settings', SETTINGS_KEY);
-      return { ...DEFAULT_SETTINGS, ...stored?.value };
+      if (!lacksFeatures(stored?.value)) return withDefaults(stored?.value);
+      // Stored before the feature switches existed (or never stored): what is in use stays on, once and for all.
+      const settings = withDefaults(
+        stored?.value,
+        featuresInUse({
+          pools: await backend.getAll('pools'),
+          dice: await backend.getAll('dice'),
+          players: await backend.getAll('players'),
+          sessions: await backend.getAll('sessions'),
+          rolls: await backend.getAll('rolls'),
+        }),
+      );
+      // Best effort: if it cannot be stored now, the same is worked out again next time.
+      await store.writeSettings(settings).catch(() => undefined);
+      return settings;
     },
     writeSettings: (settings) =>
       backend.put('settings', { key: SETTINGS_KEY, value: settings }),
@@ -145,9 +159,23 @@ export function createStore(
     },
     async importAll(raw, mode) {
       const data = upgradeExport(raw, migrations);
+      // Merged-in favourites, named dice or players would hide behind a switch that is off, so those switches come on.
+      // A replacing import keeps the export's switches; an export from before them gets them worked out the same way.
+      const inUse = featuresInUse(data);
       if (mode === 'replace') {
         await backend.clear(...STORE_NAMES);
-        await store.writeSettings({ ...DEFAULT_SETTINGS, ...data.settings });
+        await store.writeSettings(
+          withDefaults(
+            data.settings,
+            lacksFeatures(data.settings) ? inUse : {},
+          ),
+        );
+      } else {
+        const current = await store.readSettings();
+        await store.writeSettings({
+          ...current,
+          features: { ...current.features, ...inUse },
+        });
       }
       await backend.put('pools', ...data.pools);
       await backend.put('sessions', ...data.sessions);

@@ -9,6 +9,7 @@ import { announcement } from '@/components/roll/RollResult';
 import { primaryButton, secondaryButton } from '@/components/ui/classes';
 import { InfoButton } from '@/components/ui/Info';
 import { OddsExplanation } from '@/components/roll/explanations';
+import { FeatureGate } from '@/components/settings/Features';
 import { Switch } from '@/components/ui/Switch';
 import { diceCount } from '@/engine/dice';
 import { formatPool } from '@/engine/notation';
@@ -105,12 +106,21 @@ function TableResult({ roll }: { roll: RollRecord }) {
   );
 }
 
-/** One device in the middle of the table: big result, readable from both sides, screen kept on. */
 export default function TablePage() {
+  return (
+    <FeatureGate feature="tableMode">
+      <TableMode />
+    </FeatureGate>
+  );
+}
+
+/** One device in the middle of the table: big result, readable from both sides, screen kept on. */
+function TableMode() {
   const { t, locale } = useI18n();
   const app = useAppState();
   const roller = useRoller();
-  const [hidden, setHidden] = useState(false);
+  const [hiddenChosen, setHidden] = useState(false);
+  const hidden = app.settings.features.hiddenRolls && hiddenChosen;
   const [message, setMessage] = useState('');
   const [fullscreen, setFullscreen] = useState(false);
   const canFullscreen = useClientValue(() => document.fullscreenEnabled, false);
@@ -163,13 +173,15 @@ export default function TablePage() {
           {t('roll.roll')}{' '}
           {roller.parsed.ok ? formatPool(roller.parsed.pool) : ''}
         </button>
-        <div className="rounded-lg border border-border px-3">
-          <Switch
-            label={t('roll.hidden')}
-            checked={hidden}
-            onChange={setHidden}
-          />
-        </div>
+        {app.settings.features.hiddenRolls && (
+          <div className="rounded-lg border border-border px-3">
+            <Switch
+              label={t('roll.hidden')}
+              checked={hidden}
+              onChange={setHidden}
+            />
+          </div>
+        )}
         {canFullscreen && (
           <button
             type="button"

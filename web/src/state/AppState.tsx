@@ -21,6 +21,7 @@ import { cryptoSource, type RandomSource } from '@/engine/random';
 import { useI18n } from '@/i18n/useI18n';
 import {
   DEFAULT_SETTINGS,
+  type Feature,
   type NamedDieRecord,
   type PlayerRecord,
   type RollRecord,
@@ -58,6 +59,8 @@ export interface AppState {
   readonly random: RandomSource;
   readonly settings: Settings;
   updateSettings(change: Partial<Settings>): void;
+  /** Switches one of the extras on or off (Settings → Features). */
+  setFeature(feature: Feature, on: boolean): void;
 
   readonly namedDice: readonly NamedDieRecord[];
   readonly namedLookup: NamedDiceLookup;
@@ -238,6 +241,14 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     [store, guard],
   );
 
+  const setFeature = useCallback(
+    (feature: Feature, on: boolean) =>
+      updateSettings({
+        features: { ...settingsRef.current.features, [feature]: on },
+      }),
+    [updateSettings],
+  );
+
   const newSession = useCallback(
     async (name?: string) => {
       const created: SessionRecord = {
@@ -267,9 +278,10 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<AppState>(() => {
     const persist = (write: (opened: Store) => Promise<void>) =>
       store ? guard(() => write(store)) : Promise.resolve();
-    const activePlayer = players.find(
-      (player) => player.id === session?.activePlayerId,
-    );
+    // With players switched off nobody has a turn: rolls belong to no one and pass-and-play rests.
+    const activePlayer = settings.features.players
+      ? players.find((player) => player.id === session?.activePlayerId)
+      : undefined;
     return {
       ready,
       store,
@@ -279,6 +291,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       random,
       settings,
       updateSettings,
+      setFeature,
       namedDice,
       namedLookup: lookupFor(namedDice),
       parse: (notation) => parsePool(notation, lookupFor(namedDice)),
@@ -463,6 +476,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     random,
     settings,
     updateSettings,
+    setFeature,
     namedDice,
     savedPools,
     sessions,

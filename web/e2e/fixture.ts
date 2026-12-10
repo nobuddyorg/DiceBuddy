@@ -1,5 +1,7 @@
 import { expect, test as base, type Page } from '@playwright/test';
 
+import { FEATURES, type Feature } from '../src/storage/schema';
+
 /**
  * Every test page, watched for requests that leave the app's origin: DiceBuddy promises no third party (issue #1).
  * The one exception, the STUN server of a shared session, is not an HTTP request and never shows up here.
@@ -58,3 +60,30 @@ export const ROUTES = [
   'table/',
   'share/',
 ] as const;
+
+export { FEATURES, type Feature };
+
+/**
+ * Switches extras on through Settings → Features, as a person would: they start off. `base` is the app's address when
+ * the page belongs to a context without the suite's base URL.
+ */
+export async function enableFeature(
+  page: Page,
+  features: Feature | readonly Feature[],
+  base = '',
+): Promise<void> {
+  const list = typeof features === 'string' ? [features] : features;
+  await page.goto(`${base}settings/`);
+  await whenReady(page);
+  // Checked, then read back after a reload: the next page load must find them stored.
+  await expect(async () => {
+    for (const feature of list)
+      await page.getByTestId(`feature-${feature}`).check();
+    await page.reload();
+    await whenReady(page);
+    for (const feature of list)
+      await expect(page.getByTestId(`feature-${feature}`)).toBeChecked({
+        timeout: 2_000,
+      });
+  }).toPass();
+}

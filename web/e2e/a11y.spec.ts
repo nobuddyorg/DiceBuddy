@@ -1,11 +1,25 @@
 import AxeBuilder from '@axe-core/playwright';
+import type { Page } from '@playwright/test';
 
-import { expect, ROUTES, test } from './fixture';
+import { enableFeature, expect, FEATURES, ROUTES, test } from './fixture';
 
 /** WCAG 2.2 AA. */
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
 
-async function rollOnce(page: import('@playwright/test').Page) {
+async function expectNoViolations(page: Page) {
+  await page.waitForLoadState('networkidle');
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(WCAG_TAGS)
+    .analyze();
+  expect(
+    violations.map(
+      (v) =>
+        `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(' ')).join(', ')})`,
+    ),
+  ).toEqual([]);
+}
+
+async function rollOnce(page: Page) {
   await page.goto('./');
   await page.getByTestId('roll-button').click();
   await expect(page.getByTestId('roll-total')).toBeVisible();
@@ -17,20 +31,23 @@ for (const theme of ['light', 'dark'] as const) {
 
     for (const route of ROUTES) {
       test(`/${route} has no WCAG violations`, async ({ page }) => {
-        // A roll first, so the pages show their results and charts, not only their empty states.
+        // Every extra on, so each page shows all it can; a roll first, so results and charts, not only empty states.
+        await enableFeature(page, FEATURES);
         await rollOnce(page);
         await page.goto(route);
-        await page.waitForLoadState('networkidle');
-        const { violations } = await new AxeBuilder({ page })
-          .withTags(WCAG_TAGS)
-          .analyze();
-        expect(
-          violations.map(
-            (v) =>
-              `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(' ')).join(', ')})`,
-          ),
-        ).toEqual([]);
+        await expectNoViolations(page);
       });
     }
+
+    test('a switched-off page and the extras off have no WCAG violations', async ({
+      page,
+    }) => {
+      await rollOnce(page);
+      for (const route of ['dice/', 'table/', '']) {
+        await page.goto(route);
+        if (route) await expect(page.getByTestId('feature-off')).toBeVisible();
+        await expectNoViolations(page);
+      }
+    });
   });
 }
