@@ -1,33 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 400 400" role="img" aria-labelledby="dicebuddy-logo-title">
   <title id="dicebuddy-logo-title">DiceBuddy</title>
   <!-- A sticker in the nobuddy family: amber fills, thick dark-brown outlines, a darker side for depth. -->
+  <!-- The die, face over its darker side. -->
   <g stroke="#2d2410" stroke-width="13" stroke-linejoin="round" stroke-linecap="round">
-    <!-- The bell curve behind the dice: every roll comes with its odds. Its fill runs on behind the dice, its tails stay open. -->
-    <path d="M71 226 C94 198 110 155 128 120 C152 73 170 28 200 28 C230 28 248 73 272 120 C290 155 306 198 329 226 L320 280 L205 306 L80 280 Z" fill="#f9b62b" stroke="none"/>
-    <path d="M200 28 C230 28 248 73 272 120 C290 155 306 198 329 226 L296 236 C284 214 274 198 266 176 C246 128 232 58 200 28 Z" fill="#ec9f22" stroke="none"/>
-    <path d="M14 258 C74 258 98 179 128 120 C152 73 170 28 200 28 C230 28 248 73 272 120 C302 179 326 258 386 258" fill="none"/>
-    <!-- Two dice tumbling apart, each a face over its darker side. -->
-    <g transform="rotate(-15 128 290)">
-      <rect x="63" y="247" width="130" height="130" rx="29" fill="#f8bc54"/>
-      <rect x="63" y="225" width="130" height="130" rx="29" fill="#f9d269"/>
-    </g>
-    <g transform="rotate(12 274 292)">
-      <rect x="209" y="249" width="130" height="130" rx="29" fill="#f8bc54"/>
-      <rect x="209" y="227" width="130" height="130" rx="29" fill="#f9d269"/>
-    </g>
+    <rect x="34" y="62" width="332" height="318" rx="68" fill="#ec9f22"/>
+    <rect x="34" y="26" width="332" height="318" rx="68" fill="#fabb31"/>
   </g>
-  <!-- Three and four: seven, the top of the curve. -->
+  <!-- Four hearts for pips: the corners of a five. -->
   <g fill="#2d2410">
-    <g transform="rotate(-15 128 290)">
-      <circle cx="96" cy="258" r="16"/>
-      <circle cx="128" cy="290" r="16"/>
-      <circle cx="160" cy="322" r="16"/>
-    </g>
-    <g transform="rotate(12 274 292)">
-      <circle cx="242" cy="260" r="16"/>
-      <circle cx="306" cy="260" r="16"/>
-      <circle cx="242" cy="324" r="16"/>
-      <circle cx="306" cy="324" r="16"/>
-    </g>
+    <path d="M0 26 C-18 14 -34 2 -34 -12 C-34 -26 -24 -32 -15 -32 C-8 -32 -3 -28 0 -22 C3 -28 8 -32 15 -32 C24 -32 34 -26 34 -12 C34 2 18 14 0 26 Z" transform="translate(106 102)"/>
+    <path d="M0 26 C-18 14 -34 2 -34 -12 C-34 -26 -24 -32 -15 -32 C-8 -32 -3 -28 0 -22 C3 -28 8 -32 15 -32 C24 -32 34 -26 34 -12 C34 2 18 14 0 26 Z" transform="translate(294 102)"/>
+    <path d="M0 26 C-18 14 -34 2 -34 -12 C-34 -26 -24 -32 -15 -32 C-8 -32 -3 -28 0 -22 C3 -28 8 -32 15 -32 C24 -32 34 -26 34 -12 C34 2 18 14 0 26 Z" transform="translate(106 272)"/>
+    <path d="M0 26 C-18 14 -34 2 -34 -12 C-34 -26 -24 -32 -15 -32 C-8 -32 -3 -28 0 -22 C3 -28 8 -32 15 -32 C24 -32 34 -26 34 -12 C34 2 18 14 0 26 Z" transform="translate(294 272)"/>
   </g>
+  <!-- The heartbeat across the face, its spike where the middle pip would be: the pulse of luck. -->
+  <path d="M64 188 H128 L150 218 L184 76 L220 302 L246 188 H336" fill="none" stroke="#2d2410" stroke-width="30" stroke-linejoin="round" stroke-linecap="round"/>
 </svg>

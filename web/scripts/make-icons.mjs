@@ -11,11 +11,11 @@ const logoUri = `data:image/svg+xml;base64,${Buffer.from(logo).toString('base64'
 const NIGHT = '#09090b';
 
 // A maskable icon may be cropped to the inner 80% circle, so the artwork must sit inside it. The sticker is
-// square, not round: its farthest points (the dice's lower corners) lie about 1.1 half-widths from its centre,
-// so it is drawn at 0.8 / 1.1 of the icon, a little less for room.
+// square, not round: its farthest points (the die's lower corners) lie about 1.12 half-widths from its centre,
+// so it is drawn at 0.8 / 1.12 of the icon, a little less for room.
 const SAFE_CIRCLE = 0.7;
 
-// iOS rounds the corners itself: a margin keeps the curve's tails and the dice clear of them.
+// iOS rounds the corners itself: a margin keeps the die's corners clear of them.
 const APPLE_MARGIN = 0.8;
 
 const targets = [
