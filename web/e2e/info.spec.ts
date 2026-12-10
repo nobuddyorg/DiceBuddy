@@ -1,22 +1,28 @@
 import { enableFeature, expect, FEATURES, ROUTES, test } from './fixture';
 
 // Issue #25: every figure the app shows can explain itself – each [data-figure] carries an info button.
-test('every figure has an explanation one tap away', async ({ page }) => {
-  // Every extra on: their pages and cards show figures too.
-  await enableFeature(page, FEATURES);
-  await page.goto('./');
-  for (let i = 0; i < 6; i++) await page.getByTestId('roll-button').click();
+// One test per route: a single test over every route outgrew the 30 s test timeout as pages gained figures.
+test.describe('every figure has an explanation one tap away', () => {
+  test.beforeEach(async ({ page }) => {
+    // Every extra on: their pages and cards show figures too.
+    await enableFeature(page, FEATURES);
+    await page.goto('./');
+    for (let i = 0; i < 6; i++) await page.getByTestId('roll-button').click();
+  });
+
   for (const route of ROUTES) {
-    await page.goto(route);
-    await page.waitForLoadState('networkidle');
-    const figures = page.locator('[data-figure]');
-    const count = await figures.count();
-    for (let index = 0; index < count; index++) {
-      await expect(
-        figures.nth(index).locator('[data-info]'),
-        `figure ${index} on /${route}`,
-      ).toHaveCount(1);
-    }
+    test(`on /${route}`, async ({ page }) => {
+      await page.goto(route);
+      await page.waitForLoadState('networkidle');
+      const figures = page.locator('[data-figure]');
+      const count = await figures.count();
+      for (let index = 0; index < count; index++) {
+        await expect(
+          figures.nth(index).locator('[data-info]'),
+          `figure ${index} on /${route}`,
+        ).toHaveCount(1);
+      }
+    });
   }
 });
 
