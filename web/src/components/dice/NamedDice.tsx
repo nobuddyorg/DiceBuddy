@@ -112,7 +112,7 @@ function NamedDieCard({
       <div className={`relative space-y-3 ${die.jailed ? 'opacity-80' : ''}`}>
         {die.jailed && (
           <div
-            className="pointer-events-none absolute inset-0 z-10 rounded-xl"
+            className="pointer-events-none absolute inset-0 z-10 rounded-lg"
             style={{
               background:
                 'repeating-linear-gradient(90deg, transparent 0 22px, var(--foreground) 22px 28px)',

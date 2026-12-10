@@ -161,7 +161,7 @@ export function PoolBuilder({
           {pool.entries.map((entry) => (
             <li
               key={entry.die.id}
-              className="flex items-center gap-1 rounded-xl border border-border bg-muted pl-3"
+              className="flex items-center gap-1 rounded-lg border border-border bg-muted pl-3"
             >
               <span className="font-mono text-sm font-semibold">
                 {entry.count}
@@ -317,7 +317,7 @@ function Favourites({
           {app.savedPools.map((saved) => (
             <li
               key={saved.id}
-              className="flex items-center rounded-xl border border-control-border"
+              className="flex items-center rounded-lg border border-control-border"
             >
               <button
                 type="button"

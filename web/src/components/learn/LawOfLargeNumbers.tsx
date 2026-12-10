@@ -115,7 +115,7 @@ export function LawOfLargeNumbers() {
   return (
     <div className="space-y-4" data-testid="lln">
       <p
-        className="rounded-xl border border-dashed border-control-border px-3 py-2 text-sm font-semibold"
+        className="rounded-lg border border-dashed border-control-border px-3 py-2 text-sm font-semibold"
         data-testid="simulated-label"
       >
         {t('learn.simulated')}

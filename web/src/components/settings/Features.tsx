@@ -35,19 +35,21 @@ export function FeatureSettings() {
         <p className="text-sm text-muted-foreground">{t('features.intro')}</p>
         {FEATURE_GROUPS.map(({ group, features }) => (
           <div key={group} className="mt-3">
-            <h3 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               {t(`features.group.${group}`)}
             </h3>
-            {features.map((feature) => (
-              <Switch
-                key={feature}
-                label={t(`features.${feature}.label`)}
-                description={t(`features.${feature}.help`)}
-                checked={app.settings.features[feature]}
-                onChange={(on) => app.setFeature(feature, on)}
-                testId={`feature-${feature}`}
-              />
-            ))}
+            <div className="divide-y divide-border">
+              {features.map((feature) => (
+                <Switch
+                  key={feature}
+                  label={t(`features.${feature}.label`)}
+                  description={t(`features.${feature}.help`)}
+                  checked={app.settings.features[feature]}
+                  onChange={(on) => app.setFeature(feature, on)}
+                  testId={`feature-${feature}`}
+                />
+              ))}
+            </div>
           </div>
         ))}
       </Card>
@@ -115,7 +117,7 @@ export function FeatureNote({
   if (!app.ready || app.settings.features[feature]) return null;
   return (
     <div
-      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border px-3 py-2 text-sm"
+      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 text-sm"
       data-testid="feature-note"
     >
       <p className="flex-1">{text}</p>

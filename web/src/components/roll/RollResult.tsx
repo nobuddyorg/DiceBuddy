@@ -26,7 +26,10 @@ export function OddsFigures({
   const { t, locale } = useI18n();
   const kinds = ['exactly', 'atLeast', 'atMost'] as const;
   return (
-    <div className="grid grid-cols-3 gap-3" data-testid="roll-odds">
+    <div
+      className="grid grid-cols-3 divide-x divide-border rounded-lg border border-border [&>*]:px-2.5 [&>*]:py-2.5"
+      data-testid="roll-odds"
+    >
       {kinds.map((kind) => (
         <Figure
           key={kind}
@@ -55,7 +58,7 @@ function RareCallout({ odds }: { odds: TotalOdds }) {
   if (!rare.rare) return null;
   return (
     <div
-      className="flex items-start justify-between gap-2 rounded-xl border-2 border-accent px-3 py-2"
+      className="flex items-start justify-between gap-2 rounded-lg border border-accent bg-accent/10 px-3 py-2.5"
       data-figure
       data-testid="rare-callout"
     >
@@ -120,10 +123,13 @@ export function RollResult({
       <button
         type="button"
         onClick={onReveal}
-        className="flex min-h-40 w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-control-border bg-muted text-lg font-bold"
+        className="flex min-h-40 w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-control-border bg-muted text-base font-semibold transition-colors hover:border-accent"
         data-testid="hidden-result"
       >
-        <span aria-hidden="true" className="text-4xl">
+        <span
+          aria-hidden="true"
+          className="text-5xl font-semibold text-muted-foreground"
+        >
           ?
         </span>
         {t('roll.tapToReveal')}
@@ -146,12 +152,10 @@ export function RollResult({
       </div>
       {odds.kind === 'sum' ? (
         <>
-          <p className="text-center">
-            <span className="block text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-              {t('roll.total')}
-            </span>
+          <p className="flex flex-col items-center">
+            <span className="eyebrow">{t('roll.total')}</span>
             <span
-              className="text-5xl font-black tabular"
+              className="text-7xl leading-none font-semibold tracking-tighter tabular"
               data-testid="roll-total"
             >
               {odds.total.value}
@@ -167,7 +171,7 @@ export function RollResult({
       ) : (
         odds.symbols.map((symbol) => (
           <div key={symbol.label} className="space-y-2">
-            <p className="text-center text-lg font-bold">
+            <p className="text-center text-lg font-semibold">
               {t('roll.symbolCount', {
                 count: symbol.value,
                 symbol: symbol.label,

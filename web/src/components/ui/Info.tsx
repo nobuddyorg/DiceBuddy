@@ -20,7 +20,7 @@ export function InfoButton({
     <>
       <button
         type="button"
-        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-control-border text-xs font-bold italic text-muted-foreground hover:bg-muted"
+        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-control-border font-serif text-xs font-semibold italic text-muted-foreground transition-colors hover:border-accent hover:text-accent"
         aria-label={t('info.open', { title })}
         onClick={() => setOpen(true)}
         data-info
@@ -42,7 +42,7 @@ export function InfoButton({
 /** A formula, set apart and in a monospace font so indices and operators line up. */
 export function Formula({ children }: { children: React.ReactNode }) {
   return (
-    <p className="overflow-x-auto rounded-lg bg-muted px-3 py-2 font-mono text-sm">
+    <p className="overflow-x-auto rounded-md border border-border bg-muted px-3 py-2 font-mono text-sm">
       {children}
     </p>
   );
@@ -89,10 +89,10 @@ export function Figure({
       data-testid={testId}
     >
       <div className="min-w-0">
-        <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          {label}
-        </div>
-        <div className={`tabular font-bold ${large ? 'text-3xl' : 'text-xl'}`}>
+        <div className="eyebrow">{label}</div>
+        <div
+          className={`tabular mt-0.5 font-semibold tracking-tight ${large ? 'text-3xl' : 'text-xl'}`}
+        >
           {value}
         </div>
       </div>

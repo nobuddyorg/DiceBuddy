@@ -10,7 +10,7 @@ export function PlayerTurn() {
   if (app.players.length === 0) return null;
   return (
     <fieldset
-      className="rounded-2xl border border-border bg-card px-4 py-3"
+      className="rounded-xl border border-border bg-card px-4 py-3"
       data-testid="player-turn"
     >
       <legend className="sr-only">{t('players.turn')}</legend>
@@ -23,7 +23,7 @@ export function PlayerTurn() {
         {app.players.map((player) => (
           <label
             key={player.id}
-            className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-control-border px-3 text-sm font-semibold has-[:checked]:border-accent has-[:checked]:bg-accent has-[:checked]:text-accent-foreground has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent"
+            className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-control-border px-3 text-sm font-semibold transition-colors hover:bg-muted has-[:checked]:border-foreground has-[:checked]:bg-foreground has-[:checked]:text-background has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent"
           >
             <input
               type="radio"
