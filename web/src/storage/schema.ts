@@ -83,6 +83,7 @@ export const FEATURES = [
   'share',
   'diceWorkshop',
   'learn',
+  'oddsLab',
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 export type Features = Readonly<Record<Feature, boolean>>;
@@ -98,6 +99,7 @@ export const DEFAULT_FEATURES: Features = {
   share: false,
   diceWorkshop: false,
   learn: false,
+  oddsLab: false,
 };
 
 export interface Settings {
