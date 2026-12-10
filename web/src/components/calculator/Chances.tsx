@@ -5,9 +5,14 @@ import { useState } from 'react';
 import { BarChart } from '@/components/charts/BarChart';
 import { formatPool } from '@/engine/notation';
 import { useI18n } from '@/i18n/useI18n';
-import { formatNumber, formatPercent } from '@/lib/format';
+import {
+  formatBin,
+  formatBinTick,
+  formatNumber,
+  formatPercent,
+} from '@/lib/format';
 import { useAppState } from '@/state/AppState';
-import { answer, type Question } from '@/state/calculator';
+import { answer, chartBars, type Question } from '@/state/calculator';
 
 import { PoolBuilder } from '../roll/PoolBuilder';
 import { Card } from '../ui/Card';
@@ -166,13 +171,15 @@ export function Chances() {
                     { pool: formatPool(result.pool) },
                   )}
                   description={t('calculator.chartDescription')}
-                  bars={reply.distribution.probabilities.map(
-                    (probability, i) => ({
-                      label: String(reply.distribution.min + i),
-                      value: probability,
-                      highlighted: reply.inRange(reply.distribution.min + i),
-                    }),
-                  )}
+                  bars={chartBars(reply).map((bar) => ({
+                    label: formatBin(bar.bin, locale),
+                    tick: formatBinTick(bar.bin, locale),
+                    value: bar.probability,
+                    // Wholly inside the asked range, or the part inside for a range of totals it cuts.
+                    highlighted:
+                      bar.inRange > 0 && bar.inRange >= bar.probability,
+                    highlightedPart: bar.inRange,
+                  }))}
                   valueName={t('calculator.probability')}
                   formatValue={(value) => formatPercent(value, locale)}
                   testId={`calc-chart-${index}`}

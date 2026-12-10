@@ -28,16 +28,19 @@ export function dieDistribution(die: Die): Distribution {
 
 /** The distribution of X + Y for independent X and Y: a discrete convolution. */
 export function convolve(a: Distribution, b: Distribution): Distribution {
-  const probabilities = new Array<number>(
-    a.probabilities.length + b.probabilities.length - 1,
-  ).fill(0);
-  a.probabilities.forEach((pa, i) => {
+  const left = a.probabilities;
+  const right = b.probabilities;
+  const probabilities = new Array<number>(left.length + right.length - 1).fill(
+    0,
+  );
+  // Plain loops rather than forEach callbacks: 22d100 multiplies arrays of over a thousand entries, and a phone feels it.
+  for (let i = 0; i < left.length; i++) {
+    const pa = left[i];
     // Stryker disable next-line ConditionalExpression: skipping an impossible value only saves adding zeros.
-    if (pa === 0) return;
-    b.probabilities.forEach((pb, j) => {
-      probabilities[i + j] += pa * pb;
-    });
-  });
+    if (pa === 0) continue;
+    for (let j = 0; j < right.length; j++)
+      probabilities[i + j] += pa * right[j];
+  }
   return { min: a.min + b.min, probabilities };
 }
 

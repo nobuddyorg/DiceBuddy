@@ -57,17 +57,30 @@ export function candidatePools(maxDice = REVERSE_MAX_DICE): Pool[] {
   return pools;
 }
 
+let candidates:
+  { pool: Pool; distribution: Distribution; dice: number }[] | undefined;
+
+/** Every candidate pool with its distribution, worked out once: each new condition then only sums probabilities. */
+function candidateDistributions() {
+  candidates ??= candidatePools().map((pool) => ({
+    pool,
+    distribution: numericSumDistribution(pool),
+    dice: pool.entries.reduce((sum, entry) => sum + entry.count, 0),
+  }));
+  return candidates;
+}
+
 /** The pools whose chance of the condition comes closest to the target, fewer dice first on a tie. */
 export function closestPools(
   condition: SumCondition,
   target: number,
   limit = 10,
 ): Candidate[] {
-  return candidatePools()
-    .map((pool) => ({
+  return candidateDistributions()
+    .map(({ pool, distribution, dice }) => ({
       pool,
-      probability: sumProbability(numericSumDistribution(pool), condition),
-      dice: pool.entries.reduce((sum, entry) => sum + entry.count, 0),
+      probability: sumProbability(distribution, condition),
+      dice,
     }))
     .sort(
       (a, b) =>

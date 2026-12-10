@@ -130,7 +130,7 @@ export function SessionCard() {
       t('card.rolls', { count: data.rolls }),
       t('card.luck', {
         percent: formatPercent(data.luck.percentile, locale),
-        deviation: formatSigned(data.luck.averageDeviation, locale),
+        deviation: formatSigned(data.luck.averageStandardised, locale),
       }),
       ...(data.luckyOne
         ? [t('card.luckyOne', { name: data.luckyOne.name })]

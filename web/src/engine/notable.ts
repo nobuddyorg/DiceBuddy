@@ -1,5 +1,23 @@
 import { probabilityEqual, type Distribution } from './distribution';
 
+/**
+ * Figures about single totals – the most and least frequent total, streaks of one total, droughts of one total – only
+ * mean something when single totals come up often enough to repeat. With 5d6+22d100+20d20 even the likeliest total
+ * has a 0.29 % chance: after a session every total came up 0 or 1 times against an expectation of "0", and the "most
+ * frequent" one is just whichever came up. So they are shown only when the likeliest single total has at least this
+ * chance (1d20: 5 %, 10d6: 7.3 %, 1d50: 2 %); otherwise frequencies are compared per range of totals (see bins.ts).
+ */
+export const PER_VALUE_MIN_PROBABILITY = 0.02;
+
+/** Whether figures about single totals are meaningful for this distribution (see PER_VALUE_MIN_PROBABILITY). */
+export function perValueMeaningful(distribution: Distribution): boolean {
+  const likeliest = distribution.probabilities.reduce(
+    (best, p) => Math.max(best, p),
+    0,
+  );
+  return likeliest >= PER_VALUE_MIN_PROBABILITY - 1e-12;
+}
+
 /** A result that keeps coming up: the same total several rolls in a row (of the same pool). */
 export interface Streak {
   readonly value: number;
@@ -62,13 +80,12 @@ export function frequencies(
     .map(({ value, count, expected }) => ({ value, count, expected }));
 }
 
-/** The most and least frequent result relative to its expectation (observed − expected). */
-export function extremes(
-  list: readonly Frequency[],
-): { readonly most: Frequency; readonly least: Frequency } | undefined {
+/** The most and least frequent result (or range of results) relative to its expectation (observed − expected). */
+export function extremes<
+  T extends { readonly count: number; readonly expected: number },
+>(list: readonly T[]): { readonly most: T; readonly least: T } | undefined {
   if (list.length === 0) return undefined;
-  const surplus = (frequency: Frequency) =>
-    frequency.count - frequency.expected;
+  const surplus = (frequency: T) => frequency.count - frequency.expected;
   let most = list[0];
   let least = list[0];
   for (const frequency of list) {

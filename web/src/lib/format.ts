@@ -1,3 +1,5 @@
+import type { Bin } from '@/engine/bins';
+
 /** A probability as a percentage with as many decimals as it needs to not read as 0 % or 100 %. */
 export function formatPercent(probability: number, locale: string): string {
   const digits = percentDigits(probability);
@@ -35,4 +37,21 @@ export function formatSigned(
   const text = formatNumber(Math.abs(rounded), locale, maximumFractionDigits);
   // Stryker disable next-line EqualityOperator: rounded is never 0 here (returned above), so > 0 and >= 0 agree.
   return rounded > 0 ? `+${text}` : `−${text}`;
+}
+
+/** A range of totals as a chart bar's name: "7", "1,300–1,349", or "≤ 799" / "≥ 1,850" for the open ends. */
+export function formatBin(bin: Bin, locale: string): string {
+  const from = formatNumber(bin.from, locale);
+  const to = formatNumber(bin.to, locale);
+  if (bin.from === bin.to) return from;
+  if (bin.tail === 'low') return `≤ ${to}`;
+  if (bin.tail === 'high') return `≥ ${from}`;
+  return `${from}–${to}`;
+}
+
+/** The short name under a chart's axis: a range by where it starts ("1,300"), an open end as in formatBin. */
+export function formatBinTick(bin: Bin, locale: string): string {
+  return bin.tail || bin.from === bin.to
+    ? formatBin(bin, locale)
+    : formatNumber(bin.from, locale);
 }
