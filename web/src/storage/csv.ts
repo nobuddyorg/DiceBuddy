@@ -1,0 +1,65 @@
+import { dieNotation, formatPool } from '@/engine/notation';
+
+import type { ExportData } from './schema';
+
+const COLUMNS = [
+  'session',
+  'session_id',
+  'roll_id',
+  'time',
+  'player',
+  'pool',
+  'die_index',
+  'die_id',
+  'die',
+  'face',
+  'total',
+  'source',
+  'hidden',
+];
+
+/** One CSV field, quoted when it holds a separator, quote or line break; a leading =+-@ is defused against formula injection. */
+export function csvField(value: string | number | boolean | undefined): string {
+  if (value === undefined) return '';
+  let text = String(value);
+  if (/^[=+\-@\t\r]/.test(text) && typeof value === 'string') text = `'${text}`;
+  return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+/** One row per die per roll, so a spreadsheet can count faces directly. */
+export function toCsv(
+  data: Pick<ExportData, 'sessions' | 'rolls' | 'players'>,
+  sessionId?: string,
+): string {
+  const sessions = new Map(data.sessions.map((s) => [s.id, s]));
+  const players = new Map(data.players.map((p) => [p.id, p]));
+  const rows = data.rolls
+    .filter((roll) => sessionId === undefined || roll.sessionId === sessionId)
+    .flatMap((roll) => {
+      const dice = roll.pool.entries.flatMap((entry) =>
+        Array.from({ length: entry.count }, () => entry.die),
+      );
+      return roll.dice.map((outcome, index) =>
+        [
+          sessions.get(roll.sessionId)?.name,
+          roll.sessionId,
+          roll.id,
+          new Date(roll.time).toISOString(),
+          roll.playerId === undefined
+            ? undefined
+            : players.get(roll.playerId)?.name,
+          formatPool(roll.pool),
+          index + 1,
+          outcome.dieId,
+          dice[index] ? dieNotation(dice[index]) : undefined,
+          outcome.face,
+          roll.total,
+          roll.source,
+          roll.hidden,
+        ]
+          .map(csvField)
+          .join(','),
+      );
+    });
+  return [COLUMNS.join(','), ...rows].join('\r\n') + '\r\n';
+}

@@ -1,0 +1,112 @@
+import type { Face, Pool } from '@/engine/dice';
+
+/** The version of the stored data and of the export format; every change comes with a migration (migrations.ts). */
+export const SCHEMA_VERSION = 1;
+
+export type RollSource = 'digital' | 'manual' | 'shared';
+
+/** One die of a roll: the face it showed and the definition of the die it came from. */
+export interface DieOutcome {
+  readonly dieId: string;
+  readonly faceIndex: number;
+  readonly face: Face;
+}
+
+export interface RollRecord {
+  readonly id: string;
+  readonly sessionId: string;
+  /** Milliseconds since the epoch. */
+  readonly time: number;
+  readonly playerId?: string;
+  /** The pool as rolled, with every die's definition, so the roll still means the same after a named die is edited. */
+  readonly pool: Pool;
+  readonly dice: readonly DieOutcome[];
+  /** The sum, for numeric pools. */
+  readonly total?: number;
+  readonly source: RollSource;
+  readonly hidden: boolean;
+  /** The roll's number in a provably fair shared session. */
+  readonly rollNumber?: number;
+}
+
+export type SessionKind = 'play' | 'bench';
+
+export interface SessionRecord {
+  readonly id: string;
+  readonly name: string;
+  readonly createdAt: number;
+  readonly kind: SessionKind;
+  /** For a test bench run: the die under test. */
+  readonly benchDieId?: string;
+  /** Pass-and-play: after each roll it is the next player's turn. */
+  readonly passAndPlay: boolean;
+  readonly activePlayerId?: string;
+}
+
+export interface PlayerRecord {
+  readonly id: string;
+  readonly sessionId: string;
+  readonly name: string;
+  readonly colour: string;
+  readonly order: number;
+}
+
+/** A named physical die: "the red d20". Its id is `named:<uuid>`. */
+export interface NamedDieRecord {
+  readonly id: string;
+  readonly name: string;
+  readonly colour: string;
+  readonly faces: readonly Face[];
+  readonly createdAt: number;
+  readonly jailed: boolean;
+}
+
+export interface SavedPoolRecord {
+  readonly id: string;
+  readonly name: string;
+  readonly notation: string;
+  readonly createdAt: number;
+}
+
+export interface Settings {
+  readonly sound: boolean;
+  readonly vibration: boolean;
+  readonly shake: boolean;
+  readonly fallacyHint: boolean;
+  /** Shared sessions may ask Google's public STUN server for the public address (issue #19). */
+  readonly stun: boolean;
+  readonly lastPool: string;
+  readonly currentSessionId?: string;
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  sound: true,
+  vibration: true,
+  shake: false,
+  fallacyHint: true,
+  stun: true,
+  lastPool: '2d6',
+};
+
+/** The complete data, as exported and imported; the field names are the stores'. */
+export interface ExportData {
+  readonly app: 'DiceBuddy';
+  readonly schemaVersion: number;
+  readonly exportedAt: number;
+  readonly settings: Settings;
+  readonly pools: readonly SavedPoolRecord[];
+  readonly sessions: readonly SessionRecord[];
+  readonly rolls: readonly RollRecord[];
+  readonly dice: readonly NamedDieRecord[];
+  readonly players: readonly PlayerRecord[];
+}
+
+export const STORE_NAMES = [
+  'settings',
+  'pools',
+  'sessions',
+  'rolls',
+  'dice',
+  'players',
+] as const;
+export type StoreName = (typeof STORE_NAMES)[number];
