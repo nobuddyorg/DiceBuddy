@@ -1,0 +1,28 @@
+import { globSync } from 'node:fs';
+
+// The logic every figure comes from: measured for coverage (vitest.config.mts) and mutated by Stryker (stryker.config.mjs).
+// React components and hooks are left to the Playwright suite (e2e/).
+export const LOGIC_INCLUDE = [
+  'src/engine/**/*.ts',
+  'src/storage/**/*.ts',
+  'src/state/*.ts',
+  'src/share/protocol.ts',
+  'src/share/signal.ts',
+  'src/lib/format.ts',
+  'src/lib/id.ts',
+  'src/components/charts/scale.ts',
+  'src/feedback/shake.ts',
+];
+
+export const LOGIC_EXCLUDE = ['src/**/use*.ts', '**/*.d.ts'];
+
+// Vitest leaves test files out of coverage by itself; Stryker has to be told.
+const TEST_FILES = ['**/*.test.ts'];
+
+// One path per file, sorted, so MUTATION_SHARD splits the same list the same way on every runner.
+export function mutationTargets(cwd = import.meta.dirname) {
+  return globSync(LOGIC_INCLUDE, {
+    cwd,
+    exclude: [...LOGIC_EXCLUDE, ...TEST_FILES],
+  }).sort();
+}

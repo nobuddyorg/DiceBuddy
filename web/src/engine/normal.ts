@@ -9,7 +9,7 @@ export function normalDensity(
   return Math.exp(-0.5 * z * z) / (standardDeviation * Math.sqrt(2 * Math.PI));
 }
 
-/** Φ(z) via the complementary error function (W. J. Cody's rational approximation, error below 1e-14). */
+/** Φ(z) via the complementary error function (Numerical Recipes' erfcc below, fractional error below 1.2e-7). */
 export function normalCdf(z: number): number {
   return 0.5 * erfc(-z / Math.SQRT2);
 }
@@ -39,10 +39,11 @@ function erfc(x: number): number {
                                   (1.48851587 +
                                     t * (-0.82215223 + t * 0.17087277)))))))),
     );
+  // Stryker disable next-line EqualityOperator: only x = 0 differs, where the fit gives 1 ± 3e-8 either way, well inside its 1.2e-7.
   return x >= 0 ? r : 2 - r;
 }
 
-/** Φ⁻¹(p) by Acklam's algorithm, refined with one Halley step. */
+/** Φ⁻¹(p) by Acklam's algorithm, refined with one Newton step against normalCdf, so the two invert each other to about 1e-13. */
 export function normalQuantile(p: number): number {
   if (p <= 0) return -Infinity;
   if (p >= 1) return Infinity;
@@ -63,13 +64,17 @@ export function normalQuantile(p: number): number {
     3.754408661907416,
   ];
   const low = 0.02425;
+  // Stryker disable next-line EqualityOperator: at p = low exactly both of Acklam's fits agree to about 1e-15 once refined.
+  const lowerTail = p < low;
+  // Stryker disable next-line EqualityOperator: at p = 1 − low exactly both of Acklam's fits agree to about 1e-15 once refined.
+  const upperTail = p > 1 - low;
   let x: number;
-  if (p < low) {
+  if (lowerTail) {
     const q = Math.sqrt(-2 * Math.log(p));
     x =
       (((((c[0] * q + c[1]) * q + c[2]) * q + c[3]) * q + c[4]) * q + c[5]) /
       ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
-  } else if (p <= 1 - low) {
+  } else if (!upperTail) {
     const q = p - 0.5;
     const r = q * q;
     x =
@@ -83,6 +88,6 @@ export function normalQuantile(p: number): number {
       ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1);
   }
   const error = normalCdf(x) - p;
-  const u = error * Math.sqrt(2 * Math.PI) * Math.exp((x * x) / 2);
-  return x - u / (1 + (x * u) / 2);
+  // Newton: Φ'(x) = φ(x). (Halley's curvature term would move x by under 1e-14: x is already within about 1e-7.)
+  return x - error * Math.sqrt(2 * Math.PI) * Math.exp((x * x) / 2);
 }

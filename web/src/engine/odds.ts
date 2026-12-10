@@ -71,7 +71,9 @@ export function tailProbability(odds: TotalOdds): number {
 export function oneIn(probability: number): number {
   if (probability <= 0) return Infinity;
   const n = 1 / probability;
+  // Stryker disable next-line EqualityOperator: at n = 10 both roundings give 10.
   if (n < 10) return Math.round(n * 10) / 10;
+  // Stryker disable next-line EqualityOperator: at n = 1000 both roundings give 1000.
   if (n < 1000) return Math.round(n);
   const magnitude = 10 ** (Math.floor(Math.log10(n)) - 1);
   return Math.round(n / magnitude) * magnitude;

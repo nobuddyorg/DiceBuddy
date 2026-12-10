@@ -45,6 +45,7 @@ export function toCsv(
           roll.sessionId,
           roll.id,
           new Date(roll.time).toISOString(),
+          // Stryker disable next-line ConditionalExpression: the map has no player under undefined either; the check is for the types.
           roll.playerId === undefined
             ? undefined
             : players.get(roll.playerId)?.name,

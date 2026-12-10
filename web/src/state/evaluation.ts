@@ -116,6 +116,7 @@ export function jailSuggestions(
     const luck = dieLuck(rolls, die.id);
     return luck &&
       luck.rolls >= JAIL_MIN_ROLLS &&
+      // Stryker disable next-line EqualityOperator: Φ(z) of a die's rolls never lands on exactly 0.1.
       luck.percentile < JAIL_PERCENTILE
       ? [{ dieId: die.id, luck }]
       : [];

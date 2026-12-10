@@ -63,3 +63,31 @@ describe('calculator', () => {
     expect(defaultSumValue(pool)).toBe(10);
   });
 });
+
+describe('calculator ranges', () => {
+  /** Which totals from 8 to 12 a question's range takes in. */
+  function inRange(question: Parameters<typeof answer>[1]) {
+    const result = answer(pool, question);
+    if (result.kind !== 'answer') throw new Error('expected an answer');
+    return [8, 9, 10, 11, 12].filter((x) => result.inRange(x));
+  }
+
+  it('takes in exactly the asked totals, the bound included', () => {
+    expect(inRange({ kind: 'sum', comparison: 'exactly', value: 10 })).toEqual([
+      10,
+    ]);
+    expect(inRange({ kind: 'sum', comparison: 'atLeast', value: 10 })).toEqual([
+      10, 11, 12,
+    ]);
+    expect(inRange({ kind: 'sum', comparison: 'atMost', value: 10 })).toEqual([
+      8, 9, 10,
+    ]);
+    expect(
+      inRange({
+        kind: 'count',
+        atLeast: 10,
+        condition: { kind: 'atLeast', value: 1 },
+      }),
+    ).toEqual([10, 11, 12]);
+  });
+});

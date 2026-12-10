@@ -18,10 +18,23 @@ describe('format', () => {
     expect(percentDigits(0.5)).toBe(1);
   });
 
+  it('adds decimals only below a tenth of a percent from 0 or 100 %', () => {
+    // Certain and impossible need none: 0.0 % and 100.0 % are exact.
+    expect(percentDigits(0)).toBe(1);
+    expect(percentDigits(1)).toBe(1);
+    expect(percentDigits(0.001)).toBe(1);
+    expect(percentDigits(0.0005)).toBe(3);
+    expect(percentDigits(1 - 0.0005)).toBe(3);
+    expect(percentDigits(0.00005)).toBe(4);
+    expect(percentDigits(1e-12)).toBe(6);
+  });
+
   it('formats numbers and signed deviations', () => {
     expect(formatNumber(1234.567, 'en')).toBe('1,234.57');
     expect(formatNumber(1234.567, 'de')).toBe('1.234,57');
     expect(formatNumber(Infinity, 'en')).toBe('∞');
+    expect(formatNumber(-Infinity, 'de')).toBe('∞');
+    expect(formatNumber(Number.NaN, 'en')).toBe('∞');
     expect(formatSigned(0.8, 'en')).toBe('+0.8');
     expect(formatSigned(-1.25, 'en')).toBe('−1.25');
     expect(formatSigned(0.001, 'en')).toBe('0');

@@ -2,6 +2,8 @@ import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
+import { LOGIC_EXCLUDE, LOGIC_INCLUDE } from './mutation-targets.mjs';
+
 export default defineConfig({
   plugins: [react()],
   resolve: {
@@ -14,19 +16,9 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text-summary', 'lcov', 'json-summary'],
-      // The logic every figure comes from. React components and hooks are exercised by the Playwright suite (e2e/).
-      include: [
-        'src/engine/**/*.ts',
-        'src/storage/**/*.ts',
-        'src/state/*.ts',
-        'src/share/protocol.ts',
-        'src/share/signal.ts',
-        'src/lib/format.ts',
-        'src/lib/id.ts',
-        'src/components/charts/scale.ts',
-        'src/feedback/shake.ts',
-      ],
-      exclude: ['src/**/use*.ts', '**/*.d.ts'],
+      // The logic every figure comes from; the same list Stryker mutates (mutation-targets.mjs).
+      include: LOGIC_INCLUDE,
+      exclude: LOGIC_EXCLUDE,
       thresholds: {
         // The engine is where every number comes from: it is held to full coverage (issue #2).
         'src/engine/**': {

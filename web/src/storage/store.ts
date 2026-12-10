@@ -174,6 +174,7 @@ export interface OpenOptions {
 export async function openStore(options: OpenOptions = {}): Promise<Store> {
   const factory = options.indexedDB ?? globalThis.indexedDB;
   const migrations = options.migrations ?? MIGRATIONS;
+  // Stryker disable next-line ConditionalExpression: without a factory openDatabase throws, and the catch below falls back to memory all the same.
   if (factory === undefined) return createStore(memoryBackend(), migrations);
   try {
     const database = await openDatabase(

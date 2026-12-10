@@ -32,6 +32,7 @@ export function convolve(a: Distribution, b: Distribution): Distribution {
     a.probabilities.length + b.probabilities.length - 1,
   ).fill(0);
   a.probabilities.forEach((pa, i) => {
+    // Stryker disable next-line ConditionalExpression: skipping an impossible value only saves adding zeros.
     if (pa === 0) return;
     b.probabilities.forEach((pb, j) => {
       probabilities[i + j] += pa * pb;
@@ -48,6 +49,7 @@ function power(base: Distribution, count: number): Distribution {
   while (remaining > 0) {
     if (remaining % 2 === 1) result = convolve(result, square);
     remaining = Math.floor(remaining / 2);
+    // Stryker disable next-line ConditionalExpression,EqualityOperator: it only skips a last squaring whose result is never used.
     if (remaining > 0) square = convolve(square, square);
   }
   return result;
@@ -166,6 +168,7 @@ export function summarize(distribution: Distribution): Summary {
   const median =
     possible.find(({ probability }) => {
       cumulative += probability;
+      // Stryker disable next-line EqualityOperator: no sum of probabilities lands on exactly ½ − 10⁻¹², so >= and > agree.
       return cumulative >= 0.5 - 1e-12;
     })?.value ?? possible[possible.length - 1].value;
   return {

@@ -21,13 +21,17 @@ export function logGamma(x: number): number {
 
 /** The regularized lower incomplete gamma function P(a, x), by series below a + 1 and continued fraction above. */
 export function regularizedGammaP(a: number, x: number): number {
+  // Stryker disable next-line EqualityOperator: at x = 0 the series below gives 0 as well (x^a = 0).
   if (x <= 0) return 0;
+  // Stryker disable next-line EqualityOperator: at x = a + 1 exactly, series and continued fraction agree to 1e-13.
   if (x < a + 1) {
     let term = 1 / a;
     let sum = term;
+    // Stryker disable next-line EqualityOperator: the series converges long before 1000 terms.
     for (let n = 1; n < 1000; n++) {
       term *= x / (a + n);
       sum += term;
+      // Stryker disable next-line ConditionalExpression,EqualityOperator: the break only saves work; the terms left are below rounding (checked to 6e-16).
       if (Math.abs(term) < Math.abs(sum) * 1e-15) break;
     }
     return sum * Math.exp(-x + a * Math.log(x) - logGamma(a));
@@ -41,6 +45,7 @@ function regularizedGammaQContinuedFraction(a: number, x: number): number {
   let c = Number.MAX_VALUE;
   let d = 1 / b;
   let h = d;
+  // Stryker disable next-line EqualityOperator: the fraction converges long before 1000 steps for x ≥ a + 1.
   for (let i = 1; i < 1000; i++) {
     const an = -i * (i - a);
     b += 2;
@@ -48,6 +53,7 @@ function regularizedGammaQContinuedFraction(a: number, x: number): number {
     c = b + an / c;
     const delta = d * c;
     h *= delta;
+    // Stryker disable next-line ConditionalExpression,EqualityOperator,ArithmeticOperator: once delta is 1, further steps change h by under 2e-14 (checked).
     if (Math.abs(delta - 1) < 1e-15) break;
   }
   return Math.exp(-x + a * Math.log(x) - logGamma(a)) * h;
@@ -61,10 +67,14 @@ export function chiSquareCdf(x: number, degreesOfFreedom: number): number {
 /** The x with P(χ²ₖ ≤ x) = p, by bisection: plenty fast for the one critical value a test needs. */
 export function chiSquareQuantile(p: number, degreesOfFreedom: number): number {
   let low = 0;
+  // Stryker disable next-line MethodExpression: only the starting bracket; doubling and 200 halvings reach the same x.
   let high = Math.max(1, degreesOfFreedom);
+  // Stryker disable next-line EqualityOperator: one more doubling on an exact hit still brackets the same x.
   while (chiSquareCdf(high, degreesOfFreedom) < p) high *= 2;
+  // Stryker disable next-line EqualityOperator: the bracket is down to neighbouring doubles long before 200 halvings.
   for (let step = 0; step < 200; step++) {
     const middle = (low + high) / 2;
+    // Stryker disable next-line EqualityOperator: an exact hit can only move the result by one double.
     if (chiSquareCdf(middle, degreesOfFreedom) < p) low = middle;
     else high = middle;
   }
@@ -80,9 +90,11 @@ export function noncentralChiSquareSurvival(
   if (noncentrality <= 0) return 1 - chiSquareCdf(x, degreesOfFreedom);
   const half = noncentrality / 2;
   let total = 0;
+  // Stryker disable next-line EqualityOperator: the Poisson weights fall below 1e-12 long before 5000 terms.
   for (let j = 0; j < 5000; j++) {
     const poisson = Math.exp(-half + j * Math.log(half) - logGamma(j + 1));
     total += poisson * (1 - chiSquareCdf(x, degreesOfFreedom + 2 * j));
+    // Stryker disable next-line EqualityOperator: the break only ends a sum whose remaining terms are below 1e-12.
     if (j > half && poisson < 1e-12) break;
   }
   return Math.min(1, Math.max(0, total));
@@ -134,6 +146,7 @@ export function goodnessOfFit(
     rolls,
     statistic,
     degreesOfFreedom,
+    // Stryker disable next-line ConditionalExpression: with no rolls the statistic is 0, and 1 − P(χ² ≤ 0) is 1 as well.
     pValue: rolls === 0 ? 1 : 1 - chiSquareCdf(statistic, degreesOfFreedom),
     expected,
     residuals,
@@ -181,6 +194,7 @@ export function requiredRolls(
   const critical = chiSquareQuantile(1 - alpha, faces - 1);
   const w2 = effectSize(faces, factor);
   const reaches = (rolls: number) =>
+    // Stryker disable next-line EqualityOperator: the power is a continuous function of the rolls and never exactly the target.
     noncentralChiSquareSurvival(critical, faces - 1, rolls * w2) >= target;
   let high = faces;
   while (!reaches(high)) high *= 2;
@@ -218,6 +232,7 @@ export function verdict(fit: GoodnessOfFit, alpha = SIGNIFICANCE): Verdict {
   return {
     kind: 'suspicious',
     face: fit.mostDeviating,
+    // Stryker disable next-line EqualityOperator: the largest residual is 0 only when all are, and then the p-value is 1, never suspicious.
     direction: fit.residuals[fit.mostDeviating] > 0 ? 'often' : 'rarely',
   };
 }

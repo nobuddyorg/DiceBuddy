@@ -11,6 +11,7 @@ export function linearScale(
 
 /** About `count` round tick values (1, 2 or 5 × 10ⁿ apart) covering [min, max]. */
 export function niceTicks(min: number, max: number, count = 5): number[] {
+  // Stryker disable next-line ConditionalExpression,LogicalOperator: a non-finite bound makes the step NaN or infinite, which yields no ticks either; the guard only says so up front.
   if (!Number.isFinite(min) || !Number.isFinite(max)) return [];
   if (min === max) return [min];
   const rough = (max - min) / Math.max(1, count);
@@ -22,6 +23,7 @@ export function niceTicks(min: number, max: number, count = 5): number[] {
   const ticks: number[] = [];
   for (
     let value = Math.ceil(min / step) * step;
+    // Stryker disable next-line EqualityOperator: max + step·10⁻⁹ is never itself a tick, so < and <= agree.
     value <= max + step * 1e-9;
     value += step
   ) {
@@ -33,6 +35,7 @@ export function niceTicks(min: number, max: number, count = 5): number[] {
 /** The extent of all values, padded so lines do not touch the frame; always includes `include` (e.g. zero). */
 export function extent(
   values: readonly number[],
+  // Stryker disable next-line ArrayDeclaration: a default holding anything but finite numbers is filtered out below.
   include: readonly number[] = [],
   padding = 0.05,
 ): [number, number] {

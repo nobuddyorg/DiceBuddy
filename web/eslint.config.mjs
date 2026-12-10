@@ -10,6 +10,8 @@ const eslintConfig = [
   {
     ignores: [
       'coverage/**',
+      'reports/**',
+      '.stryker-tmp/**',
       'out/**',
       '.next/**',
       '.e2e-serve/**',

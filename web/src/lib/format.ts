@@ -33,5 +33,6 @@ export function formatSigned(
   const rounded = Number(value.toFixed(maximumFractionDigits));
   if (rounded === 0) return formatNumber(0, locale);
   const text = formatNumber(Math.abs(rounded), locale, maximumFractionDigits);
+  // Stryker disable next-line EqualityOperator: rounded is never 0 here (returned above), so > 0 and >= 0 agree.
   return rounded > 0 ? `+${text}` : `−${text}`;
 }

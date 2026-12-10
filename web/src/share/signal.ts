@@ -7,15 +7,12 @@ export type SignalKind = 'offer' | 'answer';
 function toBase64Url(bytes: Uint8Array): string {
   let binary = '';
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary)
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=+$/, '');
+  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
 }
 
+// atob decodes base64 without its padding too (the HTML standard's forgiving-base64 decode).
 function fromBase64Url(text: string): Uint8Array {
-  const base64 = text.replace(/-/g, '+').replace(/_/g, '/');
-  const binary = atob(base64 + '='.repeat((4 - (base64.length % 4)) % 4));
+  const binary = atob(text.replace(/-/g, '+').replace(/_/g, '/'));
   return Uint8Array.from(binary, (char) => char.charCodeAt(0));
 }
 
@@ -68,16 +65,16 @@ export async function decodeSignal(
   const kind = text.charAt(SIGNAL_PREFIX.length);
   if (kind !== (expected === 'offer' ? 'O' : 'A'))
     throw new SignalError('kind');
+  let sdp: string;
   try {
     const bytes = await transform(
       fromBase64Url(text.slice(SIGNAL_PREFIX.length + 1)),
       new DecompressionStream('deflate-raw'),
     );
-    const sdp = new TextDecoder().decode(bytes);
-    if (!sdp.startsWith('v=0')) throw new SignalError('format');
-    return sdp;
-  } catch (error) {
-    if (error instanceof SignalError) throw error;
+    sdp = new TextDecoder().decode(bytes);
+  } catch {
     throw new SignalError('format');
   }
+  if (!sdp.startsWith('v=0')) throw new SignalError('format');
+  return sdp;
 }

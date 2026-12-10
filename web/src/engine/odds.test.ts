@@ -64,3 +64,27 @@ describe('odds of a rolled result', () => {
     expect(oneIn(0)).toBe(Infinity);
   });
 });
+
+describe('rarity details', () => {
+  const d20 = numericSumDistribution({
+    entries: [{ die: standardDie(20), count: 1 }],
+  });
+  const twoD6 = numericSumDistribution({
+    entries: [{ die: standardDie(6), count: 2 }],
+  });
+
+  it('rounds "1 in N" to whole numbers from 10 to 1000', () => {
+    expect(oneIn(1 / 123.4)).toBe(123);
+    expect(oneIn(1 / 999.4)).toBe(999);
+    expect(oneIn(1 / 1234)).toBe(1200);
+  });
+
+  it('counts a tail of exactly 5 % as rare, and calls the middle high', () => {
+    expect(rarity(totalOdds(d20, 1))).toEqual({
+      rare: true,
+      probability: 0.05,
+      direction: 'low',
+    });
+    expect(rarity(totalOdds(twoD6, 7)).direction).toBe('high');
+  });
+});

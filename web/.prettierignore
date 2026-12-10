@@ -1,6 +1,8 @@
 .e2e-serve
 out
 coverage
+reports
+.stryker-tmp
 test-results
 playwright-report
 .next

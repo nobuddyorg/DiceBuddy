@@ -1,5 +1,5 @@
 import { IDBFactory } from 'fake-indexeddb';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { standardDie } from '@/engine/dice';
 
@@ -300,5 +300,155 @@ describe('persistence and quota', () => {
       true,
     );
     expect(isQuotaError(new Error('other'))).toBe(false);
+  });
+});
+
+describe('store details', () => {
+  it('deletes single pools, rolls, dice and players', async () => {
+    const store = await openStore({ indexedDB: new IDBFactory() });
+    await store.savePool({ id: 'p', name: 'P', notation: '2d6', createdAt: 1 });
+    await store.saveRoll(roll('r', 's', 1));
+    await store.saveDie({
+      id: 'named:red',
+      name: 'Red',
+      colour: '#f00',
+      faces: [1, 2],
+      createdAt: 1,
+      jailed: false,
+    });
+    await store.savePlayer({
+      id: 'a',
+      sessionId: 's',
+      name: 'Al',
+      colour: '#000',
+      order: 1,
+    });
+    await store.deletePool('p');
+    await store.deleteRoll('r');
+    await store.deleteDie('named:red');
+    await store.deletePlayer('a');
+    expect(await store.listPools()).toEqual([]);
+    expect(await store.listAllRolls()).toEqual([]);
+    expect(await store.listDice()).toEqual([]);
+    expect(await store.listAllPlayers()).toEqual([]);
+    store.close();
+  });
+
+  it('keeps its data in the "dicebuddy" database, settings under "settings"', async () => {
+    const factory = new IDBFactory();
+    const store = await openStore({ indexedDB: factory });
+    await store.writeSettings({ ...DEFAULT_SETTINGS, lastPool: '4d6' });
+    store.close();
+    expect(
+      (await factory.databases()).map((database) => database.name),
+    ).toEqual(['dicebuddy']);
+    const database = await openDatabase(factory, 'dicebuddy', MIGRATIONS);
+    const stored = await new Promise((resolve) => {
+      const request = database
+        .transaction('settings')
+        .objectStore('settings')
+        .get('settings');
+      request.onsuccess = () => resolve(request.result);
+    });
+    expect(stored).toMatchObject({ value: { lastPool: '4d6' } });
+    // Rolls are indexed by time as well as by session.
+    const rolls = database.transaction('rolls').objectStore('rolls');
+    expect(rolls.index('time').keyPath).toBe('time');
+    expect(rolls.index('sessionId').keyPath).toBe('sessionId');
+    database.close();
+  });
+});
+
+describe('export validation details', () => {
+  const valid = {
+    app: 'DiceBuddy',
+    schemaVersion: 1,
+    settings: {},
+    pools: [],
+    sessions: [],
+    rolls: [],
+    dice: [],
+    players: [],
+  };
+
+  it('accepts a complete version 1 export as it is', () => {
+    expect(upgradeExport(valid)).toEqual(valid);
+    // Version 1 is the first: there is nothing older to bring up to it.
+    expect(MIGRATIONS[0].upgradeExport(valid)).toBe(valid);
+  });
+
+  it('refuses anything but an object from DiceBuddy', () => {
+    for (const raw of [undefined, 'DiceBuddy', 42])
+      expect(() => upgradeExport(raw)).toThrow('notDiceBuddy');
+  });
+
+  it('refuses a schema version that is not a whole number from 1', () => {
+    for (const schemaVersion of ['1', 1.5, 0, -1])
+      expect(() => upgradeExport({ ...valid, schemaVersion })).toThrow(
+        'malformed',
+      );
+  });
+
+  it('refuses an export with any list or the settings missing', () => {
+    for (const list of ['pools', 'sessions', 'rolls', 'dice', 'players'])
+      expect(() => upgradeExport({ ...valid, [list]: {} })).toThrow(
+        'malformed',
+      );
+    expect(() => upgradeExport({ ...valid, settings: null })).toThrow(
+      'malformed',
+    );
+    expect(() => upgradeExport({ ...valid, settings: 'on' })).toThrow(
+      'malformed',
+    );
+  });
+
+  it('runs only the migrations above the export’s version', () => {
+    const ran: number[] = [];
+    const step = (version: number): Migration => ({
+      version,
+      upgrade: () => undefined,
+      upgradeExport: (data) => {
+        ran.push(version);
+        return data;
+      },
+    });
+    const migrations = [MIGRATIONS[0], step(2), step(3)];
+    expect(upgradeExport({ ...valid, schemaVersion: 2 }, migrations)).toEqual({
+      ...valid,
+      schemaVersion: 3,
+    });
+    expect(ran).toEqual([3]);
+  });
+});
+
+describe('persistence and quota details', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('does not ask where the browser cannot persist', async () => {
+    vi.stubGlobal('navigator', undefined);
+    expect(await requestPersistence()).toBe(false);
+    expect(
+      await requestPersistence({
+        persisted: () => Promise.resolve(true),
+      } as unknown as StorageManager),
+    ).toBe(false);
+  });
+
+  it('goes by the error name, and by the legacy code 22', () => {
+    const withCode = (name: string, code: number) => {
+      const error = new DOMException('full', name);
+      Object.defineProperty(error, 'code', { value: code });
+      return error;
+    };
+    expect(isQuotaError(withCode('QuotaExceededError', 0))).toBe(true);
+    expect(isQuotaError(withCode('NS_ERROR_DOM_QUOTA_REACHED', 22))).toBe(true);
+    expect(isQuotaError(new DOMException('gone', 'NotFoundError'))).toBe(false);
+    const lookalike = Object.assign(new Error('full'), {
+      name: 'QuotaExceededError',
+      code: 22,
+    });
+    expect(isQuotaError(lookalike)).toBe(false);
   });
 });

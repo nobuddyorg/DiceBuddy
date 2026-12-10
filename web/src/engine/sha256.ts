@@ -28,6 +28,7 @@ export function sha256(message: Uint8Array): Uint8Array {
   padded.set(message);
   padded[message.length] = 0x80;
   const view = new DataView(padded.buffer);
+  // Stryker disable next-line ArithmeticOperator,CallExpression: the high word is non-zero only for messages of 512 MiB and more; the buffer starts zeroed, and bitLength · 2³² is 0 mod 2³².
   view.setUint32(paddedLength - 8, Math.floor(bitLength / 2 ** 32));
   view.setUint32(paddedLength - 4, bitLength >>> 0);
 
@@ -35,6 +36,7 @@ export function sha256(message: Uint8Array): Uint8Array {
   const w = new Uint32Array(64);
   for (let block = 0; block < paddedLength; block += 64) {
     for (let t = 0; t < 16; t++) w[t] = view.getUint32(block + t * 4);
+    // Stryker disable next-line EqualityOperator: w is a Uint32Array(64), which ignores the write to w[64].
     for (let t = 16; t < 64; t++) {
       const s0 = rotr(w[t - 15], 7) ^ rotr(w[t - 15], 18) ^ (w[t - 15] >>> 3);
       const s1 = rotr(w[t - 2], 17) ^ rotr(w[t - 2], 19) ^ (w[t - 2] >>> 10);
@@ -78,6 +80,7 @@ export function hmacSha256(key: Uint8Array, message: Uint8Array): Uint8Array {
   const shortKey = key.length > BLOCK_SIZE ? sha256(key) : key;
   const inner = new Uint8Array(BLOCK_SIZE + message.length);
   const outer = new Uint8Array(BLOCK_SIZE + 32);
+  // Stryker disable next-line EqualityOperator: byte 64 of inner and outer is overwritten by the message and the inner hash, or out of bounds.
   for (let index = 0; index < BLOCK_SIZE; index++) {
     const byte = shortKey[index] ?? 0;
     inner[index] = byte ^ 0x36;
@@ -99,6 +102,7 @@ export function toHex(bytes: Uint8Array): string {
 export function fromHex(hex: string): Uint8Array {
   if (!/^(?:[0-9a-f]{2})*$/i.test(hex)) throw new TypeError('not a hex string');
   const bytes = new Uint8Array(hex.length / 2);
+  // Stryker disable next-line EqualityOperator: a Uint8Array ignores the write past its end.
   for (let index = 0; index < bytes.length; index++) {
     bytes[index] = parseInt(hex.slice(index * 2, index * 2 + 2), 16);
   }

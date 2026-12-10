@@ -14,6 +14,7 @@ export interface Acceleration {
 /** Counts jolts in a stream of acceleration samples and says when they add up to a shake. Pure: time is passed in. */
 export function shakeDetector() {
   let previous: Acceleration | undefined;
+  // Stryker disable next-line ArrayDeclaration: the window filter below drops anything that is not a time.
   let jolts: number[] = [];
   let quietUntil = 0;
   return (sample: Acceleration, now: number): boolean => {
@@ -27,6 +28,7 @@ export function shakeDetector() {
     if (change < SHAKE_THRESHOLD) return false;
     jolts = [...jolts.filter((time) => now - time < SHAKE_WINDOW_MS), now];
     if (jolts.length < SHAKE_JOLTS) return false;
+    // Stryker disable next-line ArrayDeclaration: the window filter above drops anything that is not a time.
     jolts = [];
     quietUntil = now + SHAKE_COOLDOWN_MS;
     return true;
