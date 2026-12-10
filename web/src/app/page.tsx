@@ -10,6 +10,7 @@ import { ManualEntry } from '@/components/roll/ManualEntry';
 import { PoolBuilder } from '@/components/roll/PoolBuilder';
 import { announcement, RollResult } from '@/components/roll/RollResult';
 import { RandomSourceExplanation } from '@/components/roll/explanations';
+import { SaveSetHint } from '@/components/roll/SaveSetHint';
 import { PlayerTurn } from '@/components/session/PlayerTurn';
 import { Icon } from '@/components/shell/Icon';
 import { Card } from '@/components/ui/Card';
@@ -81,6 +82,7 @@ export default function RollPage() {
           onChange={(notation) => app.updateSettings({ lastPool: notation })}
           showFavourites={features.favourites}
         />
+        <SaveSetHint pool={roller.parsed.ok ? roller.parsed.pool : undefined} />
       </Card>
 
       {features.players && <PlayerTurn />}

@@ -66,7 +66,11 @@
     "noFavourites": "Noch keine Favoriten.",
     "deleteFavourite": "Favorit {name} löschen",
     "favouriteName": "Name",
-    "saveFavourite": "Als Favorit speichern"
+    "saveFavourite": "Als Favorit speichern",
+    "saveHint": "Dieses Set speichern?",
+    "saveHintText": "Schalte Favoriten ein, um es unter einem Namen zu behalten und mit einem Tipp wieder auszuwählen.",
+    "saveHintEnable": "Favoriten einschalten",
+    "saveHintDismiss": "Nicht jetzt"
   },
   "notation": {
     "empty": "Füge mindestens einen Würfel hinzu.",
@@ -102,7 +106,9 @@
     "rareLow": "Selten! So niedrig oder niedriger kommt etwa 1 von {n} Würfen.",
     "source": "Zufallsquelle: {source}",
     "sourceManual": "Von Hand eingetragen",
-    "sourceTitle": "Woher kommen die Zahlen?"
+    "sourceTitle": "Woher kommen die Zahlen?",
+    "groups": "Würfel nach Art",
+    "groupAtLeast": "{value} oder mehr: {percent}"
   },
   "odds": {
     "exactly": "Genau",
@@ -126,9 +132,9 @@
     "rejection": "Zufällige 32-Bit-Zahlen, die manche Seiten bevorzugen würden (Modulo-Verzerrung), werden verworfen und neu gezogen. So ist jede Seite exakt gleich wahrscheinlich.",
     "luck": "Jeder Wurf bekommt sein Mittel-Perzentil: die Chance, niedriger zu würfeln, plus die halbe Chance, genau das zu würfeln. 50 % ist ein genau durchschnittlicher Wurf.",
     "luckMeaning": "Die Perzentile werden in z-Werte umgerechnet und kombiniert (Stouffer). Das Ergebnis sagt, wie oft eine mindestens so glückliche Runde zufällig vorkommt. Über den nächsten Wurf sagt es nichts.",
-    "deviation": "Der Durchschnitt von (Ergebnis − Erwartungswert), gemessen in Standardabweichungen des jeweiligen Pools.",
+    "deviation": "Der Durchschnitt von (Ergebnis − Erwartungswert) in Punkten, und dasselbe in Standardabweichungen: die Abweichung jedes Wurfs geteilt durch die Standardabweichung seines eigenen Pools, dann gemittelt. Punkte sagen, wie weit die Summen danebenlagen; Standardabweichungen, wie ungewöhnlich das ist – so lassen sich Pools jeder Größe vergleichen.",
     "luckyOne": "Die Person mit dem höchsten kombinierten Glücks-Perzentil unter allen, die gewürfelt haben. Bei wenigen Würfen ist das vor allem Zufall.",
-    "curve": "Die laufende Summe der Abweichungen vom Erwartungswert, in Standardabweichungen. Die Bänder zeigen, wo 68 % und 95 % rein zufälliger Runden bleiben.",
+    "curve": "Die laufende Summe der Abweichungen vom Erwartungswert, in Punkten (der Einheit der Würfel). Die Bänder zeigen, wo 68 % und 95 % rein zufälliger Runden bleiben: eine und zwei Standardabweichungen dieser Summe.",
     "streak": "Die längste Folge desselben Ergebnisses hintereinander und wie selten eine Folge dieser Länge ist.",
     "frequency": "Wie oft ein Wert kam, verglichen mit der Erwartung: Anzahl der Würfe mal seine Chance.",
     "drought": "Die längste Strecke ohne einen Wert, der pro Wurf mindestens 5 % Chance hat. Frühere Würfe machen ihn beim nächsten Mal nicht wahrscheinlicher.",
@@ -153,7 +159,9 @@
     "rarest": "Der Wurf mit der kleinsten Randchance über alle Runden.",
     "statsSessions": "Runden mit mindestens einem Wurf.",
     "statsRolls": "Alle digitalen, manuellen und geteilten Würfe, ohne Prüfstand-Würfe.",
-    "sessionRanking": "Nur Runden mit mindestens {min} Würfen kommen in die Wertung; das Glücks-Perzentil wird wie in der Rundenauswertung berechnet."
+    "sessionRanking": "Nur Runden mit mindestens {min} Würfen kommen in die Wertung; das Glücks-Perzentil wird wie in der Rundenauswertung berechnet.",
+    "inPoints": "In Punkten",
+    "inSd": "In Standardabweichungen"
   },
   "manual": {
     "title": "Echte Würfel eintragen",
@@ -212,9 +220,10 @@
     "histogram": "Gewürfelt vs. erwartet",
     "histogramPool": "Pool",
     "histogramChart": "{pool}: {rolls} Würfe gegen die exakte Verteilung",
-    "histogramDescription": "Balken zeigen, wie oft jede Summe kam; Markierungen zeigen die Erwartung.",
+    "histogramDescription": "Balken zeigen, wie oft jede Summe – bei einem breiten Pool jeder Bereich von Summen – kam; Markierungen zeigen die Erwartung.",
     "rolled": "Gewürfelt",
-    "expected": "Erwartet"
+    "expected": "Erwartet",
+    "showDice": "Alle Würfel zeigen"
   },
   "luck": {
     "title": "Glück",
@@ -223,8 +232,8 @@
     "average": "Durchschnitt",
     "lucky": "Glück",
     "noRolls": "Noch keine Würfe mit Summe.",
-    "sentenceAbove": "Im Schnitt {deviation} Standardabweichungen über der Erwartung. Eine mindestens so glückliche Runde: {percent}.",
-    "sentenceBelow": "Im Schnitt {deviation} Standardabweichungen unter der Erwartung. Eine mindestens so unglückliche Runde: {percent}.",
+    "sentenceAbove": "Im Schnitt {deviation} Punkte ({sd} Standardabweichungen) über der Erwartung. Eine mindestens so glückliche Runde: {percent}.",
+    "sentenceBelow": "Im Schnitt {deviation} Punkte ({sd} Standardabweichungen) unter der Erwartung. Eine mindestens so unglückliche Runde: {percent}.",
     "averageDeviation": "Mittlere Abweichung",
     "percentile": "Glücks-Perzentil"
   },
@@ -237,12 +246,15 @@
     "frequencyValue": "{value}: {count} × (erwartet {expected})",
     "drought": "Längste Durststrecke",
     "droughtValue": "Keine {value} seit {missing} Würfen",
-    "mean": "Durchschnittliche Summe"
+    "mean": "Durchschnittliche Summe",
+    "mostRange": "Häufigster Bereich",
+    "leastRange": "Seltenster Bereich",
+    "perRange": "Einzelne Summen dieses Pools sind zu selten, um sich zu wiederholen (die wahrscheinlichste hat {percent}, weniger als {threshold}). Darum werden Bereiche von Summen verglichen; Serien und Durststrecken einzelner Summen entfallen."
   },
   "curve": {
     "title": "Glückskurve",
-    "chart": "Kumulierte Abweichung von der Erwartung",
-    "description": "Eine Linie pro Person und eine für alle; die Bänder zeigen den Bereich reinen Zufalls.",
+    "chart": "Kumulierte Abweichung von der Erwartung, in Punkten",
+    "description": "Punkte über oder unter der Erwartung, Wurf für Wurf aufsummiert: eine Linie pro Person und eine für alle; die Bänder zeigen den Bereich reinen Zufalls.",
     "roll": "Wurf",
     "all": "Alle",
     "band1": "68 % zufälliger Runden",
@@ -324,7 +336,7 @@
     "sd": "Standardabweichung",
     "chartSum": "Verteilung der Summe von {pool}",
     "chartCount": "Verteilung passender Würfel bei {pool}",
-    "chartDescription": "Schraffierte Balken sind die Ergebnisse, nach denen du fragst.",
+    "chartDescription": "Schraffierte Balken sind die Ergebnisse, nach denen du fragst. Ein breiter Pool wird in Bereichen von Summen gezeigt; ein Bereich, den die Frage teilt, ist so weit schraffiert, wie sein Anteil darin reicht.",
     "symbolsNoSum": "Diese Würfel haben Symbole, also gibt es keine Summe. Frag stattdessen, wie viele Würfel eine Seite zeigen.",
     "compare": "Vergleich",
     "best": "am besten"

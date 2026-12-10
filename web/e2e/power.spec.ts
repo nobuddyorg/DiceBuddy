@@ -272,7 +272,10 @@ test.describe('links', () => {
     await expect(page.getByTestId('pool-builder-input')).toHaveValue(
       '5d6+22d100+20d20',
     );
-    const total = Number(await page.getByTestId('roll-total').textContent());
+    // Big totals carry a thousands separator ("1,260"), so read the digits only.
+    const total = Number(
+      (await page.getByTestId('roll-total').textContent())?.replace(/\D/g, ''),
+    );
     expect(total).toBeGreaterThanOrEqual(47);
     expect(total).toBeLessThanOrEqual(2950);
     // The address is cleaned, so a reload does not roll again.
