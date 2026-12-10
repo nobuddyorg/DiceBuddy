@@ -17,9 +17,9 @@ export function Card({
   return (
     <section className={card} data-testid={testId}>
       {(title !== undefined || actions !== undefined) && (
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           {title !== undefined && (
-            <Heading className="text-lg font-bold">{title}</Heading>
+            <Heading className="text-base font-semibold">{title}</Heading>
           )}
           {actions}
         </div>

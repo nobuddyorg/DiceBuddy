@@ -1,7 +1,9 @@
-import { expect, ROUTES, test } from './fixture';
+import { enableFeature, expect, FEATURES, ROUTES, test } from './fixture';
 
 // Issue #25: every figure the app shows can explain itself – each [data-figure] carries an info button.
 test('every figure has an explanation one tap away', async ({ page }) => {
+  // Every extra on: their pages and cards show figures too.
+  await enableFeature(page, FEATURES);
   await page.goto('./');
   for (let i = 0; i < 6; i++) await page.getByTestId('roll-button').click();
   for (const route of ROUTES) {

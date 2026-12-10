@@ -26,10 +26,12 @@ export function ChartFrame({
   return (
     <figure className="space-y-2" data-testid={testId}>
       <figcaption className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-sm font-semibold">{title}</span>
+        <span className="text-sm font-medium text-muted-foreground">
+          {title}
+        </span>
         <button
           type="button"
-          className="min-h-11 rounded-lg px-2 text-sm font-semibold text-accent underline-offset-2 hover:underline"
+          className="min-h-11 rounded-md px-2 text-sm font-semibold text-accent underline-offset-4 hover:underline"
           aria-expanded={showTable}
           aria-controls={tableId}
           onClick={() => setShowTable((value) => !value)}
@@ -49,7 +51,7 @@ export function ChartFrame({
       <div
         id={tableId}
         hidden={!showTable}
-        className="max-h-80 overflow-auto rounded-lg border border-border"
+        className="max-h-80 overflow-auto rounded-md border border-border"
       >
         {showTable && table}
       </div>
@@ -69,7 +71,7 @@ export function DataTable({
   return (
     <table className="w-full text-sm tabular">
       <caption className="sr-only">{caption}</caption>
-      <thead className="sticky top-0 bg-muted">
+      <thead className="sticky top-0 bg-muted text-xs text-muted-foreground">
         <tr>
           {columns.map((column) => (
             <th
@@ -118,7 +120,7 @@ export function Tooltip({
   return (
     <div
       role="status"
-      className="pointer-events-none absolute top-1 z-10 max-w-[70%] rounded-lg border border-border bg-card px-3 py-2 text-xs shadow-lg tabular"
+      className="pointer-events-none absolute top-1 z-10 max-w-[70%] rounded-md border border-control-border bg-card px-3 py-2 text-xs shadow-xl shadow-black/20 tabular"
       style={
         x > 0.5
           ? { right: `${(1 - x) * 100 + 2}%` }

@@ -2,15 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_SETTINGS } from './schema';
 
+// The other defaults are pinned in settings.test.ts.
 describe('default settings', () => {
-  it('start with sound, vibration, the fallacy hint and STUN on, shake off, and 2d6', () => {
-    expect(DEFAULT_SETTINGS).toMatchObject({
-      sound: true,
-      vibration: true,
-      shake: false,
-      fallacyHint: true,
-      stun: true,
-      lastPool: '2d6',
-    });
+  it('start with 2d6 on the table', () => {
+    expect(DEFAULT_SETTINGS.lastPool).toBe('2d6');
   });
 });

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 
 import { PoolBuilder } from '@/components/roll/PoolBuilder';
+import { FeatureNote } from '@/components/settings/Features';
 import { ReadCode, ShowCode } from '@/components/share/CodeExchange';
 import { PlayerBadge } from '@/components/session/PlayerTurn';
 import { Card } from '@/components/ui/Card';
@@ -122,10 +123,12 @@ export default function SharePage() {
   return (
     <div className="space-y-4" data-testid="share-page">
       <h1 className="text-2xl font-bold">{t('share.title')}</h1>
+      {/* Never gated: whoever was invited lands here with the extras off, and the others at the table are waiting. */}
+      <FeatureNote feature="share" text={t('features.shareOff')} />
       {error && (
         <p
           role="alert"
-          className="rounded-xl border border-danger px-3 py-2 text-sm"
+          className="rounded-lg border border-danger px-3 py-2 text-sm"
           data-testid="share-error"
         >
           {error}
@@ -353,7 +356,7 @@ export default function SharePage() {
             )}
             {state.verification && (
               <p
-                className={`mt-3 rounded-xl border-2 px-3 py-2 font-bold ${state.verification.kind === 'verified' ? 'border-accent' : 'border-danger text-danger'}`}
+                className={`mt-3 rounded-lg border px-3 py-2 font-semibold ${state.verification.kind === 'verified' ? 'border-accent bg-accent/10' : 'border-danger text-danger'}`}
                 data-testid="verification"
               >
                 {state.verification.kind === 'verified'

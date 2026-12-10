@@ -9,8 +9,8 @@ const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 
 // Hand-written head tags, not Next's `metadata` export, so the static export carries exactly these.
 const THEME_COLORS = [
-  { media: '(prefers-color-scheme: light)', color: '#f4f1ea' },
-  { media: '(prefers-color-scheme: dark)', color: '#0e1310' },
+  { media: '(prefers-color-scheme: light)', color: '#fafafa' },
+  { media: '(prefers-color-scheme: dark)', color: '#09090b' },
 ];
 
 // Inline and blocking on purpose: anything deferred runs after first paint, the flash this prevents.

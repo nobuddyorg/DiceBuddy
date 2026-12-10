@@ -27,6 +27,8 @@ A dice roller that tells you how likely every result was. Roll `2d6+1d8`, and ne
 - **Learn** – the bell curve forming as dice are added, and the law of large numbers from a seeded simulation.
 - **Shared session** – devices connect directly by scanning codes; the host rolls for everyone with a commit-reveal scheme, and every guest verifies every roll at the end.
 
+A first visit shows the core only: rolling with its odds, the session log and evaluation, and the calculator. The extras – favourites, hidden rolls, real dice, table mode, players, the session card, long-term statistics, shared sessions, the dice workshop and Learn – are switched on one by one in Settings → Features.
+
 Every figure has an info button with the formula and the inputs it used. Every probability is computed exactly (convolution, Poisson-binomial), never simulated. Every roll uses `crypto.getRandomValues` with rejection sampling, so there is no modulo bias. There are no game mechanics: no advantage, keep/drop, rerolls or exploding dice.
 
 It speaks English and German, has light and dark themes, and works offline once loaded.

@@ -11,9 +11,11 @@ import {
   type Migration,
 } from './migrations';
 import {
+  DEFAULT_FEATURES,
   DEFAULT_SETTINGS,
   type RollRecord,
   type SessionRecord,
+  type Settings,
 } from './schema';
 import {
   isQuotaError,
@@ -269,6 +271,113 @@ describe('migrations', () => {
         players: [],
       }),
     ).toThrow('malformed');
+  });
+});
+
+/** Settings as the version before the feature switches stored them. */
+const withoutFeatures = (settings: Settings) =>
+  Object.fromEntries(
+    Object.entries(settings).filter(([key]) => key !== 'features'),
+  );
+
+describe('feature switches', () => {
+  const pool = { id: 'fav', name: 'Fireball', notation: '8d6', createdAt: 1 };
+
+  it('keeps the extras someone already used on when their settings predate the switches', async () => {
+    const factory = new IDBFactory();
+    const store = await openStore({ indexedDB: factory, name: 'old-user' });
+    await store.savePool(pool);
+    await store.saveSession(session('s'));
+    await store.saveRoll({ ...roll('r', 's', 1), hidden: true });
+    // Written by the version before the switches: no `features`.
+    await store.writeSettings(
+      withoutFeatures({ ...DEFAULT_SETTINGS, lastPool: '3d6' }) as Settings,
+    );
+
+    const settings = await store.readSettings();
+    expect(settings.lastPool).toBe('3d6');
+    expect(settings.features).toEqual({
+      ...DEFAULT_FEATURES,
+      favourites: true,
+      hiddenRolls: true,
+    });
+    store.close();
+
+    // Worked out once and stored: deleting the favourite later does not switch the extra off again.
+    const reopened = await openStore({ indexedDB: factory, name: 'old-user' });
+    await reopened.deletePool('fav');
+    expect((await reopened.readSettings()).features.favourites).toBe(true);
+    reopened.close();
+  });
+
+  it('gives a first visit every extra off', async () => {
+    const store = await openStore({ indexedDB: new IDBFactory() });
+    expect((await store.readSettings()).features).toEqual(DEFAULT_FEATURES);
+  });
+
+  it('keeps the switches through an export and an import', async () => {
+    const store = await openStore({ indexedDB: new IDBFactory() });
+    await store.writeSettings({
+      ...DEFAULT_SETTINGS,
+      features: { ...DEFAULT_FEATURES, learn: true },
+    });
+    const exported = await store.exportAll(1);
+    expect(exported.settings.features.learn).toBe(true);
+    await store.clearAll();
+    await store.importAll(exported, 'replace');
+    expect((await store.readSettings()).features).toEqual({
+      ...DEFAULT_FEATURES,
+      learn: true,
+    });
+  });
+
+  it('works the switches out from an export made before they existed', async () => {
+    const store = await openStore({ indexedDB: new IDBFactory() });
+    await store.importAll(
+      {
+        app: 'DiceBuddy',
+        schemaVersion: 1,
+        exportedAt: 1,
+        settings: withoutFeatures(DEFAULT_SETTINGS),
+        pools: [pool],
+        sessions: [],
+        rolls: [],
+        dice: [],
+        players: [],
+      },
+      'replace',
+    );
+    expect((await store.readSettings()).features).toEqual({
+      ...DEFAULT_FEATURES,
+      favourites: true,
+    });
+  });
+
+  it('switches on what merged data needs and keeps what is on', async () => {
+    const store = await openStore({ indexedDB: new IDBFactory() });
+    await store.writeSettings({
+      ...DEFAULT_SETTINGS,
+      features: { ...DEFAULT_FEATURES, learn: true },
+    });
+    await store.importAll(
+      {
+        app: 'DiceBuddy',
+        schemaVersion: 1,
+        exportedAt: 1,
+        settings: DEFAULT_SETTINGS,
+        pools: [pool],
+        sessions: [],
+        rolls: [],
+        dice: [],
+        players: [],
+      },
+      'merge',
+    );
+    expect((await store.readSettings()).features).toEqual({
+      ...DEFAULT_FEATURES,
+      learn: true,
+      favourites: true,
+    });
   });
 });
 

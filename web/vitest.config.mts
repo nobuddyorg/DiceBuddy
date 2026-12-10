@@ -16,7 +16,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text-summary', 'lcov', 'json-summary'],
-      // The logic every figure comes from; the same list Stryker mutates (mutation-targets.mjs).
+      // The logic every figure comes from; the same list Stryker mutates, which says why components are left out (mutation-targets.mjs).
       include: LOGIC_INCLUDE,
       exclude: LOGIC_EXCLUDE,
       thresholds: {

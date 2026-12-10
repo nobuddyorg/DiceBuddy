@@ -1,0 +1,73 @@
+import {
+  DEFAULT_FEATURES,
+  DEFAULT_SETTINGS,
+  FEATURES,
+  type Feature,
+  type Features,
+  type NamedDieRecord,
+  type PlayerRecord,
+  type RollRecord,
+  type SavedPoolRecord,
+  type SessionRecord,
+  type Settings,
+} from './schema';
+
+/** What the stores hold, as far as it tells which extras someone already uses. */
+export interface DataInUse {
+  readonly pools: readonly SavedPoolRecord[];
+  readonly dice: readonly NamedDieRecord[];
+  readonly players: readonly PlayerRecord[];
+  readonly sessions: readonly SessionRecord[];
+  readonly rolls: readonly RollRecord[];
+}
+
+/**
+ * The extras the data shows in use: favourites saved, named dice or a test bench, players, hidden or real-dice rolls.
+ * Settings stored before the switches existed get these switched on, so nothing someone made disappears from view.
+ */
+export function featuresInUse(data: DataInUse): Partial<Features> {
+  const bench = new Set(
+    data.sessions
+      .filter((session) => session.kind === 'bench')
+      .map((session) => session.id),
+  );
+  const played = data.rolls.filter(
+    (roll) => !bench.has(roll.sessionId) && roll.source !== 'shared',
+  );
+  const inUse: Partial<Record<Feature, boolean>> = {
+    favourites: data.pools.length > 0,
+    diceWorkshop: data.dice.length > 0 || bench.size > 0,
+    players: data.players.length > 0,
+    hiddenRolls: played.some((roll) => roll.hidden),
+    manualEntry: played.some((roll) => roll.source === 'manual'),
+  };
+  return Object.fromEntries(Object.entries(inUse).filter(([, on]) => on));
+}
+
+/** Stored settings completed with the defaults, key by key, the features included; features this version does not know are dropped. */
+export function withDefaults(
+  stored: Partial<Settings> | undefined,
+  inUse: Partial<Features> = {},
+): Settings {
+  const storedFeatures: Partial<Record<string, unknown>> =
+    typeof stored?.features === 'object' && stored.features !== null
+      ? stored.features
+      : {};
+  const features = Object.fromEntries(
+    FEATURES.map((feature) => {
+      const value = storedFeatures[feature];
+      return [
+        feature,
+        typeof value === 'boolean'
+          ? value
+          : (inUse[feature] ?? DEFAULT_FEATURES[feature]),
+      ];
+    }),
+  ) as Features;
+  return { ...DEFAULT_SETTINGS, ...stored, features };
+}
+
+/** Whether stored settings come from before the feature switches, so the switches are worked out from the data. */
+export function lacksFeatures(stored: Partial<Settings> | undefined): boolean {
+  return stored?.features === undefined;
+}

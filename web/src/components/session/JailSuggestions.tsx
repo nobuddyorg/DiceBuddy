@@ -26,7 +26,7 @@ export function JailSuggestions() {
         return (
           <li
             key={dieId}
-            className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border p-3"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border p-3"
             data-figure
           >
             <span>

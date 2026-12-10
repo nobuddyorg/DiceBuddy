@@ -68,6 +68,38 @@ export interface SavedPoolRecord {
   readonly createdAt: number;
 }
 
+/**
+ * The extras a first visit does not show: each one is switched on in Settings. The core – rolling with its odds, the
+ * session log and evaluation, the calculator – is always there.
+ */
+export const FEATURES = [
+  'favourites',
+  'hiddenRolls',
+  'manualEntry',
+  'tableMode',
+  'players',
+  'sessionCard',
+  'stats',
+  'share',
+  'diceWorkshop',
+  'learn',
+] as const;
+export type Feature = (typeof FEATURES)[number];
+export type Features = Readonly<Record<Feature, boolean>>;
+
+export const DEFAULT_FEATURES: Features = {
+  favourites: false,
+  hiddenRolls: false,
+  manualEntry: false,
+  tableMode: false,
+  players: false,
+  sessionCard: false,
+  stats: false,
+  share: false,
+  diceWorkshop: false,
+  learn: false,
+};
+
 export interface Settings {
   readonly sound: boolean;
   readonly vibration: boolean;
@@ -77,15 +109,18 @@ export interface Settings {
   readonly stun: boolean;
   readonly lastPool: string;
   readonly currentSessionId?: string;
+  /** Which extras are switched on; settings stored before there were switches have none (see settings.ts). */
+  readonly features: Features;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   sound: true,
   vibration: true,
   shake: false,
-  fallacyHint: true,
+  fallacyHint: false,
   stun: true,
   lastPool: '2d6',
+  features: DEFAULT_FEATURES,
 };
 
 /** The complete data, as exported and imported; the field names are the stores'. */
