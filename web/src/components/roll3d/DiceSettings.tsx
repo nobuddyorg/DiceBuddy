@@ -12,7 +12,7 @@ import { useTheme } from '@/lib/useTheme';
 import { useAppState } from '@/state/AppState';
 import { DICE_SKINS, DICE_TABLES, type DiceSkin } from '@/storage/schema';
 
-import { canThrow, loadStage, stageFor } from './DiceThrow';
+import { loadStage, stageFor } from './DiceThrow';
 import { planThrow } from './plan';
 import { skinLook } from './skins';
 import type { Look } from './stage';
@@ -149,7 +149,6 @@ export function DiceSettings() {
 /** The dice in the chosen look, drawn once whenever the look changes; a throw on request. */
 function DicePreview({ look, motion }: { look: Look; motion: boolean }) {
   const { t } = useI18n();
-  const app = useAppState();
   const host = useRef<HTMLDivElement>(null);
   const { skin, table, theme } = look;
 
@@ -179,7 +178,8 @@ function DicePreview({ look, motion }: { look: Look; motion: boolean }) {
     <div className="space-y-2">
       <div className="flex items-center justify-between">
         <p className="text-sm font-semibold">{t('settings.dicePreview')}</p>
-        {motion && canThrow(app.settings) && (
+        {/* Only shown where the dice can fly: the preview itself is there only with WebGL and the switch on. */}
+        {motion && (
           <button
             type="button"
             className={secondaryButton}
