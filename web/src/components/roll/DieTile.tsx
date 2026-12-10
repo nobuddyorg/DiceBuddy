@@ -14,14 +14,19 @@ export function DieTile({
 }) {
   const text = String(face);
   return (
-    <div className="flex flex-col items-center gap-1">
+    <div className="flex flex-col items-center gap-1.5">
       <div
-        className={`flex h-14 min-w-14 items-center justify-center rounded-xl border-2 border-control-border bg-card px-2 text-2xl font-bold tabular shadow-sm ${animate ? 'tumble' : ''}`}
-        style={colour ? { borderColor: colour } : undefined}
+        className={`relative flex h-14 min-w-14 items-center justify-center overflow-hidden rounded-lg border border-control-border bg-muted px-2 text-2xl font-semibold tracking-tight tabular ${animate ? 'tumble' : ''}`}
       >
         {text}
+        {colour && (
+          <span
+            className="absolute inset-x-0 bottom-0 h-1"
+            style={{ background: colour }}
+          />
+        )}
       </div>
-      <span className="max-w-16 truncate text-xs text-muted-foreground">
+      <span className="max-w-16 truncate text-[0.6875rem] font-medium text-muted-foreground">
         {label}
       </span>
     </div>

@@ -9,6 +9,7 @@ import { PoolBuilder } from '@/components/roll/PoolBuilder';
 import { announcement, RollResult } from '@/components/roll/RollResult';
 import { RandomSourceExplanation } from '@/components/roll/explanations';
 import { PlayerTurn } from '@/components/session/PlayerTurn';
+import { Icon } from '@/components/shell/Icon';
 import { Card } from '@/components/ui/Card';
 import { primaryButton, secondaryButton } from '@/components/ui/classes';
 import { InfoButton } from '@/components/ui/Info';
@@ -74,15 +75,16 @@ export default function RollPage() {
         ) : (
           <button
             type="button"
-            className={`${primaryButton} min-h-16 w-full text-xl`}
+            className={`${primaryButton} roll-button min-h-16 w-full rounded-xl text-xl tracking-tight`}
             onClick={() => void roll()}
             disabled={!canRoll}
             data-testid="roll-button"
           >
+            <Icon name="roll" className="h-6 w-6" />
             {t('roll.roll')}
           </button>
         )}
-        <div className="rounded-2xl border border-border bg-card px-4 py-1">
+        <div className="divide-y divide-border rounded-xl border border-border bg-card px-4">
           <Switch
             label={t('roll.hidden')}
             description={t('roll.hiddenHelp')}

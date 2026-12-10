@@ -125,7 +125,7 @@ export default function SharePage() {
       {error && (
         <p
           role="alert"
-          className="rounded-xl border border-danger px-3 py-2 text-sm"
+          className="rounded-lg border border-danger px-3 py-2 text-sm"
           data-testid="share-error"
         >
           {error}
@@ -353,7 +353,7 @@ export default function SharePage() {
             )}
             {state.verification && (
               <p
-                className={`mt-3 rounded-xl border-2 px-3 py-2 font-bold ${state.verification.kind === 'verified' ? 'border-accent' : 'border-danger text-danger'}`}
+                className={`mt-3 rounded-lg border px-3 py-2 font-semibold ${state.verification.kind === 'verified' ? 'border-accent bg-accent/10' : 'border-danger text-danger'}`}
                 data-testid="verification"
               >
                 {state.verification.kind === 'verified'

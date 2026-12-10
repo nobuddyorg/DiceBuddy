@@ -20,7 +20,7 @@ export function Switch({
 }) {
   const id = useId();
   return (
-    <div className="flex items-start justify-between gap-4 py-2">
+    <div className="flex items-start justify-between gap-4 py-3">
       <label htmlFor={id} className="flex-1 cursor-pointer">
         <span className="block text-sm font-semibold">{label}</span>
         {description && (
@@ -36,7 +36,7 @@ export function Switch({
         id={id}
         type="checkbox"
         role="switch"
-        className="mt-1 h-6 w-11 cursor-pointer appearance-none rounded-full border border-control-border bg-muted transition-colors before:block before:h-5 before:w-5 before:translate-x-0 before:rounded-full before:bg-foreground before:transition-transform checked:border-accent checked:bg-accent checked:before:translate-x-5 checked:before:bg-accent-foreground disabled:opacity-50"
+        className="mt-0.5 h-6 w-11 shrink-0 cursor-pointer appearance-none rounded-full border border-control-border bg-muted p-[3px] transition-colors before:block before:h-4 before:w-4 before:translate-x-0 before:rounded-full before:bg-control-border before:transition-transform checked:border-accent checked:bg-accent checked:before:translate-x-5 checked:before:bg-accent-foreground disabled:opacity-50"
         checked={checked}
         disabled={disabled}
         aria-describedby={description ? `${id}-description` : undefined}

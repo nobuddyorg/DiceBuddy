@@ -17,11 +17,11 @@ export function Segmented<T extends string>({
   return (
     <fieldset data-testid={testId}>
       <legend className="sr-only">{label}</legend>
-      <div className="flex flex-wrap gap-1 rounded-xl border border-control-border bg-muted p-1">
+      <div className="flex flex-wrap gap-1 rounded-lg border border-control-border bg-muted p-1">
         {options.map((option) => (
           <label
             key={option.value}
-            className="flex min-h-10 flex-1 cursor-pointer items-center justify-center rounded-lg px-3 text-sm font-semibold has-[:checked]:bg-card has-[:checked]:shadow has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent"
+            className="flex min-h-10 flex-1 cursor-pointer items-center justify-center rounded-md px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-[:checked]:bg-foreground has-[:checked]:text-background has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
           >
             <input
               type="radio"
