@@ -1,1 +1,61 @@
 # DiceBuddy
+
+Roll dice and see the odds 🎲
+
+![TypeScript](https://img.shields.io/badge/language-TypeScript-3178C6?logo=typescript&logoColor=white)
+![React](https://img.shields.io/badge/UI-React-20232a?logo=react&logoColor=white)
+![Next.js](https://img.shields.io/badge/framework-Next.js-black?logo=nextdotjs&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/styling-Tailwind%20CSS-06B6D4?logo=tailwindcss&logoColor=white)
+![PWA](https://img.shields.io/badge/installable-PWA-5A0FC8?logo=pwa&logoColor=white)
+![No backend](https://img.shields.io/badge/backend-none-2ea44f)
+![GitHub Pages](https://img.shields.io/badge/hosting-GitHub%20Pages-blue?logo=github)
+![Vitest](https://img.shields.io/badge/tested%20with-Vitest-6E9F18?logo=vitest&logoColor=white)
+![fast-check](https://img.shields.io/badge/property%20tests-fast--check-8A2BE2)
+![Playwright](https://img.shields.io/badge/e2e-Playwright-2EAD33)
+![Accessibility](https://img.shields.io/badge/a11y-jsx--a11y%20%2B%20axe--core-663399)
+[![CI](https://github.com/nobuddyorg/DiceBuddy/actions/workflows/ci.yml/badge.svg)](https://github.com/nobuddyorg/DiceBuddy/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/github/license/nobuddyorg/DiceBuddy)](LICENSE)
+
+## What it is
+
+A dice roller that tells you how likely every result was. Roll `2d6+1d8`, and next to the total you see the exact chance of rolling exactly that, at least that and at most that. Behind it sits a small statistics lab:
+
+- **Roll** – standard dice (d2 to d1000, `d%`), custom dice (`3d[1,1,2]`, `d[★,☐]`), named dice of your own (`2{Red d20}`), hidden rolls, real dice entered by hand, shake to roll, table mode.
+- **Session** – a roll log, players and pass-and-play, rolled vs. expected, a luck meter, a luck curve with chance bands, streaks and droughts, a shareable session card, long-term statistics across sessions.
+- **Calculator** – the chance of a sum or of "at least k dice showing x", pools compared side by side, "until it works" (how many tries), and the reverse: which dice give the chance you want.
+- **Dice** – named dice with their own luck, dice jail, and a test bench: a chi-square test that says up front how many rolls it needs to catch a loaded die.
+- **Learn** – the bell curve forming as dice are added, and the law of large numbers from a seeded simulation.
+- **Shared session** – devices connect directly by scanning codes; the host rolls for everyone with a commit-reveal scheme, and every guest verifies every roll at the end.
+
+Every figure has an info button with the formula and the inputs it used. Every probability is computed exactly (convolution, Poisson-binomial), never simulated. Every roll uses `crypto.getRandomValues` with rejection sampling, so there is no modulo bias. There are no game mechanics: no advantage, keep/drop, rerolls or exploding dice.
+
+It speaks English and German, has light and dark themes, and works offline once loaded.
+
+## Privacy
+
+Everything stays on your device. DiceBuddy has no server, no account, no tracking and no third-party scripts; rolls, sessions and settings live in your browser's IndexedDB, and you can export or delete them at any time. A shared session talks device to device (WebRTC); to find a path between devices it may ask a public STUN server (Google) for your public IP address, which you can switch off in Settings. The end-to-end tests fail if any page requests anything from another origin.
+
+## Development
+
+The app lives in [`web/`](web): Next.js as a static export, React, TypeScript and Tailwind.
+
+```sh
+cd web
+npm ci
+npm run dev        # http://localhost:3000
+npm run build      # static export in out/, plus the service worker's precache list
+npm test           # unit and property tests (Vitest, fast-check)
+npm run lint       # ESLint, type-aware, with jsx-a11y
+npm run e2e        # Playwright against the built export; run `npm run build` first
+npm run icons      # re-render the icons and preview.png from public/logo.svg
+```
+
+- `src/engine/` is the maths: pure TypeScript with no React or storage, held to 100 % test coverage.
+- `src/storage/` is IndexedDB behind a small interface, with versioned migrations for the database and for exports.
+- `src/state/`, `src/share/`, `src/components/` and `src/app/` are the app around it.
+
+CI ([`ci.yml`](.github/workflows/ci.yml)) builds, type-checks, checks formatting, lints, runs the unit tests with coverage, then the Playwright suite on desktop and phone Chromium: every page through axe in both themes, offline use, and a two-device shared session. [`pages-deploy.yml`](.github/workflows/pages-deploy.yml) deploys to GitHub Pages only a commit on `main` that passed CI, then runs the suite against the live site.
+
+## License
+
+[MIT](LICENSE)
