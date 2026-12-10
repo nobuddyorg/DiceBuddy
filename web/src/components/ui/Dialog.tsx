@@ -43,21 +43,21 @@ export function Dialog({
       onClose={onClose}
       onCancel={onClose}
       aria-labelledby={testId ? `${testId}-title` : undefined}
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-2xl border border-border bg-card p-0 text-foreground"
+      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-xl border border-border bg-card p-0 text-foreground shadow-2xl shadow-black/40"
       data-testid={testId}
     >
       {open && (
         <div className="p-5">
-          <div className="mb-3 flex items-start justify-between gap-3">
+          <div className="mb-4 flex items-start justify-between gap-3 border-b border-border pb-3">
             <h2
               id={testId ? `${testId}-title` : undefined}
-              className="text-lg font-bold"
+              className="pt-1 text-base font-semibold"
             >
               {title}
             </h2>
             <button
               type="button"
-              className={`${quietButton} -mr-2 -mt-2`}
+              className={`${quietButton} -mr-2 -mt-1 px-3 text-muted-foreground hover:text-foreground`}
               onClick={onClose}
               aria-label={t('common.close')}
             >

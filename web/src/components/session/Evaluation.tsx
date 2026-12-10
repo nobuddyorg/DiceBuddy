@@ -70,7 +70,7 @@ function Players() {
     <Card title={t('players.luckTitle')} headingLevel={3} testId="player-luck">
       {lucky && (
         <div
-          className="mb-3 rounded-xl border-2 border-accent px-3 py-2"
+          className="mb-4 rounded-lg border border-accent bg-accent/10 px-3 py-2.5"
           data-figure
           data-testid="lucky-one"
         >

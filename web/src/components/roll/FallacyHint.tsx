@@ -32,7 +32,7 @@ export function FallacyHint() {
 
   return (
     <aside
-      className="rounded-2xl border-2 border-accent bg-card p-4"
+      className="rounded-xl border border-accent bg-card bg-[linear-gradient(var(--color-accent),var(--color-accent))] bg-[length:3px_100%] bg-no-repeat p-4 pl-5"
       aria-label={t('fallacy.label')}
       data-testid="fallacy-hint"
     >

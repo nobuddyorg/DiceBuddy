@@ -163,7 +163,7 @@ export default function TablePage() {
           {t('roll.roll')}{' '}
           {roller.parsed.ok ? formatPool(roller.parsed.pool) : ''}
         </button>
-        <div className="rounded-xl border border-border px-3">
+        <div className="rounded-lg border border-border px-3">
           <Switch
             label={t('roll.hidden')}
             checked={hidden}

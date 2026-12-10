@@ -22,19 +22,19 @@ export function Header() {
         ? 'sun'
         : 'moon';
   const iconButton =
-    'inline-flex h-11 min-w-11 items-center justify-center rounded-xl px-2 text-sm font-bold hover:bg-muted';
+    'inline-flex h-11 min-w-11 items-center justify-center rounded-lg px-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground';
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-card/95 pt-[env(safe-area-inset-top)] backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-border bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur-md">
       <div className="mx-auto flex max-w-3xl items-center gap-1 px-3 py-1">
         <Link
           href="/"
-          className="mr-auto flex items-center gap-2 rounded-xl py-1 pr-2 font-bold"
+          className="mr-auto flex items-center gap-2.5 rounded-lg py-1 pr-2 font-semibold"
           data-testid="home-link"
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- a static export serves the SVG as is; next/image adds nothing here */}
-          <img src={`${basePath}/logo.svg`} alt="" width={32} height={32} />
-          <span className="text-lg">DiceBuddy</span>
+          <img src={`${basePath}/logo.svg`} alt="" width={28} height={28} />
+          <span className="text-[1.0625rem] tracking-tight">DiceBuddy</span>
         </Link>
         <button
           type="button"
