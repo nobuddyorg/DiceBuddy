@@ -100,9 +100,28 @@ export const DEFAULT_FEATURES: Features = {
   learn: false,
 };
 
+/** The looks of the 3D dice; 'auto' follows the theme (ivory on light, graphite on dark). */
+export const DICE_SKINS = [
+  'auto',
+  'graphite',
+  'ivory',
+  'glass',
+  'metal',
+  'resin',
+] as const;
+export type DiceSkin = (typeof DICE_SKINS)[number];
+
+/** What the 3D dice land on: nothing but their shadows, a neutral mat or dark slate. */
+export const DICE_TABLES = ['none', 'mat', 'slate'] as const;
+export type DiceTable = (typeof DICE_TABLES)[number];
+
 export interface Settings {
   readonly sound: boolean;
   readonly vibration: boolean;
+  /** Rolls are thrown as 3D dice first (never under reduced motion); the numbers stay the result. */
+  readonly dice3d: boolean;
+  readonly diceSkin: DiceSkin;
+  readonly diceTable: DiceTable;
   readonly shake: boolean;
   readonly fallacyHint: boolean;
   /** Shared sessions may ask Google's public STUN server for the public address (issue #19). */
@@ -116,6 +135,9 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = {
   sound: true,
   vibration: true,
+  dice3d: true,
+  diceSkin: 'auto',
+  diceTable: 'mat',
   shake: false,
   fallacyHint: false,
   stun: true,

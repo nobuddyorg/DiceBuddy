@@ -168,3 +168,36 @@ describe('featuresInUse', () => {
     ).toEqual({});
   });
 });
+
+describe('the 3D dice settings', () => {
+  it('start on, with the dice of the theme on a mat', () => {
+    expect(DEFAULT_SETTINGS).toMatchObject({
+      dice3d: true,
+      diceSkin: 'auto',
+      diceTable: 'mat',
+    });
+  });
+
+  it('are filled in for settings stored before they existed', () => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { dice3d, diceSkin, diceTable, ...stored } = DEFAULT_SETTINGS;
+    expect(withDefaults(stored)).toMatchObject({
+      dice3d: true,
+      diceSkin: 'auto',
+      diceTable: 'mat',
+    });
+  });
+
+  it('keep a stored choice and drop one this version does not know', () => {
+    expect(
+      withDefaults({ dice3d: false, diceSkin: 'glass', diceTable: 'slate' }),
+    ).toMatchObject({ dice3d: false, diceSkin: 'glass', diceTable: 'slate' });
+    expect(
+      withDefaults({
+        dice3d: 'yes',
+        diceSkin: 'gold',
+        diceTable: 'felt',
+      } as never),
+    ).toMatchObject({ dice3d: true, diceSkin: 'auto', diceTable: 'mat' });
+  });
+});

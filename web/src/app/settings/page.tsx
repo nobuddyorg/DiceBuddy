@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 
+import { DiceSettings } from '@/components/roll3d/DiceSettings';
 import { DataManagement } from '@/components/settings/DataManagement';
 import { FeatureSettings } from '@/components/settings/Features';
 import { Card } from '@/components/ui/Card';
@@ -94,6 +95,7 @@ export default function SettingsPage() {
           onChange={(vibration) => app.updateSettings({ vibration })}
           testId="setting-vibration"
         />
+        <DiceSettings />
         <Switch
           label={t('settings.shake')}
           description={t('settings.shakeHelp')}

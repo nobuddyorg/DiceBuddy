@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { FallacyHint } from '@/components/roll/FallacyHint';
 import { ManualEntry } from '@/components/roll/ManualEntry';
 import { PoolBuilder } from '@/components/roll/PoolBuilder';
+import { useDiceThrow } from '@/components/roll3d/DiceThrow';
 import { announcement, RollResult } from '@/components/roll/RollResult';
 import { RandomSourceExplanation } from '@/components/roll/explanations';
 import { PlayerTurn } from '@/components/session/PlayerTurn';
@@ -15,7 +16,7 @@ import { primaryButton, secondaryButton } from '@/components/ui/classes';
 import { InfoButton } from '@/components/ui/Info';
 import { Switch } from '@/components/ui/Switch';
 import { diceCount } from '@/engine/dice';
-import { useShakeToRoll } from '@/feedback/useRollFeedback';
+import { rollFeedback, useShakeToRoll } from '@/feedback/useRollFeedback';
 import { useI18n } from '@/i18n/useI18n';
 import { useAppState } from '@/state/AppState';
 import { useRoller } from '@/state/useRoller';
@@ -34,9 +35,17 @@ export default function RollPage() {
   const last = app.lastRoll;
   const canRoll = roller.parsed.ok && diceCount(roller.parsed.pool) > 0;
 
+  // The 3D dice show the roll after it is decided; when they are thrown they also bring the clatter, as they land.
+  const dice = useDiceThrow();
   const roll = async () => {
-    const record = await roller.roll(hidden);
-    if (record) setMessage(announcement(record, t, locale));
+    const thrown = roller.parsed.ok && dice.willThrow(roller.parsed.pool);
+    const record = await roller.roll(hidden, { feedback: !thrown });
+    if (record) {
+      setMessage(announcement(record, t, locale));
+      // Should the throw not start after all, the roll still gets its clatter.
+      if (thrown && !dice.start(record))
+        rollFeedback(app.settings, diceCount(record.pool));
+    }
   };
   useShakeToRoll(app.settings.shake && !manual && canRoll, () => void roll());
 
@@ -120,40 +129,43 @@ export default function RollPage() {
         {message}
       </div>
 
+      {dice.overlay}
       {last && (
-        <Card
-          title={t('roll.result')}
-          actions={
-            features.tableMode && (
-              <Link
-                href="/table/"
-                className={secondaryButton}
-                data-testid="table-mode-link"
-              >
-                {t('table.open')}
-              </Link>
-            )
-          }
-          testId="result-card"
-        >
-          <RollResult
-            roll={last}
-            revealed={app.revealed.has(last.id)}
-            onReveal={() => app.reveal(last.id)}
-            animate={last.id === roller.latestId}
-          />
-          <p
-            className="mt-4 flex items-center gap-2 text-xs text-muted-foreground"
-            data-figure
+        <div className={dice.resultClass}>
+          <Card
+            title={t('roll.result')}
+            actions={
+              features.tableMode && (
+                <Link
+                  href="/table/"
+                  className={secondaryButton}
+                  data-testid="table-mode-link"
+                >
+                  {t('table.open')}
+                </Link>
+              )
+            }
+            testId="result-card"
           >
-            {last.source === 'manual'
-              ? t('roll.sourceManual')
-              : t('roll.source', { source: app.random.name })}
-            <InfoButton title={t('roll.sourceTitle')}>
-              <RandomSourceExplanation sourceName={app.random.name} />
-            </InfoButton>
-          </p>
-        </Card>
+            <RollResult
+              roll={last}
+              revealed={app.revealed.has(last.id)}
+              onReveal={() => app.reveal(last.id)}
+              animate={last.id === roller.latestId}
+            />
+            <p
+              className="mt-4 flex items-center gap-2 text-xs text-muted-foreground"
+              data-figure
+            >
+              {last.source === 'manual'
+                ? t('roll.sourceManual')
+                : t('roll.source', { source: app.random.name })}
+              <InfoButton title={t('roll.sourceTitle')}>
+                <RandomSourceExplanation sourceName={app.random.name} />
+              </InfoButton>
+            </p>
+          </Card>
+        </div>
       )}
       {!last && app.ready && (
         <p

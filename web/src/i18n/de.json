@@ -470,6 +470,14 @@
     "vibration": "Vibration",
     "vibrationHelp": "Ein kurzes Vibrieren beim Würfeln, wo das Gerät es kann.",
     "vibrationReduced": "Aus, solange dein System reduzierte Bewegung wünscht.",
+    "dice3d": "3D-Würfel",
+    "dice3dHelp": "Würfe rollen erst als 3D-Würfel über den Bildschirm; das Ergebnis bleiben die Zahlen. Tippen oder eine Taste drücken überspringt.",
+    "dice3dReduced": "Aus, solange dein System reduzierte Bewegung wünscht.",
+    "dice3dUnsupported": "Dieser Browser kann keine 3D-Grafik (WebGL) zeichnen, daher zeigen Würfe sofort ihre Zahlen.",
+    "diceSkin": "Würfel",
+    "diceTable": "Unterlage",
+    "dicePreview": "Vorschau",
+    "dicePreviewRoll": "Werfen",
     "shake": "Schütteln zum Würfeln",
     "shakeHelp": "Schüttle das Handy, um die aktuellen Würfel zu werfen.",
     "shakeUnsupported": "Dieses Gerät hat keinen Bewegungssensor, den der Browser lesen kann.",
@@ -704,5 +712,23 @@
       "title": "STUN-Server",
       "text": "Um einen Weg zwischen den Geräten zu finden, kann ein öffentlicher STUN-Server von Google nach deiner öffentlichen IP-Adresse gefragt werden. Er sieht keine Würfe oder Namen. Schalte ihn in den Einstellungen ab; dann können sich nur Geräte im selben Netz verbinden."
     }
+  },
+  "diceSkin": {
+    "auto": "Auto",
+    "graphite": "Graphit",
+    "ivory": "Elfenbein",
+    "glass": "Glas",
+    "metal": "Gebürstetes Metall",
+    "resin": "Indigo-Harz",
+    "autoHelp": "Folgt dem Farbschema"
+  },
+  "diceTable": {
+    "none": "Keine",
+    "mat": "Matte",
+    "slate": "Schiefer"
+  },
+  "roll3d": {
+    "skip": "Tippen oder Taste drücken zum Überspringen",
+    "more": "+{count} weitere"
   }
 }
