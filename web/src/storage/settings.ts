@@ -1,3 +1,5 @@
+import { isSoundPackId } from '@/feedback/packs';
+
 import {
   DEFAULT_FEATURES,
   DEFAULT_SETTINGS,
@@ -64,7 +66,23 @@ export function withDefaults(
       ];
     }),
   ) as Features;
-  return { ...DEFAULT_SETTINGS, ...stored, features };
+  const settings = { ...DEFAULT_SETTINGS, ...stored, features };
+  return {
+    ...settings,
+    // Added after the first release, so checked: a pack this version does not know, or a volume out of range, falls back.
+    soundPack: isSoundPackId(settings.soundPack)
+      ? settings.soundPack
+      : DEFAULT_SETTINGS.soundPack,
+    soundVolume:
+      typeof settings.soundVolume === 'number' &&
+      Number.isFinite(settings.soundVolume)
+        ? Math.min(1, Math.max(0, settings.soundVolume))
+        : DEFAULT_SETTINGS.soundVolume,
+    resultCues:
+      typeof settings.resultCues === 'boolean'
+        ? settings.resultCues
+        : DEFAULT_SETTINGS.resultCues,
+  };
 }
 
 /** Whether stored settings come from before the feature switches, so the switches are worked out from the data. */

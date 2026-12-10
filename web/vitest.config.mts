@@ -26,6 +26,10 @@ export default defineConfig({
         'src/components/charts/scale.ts',
         'src/components/shell/nav.ts',
         'src/feedback/shake.ts',
+        'src/feedback/packs.ts',
+        'src/feedback/plan.ts',
+        'src/feedback/synth.ts',
+        'src/feedback/sound.ts',
       ],
       exclude: ['src/**/use*.ts', '**/*.d.ts'],
       thresholds: {

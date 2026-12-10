@@ -4,13 +4,42 @@ import { useEffect, useRef } from 'react';
 
 import type { Settings } from '@/storage/schema';
 
+import type { ResultCue } from './plan';
 import { shakeDetector } from './shake';
-import { playRollSound, prefersReducedMotion, vibrate } from './sound';
+import { prefersReducedMotion, soundEngine, vibrate } from './sound';
 
-/** Sound and vibration for a roll, each only when switched on; vibration also stays off under reduced motion. */
-export function rollFeedback(settings: Settings, dice: number): void {
-  if (settings.sound) playRollSound(dice);
-  if (settings.vibration && !prefersReducedMotion()) vibrate(dice);
+/** The sound engine set as the settings say: on or off, which pack, how loud. */
+export function configureSound(settings: Settings): void {
+  soundEngine().configure({
+    enabled: settings.sound,
+    pack: settings.soundPack,
+    volume: settings.soundVolume,
+  });
+}
+
+/** Keeps the sound engine in step with the settings, for sounds not started by a roll (a 3D table's impacts). */
+export function useSoundSettings(settings: Settings): void {
+  useEffect(() => configureSound(settings), [settings]);
+}
+
+/**
+ * Sound and vibration for a roll, each only when switched on; vibration also stays off under reduced motion. `cue`
+ * works out the result's cue, only asked when result cues are on (and never for a hidden roll: the caller leaves it out).
+ */
+export function rollFeedback(
+  settings: Settings,
+  dice: number,
+  cue?: () => ResultCue | undefined,
+): void {
+  configureSound(settings);
+  const engine = soundEngine();
+  const plan = engine.playRoll(dice);
+  if (settings.sound && settings.resultCues && cue) {
+    const kind = cue();
+    // After the dice have settled.
+    if (kind) engine.playCue(kind, plan.end + 0.12);
+  }
+  if (settings.vibration && !prefersReducedMotion()) vibrate(plan);
 }
 
 /** Calls `onShake` when the device is shaken, while `enabled`. */
