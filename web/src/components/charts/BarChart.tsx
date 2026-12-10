@@ -8,12 +8,17 @@ import { ChartFrame, DataTable, Tooltip } from './ChartFrame';
 import { linearScale, niceTicks } from './scale';
 
 export interface Bar {
+  /** The bar's full name, for the table and the tooltip: "7", or a range of totals "1,300–1,349". */
   readonly label: string;
+  /** A shorter name under the axis, where a range's full name does not fit ("1,300"). Defaults to the label. */
+  readonly tick?: string;
   readonly value: number;
   /** The expected value, drawn as a marker over the bar. */
   readonly expected?: number;
   /** Bars in the chosen range: accent colour and a hatch, so the range shows without colour too. */
   readonly highlighted?: boolean;
+  /** For a bar the chosen range cuts through: the part of its value inside the range, hatched from the bottom. */
+  readonly highlightedPart?: number;
 }
 
 const WIDTH = 640;
@@ -48,9 +53,17 @@ export function BarChart({
   const y = linearScale([0, yMax], [HEIGHT - MARGIN.bottom, MARGIN.top]);
   const slot = (WIDTH - MARGIN.left - MARGIN.right) / Math.max(1, bars.length);
   const barWidth = Math.max(1, slot * 0.78);
-  const labelEvery = Math.ceil(bars.length / 16);
+  const axisNames = bars.map((bar) => bar.tick ?? bar.label);
+  // Every n-th name under the axis, so that the longest fits its slots (about 6.5 units per character at 11 px).
+  const longest = Math.max(0, ...axisNames.map((name) => name.length));
+  const labelEvery = Math.max(
+    Math.ceil(bars.length / 16),
+    Math.ceil((longest * 6.5 + 6) / slot),
+  );
   const hasExpected = bars.some((bar) => bar.expected !== undefined);
-  const hasHighlight = bars.some((bar) => bar.highlighted);
+  const hasHighlight = bars.some(
+    (bar) => bar.highlighted || (bar.highlightedPart ?? 0) > 0,
+  );
 
   const legend = (
     <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
@@ -99,7 +112,15 @@ export function BarChart({
         ...(hasExpected && expectedName
           ? [bar.expected === undefined ? '–' : formatValue(bar.expected)]
           : []),
-        ...(hasHighlight ? [bar.highlighted ? '✓' : ''] : []),
+        ...(hasHighlight
+          ? [
+              bar.highlighted
+                ? '✓'
+                : bar.highlightedPart
+                  ? formatValue(bar.highlightedPart)
+                  : '',
+            ]
+          : []),
       ])}
     />
   );
@@ -185,6 +206,16 @@ export function BarChart({
                 fill={bar.highlighted ? `url(#${hatchId})` : 'var(--chart-bar)'}
                 rx={Math.min(3, barWidth / 4)}
               />
+              {!bar.highlighted && (bar.highlightedPart ?? 0) > 0 && (
+                <rect
+                  x={x}
+                  y={y(bar.highlightedPart ?? 0)}
+                  width={barWidth}
+                  height={Math.max(0, y(0) - y(bar.highlightedPart ?? 0))}
+                  fill={`url(#${hatchId})`}
+                  rx={Math.min(3, barWidth / 4)}
+                />
+              )}
               {bar.expected !== undefined && (
                 <line
                   x1={x - 1}
@@ -203,7 +234,7 @@ export function BarChart({
                   fontSize="11"
                   fill="var(--muted-foreground)"
                 >
-                  {bar.label}
+                  {axisNames[index]}
                 </text>
               )}
             </g>

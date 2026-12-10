@@ -66,7 +66,11 @@
     "noFavourites": "Noch keine Favoriten.",
     "deleteFavourite": "Favorit {name} löschen",
     "favouriteName": "Name",
-    "saveFavourite": "Als Favorit speichern"
+    "saveFavourite": "Als Favorit speichern",
+    "saveHint": "Dieses Set speichern?",
+    "saveHintText": "Schalte Favoriten ein, um es unter einem Namen zu behalten und mit einem Tipp wieder auszuwählen.",
+    "saveHintEnable": "Favoriten einschalten",
+    "saveHintDismiss": "Nicht jetzt"
   },
   "notation": {
     "empty": "Füge mindestens einen Würfel hinzu.",
@@ -102,7 +106,9 @@
     "rareLow": "Selten! So niedrig oder niedriger kommt etwa 1 von {n} Würfen.",
     "source": "Zufallsquelle: {source}",
     "sourceManual": "Von Hand eingetragen",
-    "sourceTitle": "Woher kommen die Zahlen?"
+    "sourceTitle": "Woher kommen die Zahlen?",
+    "groups": "Würfel nach Art",
+    "groupAtLeast": "{value} oder mehr: {percent}"
   },
   "odds": {
     "exactly": "Genau",
@@ -126,9 +132,9 @@
     "rejection": "Zufällige 32-Bit-Zahlen, die manche Seiten bevorzugen würden (Modulo-Verzerrung), werden verworfen und neu gezogen. So ist jede Seite exakt gleich wahrscheinlich.",
     "luck": "Jeder Wurf bekommt sein Mittel-Perzentil: die Chance, niedriger zu würfeln, plus die halbe Chance, genau das zu würfeln. 50 % ist ein genau durchschnittlicher Wurf.",
     "luckMeaning": "Die Perzentile werden in z-Werte umgerechnet und kombiniert (Stouffer). Das Ergebnis sagt, wie oft eine mindestens so glückliche Runde zufällig vorkommt. Über den nächsten Wurf sagt es nichts.",
-    "deviation": "Der Durchschnitt von (Ergebnis − Erwartungswert), gemessen in Standardabweichungen des jeweiligen Pools.",
+    "deviation": "Der Durchschnitt von (Ergebnis − Erwartungswert) in Punkten, und dasselbe in Standardabweichungen: die Abweichung jedes Wurfs geteilt durch die Standardabweichung seines eigenen Pools, dann gemittelt. Punkte sagen, wie weit die Summen danebenlagen; Standardabweichungen, wie ungewöhnlich das ist – so lassen sich Pools jeder Größe vergleichen.",
     "luckyOne": "Die Person mit dem höchsten kombinierten Glücks-Perzentil unter allen, die gewürfelt haben. Bei wenigen Würfen ist das vor allem Zufall.",
-    "curve": "Die laufende Summe der Abweichungen vom Erwartungswert, in Standardabweichungen. Die Bänder zeigen, wo 68 % und 95 % rein zufälliger Runden bleiben.",
+    "curve": "Die laufende Summe der Abweichungen vom Erwartungswert, in Punkten (der Einheit der Würfel). Die Bänder zeigen, wo 68 % und 95 % rein zufälliger Runden bleiben: eine und zwei Standardabweichungen dieser Summe.",
     "streak": "Die längste Folge desselben Ergebnisses hintereinander und wie selten eine Folge dieser Länge ist.",
     "frequency": "Wie oft ein Wert kam, verglichen mit der Erwartung: Anzahl der Würfe mal seine Chance.",
     "drought": "Die längste Strecke ohne einen Wert, der pro Wurf mindestens 5 % Chance hat. Frühere Würfe machen ihn beim nächsten Mal nicht wahrscheinlicher.",
@@ -153,7 +159,9 @@
     "rarest": "Der Wurf mit der kleinsten Randchance über alle Runden.",
     "statsSessions": "Runden mit mindestens einem Wurf.",
     "statsRolls": "Alle digitalen, manuellen und geteilten Würfe, ohne Prüfstand-Würfe.",
-    "sessionRanking": "Nur Runden mit mindestens {min} Würfen kommen in die Wertung; das Glücks-Perzentil wird wie in der Rundenauswertung berechnet."
+    "sessionRanking": "Nur Runden mit mindestens {min} Würfen kommen in die Wertung; das Glücks-Perzentil wird wie in der Rundenauswertung berechnet.",
+    "inPoints": "In Punkten",
+    "inSd": "In Standardabweichungen"
   },
   "manual": {
     "title": "Echte Würfel eintragen",
@@ -212,9 +220,10 @@
     "histogram": "Gewürfelt vs. erwartet",
     "histogramPool": "Pool",
     "histogramChart": "{pool}: {rolls} Würfe gegen die exakte Verteilung",
-    "histogramDescription": "Balken zeigen, wie oft jede Summe kam; Markierungen zeigen die Erwartung.",
+    "histogramDescription": "Balken zeigen, wie oft jede Summe – bei einem breiten Pool jeder Bereich von Summen – kam; Markierungen zeigen die Erwartung.",
     "rolled": "Gewürfelt",
-    "expected": "Erwartet"
+    "expected": "Erwartet",
+    "showDice": "Alle Würfel zeigen"
   },
   "luck": {
     "title": "Glück",
@@ -223,8 +232,8 @@
     "average": "Durchschnitt",
     "lucky": "Glück",
     "noRolls": "Noch keine Würfe mit Summe.",
-    "sentenceAbove": "Im Schnitt {deviation} Standardabweichungen über der Erwartung. Eine mindestens so glückliche Runde: {percent}.",
-    "sentenceBelow": "Im Schnitt {deviation} Standardabweichungen unter der Erwartung. Eine mindestens so unglückliche Runde: {percent}.",
+    "sentenceAbove": "Im Schnitt {deviation} Punkte ({sd} Standardabweichungen) über der Erwartung. Eine mindestens so glückliche Runde: {percent}.",
+    "sentenceBelow": "Im Schnitt {deviation} Punkte ({sd} Standardabweichungen) unter der Erwartung. Eine mindestens so unglückliche Runde: {percent}.",
     "averageDeviation": "Mittlere Abweichung",
     "percentile": "Glücks-Perzentil"
   },
@@ -237,12 +246,15 @@
     "frequencyValue": "{value}: {count} × (erwartet {expected})",
     "drought": "Längste Durststrecke",
     "droughtValue": "Keine {value} seit {missing} Würfen",
-    "mean": "Durchschnittliche Summe"
+    "mean": "Durchschnittliche Summe",
+    "mostRange": "Häufigster Bereich",
+    "leastRange": "Seltenster Bereich",
+    "perRange": "Einzelne Summen dieses Pools sind zu selten, um sich zu wiederholen (die wahrscheinlichste hat {percent}, weniger als {threshold}). Darum werden Bereiche von Summen verglichen; Serien und Durststrecken einzelner Summen entfallen."
   },
   "curve": {
     "title": "Glückskurve",
-    "chart": "Kumulierte Abweichung von der Erwartung",
-    "description": "Eine Linie pro Person und eine für alle; die Bänder zeigen den Bereich reinen Zufalls.",
+    "chart": "Kumulierte Abweichung von der Erwartung, in Punkten",
+    "description": "Punkte über oder unter der Erwartung, Wurf für Wurf aufsummiert: eine Linie pro Person und eine für alle; die Bänder zeigen den Bereich reinen Zufalls.",
     "roll": "Wurf",
     "all": "Alle",
     "band1": "68 % zufälliger Runden",
@@ -324,7 +336,7 @@
     "sd": "Standardabweichung",
     "chartSum": "Verteilung der Summe von {pool}",
     "chartCount": "Verteilung passender Würfel bei {pool}",
-    "chartDescription": "Schraffierte Balken sind die Ergebnisse, nach denen du fragst.",
+    "chartDescription": "Schraffierte Balken sind die Ergebnisse, nach denen du fragst. Ein breiter Pool wird in Bereichen von Summen gezeigt; ein Bereich, den die Frage teilt, ist so weit schraffiert, wie sein Anteil darin reicht.",
     "symbolsNoSum": "Diese Würfel haben Symbole, also gibt es keine Summe. Frag stattdessen, wie viele Würfel eine Seite zeigen.",
     "compare": "Vergleich",
     "best": "am besten"
@@ -673,6 +685,14 @@
       "title": "Geteilte Runden",
       "text": "Verbinde Geräte durch Scannen von Codes. Der Host würfelt für alle mit einem Festlegen-und-Aufdecken-Verfahren, sodass Gäste am Ende prüfen können, dass kein Wurf verändert wurde."
     },
+    "power": {
+      "title": "Profi-Werkzeuge",
+      "text": "Strg+K (⌘K auf dem Mac) oder die Suchtaste öffnet die Befehlspalette: Sie findet jede Seite, Einstellung, Sitzung und jeden Favoriten, würfelt eingetippte Würfel (3W6+1W8) und beantwortet Fragen wie 3W6 >= 15 oder „mindestens 15 mit 3W6“ sofort.\nQ oder langes Drücken auf „Würfeln“ unten öffnet einen Schnellwurf auf jeder Seite: Summe, Wahrscheinlichkeiten und Kurve, ohne die Seite zu verlassen.\nAus Versehen einen Wurf, eine Sitzung oder einen Favoriten gelöscht? Der Hinweis unten macht es rückgängig, Strg+Z ebenso."
+    },
+    "links": {
+      "title": "Links und Startbildschirm",
+      "text": "Ein Link kann Würfel mitbringen: …/?dice=2d6%2B1d8 legt sie hinein, &roll=1 würfelt sie auch gleich. …/calculator/?dice=3d6&atLeast=15 öffnet den Rechner mit der Frage. „Link kopieren“ erstellt so einen Link für die Würfel oder die Frage, die du gerade vor dir hast.\nAuf dem Startbildschirm installiert, bietet langes Drücken aufs Symbol Würfeln, Rechner, Sitzung und Neue Sitzung, und Text mit Würfeln lässt sich direkt an DiceBuddy teilen."
+    },
     "offline": {
       "title": "Offline und installieren",
       "text": "Nach dem ersten Besuch funktioniert DiceBuddy ohne Netz. Leg es auf den Startbildschirm, um es wie eine App zu nutzen."
@@ -917,5 +937,109 @@
       "unclear": "Noch nicht zu sagen: {name} liegt vorn, aber {others} könnte noch glücklicher sein. Mehr Würfe trennen sie.",
       "chart": "Mittleres Glück je Würfel in Standardabweichungen, mit Intervall"
     }
+  },
+  "palette": {
+    "open": "Suche und Befehle",
+    "openHint": "Suchen oder würfeln…",
+    "title": "Befehlspalette",
+    "input": "Befehle, Seiten und Einstellungen suchen oder Würfel eingeben",
+    "placeholder": "Suchen oder Würfel eingeben: 3W6+1W8, 3W6 >= 15 …",
+    "help": "Mit den Pfeiltasten durch die Treffer, Enter wählt aus, Escape schließt. Würfelnotation wird gewürfelt, eine Frage wie 3W6 >= 15 bekommt ihre Wahrscheinlichkeit.",
+    "results": "Treffer",
+    "count": "{count} Treffer",
+    "count_one": "{count} Treffer",
+    "none": "Nichts gefunden. Versuch Würfel wie 2W6+1W8 oder eine Frage wie 3W6 >= 15.",
+    "navigate": "bewegen",
+    "select": "auswählen",
+    "group": {
+      "dice": "Deine Würfel",
+      "actions": "Aktionen",
+      "favourites": "Favoriten",
+      "namedDice": "Benannte Würfel",
+      "sessions": "Sitzungen",
+      "pages": "Gehe zu",
+      "settings": "Einstellungen"
+    },
+    "chance": "Wahrscheinlichkeit für {question} mit {notation}",
+    "average": "Ø {mean}",
+    "rollNotation": "{notation} würfeln",
+    "quickRollNotation": "{notation} gleich hier würfeln",
+    "calculateNotation": "{notation} im Rechner öffnen",
+    "copyNotation": "Link zu {notation} kopieren",
+    "quickRoll": "Schnellwurf",
+    "removeLastRoll": "Letzten Wurf entfernen",
+    "copyLink": "Link zu den aktuellen Würfeln kopieren",
+    "exportJson": "Alle Daten exportieren (JSON)",
+    "exportCsv": "Alle Daten exportieren (CSV)",
+    "rollFavourite": "Favorit „{name}“ würfeln",
+    "openSession": "Sitzung „{name}“ öffnen",
+    "switchSession": "Zur Sitzung „{name}“ wechseln",
+    "current": "aktuell",
+    "theme": "Design: {theme}",
+    "language": "Sprache: {language}",
+    "turnOn": "Einschalten: {setting}",
+    "turnOff": "Ausschalten: {setting}",
+    "on": "an",
+    "off": "aus"
+  },
+  "shortcuts": {
+    "title": "Tastenkürzel",
+    "intro": "Einzelne Tasten wirken, solange du nicht in einem Feld tippst. Auf dem Mac steht ⌘ statt Strg.",
+    "space": "Leertaste",
+    "ctrl": "Strg",
+    "or": "oder",
+    "to": "bis",
+    "needs": "Mit dem Extra „{feature}“",
+    "group": {
+      "general": "Allgemein",
+      "navigation": "Navigation",
+      "rolling": "Würfeln",
+      "session": "Sitzung"
+    },
+    "palette": "Befehlspalette öffnen",
+    "help": "Diese Tastenkürzel zeigen",
+    "undo": "gerade Gelöschtes wiederherstellen",
+    "settings": "Einstellungen öffnen",
+    "area": "Zu einem Bereich der unteren Leiste",
+    "tableMode": "Tischmodus öffnen",
+    "roll": "Würfeln (auf der Seite Würfeln und im Tischmodus)",
+    "quickRoll": "Schnellwurf, von jeder Seite aus",
+    "focusDice": "Ins Würfelfeld springen",
+    "toggleHidden": "Verdeckter Wurf an oder aus",
+    "toggleManual": "Echte Würfel an oder aus",
+    "copyLink": "Link zu den Würfeln kopieren",
+    "newSession": "Neue Sitzung beginnen",
+    "removeLastRoll": "Letzten Wurf entfernen",
+    "hiddenOn": "Verdeckter Wurf an.",
+    "hiddenOff": "Verdeckter Wurf aus.",
+    "manualOn": "Echte Würfel an.",
+    "manualOff": "Echte Würfel aus."
+  },
+  "undo": {
+    "action": "Rückgängig",
+    "dismiss": "Schließen",
+    "rollRemoved": "Wurf entfernt.",
+    "sessionDeleted": "Sitzung „{name}“ gelöscht.",
+    "favouriteDeleted": "Favorit „{name}“ gelöscht.",
+    "sessionStarted": "Neue Sitzung „{name}“ begonnen.",
+    "noRoll": "Es gibt keinen Wurf zum Entfernen."
+  },
+  "link": {
+    "copy": "Link kopieren",
+    "copied": "Link kopiert.",
+    "copyFailed": "Kopieren wurde nicht erlaubt. Der Link: {url}",
+    "sharedIn": "Würfel aus dem geteilten Text: {notation}"
+  },
+  "quickRoll": {
+    "title": "Schnellwurf",
+    "choices": "Was gewürfelt wird",
+    "current": "Aktuelle Würfel",
+    "again": "Nochmal",
+    "saved": "Gespeichert in „{session}“.",
+    "savedNew": "Gespeichert in einer neuen Sitzung.",
+    "openLog": "Protokoll öffnen",
+    "oneIn": "genau das: 1 zu {n}",
+    "faces": "Die Würfel",
+    "more": "+{count} weitere"
   }
 }

@@ -38,6 +38,7 @@ import {
 
 import { rollRecord, type NewRoll } from './rolls';
 import { newId } from '@/lib/id';
+import { toasts } from '@/lib/toasts';
 
 export const PLAYER_COLOURS = [
   '#0072b2',
@@ -49,6 +50,11 @@ export const PLAYER_COLOURS = [
 ];
 
 export type StorageProblem = 'unavailable' | 'full' | 'failed';
+
+/** For deletions that offer an Undo: `quiet` deletes without (when the deletion is itself an undo). */
+export interface DeleteOptions {
+  readonly quiet?: boolean;
+}
 
 export interface AppState {
   readonly ready: boolean;
@@ -70,14 +76,14 @@ export interface AppState {
 
   readonly savedPools: readonly SavedPoolRecord[];
   savePool(name: string, notation: string): Promise<void>;
-  deletePool(id: string): Promise<void>;
+  deletePool(id: string, options?: DeleteOptions): Promise<void>;
 
   readonly sessions: readonly SessionRecord[];
   readonly session: SessionRecord | undefined;
   newSession(name?: string): Promise<SessionRecord>;
   selectSession(id: string): void;
   updateSession(session: SessionRecord): Promise<void>;
-  deleteSession(id: string): Promise<void>;
+  deleteSession(id: string, options?: DeleteOptions): Promise<void>;
 
   readonly rolls: readonly RollRecord[];
   /** Adds a roll to the current session (or to `sessionId`), attributed to the active player unless `playerId` is given. */
@@ -87,7 +93,7 @@ export interface AppState {
       readonly sessionId?: string;
     },
   ): Promise<RollRecord>;
-  deleteRoll(id: string): Promise<void>;
+  deleteRoll(id: string, options?: DeleteOptions): Promise<void>;
   readonly lastRoll: RollRecord | undefined;
   /** Hidden rolls uncovered in this visit; the stored roll does not change when it is revealed. */
   readonly revealed: ReadonlySet<string>;
@@ -151,6 +157,9 @@ export function lookupFor(dice: readonly NamedDieRecord[]): NamedDiceLookup {
     },
   };
 }
+
+const byCreation = <T extends { readonly createdAt: number }>(list: T[]) =>
+  list.sort((a, b) => a.createdAt - b.createdAt);
 
 export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const { t } = useI18n();
@@ -374,9 +383,18 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         setSavedPools((list) => [...list, pool]);
         await persist((s) => s.savePool(pool));
       },
-      async deletePool(id) {
+      async deletePool(id, options = {}) {
+        const removed = savedPools.find((pool) => pool.id === id);
         setSavedPools((list) => list.filter((pool) => pool.id !== id));
         await persist((s) => s.deletePool(id));
+        if (removed && !options.quiet)
+          toasts.show(
+            t('undo.favouriteDeleted', { name: removed.name }),
+            async () => {
+              setSavedPools((list) => byCreation([...list, removed]));
+              await persist((s) => s.savePool(removed));
+            },
+          );
       },
       sessions,
       session,
@@ -391,15 +409,38 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         );
         await persist((s) => s.saveSession(changed));
       },
-      async deleteSession(id) {
+      async deleteSession(id, options = {}) {
+        const removed = sessions.find((s) => s.id === id);
+        // What goes with it, read before it goes, so an Undo can put it all back.
+        const [removedRolls, removedPlayers] =
+          store && removed && !options.quiet
+            ? await Promise.all([store.listRolls(id), store.listPlayers(id)])
+            : [[], []];
         const remaining = sessions.filter((s) => s.id !== id);
+        const wasCurrent = id === settings.currentSessionId;
         setSessions(remaining);
         await persist((s) => s.deleteSession(id));
-        if (id === settings.currentSessionId) {
+        if (wasCurrent) {
           const next = remaining.filter((s) => s.kind === 'play').at(-1);
           updateSettings({ currentSessionId: next?.id });
           if (store) await loadSession(store, next?.id);
         }
+        if (removed && !options.quiet)
+          toasts.show(
+            t('undo.sessionDeleted', { name: removed.name }),
+            async () => {
+              setSessions((list) => byCreation([...list, removed]));
+              await persist(async (s) => {
+                await s.saveSession(removed);
+                for (const roll of removedRolls) await s.saveRoll(roll);
+                for (const player of removedPlayers) await s.savePlayer(player);
+              });
+              if (wasCurrent) {
+                updateSettings({ currentSessionId: removed.id });
+                if (store) await loadSession(store, removed.id);
+              }
+            },
+          );
       },
       rolls,
       lastRoll: rolls.at(-1),
@@ -435,9 +476,19 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         await persist((s) => s.saveRoll(record));
         return record;
       },
-      async deleteRoll(id) {
+      async deleteRoll(id, options = {}) {
+        const removed = rolls.find((roll) => roll.id === id);
         setRolls((list) => list.filter((roll) => roll.id !== id));
         await persist((s) => s.deleteRoll(id));
+        if (removed && !options.quiet)
+          toasts.show(t('undo.rollRemoved'), async () => {
+            // Back into the log only if its session is still the one shown.
+            if (settingsRef.current.currentSessionId === removed.sessionId)
+              setRolls((list) =>
+                [...list, removed].sort((a, b) => a.time - b.time),
+              );
+            await persist((s) => s.saveRoll(removed));
+          });
       },
       players,
       activePlayer,

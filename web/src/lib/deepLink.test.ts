@@ -1,0 +1,265 @@
+import fc from 'fast-check';
+import { describe, expect, it } from 'vitest';
+
+import { parsePool } from '@/engine/notation';
+import type { Question } from '@/state/calculator';
+
+import {
+  appUrl,
+  calculatorLinkSearch,
+  conditionParam,
+  extractNotation,
+  MAX_LINK_POOLS,
+  notationFromParam,
+  parseCalculatorLink,
+  parseCondition,
+  parseRollLink,
+  rollLinkSearch,
+} from './deepLink';
+
+const valid = (text: string) => parsePool(text).ok;
+
+// Notation the engine reads back to itself: counts and standard sides, joined by +.
+const notationArb = fc
+  .array(
+    fc.record({
+      count: fc.integer({ min: 1, max: 20 }),
+      sides: fc.constantFrom(2, 4, 6, 8, 10, 12, 20, 100),
+    }),
+    { minLength: 1, maxLength: 4 },
+  )
+  .map((terms) => terms.map((t) => `${t.count}d${t.sides}`).join('+'));
+
+const conditionArb = fc.oneof(
+  fc.record({
+    kind: fc.constantFrom(
+      'equals' as const,
+      'atLeast' as const,
+      'atMost' as const,
+    ),
+    value: fc.integer({ min: -1000, max: 1000 }),
+  }),
+  fc.record({
+    kind: fc.constant('symbol' as const),
+    label: fc.string({ minLength: 1, maxLength: 8 }),
+  }),
+);
+
+const questionArb: fc.Arbitrary<Question> = fc.oneof(
+  fc.record({
+    kind: fc.constant('sum' as const),
+    comparison: fc.constantFrom(
+      'atLeast' as const,
+      'atMost' as const,
+      'exactly' as const,
+    ),
+    value: fc.integer({ min: -100000, max: 100000 }),
+  }),
+  fc.record({
+    kind: fc.constant('count' as const),
+    atLeast: fc.integer({ min: 0, max: 100 }),
+    condition: conditionArb,
+  }),
+);
+
+describe('notationFromParam', () => {
+  it('keeps notation that reads as it is', () => {
+    expect(notationFromParam(' 2d6+1d8 ', valid)).toBe('2d6+1d8');
+  });
+
+  it('reads spaces between terms as the plus an unencoded link lost', () => {
+    expect(notationFromParam('5d6 22d100 20d20', valid)).toBe(
+      '5d6+22d100+20d20',
+    );
+    expect(notationFromParam('2d6 + 1d8', valid)).toBe('2d6 + 1d8');
+  });
+
+  it('leaves the spaces inside custom faces and named dice alone', () => {
+    expect(notationFromParam('2d[1, 2, 3] 1d6', valid)).toBe('2d[1, 2, 3]+1d6');
+  });
+
+  it('hands back text that is no pool either way, for the page to explain', () => {
+    expect(notationFromParam('fireball', valid)).toBe('fireball');
+  });
+
+  it('round-trips any pool notation through an unencoded query', () => {
+    fc.assert(
+      fc.property(notationArb, (notation) => {
+        const unencoded = new URLSearchParams(`dice=${notation}`).get(
+          'dice',
+        ) as string;
+        expect(notationFromParam(unencoded, valid)).toBe(notation);
+      }),
+    );
+  });
+});
+
+describe('extractNotation', () => {
+  it('finds dice in a sentence', () => {
+    expect(extractNotation('Fireball: 8d6 fire damage', valid)).toBe('8d6');
+    expect(extractNotation('Roll 3d6 + 1d8 now', valid)).toBe('3d6+1d8');
+    expect(extractNotation('d% for loot', valid)).toBe('d%');
+  });
+
+  it('reads the German W as d', () => {
+    expect(extractNotation('würfle 3W6+1W20', valid)).toBe('3d6+1d20');
+    expect(extractNotation('2W[w1,w2]', valid)).toBe('2d[w1,w2]');
+  });
+
+  it('does not take letters inside words for dice', () => {
+    expect(extractNotation('I had 20 points and 5 lives', valid)).toBe(
+      undefined,
+    );
+    expect(extractNotation('word6', valid)).toBe(undefined);
+  });
+
+  it('skips matches the engine refuses and takes the next', () => {
+    expect(extractNotation('1d1 then 2d4', valid)).toBe('2d4');
+  });
+
+  it('finds named dice when the lookup knows them', () => {
+    const named = (text: string) =>
+      parsePool(text, {
+        find: (name) =>
+          name === 'Red'
+            ? {
+                die: { id: 'named:1', name: 'Red', faces: [1, 2, 3] },
+                jailed: false,
+              }
+            : undefined,
+      }).ok;
+    expect(extractNotation('roll 2{Red} please', named)).toBe('2{Red}');
+  });
+});
+
+describe('roll links', () => {
+  it('reads dice and roll', () => {
+    expect(parseRollLink('?dice=5d6%2B22d100%2B20d20&roll=1', valid)).toEqual({
+      dice: '5d6+22d100+20d20',
+      roll: true,
+    });
+    expect(parseRollLink('?dice=2d6', valid)).toEqual({
+      dice: '2d6',
+      roll: false,
+    });
+    expect(parseRollLink('', valid)).toEqual({ roll: false });
+    expect(parseRollLink('?dice=%20', valid)).toEqual({ roll: false });
+  });
+
+  it('reads shared text, title or url and never rolls it unasked', () => {
+    expect(
+      parseRollLink('?title=Combat&text=Attack%3A%201d20%2B1d4&roll=1', valid),
+    ).toEqual({ dice: '1d20+1d4', roll: false });
+    expect(parseRollLink('?text=nothing&url=x%2F2d8', valid)).toEqual({
+      dice: '2d8',
+      roll: false,
+    });
+    expect(parseRollLink('?text=nothing', valid)).toEqual({ roll: false });
+  });
+
+  it('round-trips', () => {
+    fc.assert(
+      fc.property(notationArb, fc.boolean(), (dice, roll) => {
+        expect(parseRollLink(rollLinkSearch({ dice, roll }), valid)).toEqual({
+          dice,
+          roll,
+        });
+      }),
+    );
+  });
+
+  it('writes nothing for nothing', () => {
+    expect(rollLinkSearch({ roll: false })).toBe('');
+    expect(rollLinkSearch({ dice: '2d6', roll: true })).toBe(
+      '?dice=2d6&roll=1',
+    );
+  });
+});
+
+describe('calculator links', () => {
+  it('reads the example link', () => {
+    expect(parseCalculatorLink('?dice=3d6&atLeast=15', valid)).toEqual({
+      dice: ['3d6'],
+      question: { kind: 'sum', comparison: 'atLeast', value: 15 },
+    });
+  });
+
+  it('reads count questions', () => {
+    expect(
+      parseCalculatorLink('?dice=4d6&count=2&showing=equals%3A6', valid),
+    ).toEqual({
+      dice: ['4d6'],
+      question: {
+        kind: 'count',
+        atLeast: 2,
+        condition: { kind: 'equals', value: 6 },
+      },
+    });
+  });
+
+  it('ignores what it cannot read and keeps at most three pools', () => {
+    expect(
+      parseCalculatorLink(
+        '?dice=1d4&dice=1d6&dice=1d8&dice=1d10&atLeast=x&count=-1&showing=equals:1',
+        valid,
+      ),
+    ).toEqual({ dice: ['1d4', '1d6', '1d8'] });
+    expect(parseCalculatorLink('?count=1&showing=nope', valid)).toEqual({
+      dice: [],
+    });
+    expect(parseCalculatorLink('?atMost=1e3', valid)).toEqual({ dice: [] });
+    expect(parseCalculatorLink('?atMost=99999999999999999999', valid)).toEqual({
+      dice: [],
+    });
+  });
+
+  it('round-trips pools and questions', () => {
+    fc.assert(
+      fc.property(
+        fc.array(notationArb, { maxLength: MAX_LINK_POOLS }),
+        fc.option(questionArb, { nil: undefined }),
+        (dice, question) => {
+          const link = question === undefined ? { dice } : { dice, question };
+          expect(
+            parseCalculatorLink(calculatorLinkSearch(link), valid),
+          ).toEqual(link);
+        },
+      ),
+    );
+  });
+
+  it('writes nothing for nothing', () => {
+    expect(calculatorLinkSearch({ dice: [] })).toBe('');
+  });
+});
+
+describe('conditions', () => {
+  it('round-trip', () => {
+    fc.assert(
+      fc.property(conditionArb, (condition) => {
+        expect(parseCondition(conditionParam(condition))).toEqual(condition);
+      }),
+    );
+  });
+
+  it('refuse what is not one', () => {
+    expect(parseCondition('equals')).toBeUndefined();
+    expect(parseCondition('symbol:')).toBeUndefined();
+    expect(parseCondition('above:3')).toBeUndefined();
+    expect(parseCondition('atLeast:three')).toBeUndefined();
+  });
+});
+
+describe('appUrl', () => {
+  it('joins origin, base path, route and search', () => {
+    expect(
+      appUrl('https://x.test', '/DiceBuddy', '/calculator/', '?dice=3d6'),
+    ).toBe('https://x.test/DiceBuddy/calculator/?dice=3d6');
+    expect(appUrl('https://x.test', '', 'session/')).toBe(
+      'https://x.test/session/',
+    );
+    expect(appUrl('https://x.test', '/DiceBuddy/', '/')).toBe(
+      'https://x.test/DiceBuddy/',
+    );
+  });
+});

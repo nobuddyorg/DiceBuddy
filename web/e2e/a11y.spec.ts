@@ -39,6 +39,23 @@ for (const theme of ['light', 'dark'] as const) {
       });
     }
 
+    test('a big mixed set: grouped result, save hint, session and calculator have no WCAG violations', async ({
+      page,
+    }) => {
+      await page.goto('./');
+      await page.getByTestId('pool-builder-input').fill('5d6+22d100+20d20');
+      await page.getByTestId('roll-button').click();
+      await expect(page.getByTestId('dice-group')).toHaveCount(3);
+      await expect(page.getByTestId('save-set-hint')).toBeVisible();
+      await expectNoViolations(page);
+      await page.goto('session/');
+      await page.getByText('Show every die').click();
+      await expectNoViolations(page);
+      await page.goto('calculator/');
+      await page.getByTestId('calc-builder-0-input').fill('5d6+22d100+20d20');
+      await expectNoViolations(page);
+    });
+
     test('a switched-off page and the extras off have no WCAG violations', async ({
       page,
     }) => {
