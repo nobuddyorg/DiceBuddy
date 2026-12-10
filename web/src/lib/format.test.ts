@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  formatBin,
+  formatBinTick,
   formatNumber,
   formatPercent,
   formatSigned,
@@ -25,5 +27,20 @@ describe('format', () => {
     expect(formatSigned(0.8, 'en')).toBe('+0.8');
     expect(formatSigned(-1.25, 'en')).toBe('−1.25');
     expect(formatSigned(0.001, 'en')).toBe('0');
+  });
+
+  it('names ranges of totals', () => {
+    expect(formatBin({ from: 7, to: 7 }, 'en')).toBe('7');
+    expect(formatBin({ from: 1300, to: 1349 }, 'en')).toBe('1,300–1,349');
+    expect(formatBin({ from: 1300, to: 1349 }, 'de')).toBe('1.300–1.349');
+    expect(formatBin({ from: 47, to: 799, tail: 'low' }, 'en')).toBe('≤ 799');
+    expect(formatBin({ from: 1850, to: 2630, tail: 'high' }, 'en')).toBe(
+      '≥ 1,850',
+    );
+    expect(formatBinTick({ from: 1300, to: 1349 }, 'en')).toBe('1,300');
+    expect(formatBinTick({ from: 6, to: 6, tail: 'low' }, 'en')).toBe('6');
+    expect(formatBinTick({ from: 47, to: 799, tail: 'low' }, 'en')).toBe(
+      '≤ 799',
+    );
   });
 });

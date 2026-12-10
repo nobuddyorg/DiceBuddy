@@ -1,10 +1,17 @@
 'use client';
 
 import { dieNotation } from '@/engine/notation';
-import { oneIn, rarity, rollOdds, type TotalOdds } from '@/engine/odds';
+import { oneIn, rarity, type TotalOdds } from '@/engine/odds';
 import { useI18n } from '@/i18n/useI18n';
 import { formatNumber, formatPercent } from '@/lib/format';
 import { useAppState } from '@/state/AppState';
+import {
+  cachedRollOdds,
+  diceGroups,
+  GROUP_DICE_ABOVE,
+  groupAtLeast,
+  showGrouped,
+} from '@/state/rolls';
 import type { RollRecord } from '@/storage/schema';
 
 import { Figure, Formula, InfoButton, Inputs } from '../ui/Info';
@@ -106,15 +113,12 @@ export function RollResult({
   onReveal: () => void;
   animate: boolean;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const app = useAppState();
   const dice = roll.pool.entries.flatMap((entry) =>
     Array.from({ length: entry.count }, () => entry.die),
   );
-  const odds = rollOdds(
-    roll.pool,
-    roll.dice.map((die) => die.face),
-  );
+  const odds = cachedRollOdds(roll);
   const colourOf = (dieId: string) =>
     app.namedDice.find((die) => die.id === dieId)?.colour;
 
@@ -139,17 +143,21 @@ export function RollResult({
 
   return (
     <div className="space-y-4" data-testid="roll-result">
-      <div className="flex flex-wrap justify-center gap-3" aria-hidden="true">
-        {roll.dice.map((outcome, index) => (
-          <DieTile
-            key={`${roll.id}-${index}`}
-            face={outcome.face}
-            label={dieNotation(dice[index])}
-            colour={colourOf(outcome.dieId)}
-            animate={animate}
-          />
-        ))}
-      </div>
+      {showGrouped(roll.pool) ? (
+        <DiceGroups roll={roll} animate={animate} />
+      ) : (
+        <div className="flex flex-wrap justify-center gap-3" aria-hidden="true">
+          {roll.dice.map((outcome, index) => (
+            <DieTile
+              key={`${roll.id}-${index}`}
+              face={outcome.face}
+              label={dieNotation(dice[index])}
+              colour={colourOf(outcome.dieId)}
+              animate={animate}
+            />
+          ))}
+        </div>
+      )}
       {odds.kind === 'sum' ? (
         <>
           <p className="flex flex-col items-center">
@@ -158,7 +166,7 @@ export function RollResult({
               className="text-7xl leading-none font-semibold tracking-tighter tabular"
               data-testid="roll-total"
             >
-              {odds.total.value}
+              {formatNumber(odds.total.value, locale)}
             </span>
           </p>
           <OddsFigures
@@ -190,6 +198,74 @@ export function RollResult({
   );
 }
 
+/**
+ * A big or mixed roll by kind of die: "22d100 = 1,183" over its dice, with how likely that subtotal or more was. Groups
+ * of more than ten dice get small tiles, so 47 dice take a few lines instead of a screenful.
+ */
+function DiceGroups({ roll, animate }: { roll: RollRecord; animate: boolean }) {
+  const { t, locale } = useI18n();
+  const app = useAppState();
+  const colourOf = (dieId: string) =>
+    app.namedDice.find((die) => die.id === dieId)?.colour;
+  return (
+    <ul
+      className="divide-y divide-border rounded-lg border border-border"
+      aria-label={t('roll.groups')}
+      data-testid="dice-groups"
+    >
+      {diceGroups(roll).map((group, index) => {
+        const notation = `${group.entry.count}${dieNotation(group.entry.die)}`;
+        const atLeast = groupAtLeast(group);
+        const small = group.dice.length > GROUP_DICE_ABOVE;
+        return (
+          <li
+            key={`${roll.id}-${index}`}
+            className="space-y-2 px-3 py-2.5"
+            data-testid="dice-group"
+          >
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+              <p className="font-semibold tabular">
+                <span className="font-mono">{notation}</span>
+                {group.subtotal !== undefined && (
+                  <span data-testid="group-subtotal">
+                    {' = '}
+                    {formatNumber(group.subtotal, locale)}
+                  </span>
+                )}
+              </p>
+              {atLeast !== undefined && group.subtotal !== undefined && (
+                <p
+                  className="text-xs text-muted-foreground tabular"
+                  data-testid="group-odds"
+                >
+                  {t('roll.groupAtLeast', {
+                    value: formatNumber(group.subtotal, locale),
+                    percent: formatPercent(atLeast, locale),
+                  })}
+                </p>
+              )}
+            </div>
+            {/* One tumble per group, not per die: forty-seven animated tiles cost a phone a frame or two. */}
+            <div
+              className={`flex flex-wrap ${small ? 'gap-1' : 'gap-2'} ${animate ? 'tumble' : ''}`}
+              aria-hidden="true"
+            >
+              {group.dice.map((outcome, die) => (
+                <DieTile
+                  key={`${roll.id}-${index}-${die}`}
+                  face={outcome.face}
+                  colour={colourOf(outcome.dieId)}
+                  small={small}
+                />
+              ))}
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 /** What a screen reader hears after a roll: the faces, the total and how likely it was. */
 export function announcement(
   roll: RollRecord,
@@ -198,10 +274,7 @@ export function announcement(
 ): string {
   if (roll.hidden) return t('roll.hiddenAnnouncement');
   const faces = roll.dice.map((die) => String(die.face)).join(', ');
-  const odds = rollOdds(
-    roll.pool,
-    roll.dice.map((die) => die.face),
-  );
+  const odds = cachedRollOdds(roll);
   if (odds.kind === 'sum') {
     return t('roll.announcement', {
       faces,

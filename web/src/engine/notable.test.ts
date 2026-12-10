@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { binnedFrequencies, binsFor } from './bins';
 import { standardDie } from './dice';
 import { numericSumDistribution } from './distribution';
 import {
@@ -8,7 +9,9 @@ import {
   frequencies,
   longestStreak,
   notableDrought,
+  perValueMeaningful,
   DROUGHT_THRESHOLD,
+  PER_VALUE_MIN_PROBABILITY,
 } from './notable';
 
 const d6 = numericSumDistribution({
@@ -80,5 +83,39 @@ describe('droughts and the gambler’s fallacy trigger', () => {
       (_, i) => [7, 6, 8, 5, 9, 4, 10, 3, 11, 12][i % 10],
     );
     expect(notableDrought(totals, twoD6)).toBeUndefined();
+  });
+});
+
+describe('when figures about single totals mean something', () => {
+  const pool = (...entries: [sides: number, count: number][]) =>
+    numericSumDistribution({
+      entries: entries.map(([sides, count]) => ({
+        die: standardDie(sides),
+        count,
+      })),
+    });
+
+  it('needs the likeliest single total to have at least 2 %', () => {
+    expect(PER_VALUE_MIN_PROBABILITY).toBe(0.02);
+    expect(perValueMeaningful(twoD6)).toBe(true);
+    expect(perValueMeaningful(pool([20, 1]))).toBe(true);
+    expect(perValueMeaningful(pool([6, 10]))).toBe(true);
+    // Exactly at the threshold: every face of a d50 has 2 %.
+    expect(perValueMeaningful(pool([50, 1]))).toBe(true);
+    expect(perValueMeaningful(pool([100, 1]))).toBe(false);
+    // The likeliest total of 5d6+22d100+20d20 has 0.29 %.
+    expect(perValueMeaningful(pool([6, 5], [100, 22], [20, 20]))).toBe(false);
+  });
+
+  it('compares ranges of totals instead, with expectations that are not 0', () => {
+    const bigSet = pool([6, 5], [100, 22], [20, 20]);
+    const totals = [1414, 1290, 1347, 1301, 1385];
+    const binned = binnedFrequencies(totals, bigSet, binsFor(bigSet));
+    const extreme = extremes(binned);
+    expect(extreme?.most.bin).toEqual({ from: 1300, to: 1349 });
+    expect(extreme?.most.count).toBe(2);
+    expect(extreme?.most.expected).toBeGreaterThan(0.5);
+    expect(extreme?.least.count).toBe(0);
+    expect(extreme?.least.expected).toBeGreaterThan(0.3);
   });
 });

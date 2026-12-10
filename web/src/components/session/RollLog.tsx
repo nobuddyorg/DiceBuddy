@@ -4,6 +4,7 @@ import { formatPool } from '@/engine/notation';
 import { useI18n } from '@/i18n/useI18n';
 import { useAppState } from '@/state/AppState';
 
+import { RollFaces } from '../roll/RollFaces';
 import { quietButton } from '../ui/classes';
 
 /** Every roll of the session, newest first, with who rolled, the faces and how it was rolled. */
@@ -52,12 +53,7 @@ export function RollLog() {
                     {t('roll.tapToReveal')}
                   </button>
                 ) : (
-                  <span className="tabular">
-                    [{roll.dice.map((d) => String(d.face)).join(', ')}]
-                    {roll.total !== undefined && (
-                      <strong> = {roll.total}</strong>
-                    )}
-                  </span>
+                  <RollFaces roll={roll} />
                 )}
               </div>
               <div className="flex flex-wrap gap-x-2 text-xs text-muted-foreground">

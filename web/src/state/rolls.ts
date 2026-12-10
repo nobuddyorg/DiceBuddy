@@ -1,6 +1,11 @@
-import type { Pool } from '@/engine/dice';
-import { sumDistribution, type Distribution } from '@/engine/distribution';
+import type { Pool, PoolEntry } from '@/engine/dice';
+import {
+  probabilityAtLeast,
+  sumDistribution,
+  type Distribution,
+} from '@/engine/distribution';
 import type { ScoredRoll } from '@/engine/luck';
+import { rollOdds, totalOdds, type RollOdds } from '@/engine/odds';
 import type { DieResult } from '@/engine/random';
 import type { RollRecord, RollSource } from '@/storage/schema';
 
@@ -95,4 +100,71 @@ export function rollsByPool(
     groups.set(key, group);
   }
   return [...groups.values()].sort((a, b) => b.rolls.length - a.rolls.length);
+}
+
+/** The odds of a rolled result, with the pool's sum distribution computed once per pool rather than on every render. */
+export function cachedRollOdds(
+  roll: Pick<RollRecord, 'pool' | 'dice'>,
+): RollOdds {
+  const distribution = cachedSumDistribution(roll.pool);
+  if (distribution === undefined)
+    return rollOdds(
+      roll.pool,
+      roll.dice.map((die) => die.face),
+    );
+  const total = roll.dice.reduce((sum, die) => sum + (die.face as number), 0);
+  return { kind: 'sum', total: totalOdds(distribution, total) };
+}
+
+/** One kind of die of a roll: its pool entry, what each of its dice showed and, for a numeric die, their sum. */
+export interface DiceGroup {
+  readonly entry: PoolEntry;
+  readonly dice: RollRecord['dice'];
+  readonly subtotal?: number;
+}
+
+/** A roll's dice grouped by kind, in pool order: 5d6+22d100+20d20 gives three groups of 5, 22 and 20 dice. */
+export function diceGroups(
+  roll: Pick<RollRecord, 'pool' | 'dice'>,
+): DiceGroup[] {
+  let start = 0;
+  return roll.pool.entries.map((entry) => {
+    const dice = roll.dice.slice(start, start + entry.count);
+    start += entry.count;
+    const numeric = dice.every((die) => typeof die.face === 'number');
+    return {
+      entry,
+      dice,
+      ...(numeric
+        ? {
+            subtotal: dice.reduce((sum, die) => sum + (die.face as number), 0),
+          }
+        : {}),
+    };
+  });
+}
+
+/** P(subtotal or more) for a group of numeric dice: how lucky that kind of die was this roll; undefined for symbols. */
+export function groupAtLeast(group: DiceGroup): number | undefined {
+  if (group.subtotal === undefined) return undefined;
+  const distribution = cachedSumDistribution({ entries: [group.entry] });
+  return distribution && probabilityAtLeast(distribution, group.subtotal);
+}
+
+/** A roll is shown by kind of die, with subtotals, when it mixes kinds or has more dice than fit in a line. */
+export const GROUP_DICE_ABOVE = 10;
+
+export function showGrouped(pool: Pool): boolean {
+  return (
+    pool.entries.length > 1 ||
+    pool.entries.reduce((sum, entry) => sum + entry.count, 0) > GROUP_DICE_ABOVE
+  );
+}
+
+/** A set worth offering to save as a favourite: more than one kind of die, or more than five dice. */
+export function worthSaving(pool: Pool): boolean {
+  return (
+    pool.entries.length > 1 ||
+    pool.entries.reduce((sum, entry) => sum + entry.count, 0) > 5
+  );
 }
