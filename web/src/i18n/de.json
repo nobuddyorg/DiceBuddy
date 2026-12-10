@@ -684,6 +684,14 @@
       "title": "Geteilte Runden",
       "text": "Verbinde Geräte durch Scannen von Codes. Der Host würfelt für alle mit einem Festlegen-und-Aufdecken-Verfahren, sodass Gäste am Ende prüfen können, dass kein Wurf verändert wurde."
     },
+    "power": {
+      "title": "Profi-Werkzeuge",
+      "text": "Strg+K (⌘K auf dem Mac) oder die Suchtaste öffnet die Befehlspalette: Sie findet jede Seite, Einstellung, Sitzung und jeden Favoriten, würfelt eingetippte Würfel (3W6+1W8) und beantwortet Fragen wie 3W6 >= 15 oder „mindestens 15 mit 3W6“ sofort.\nQ oder langes Drücken auf „Würfeln“ unten öffnet einen Schnellwurf auf jeder Seite: Summe, Wahrscheinlichkeiten und Kurve, ohne die Seite zu verlassen.\nAus Versehen einen Wurf, eine Sitzung oder einen Favoriten gelöscht? Der Hinweis unten macht es rückgängig, Strg+Z ebenso."
+    },
+    "links": {
+      "title": "Links und Startbildschirm",
+      "text": "Ein Link kann Würfel mitbringen: …/?dice=2d6%2B1d8 legt sie hinein, &roll=1 würfelt sie auch gleich. …/calculator/?dice=3d6&atLeast=15 öffnet den Rechner mit der Frage. „Link kopieren“ erstellt so einen Link für die Würfel oder die Frage, die du gerade vor dir hast.\nAuf dem Startbildschirm installiert, bietet langes Drücken aufs Symbol Würfeln, Rechner, Sitzung und Neue Sitzung, und Text mit Würfeln lässt sich direkt an DiceBuddy teilen."
+    },
     "offline": {
       "title": "Offline und installieren",
       "text": "Nach dem ersten Besuch funktioniert DiceBuddy ohne Netz. Leg es auf den Startbildschirm, um es wie eine App zu nutzen."
@@ -716,5 +724,109 @@
       "title": "STUN-Server",
       "text": "Um einen Weg zwischen den Geräten zu finden, kann ein öffentlicher STUN-Server von Google nach deiner öffentlichen IP-Adresse gefragt werden. Er sieht keine Würfe oder Namen. Schalte ihn in den Einstellungen ab; dann können sich nur Geräte im selben Netz verbinden."
     }
+  },
+  "palette": {
+    "open": "Suche und Befehle",
+    "openHint": "Suchen oder würfeln…",
+    "title": "Befehlspalette",
+    "input": "Befehle, Seiten und Einstellungen suchen oder Würfel eingeben",
+    "placeholder": "Suchen oder Würfel eingeben: 3W6+1W8, 3W6 >= 15 …",
+    "help": "Mit den Pfeiltasten durch die Treffer, Enter wählt aus, Escape schließt. Würfelnotation wird gewürfelt, eine Frage wie 3W6 >= 15 bekommt ihre Wahrscheinlichkeit.",
+    "results": "Treffer",
+    "count": "{count} Treffer",
+    "count_one": "{count} Treffer",
+    "none": "Nichts gefunden. Versuch Würfel wie 2W6+1W8 oder eine Frage wie 3W6 >= 15.",
+    "navigate": "bewegen",
+    "select": "auswählen",
+    "group": {
+      "dice": "Deine Würfel",
+      "actions": "Aktionen",
+      "favourites": "Favoriten",
+      "namedDice": "Benannte Würfel",
+      "sessions": "Sitzungen",
+      "pages": "Gehe zu",
+      "settings": "Einstellungen"
+    },
+    "chance": "Wahrscheinlichkeit für {question} mit {notation}",
+    "average": "Ø {mean}",
+    "rollNotation": "{notation} würfeln",
+    "quickRollNotation": "{notation} gleich hier würfeln",
+    "calculateNotation": "{notation} im Rechner öffnen",
+    "copyNotation": "Link zu {notation} kopieren",
+    "quickRoll": "Schnellwurf",
+    "removeLastRoll": "Letzten Wurf entfernen",
+    "copyLink": "Link zu den aktuellen Würfeln kopieren",
+    "exportJson": "Alle Daten exportieren (JSON)",
+    "exportCsv": "Alle Daten exportieren (CSV)",
+    "rollFavourite": "Favorit „{name}“ würfeln",
+    "openSession": "Sitzung „{name}“ öffnen",
+    "switchSession": "Zur Sitzung „{name}“ wechseln",
+    "current": "aktuell",
+    "theme": "Design: {theme}",
+    "language": "Sprache: {language}",
+    "turnOn": "Einschalten: {setting}",
+    "turnOff": "Ausschalten: {setting}",
+    "on": "an",
+    "off": "aus"
+  },
+  "shortcuts": {
+    "title": "Tastenkürzel",
+    "intro": "Einzelne Tasten wirken, solange du nicht in einem Feld tippst. Auf dem Mac steht ⌘ statt Strg.",
+    "space": "Leertaste",
+    "ctrl": "Strg",
+    "or": "oder",
+    "to": "bis",
+    "needs": "Mit dem Extra „{feature}“",
+    "group": {
+      "general": "Allgemein",
+      "navigation": "Navigation",
+      "rolling": "Würfeln",
+      "session": "Sitzung"
+    },
+    "palette": "Befehlspalette öffnen",
+    "help": "Diese Tastenkürzel zeigen",
+    "undo": "gerade Gelöschtes wiederherstellen",
+    "settings": "Einstellungen öffnen",
+    "area": "Zu einem Bereich der unteren Leiste",
+    "tableMode": "Tischmodus öffnen",
+    "roll": "Würfeln (auf der Seite Würfeln und im Tischmodus)",
+    "quickRoll": "Schnellwurf, von jeder Seite aus",
+    "focusDice": "Ins Würfelfeld springen",
+    "toggleHidden": "Verdeckter Wurf an oder aus",
+    "toggleManual": "Echte Würfel an oder aus",
+    "copyLink": "Link zu den Würfeln kopieren",
+    "newSession": "Neue Sitzung beginnen",
+    "removeLastRoll": "Letzten Wurf entfernen",
+    "hiddenOn": "Verdeckter Wurf an.",
+    "hiddenOff": "Verdeckter Wurf aus.",
+    "manualOn": "Echte Würfel an.",
+    "manualOff": "Echte Würfel aus."
+  },
+  "undo": {
+    "action": "Rückgängig",
+    "dismiss": "Schließen",
+    "rollRemoved": "Wurf entfernt.",
+    "sessionDeleted": "Sitzung „{name}“ gelöscht.",
+    "favouriteDeleted": "Favorit „{name}“ gelöscht.",
+    "sessionStarted": "Neue Sitzung „{name}“ begonnen.",
+    "noRoll": "Es gibt keinen Wurf zum Entfernen."
+  },
+  "link": {
+    "copy": "Link kopieren",
+    "copied": "Link kopiert.",
+    "copyFailed": "Kopieren wurde nicht erlaubt. Der Link: {url}",
+    "sharedIn": "Würfel aus dem geteilten Text: {notation}"
+  },
+  "quickRoll": {
+    "title": "Schnellwurf",
+    "choices": "Was gewürfelt wird",
+    "current": "Aktuelle Würfel",
+    "again": "Nochmal",
+    "saved": "Gespeichert in „{session}“.",
+    "savedNew": "Gespeichert in einer neuen Sitzung.",
+    "openLog": "Protokoll öffnen",
+    "oneIn": "genau das: 1 zu {n}",
+    "faces": "Die Würfel",
+    "more": "+{count} weitere"
   }
 }
