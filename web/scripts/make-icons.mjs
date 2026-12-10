@@ -11,8 +11,8 @@ const logoUri = `data:image/svg+xml;base64,${Buffer.from(logo).toString('base64'
 const NIGHT = '#09090b';
 
 // A maskable icon may be cropped to the inner 80% circle, so the artwork must sit inside it. The sticker is
-// square, not round: its farthest points (the die's lower corners) lie about 1.12 half-widths from its centre,
-// so it is drawn at 0.8 / 1.12 of the icon, a little less for room.
+// square, not round: its farthest points (the die's lower corners and the spike's tips) lie about 1.01
+// half-widths from its centre, so it is drawn at 0.8 / 1.01 of the icon, a little less for room.
 const SAFE_CIRCLE = 0.7;
 
 // iOS rounds the corners itself: a margin keeps the die's corners clear of them.
