@@ -23,6 +23,16 @@ export default function HelpPage() {
     <div className="space-y-4" data-testid="help-page">
       <h1 className="text-2xl font-bold">{t('help.title')}</h1>
       <p>{t('help.intro')}</p>
+      <p data-testid="help-extras">
+        {t('help.extras')}{' '}
+        <Link
+          href="/settings/#features"
+          className="font-semibold text-accent underline"
+          data-testid="help-features-link"
+        >
+          {t('help.extrasLink')}
+        </Link>
+      </p>
       {SECTIONS.map((section) => (
         <Card key={section} title={t(`help.${section}.title`)}>
           <p className="whitespace-pre-line text-sm leading-relaxed">

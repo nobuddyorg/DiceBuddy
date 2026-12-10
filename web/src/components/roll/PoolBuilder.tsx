@@ -75,7 +75,10 @@ export function PoolBuilder({
   };
   const setPool = (next: Pool) => update(formatPool(next));
   const full = diceCount(pool) >= MAX_DICE;
-  const usableNamed = app.namedDice.filter((die) => !die.jailed);
+  // Named dice are the dice workshop's: with it off they are not offered, though notation that names one still rolls.
+  const usableNamed = app.settings.features.diceWorkshop
+    ? app.namedDice.filter((die) => !die.jailed)
+    : [];
 
   return (
     <div className="space-y-3" data-testid={testId}>

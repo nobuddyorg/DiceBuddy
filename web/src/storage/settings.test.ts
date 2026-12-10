@@ -1,0 +1,170 @@
+import { describe, expect, it } from 'vitest';
+
+import { standardDie } from '@/engine/dice';
+
+import {
+  DEFAULT_FEATURES,
+  DEFAULT_SETTINGS,
+  FEATURES,
+  type RollRecord,
+  type SessionRecord,
+} from './schema';
+import {
+  featuresInUse,
+  lacksFeatures,
+  withDefaults,
+  type DataInUse,
+} from './settings';
+
+const nothing: DataInUse = {
+  pools: [],
+  dice: [],
+  players: [],
+  sessions: [],
+  rolls: [],
+};
+
+const session = (id: string, kind: SessionRecord['kind']): SessionRecord => ({
+  id,
+  name: id,
+  createdAt: 1,
+  kind,
+  passAndPlay: false,
+});
+
+const roll = (
+  sessionId: string,
+  source: RollRecord['source'],
+  hidden = false,
+): RollRecord => ({
+  id: `${sessionId}-${source}-${hidden}`,
+  sessionId,
+  time: 1,
+  pool: { entries: [{ die: standardDie(6), count: 1 }] },
+  dice: [{ dieId: 'd6', faceIndex: 0, face: 1 }],
+  total: 1,
+  source,
+  hidden,
+});
+
+describe('default settings', () => {
+  it('start with every extra and the fallacy hint off', () => {
+    expect(FEATURES.every((feature) => !DEFAULT_FEATURES[feature])).toBe(true);
+    expect(DEFAULT_SETTINGS.features).toEqual(DEFAULT_FEATURES);
+    expect(DEFAULT_SETTINGS.fallacyHint).toBe(false);
+  });
+
+  it('keep sound, vibration, shake and STUN as they were', () => {
+    expect(DEFAULT_SETTINGS).toMatchObject({
+      sound: true,
+      vibration: true,
+      shake: false,
+      stun: true,
+    });
+  });
+});
+
+describe('withDefaults', () => {
+  it('gives nothing stored the defaults', () => {
+    expect(withDefaults(undefined)).toEqual(DEFAULT_SETTINGS);
+  });
+
+  it('keeps what is stored and fills in what is missing, feature by feature', () => {
+    const settings = withDefaults({
+      sound: false,
+      lastPool: '3d6',
+      features: { learn: true } as never,
+    });
+    expect(settings).toMatchObject({
+      sound: false,
+      lastPool: '3d6',
+      vibration: true,
+    });
+    expect(settings.features).toEqual({ ...DEFAULT_FEATURES, learn: true });
+  });
+
+  it('drops features it does not know and values that are not on or off', () => {
+    const settings = withDefaults({
+      features: { learn: 'yes', teleport: true } as never,
+    });
+    expect(settings.features).toEqual(DEFAULT_FEATURES);
+  });
+
+  it('treats a features value that is not an object as missing', () => {
+    expect(withDefaults({ features: null as never }).features).toEqual(
+      DEFAULT_FEATURES,
+    );
+  });
+
+  it('switches on what is in use where nothing is stored, never over a stored choice', () => {
+    expect(withDefaults({}, { players: true }).features.players).toBe(true);
+    const stored = withDefaults(
+      { features: { ...DEFAULT_FEATURES, players: false } },
+      { players: true },
+    );
+    expect(stored.features.players).toBe(false);
+  });
+});
+
+describe('lacksFeatures', () => {
+  it('is true for settings stored before the switches, and for none at all', () => {
+    expect(lacksFeatures(undefined)).toBe(true);
+    expect(lacksFeatures({ sound: true })).toBe(true);
+    expect(lacksFeatures({ features: DEFAULT_FEATURES })).toBe(false);
+  });
+});
+
+describe('featuresInUse', () => {
+  it('finds nothing in no data', () => {
+    expect(featuresInUse(nothing)).toEqual({});
+  });
+
+  it('finds favourites, named dice and players', () => {
+    expect(
+      featuresInUse({
+        ...nothing,
+        pools: [{ id: 'p', name: 'Fireball', notation: '8d6', createdAt: 1 }],
+        dice: [
+          {
+            id: 'named:red',
+            name: 'Red',
+            colour: '#f00',
+            faces: [1, 2],
+            createdAt: 1,
+            jailed: false,
+          },
+        ],
+        players: [
+          { id: 'a', sessionId: 's', name: 'Ana', colour: '#000', order: 1 },
+        ],
+      }),
+    ).toEqual({ favourites: true, diceWorkshop: true, players: true });
+  });
+
+  it('counts a test bench as the dice workshop, its manual rolls not as real dice', () => {
+    expect(
+      featuresInUse({
+        ...nothing,
+        sessions: [session('bench', 'bench')],
+        rolls: [roll('bench', 'manual')],
+      }),
+    ).toEqual({ diceWorkshop: true });
+  });
+
+  it('finds hidden and real-dice rolls in play sessions, not in shared ones', () => {
+    expect(
+      featuresInUse({
+        ...nothing,
+        sessions: [session('play', 'play')],
+        rolls: [roll('play', 'digital', true), roll('play', 'manual')],
+      }),
+    ).toEqual({ hiddenRolls: true, manualEntry: true });
+    expect(
+      featuresInUse({
+        ...nothing,
+        sessions: [session('play', 'play')],
+        rolls: [roll('play', 'shared', true), roll('play', 'digital')],
+      }),
+    ).toEqual({});
+  });
+});

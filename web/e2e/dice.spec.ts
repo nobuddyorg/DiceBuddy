@@ -1,6 +1,7 @@
-import { expect, test } from './fixture';
+import { enableFeature, expect, test } from './fixture';
 
 test('a named die can be rolled by name and jailed', async ({ page }) => {
+  await enableFeature(page, 'diceWorkshop');
   await page.goto('dice/');
   await page.getByTestId('die-new').click();
   await page.getByTestId('die-name').fill('Red d20');
@@ -25,6 +26,7 @@ test('a named die can be rolled by name and jailed', async ({ page }) => {
 test('the test bench says how many rolls it needs, then gives a verdict', async ({
   page,
 }) => {
+  await enableFeature(page, 'diceWorkshop');
   await page.goto('dice/#bench');
   await expect(page.getByTestId('bench-required')).toContainText(/\d/);
   // A perfectly even record of 60 d6 rolls: ten of each face.
@@ -35,6 +37,7 @@ test('the test bench says how many rolls it needs, then gives a verdict', async 
 });
 
 test('the law of large numbers runs from a seed', async ({ page }) => {
+  await enableFeature(page, 'learn');
   await page.goto('learn/#lln');
   await page.getByTestId('lln-limit').selectOption('100');
   await page.getByTestId('lln-start').click();

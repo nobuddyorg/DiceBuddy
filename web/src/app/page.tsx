@@ -23,8 +23,12 @@ export default function RollPage() {
   const { t, locale } = useI18n();
   const app = useAppState();
   const roller = useRoller();
-  const [hidden, setHidden] = useState(false);
-  const [manual, setManual] = useState(false);
+  const features = app.settings.features;
+  const [hiddenChosen, setHidden] = useState(false);
+  const [manualChosen, setManual] = useState(false);
+  // A switch whose extra is turned off counts as off, so nothing stays hidden or waits for real dice unseen.
+  const hidden = features.hiddenRolls && hiddenChosen;
+  const manual = features.manualEntry && manualChosen;
   const [message, setMessage] = useState('');
   const last = app.lastRoll;
   const canRoll = roller.parsed.ok && diceCount(roller.parsed.pool) > 0;
@@ -49,11 +53,11 @@ export default function RollPage() {
         <PoolBuilder
           notation={app.settings.lastPool}
           onChange={(notation) => app.updateSettings({ lastPool: notation })}
-          showFavourites
+          showFavourites={features.favourites}
         />
       </Card>
 
-      <PlayerTurn />
+      {features.players && <PlayerTurn />}
 
       <div className="space-y-2">
         {manual && roller.parsed.ok && canRoll ? (
@@ -82,22 +86,28 @@ export default function RollPage() {
             {t('roll.roll')}
           </button>
         )}
-        <div className="rounded-2xl border border-border bg-card px-4 py-1">
-          <Switch
-            label={t('roll.hidden')}
-            description={t('roll.hiddenHelp')}
-            checked={hidden}
-            onChange={setHidden}
-            testId="hidden-switch"
-          />
-          <Switch
-            label={t('manual.switch')}
-            description={t('manual.switchHelp')}
-            checked={manual}
-            onChange={setManual}
-            testId="manual-switch"
-          />
-        </div>
+        {(features.hiddenRolls || features.manualEntry) && (
+          <div className="rounded-2xl border border-border bg-card px-4 py-1">
+            {features.hiddenRolls && (
+              <Switch
+                label={t('roll.hidden')}
+                description={t('roll.hiddenHelp')}
+                checked={hidden}
+                onChange={setHidden}
+                testId="hidden-switch"
+              />
+            )}
+            {features.manualEntry && (
+              <Switch
+                label={t('manual.switch')}
+                description={t('manual.switchHelp')}
+                checked={manual}
+                onChange={setManual}
+                testId="manual-switch"
+              />
+            )}
+          </div>
+        )}
       </div>
 
       <div
@@ -112,13 +122,15 @@ export default function RollPage() {
         <Card
           title={t('roll.result')}
           actions={
-            <Link
-              href="/table/"
-              className={secondaryButton}
-              data-testid="table-mode-link"
-            >
-              {t('table.open')}
-            </Link>
+            features.tableMode && (
+              <Link
+                href="/table/"
+                className={secondaryButton}
+                data-testid="table-mode-link"
+              >
+                {t('table.open')}
+              </Link>
+            )
           }
           testId="result-card"
         >

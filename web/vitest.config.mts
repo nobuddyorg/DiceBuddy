@@ -24,6 +24,7 @@ export default defineConfig({
         'src/lib/format.ts',
         'src/lib/id.ts',
         'src/components/charts/scale.ts',
+        'src/components/shell/nav.ts',
         'src/feedback/shake.ts',
       ],
       exclude: ['src/**/use*.ts', '**/*.d.ts'],

@@ -1,4 +1,4 @@
-import { expect, test, whenReady } from './fixture';
+import { enableFeature, expect, test, whenReady } from './fixture';
 
 test.describe('rolling', () => {
   test('a roll shows its total and its exact odds, and lands in the session log', async ({
@@ -50,6 +50,7 @@ test.describe('rolling', () => {
   });
 
   test('a hidden roll stays covered until tapped', async ({ page }) => {
+    await enableFeature(page, 'hiddenRolls');
     await page.goto('./');
     await page.getByTestId('hidden-switch').check();
     await page.getByTestId('roll-button').click();
@@ -89,6 +90,7 @@ test.describe('rolling', () => {
     await expect(page.getByTestId('roll-total')).toBeVisible();
     await page.goto(`${insecure.href}dice/`);
     await whenReady(page);
+    await page.getByTestId('feature-enable').click();
     await page.getByTestId('die-new').click();
     await page.getByTestId('die-name').fill('Blue d6');
     await page.getByTestId('die-save').click();

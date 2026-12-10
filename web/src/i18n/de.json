@@ -485,6 +485,62 @@
     "storagePersisted": "Auf diesem Gerät gespeichert; der Browser behält die Daten.",
     "storageBestEffort": "Auf diesem Gerät gespeichert. Der Browser kann sie bei Platzmangel löschen – exportiere ab und zu."
   },
+  "features": {
+    "title": "Funktionen",
+    "intro": "DiceBuddy startet mit dem Wesentlichen. Schalte die Extras ein, die du brauchst – deine Daten bleiben so oder so erhalten.",
+    "group": {
+      "rolling": "Würfeln",
+      "sessions": "Runden",
+      "explore": "Entdecken"
+    },
+    "favourites": {
+      "label": "Favoriten",
+      "help": "Speichere Würfelpools, die du oft brauchst, und wähle sie auf der Seite „Würfeln“ aus."
+    },
+    "hiddenRolls": {
+      "label": "Verdeckte Würfe",
+      "help": "Ein Schalter „Verdeckt würfeln“: Das Ergebnis bleibt abgedeckt, bis du darauf tippst."
+    },
+    "manualEntry": {
+      "label": "Echte Würfel",
+      "help": "Würfle mit deinen eigenen Würfeln und trag ein, was sie zeigen – mit denselben Chancen und Statistiken."
+    },
+    "tableMode": {
+      "label": "Tischmodus",
+      "help": "Ein großes Ergebnis für die Tischmitte, von beiden Seiten lesbar."
+    },
+    "players": {
+      "label": "Spielende und Reihenfolge",
+      "help": "Füge einer Runde Spielende hinzu: Jeder Wurf zählt für die Person, die dran ist, und die Auswertung vergleicht ihr Glück."
+    },
+    "sessionCard": {
+      "label": "Rundenkarte",
+      "help": "Ein Bild der Runde zum Teilen und Vorschläge, welche benannten Würfel in den Würfelknast gehören."
+    },
+    "stats": {
+      "label": "Langzeitstatistik",
+      "help": "Glück und Würfe über alle Runden: pro Person, pro Würfel und pro Monat."
+    },
+    "share": {
+      "label": "Geteilte Runden",
+      "help": "Würfelt gemeinsam auf mehreren Geräten – nachweisbar fair und ohne Server."
+    },
+    "diceWorkshop": {
+      "label": "Würfelwerkstatt",
+      "help": "Benenne deine echten Würfel, verfolge ihr Glück und prüfe sie auf Fairness. Fügt den Tab „Würfel“ hinzu."
+    },
+    "learn": {
+      "label": "Lernen",
+      "help": "Sieh der Glockenkurve und dem Gesetz der großen Zahlen bei der Arbeit zu. Fügt den Tab „Lernen“ hinzu."
+    },
+    "off": {
+      "title": "Ausgeschaltet",
+      "text": "Dieses Extra ist ausgeschaltet. Schalte es ein, um es hier zu nutzen; in den Einstellungen kannst du es jederzeit wieder ausschalten.",
+      "enable": "Einschalten",
+      "settings": "Alle Funktionen"
+    },
+    "shareOff": "Geteilte Runden sind ausgeschaltet, deshalb verlinkt die Seite „Runde“ nicht hierher. Hosten und Beitreten klappt trotzdem."
+  },
   "data": {
     "export": "Exportieren",
     "allJson": "Alles (JSON)",
@@ -580,6 +636,8 @@
   "help": {
     "title": "Hilfe",
     "intro": "DiceBuddy würfelt und sagt dir, wie wahrscheinlich das Ergebnis war.",
+    "extras": "Manche Funktionen sind Extras und zu Beginn ausgeschaltet, damit die App übersichtlich bleibt: Favoriten, verdeckte Würfe, echte Würfel, Tischmodus, Spielende, Rundenkarte, Langzeitstatistik, geteilte Runden, Würfelwerkstatt und Lernen.",
+    "extrasLink": "In den Einstellungen einschalten",
     "about": "Über",
     "version": "Version",
     "roll": {

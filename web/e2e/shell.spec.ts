@@ -1,4 +1,4 @@
-import { expect, test } from './fixture';
+import { enableFeature, expect, test } from './fixture';
 
 test('switches to German and remembers it', async ({ page }) => {
   await page.goto('./');
@@ -26,6 +26,7 @@ test('switches theme and remembers it', async ({ page }) => {
 });
 
 test('the bottom bar reaches every area', async ({ page }) => {
+  await enableFeature(page, ['diceWorkshop', 'learn']);
   await page.goto('./');
   for (const [id, path] of [
     ['nav-session', 'session/'],
