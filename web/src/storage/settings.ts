@@ -130,6 +130,10 @@ export function withDefaults(
           )
           .slice(0, MAX_SHEET_POOLS)
       : DEFAULT_SETTINGS.sheetPools,
+    trayTilt:
+      typeof settings.trayTilt === 'boolean'
+        ? settings.trayTilt
+        : DEFAULT_SETTINGS.trayTilt,
   };
 }
 

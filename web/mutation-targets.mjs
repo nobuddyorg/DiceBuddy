@@ -29,8 +29,9 @@ export const LOGIC_INCLUDE = [
   // The sound: its packs, the plan of a roll's impacts and cues, the synthesis, and the engine's scheduling; and the
   // words a roll is read aloud in.
   'src/feedback/{packs,plan,synth,sound,speech}.ts',
-  // The 3D roll's pure parts: shapes, the orientation that shows a face, the plan, the motion, the skins.
-  'src/components/roll3d/{vec,shapes,orientation,plan,motion,mesh,skins}.ts',
+  // The 3D roll's pure parts: shapes, the orientation that shows a face, the plan, the motion, the skins, and the roll
+  // clips' format, end card and tilt.
+  'src/components/roll3d/{vec,shapes,orientation,plan,motion,mesh,skins,clip,endCard,tilt}.ts',
   'src/components/pick/selection.ts',
   'src/components/pick/machine.ts',
   'src/components/pick/announce.ts',

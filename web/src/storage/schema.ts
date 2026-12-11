@@ -140,6 +140,7 @@ export const FEATURES = [
   'hiddenRolls',
   'manualEntry',
   'tableMode',
+  'rollClips',
   'streamOverlay',
   'players',
   'sessionCard',
@@ -164,6 +165,7 @@ export const DEFAULT_FEATURES: Features = {
   hiddenRolls: false,
   manualEntry: false,
   tableMode: false,
+  rollClips: false,
   streamOverlay: false,
   players: false,
   sessionCard: false,
@@ -233,6 +235,8 @@ export interface Settings {
   readonly dice3d: boolean;
   readonly diceSkin: DiceSkin;
   readonly diceTable: DiceTable;
+  /** Roll clips: how the phone is held tilts the 3D table before a throw (never under reduced motion). */
+  readonly trayTilt: boolean;
   readonly shake: boolean;
   readonly fallacyHint: boolean;
   /** Shared sessions may ask Google's public STUN server for the public address (issue #19). */
@@ -271,6 +275,7 @@ export const DEFAULT_SETTINGS: Settings = {
   dice3d: true,
   diceSkin: 'auto',
   diceTable: 'mat',
+  trayTilt: false,
   shake: false,
   fallacyHint: false,
   stun: true,

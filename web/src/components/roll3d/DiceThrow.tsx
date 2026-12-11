@@ -13,9 +13,11 @@ import { rollCue } from '@/state/useRoller';
 import type { RollRecord, Settings } from '@/storage/schema';
 
 import { planThrow, type ThrowPlan } from './plan';
+import type { ClipRecording } from './recorder';
 import { prepareLook, skinLook } from './skins';
 import type { Look } from './stage';
 import { diceContext } from './support';
+import type { Tilt } from './tilt';
 
 /**
  * three.js and the stage, fetched once: on the first throw or when the browser is idle. A failed fetch (offline before
@@ -74,17 +76,20 @@ interface Current {
   readonly dice: number;
   /** The result's cue, played once the dice have landed (none for a hidden roll). */
   readonly cue: ReturnType<typeof rollCue>;
+  /** A roll clip being recorded of this throw. */
+  readonly clip?: ClipRecording;
 }
 
 type Phase = 'idle' | 'throwing' | 'fading';
 
 /**
  * The 3D throw on the Roll page. `willThrow(pool)` says before a roll whether its dice will be thrown (the roll then
- * leaves sound and vibration to the landing); `start(record, onLanded)` throws the decided roll and calls `onLanded` once
- * its dice have landed (or the throw was skipped or could not be drawn). While `hidesResult`, the result
- * card waits under the dice; it is in the page all along, and the live region announces the roll at once.
+ * leaves sound and vibration to the landing); `start(record, onLanded, clip)` throws the decided roll, with a clip
+ * recorded of it if one is given and the tray tilted as `tilt()` says, and calls `onLanded` once its dice have landed
+ * (or the throw was skipped or could not be drawn). While `hidesResult`, the result card waits under the dice; it is
+ * in the page all along, and the live region announces the roll at once.
  */
-export function useDiceThrow() {
+export function useDiceThrow(tilt?: () => Tilt | undefined) {
   const app = useAppState();
   const settings = app.settings;
   const [current, setCurrent] = useState<Current | null>(null);
@@ -139,8 +144,17 @@ export function useDiceThrow() {
     if (active.current === null) setPhase('idle');
   }, []);
 
+  const tiltRef = useRef(tilt);
+  useEffect(() => {
+    tiltRef.current = tilt;
+  });
+
   const start = useCallback(
-    (record: RollRecord, onLanded?: () => void): boolean => {
+    (
+      record: RollRecord,
+      onLanded?: () => void,
+      clip?: ClipRecording,
+    ): boolean => {
       const none = () => {
         release();
         return false;
@@ -157,9 +171,10 @@ export function useDiceThrow() {
       setCurrent({
         key: record.id,
         plan,
-        look: lookOf(settingsRef.current),
+        look: { ...lookOf(settingsRef.current), tilt: tiltRef.current?.() },
         dice: diceCount(record.pool),
         cue: rollCue(record),
+        clip,
       });
       setPhase('throwing');
       setThrown(true);
@@ -230,7 +245,7 @@ function DiceOverlay({
 
   useEffect(() => {
     const element = host.current!;
-    const { key, plan, look, dice, cue } = current;
+    const { key, plan, look, dice, cue, clip } = current;
     let cancelled = false;
     let skip: (() => void) | undefined;
     let stopFeedback: (() => void) | undefined;
@@ -238,6 +253,8 @@ function DiceOverlay({
     const fallBack = () => {
       if (cancelled) return;
       cancelled = true;
+      // No dice were thrown, so there is nothing to record.
+      clip?.cancel();
       rollFeedback(settingsRef.current, dice, cue);
       onSettled(key);
       onDone(key);
@@ -259,7 +276,11 @@ function DiceOverlay({
               );
           },
           onSettled: () => onSettled(key),
-          onDone: () => onDone(key),
+          onDone: () => {
+            clip?.finish();
+            onDone(key);
+          },
+          onFrame: clip ? (canvas) => clip.frame(canvas) : undefined,
         });
         if (!handle) return fallBack();
         skip = () => handle.skip();

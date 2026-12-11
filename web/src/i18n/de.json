@@ -182,6 +182,7 @@
     "triesHits": "Im Mittel sind n · p der n Würfe Treffer.",
     "triesRolls": "Im Mittel kommt der k-te Treffer nach k / p Würfen.",
     "triesFor": "Die wenigsten Würfe n, bei denen mindestens k Treffer die Zielchance haben. Der k-te Treffer fällt mit der negativen Binomial-Chance genau auf Wurf n; diese Chancen werden Wurf für Wurf addiert.",
+    "modifier": "Die {modifier} kommt zu jeder Summe dazu: Sie verschiebt die Summen, ihre Chancen bleiben die der Würfel.",
     "sheet": "Jede Zeile addiert die Chancen der Summen, die sie abdeckt: genau diese Summe, diese oder mehr, diese oder weniger. Sie stammen aus der exakten Verteilung der Summe, nicht aus einer Simulation.",
     "fingerprint": {
       "mean": "Der Erwartungswert: jede Summe mal ihre Chance, aufsummiert. Über viele Würfe landet der Durchschnitt hier.",
@@ -192,8 +193,7 @@
       "mode": "Die Summe mit der größten Chance. Mehrere Summen können gleichauf liegen: bei einem einzelnen Würfel ist jede Seite die wahrscheinlichste.",
       "median": "Der Wert, den die Hälfte aller Würfe erreicht oder unterschreitet.",
       "percentile": "Das p-te Perzentil ist die kleinste Summe, die ein Anteil p aller Würfe erreicht oder unterschreitet: bei 5 % liegt nur jeder zwanzigste Wurf darunter, bei 95 % jeder zwanzigste darüber."
-    },
-    "modifier": "Die {modifier} kommt zu jeder Summe dazu: Sie verschiebt die Summen, ihre Chancen bleiben die der Würfel."
+    }
   },
   "manual": {
     "title": "Echte Würfel eintragen",
@@ -739,6 +739,10 @@
       "label": "Tischmodus",
       "help": "Ein großes Ergebnis für die Tischmitte, von beiden Seiten lesbar."
     },
+    "rollClips": {
+      "label": "Wurf-Clips",
+      "help": "Nimm einen 3D-Wurf als kurzes Video mit Ergebnis und Chance auf, zum Teilen oder Speichern. Ergänzt „Nächsten Wurf aufnehmen“ auf der Würfeln-Seite."
+    },
     "players": {
       "label": "Spielende und Reihenfolge",
       "help": "Füge einer Runde Spielende hinzu: Jeder Wurf zählt für die Person, die dran ist, und die Auswertung vergleicht ihr Glück."
@@ -778,6 +782,10 @@
       "label": "Chancenlabor",
       "help": "Mehr exakte Mathematik im Rechner: zwei Pools im direkten Duell mit dem Vorsprung, die wenigsten Würfel für ein Ziel, die Summe, die ein Pool mit einer Chance erreicht, mehrere Treffer über viele Würfe und der Fingerabdruck jedes Pools: Schiefe, Kurtosis, Entropie und Perzentile."
     },
+    "turnTimer": {
+      "label": "Zug-Timer",
+      "help": "Eine Schachuhr für den Tisch: Tippen gibt den Zug weiter, auf Wunsch mit Zeitlimit pro Zug und sanfter Warnung, dazu ein Rundenzähler mit Rückgängig. Nimmt die Spielenden der Runde oder die ausgeloste Reihenfolge."
+    },
     "cheatSheets": {
       "label": "Spickzettel",
       "help": "Drucke die Chancen deiner Pools oder sichere sie als PDF: genau, mindestens und höchstens für jede Summe, mit einem kleinen Diagramm. Fügt dem Rechner einen Knopf hinzu."
@@ -786,9 +794,9 @@
       "label": "Trophäenschrank",
       "help": "Deine seltensten Momente, gefunden in deinen Würfen, mit ihren exakten Chancen – seltene Summen, Serien, eine Runde weit über der Erwartung – jeweils mit einer Karte zum Teilen."
     },
-    "turnTimer": {
-      "label": "Zug-Timer",
-      "help": "Eine Schachuhr für den Tisch: Tippen gibt den Zug weiter, auf Wunsch mit Zeitlimit pro Zug und sanfter Warnung, dazu ein Rundenzähler mit Rückgängig. Nimmt die Spielenden der Runde oder die ausgeloste Reihenfolge."
+    "streamOverlay": {
+      "label": "Stream-Overlay",
+      "help": "Eine transparente Seite für OBS, die jeden Wurf mit seiner Wahrscheinlichkeit, seinem Glück und einem Hinweis bei seltenen Würfen zeigt. Würfe erreichen sie nur innerhalb dieses Browsers; eingerichtet wird sie in den Einstellungen."
     },
     "gameMaster": {
       "label": "Spielleitung",
@@ -1469,6 +1477,79 @@
       "total": "Summe"
     }
   },
+  "clips": {
+    "title": "Wurf-Clip",
+    "help": "Nimmt die 3D-Würfel deines nächsten Wurfs als kurzes Video auf, am Ende mit dem Ergebnis und seiner Chance. Entsteht auf diesem Gerät; nichts wird hochgeladen.",
+    "arm": "Nächsten Wurf aufnehmen",
+    "armed": "Der nächste Wurf wird aufgenommen.",
+    "cancel": "Abbrechen",
+    "recording": "Nimmt auf…",
+    "recordingHelp": "Erst die Würfel, dann das Ergebnis.",
+    "ready": "Dein Clip ist fertig.",
+    "preview": "Der Wurf-Clip",
+    "captions": "Ergebnis",
+    "share": "Teilen",
+    "save": "Speichern",
+    "again": "Noch einen aufnehmen",
+    "discard": "Verwerfen",
+    "shared": "Geteilt.",
+    "saved": "Als Video gespeichert.",
+    "failed": "Der Clip ließ sich nicht aufnehmen. Versuch es beim nächsten Wurf noch mal.",
+    "unsupported": "Dieser Browser kann keine Videos aufnehmen, daher gibt es hier keine Clips.",
+    "no3d": "Clips zeigen die 3D-Würfel, und die sind aus: Schalte sie in den Einstellungen unter Rückmeldung ein.",
+    "reduced": "Clips zeigen die 3D-Würfel, und die bleiben still, solange Animationen reduziert sind – in den Einstellungen unter Darstellung oder durch dein System.",
+    "tilt": "Tisch neigen",
+    "tiltHelp": "Halt dein Handy schräg, und der Tisch neigt sich vor jedem Wurf mit.",
+    "tiltDenied": "Die Bewegungssensoren wurden nicht erlaubt, daher bleibt der Tisch gerade.",
+    "card": {
+      "hidden": "Verdeckt gewürfelt – das Ergebnis bleibt geheim.",
+      "exactly": "Genau das: {chance}",
+      "atLeast": "Das oder mehr: {chance}",
+      "rareHigh": "Selten! Etwa 1 von {n} so hoch",
+      "rareLow": "Selten! Etwa 1 von {n} so niedrig"
+    }
+  },
+  "timer": {
+    "title": "Zug-Timer",
+    "open": "Zug-Timer",
+    "exit": "Zurück",
+    "setup": "Neues Spiel",
+    "intro": "Eine Uhr pro Person, wie beim Schach: Tippe auf den großen Knopf, um den Zug weiterzugeben. Nach der letzten Person beginnt die nächste Runde.",
+    "sessionPlayers": "Die Spielenden der Runde, in dieser Reihenfolge",
+    "pickedPlayers": "In der eben ausgelosten Reihenfolge",
+    "dropPick": "Stattdessen die Spielenden der Runde nehmen",
+    "orderHint": "Lieber eine andere Reihenfolge? Lass sie unter „Wer fängt an?“ auslosen und starte den Timer von dort.",
+    "count": "Anzahl Spielende",
+    "addPlayers": "Füge der Runde Spielende hinzu, dann stehen hier ihre Namen.",
+    "playersOff": "Mit „Spielende und Reihenfolge“ eingeschaltet stehen hier die Spielenden der Runde mit Namen.",
+    "playerN": "Person {n}",
+    "limit": "Zeit pro Zug",
+    "limitNone": "Kein Limit",
+    "seconds": "{count} s",
+    "minutes": "{count} min",
+    "signal": "Ton und Vibration für die Warnung",
+    "signalHelp": "Wenn noch ein Fünftel der Zeit übrig ist und wenn sie um ist; nur soweit Ton und Vibration unter Rückmeldung an sind, und ohne Vibration bei reduzierter Bewegung.",
+    "start": "Starten",
+    "round": "Runde {round}",
+    "nextRound": "Nächste Runde",
+    "undo": "Rückgängig",
+    "pause": "Pause",
+    "resume": "Weiter",
+    "paused": "Pausiert",
+    "end": "Spiel beenden",
+    "ended": "Spiel beendet.",
+    "turnTime": "Dieser Zug",
+    "left": "Übrig in diesem Zug",
+    "warning": "Die Zeit wird knapp",
+    "over": "Die Zeit ist um",
+    "tapToPass": "Tippen: {name} ist dran",
+    "pass": "Nächste Person",
+    "totals": "Zeit pro Person",
+    "saidTurn": "{name} ist dran, Runde {round}.",
+    "saidRound": "Runde {round}.",
+    "saidWarning": "{name}, die Zeit wird knapp.",
+    "saidOver": "{name}, die Zeit ist um."
+  },
   "sheet": {
     "title": "Spickzettel",
     "open": "Spickzettel",
@@ -1732,6 +1813,28 @@
     "explainRight": "Wie viele deiner Auswahlen unter deinen letzten 50 Antworten richtig waren.",
     "penalty": "Durchschnittliche Strafe",
     "answers": "Antworten"
+  },
+  "overlay": {
+    "title": "Stream-Overlay",
+    "intro": "Füge die Adresse unten in OBS als Browserquelle hinzu. Jeder Wurf von hier erscheint dort; ein verdeckter erst, wenn du ihn aufdeckst. Die Würfe gehen nur innerhalb dieses Browsers ans Overlay, nie übers Internet.",
+    "layout": "Anordnung",
+    "layouts": {
+      "lower-third": "Bauchbinde",
+      "corner": "Ecke",
+      "centre": "Groß in der Mitte"
+    },
+    "placeholder": "Verdeckte Würfe als Platzhalter zeigen",
+    "placeholderHelp": "Aus: Das Overlay bleibt leer, bis ein verdeckter Wurf aufgedeckt ist. An: Es zeigt so lange „Verdeckter Wurf“. Das Ergebnis wird nie gesendet, bevor du es aufdeckst.",
+    "url": "Adresse für OBS",
+    "copy": "Adresse kopieren",
+    "open": "Overlay öffnen",
+    "obs": "Öffne DiceBuddy in OBS als benutzerdefiniertes Browser-Dock (Docks → Benutzerdefinierte Browser-Docks) und würfle dort: Dock und Browserquelle teilen sich den Browser von OBS, so erreichen die Würfe das Overlay. Die Adresse enthält dein aktuelles Aussehen; kopiere sie nach einer Änderung neu.",
+    "byPlayer": "{player} · {notation}",
+    "hidden": "Verdeckter Wurf",
+    "chance": "Chance {chance}",
+    "luck": "Mehr Glück als {percent} der Würfe",
+    "rareHigh": "Selten! So viel oder mehr: 1 von {n}",
+    "rareLow": "Selten! So wenig oder weniger: 1 von {n}"
   },
   "speech": {
     "total": "Summe {total}.",

@@ -13,7 +13,9 @@ import { FallacyHint } from '@/components/roll/FallacyHint';
 import { GameMasterButton } from '@/components/roll/GameMaster';
 import { ManualEntry } from '@/components/roll/ManualEntry';
 import { PoolBuilder } from '@/components/roll/PoolBuilder';
-import { useDiceThrow } from '@/components/roll3d/DiceThrow';
+import { canThrow, useDiceThrow } from '@/components/roll3d/DiceThrow';
+import { useRollClip } from '@/components/roll3d/RollClip';
+import { useTrayTilt } from '@/components/roll3d/useTrayTilt';
 import { announcement, RollResult } from '@/components/roll/RollResult';
 import { RandomSourceExplanation } from '@/components/roll/explanations';
 import { SaveSetHint } from '@/components/roll/SaveSetHint';
@@ -49,7 +51,12 @@ export default function RollPage() {
   const canRoll = roller.parsed.ok && diceCount(roller.parsed.pool) > 0;
 
   // The 3D dice show the roll after it is decided; when they are thrown they also bring the clatter, as they land.
-  const dice = useDiceThrow();
+  // Roll clips: a clip of the next throw when armed, the tray tilted as the phone is held when switched on.
+  const clips = useRollClip();
+  const tilt = useTrayTilt(
+    features.rollClips && app.settings.trayTilt && canThrow(app.settings),
+  );
+  const dice = useDiceThrow(tilt);
   // Read aloud once the dice have landed (Settings → Feedback); the live region below is left as it is, see ReadAloudSettings.
   const readAloud = useReadAloud();
   const roll = async () => {
@@ -66,9 +73,12 @@ export default function RollPage() {
     if (record) {
       setMessage(announcement(record, t, locale));
       const landed = () => readAloud.speak(record);
+      const clip = thrown ? clips.begin(record) : undefined;
       if (!thrown) landed();
-      // Should the throw not start after all, the roll still gets its clatter, and is read at once.
-      else if (!dice.start(record, landed)) {
+      // Should the throw not start after all, the roll still gets its clatter, and is read at once (and there is nothing
+      // to record).
+      else if (!dice.start(record, landed, clip)) {
+        clip?.cancel();
         rollFeedback(app.settings, diceCount(record.pool), rollCue(record));
         landed();
       }
@@ -132,6 +142,8 @@ export default function RollPage() {
       </Card>
 
       {features.players && <PlayerTurn />}
+
+      {clips.panel}
 
       <div className="space-y-2">
         {manual && roller.parsed.ok && canRoll ? (
