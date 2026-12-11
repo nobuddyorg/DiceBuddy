@@ -57,7 +57,7 @@ npm run icons      # re-render the icons and preview.png from public/logo.svg
 - `src/storage/` is IndexedDB behind a small interface, with versioned migrations for the database and for exports.
 - `src/state/`, `src/share/`, `src/components/` and `src/app/` are the app around it.
 
-CI ([`ci.yml`](.github/workflows/ci.yml)) builds, type-checks, checks formatting, lints, runs the unit tests with coverage, then the Playwright suite on desktop and phone Chromium: every page through axe in both themes, offline use, and a two-device shared session. [`pages-deploy.yml`](.github/workflows/pages-deploy.yml) deploys to GitHub Pages only a commit on `main` that passed CI, then runs the suite against the live site.
+CI ([`ci.yml`](.github/workflows/ci.yml)) builds, type-checks, checks formatting, lints, runs the unit tests with coverage, and in three parallel parts the Playwright suite on desktop and phone Chromium: every page through axe in both themes, offline use, and a two-device shared session. [`pages-deploy.yml`](.github/workflows/pages-deploy.yml) deploys to GitHub Pages only a commit on `main` that passed CI, then runs the suite against the live site.
 
 [`mutation.yml`](.github/workflows/mutation.yml) mutation-tests the logic modules ([`mutation-targets.mjs`](web/mutation-targets.mjs), the same list the coverage report measures) with Stryker in three shards, then merges the reports and fails below the threshold in [`stryker.config.mjs`](web/stryker.config.mjs). Pull requests and pushes reuse earlier results incrementally; the weekly run starts from scratch.
 
