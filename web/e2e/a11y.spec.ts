@@ -94,6 +94,23 @@ for (const theme of ['light', 'dark'] as const) {
       await expectNoViolations(page);
     });
 
+    test('the trophy cabinet with a moment, and the callout that links to it, have no WCAG violations', async ({
+      page,
+    }) => {
+      await enableFeature(page, ['manualEntry', 'trophies']);
+      await page.goto('./');
+      await page.getByTestId('pool-builder-input').fill('3d6');
+      await page.getByTestId('manual-switch').check();
+      for (const position of [0, 1, 2])
+        await page.getByTestId(`manual-face-${position}-6`).click();
+      await page.getByTestId('manual-save').click();
+      await expect(page.getByTestId('rare-trophy-link')).toBeVisible();
+      await expectNoViolations(page);
+      await page.goto('trophies/');
+      await expect(page.getByTestId('trophy-moment')).toHaveCount(1);
+      await expectNoViolations(page);
+    });
+
     test('a switched-off page and the extras off have no WCAG violations', async ({
       page,
     }) => {

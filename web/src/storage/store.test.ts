@@ -464,6 +464,73 @@ describe('store details', () => {
     store.close();
   });
 
+  it('saves several rolls in one write', async () => {
+    const store = await openStore({ indexedDB: new IDBFactory() });
+    await store.saveRolls([roll('r2', 's', 2), roll('r1', 's', 1)]);
+    expect((await store.listRolls('s')).map((r) => r.id)).toEqual(['r1', 'r2']);
+    await store.saveRolls([]);
+    expect(await store.listAllRolls()).toHaveLength(2);
+    store.close();
+  });
+
+  it('counts every write while it is in flight, an import or a session delete as one', async () => {
+    const store = await openStore({ indexedDB: new IDBFactory() });
+    const exported = await store.exportAll(1);
+    const heard: boolean[] = [];
+    store.pending.watch((busy) => heard.push(busy));
+    const die = {
+      id: 'named:red',
+      name: 'Red',
+      colour: '#f00',
+      faces: [1, 2],
+      createdAt: 1,
+      jailed: false,
+    };
+    const player = {
+      id: 'a',
+      sessionId: 's',
+      name: 'Al',
+      colour: '#000',
+      order: 1,
+    };
+    const writes: [string, () => Promise<unknown>][] = [
+      ['writeSettings', () => store.writeSettings(DEFAULT_SETTINGS)],
+      [
+        'savePool',
+        () =>
+          store.savePool({ id: 'p', name: 'P', notation: '2d6', createdAt: 1 }),
+      ],
+      ['deletePool', () => store.deletePool('p')],
+      ['saveSession', () => store.saveSession(session('s'))],
+      ['saveRoll', () => store.saveRoll(roll('r', 's', 1))],
+      ['saveRolls', () => store.saveRolls([roll('q', 's', 2)])],
+      ['deleteRoll', () => store.deleteRoll('q')],
+      ['saveDie', () => store.saveDie(die)],
+      ['deleteDie', () => store.deleteDie(die.id)],
+      ['savePlayer', () => store.savePlayer(player)],
+      ['deletePlayer', () => store.deletePlayer('a')],
+      ['deleteSession', () => store.deleteSession('s')],
+      ['importAll', () => store.importAll(exported, 'merge')],
+      ['clearAll', () => store.clearAll()],
+    ];
+    for (const [name, start] of writes) {
+      const write = start();
+      expect(store.pending.count, name).toBe(1);
+      await write;
+      expect(store.pending.count, name).toBe(0);
+    }
+    expect(heard).toEqual(writes.flatMap(() => [true, false]));
+    store.close();
+  });
+
+  it('counts a failed import until it has failed', async () => {
+    const store = await openStore({ indexedDB: undefined });
+    const failed = store.importAll({ app: 'Other' }, 'replace');
+    expect(store.pending.count).toBe(1);
+    await expect(failed).rejects.toThrow();
+    expect(store.pending.count).toBe(0);
+  });
+
   it('keeps its data in the "dicebuddy" database, settings under "settings"', async () => {
     const factory = new IDBFactory();
     const store = await openStore({ indexedDB: factory });

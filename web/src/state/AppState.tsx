@@ -37,6 +37,7 @@ import {
 } from '@/storage/store';
 
 import { rollRecord, type NewRoll } from './rolls';
+import { useLeaveGuard } from './useLeaveGuard';
 import { newId } from '@/lib/id';
 import { toasts } from '@/lib/toasts';
 
@@ -180,8 +181,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const random = useMemo(() => cryptoSource(), []);
   const settingsRef = useRef(settings);
   const sessionsRef = useRef(sessions);
-  // A bench session being created: rapid taps before it is stored must not create a second one.
-  const benchCreation = useRef(new Map<string, Promise<SessionRecord>>());
+  useLeaveGuard(store);
   useLayoutEffect(() => {
     settingsRef.current = settings;
     sessionsRef.current = sessions;
@@ -273,8 +273,11 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     [updateSettings],
   );
 
-  const newSession = useCallback(
-    async (name?: string) => {
+  // Every write a change needs is placed at once, in the same task as the change, never after an earlier write is
+  // done: a write still waiting for its turn when the page goes away would be lost (storage/backend.ts commits the
+  // ones already placed). A new session is shown and its save started here; what goes into it is saved alongside.
+  const startSession = useCallback(
+    (name?: string) => {
       const created: SessionRecord = {
         id: newId(),
         name:
@@ -288,15 +291,28 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       setRolls([]);
       setPlayers([]);
       updateSettings({ currentSessionId: created.id });
-      if (store) await guard(() => store.saveSession(created));
-      return created;
+      const saved = store
+        ? guard(() => store.saveSession(created))
+        : Promise.resolve();
+      return { created, saved };
     },
     [store, guard, t, updateSettings],
   );
 
+  const newSession = useCallback(
+    async (name?: string) => {
+      const { created, saved } = startSession(name);
+      await saved;
+      return created;
+    },
+    [startSession],
+  );
+
+  // The current session, or a new one being saved.
   const ensureSession = useCallback(
-    async () => session ?? newSession(),
-    [session, newSession],
+    () =>
+      session ? { created: session, saved: Promise.resolve() } : startSession(),
+    [session, startSession],
   );
 
   const value = useMemo<AppState>(() => {
@@ -306,13 +322,14 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     const activePlayer = settings.features.players
       ? players.find((player) => player.id === session?.activePlayerId)
       : undefined;
-    const benchSession = async (die: Die): Promise<SessionRecord> => {
+    // The die's bench session, or a new one being saved. Known at once (sessionsRef), so rapid taps share it.
+    const benchSession = (
+      die: Die,
+    ): { bench: SessionRecord; saved: Promise<void> } => {
       const existing = sessionsRef.current.find(
         (s) => s.kind === 'bench' && s.benchDieId === die.id,
       );
-      if (existing) return existing;
-      const pending = benchCreation.current.get(die.id);
-      if (pending) return pending;
+      if (existing) return { bench: existing, saved: Promise.resolve() };
       const created: SessionRecord = {
         id: newId(),
         name: t('bench.sessionName', { die: die.name ?? die.id }),
@@ -321,18 +338,12 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         benchDieId: die.id,
         passAndPlay: false,
       };
-      const creation = (async () => {
-        sessionsRef.current = [...sessionsRef.current, created];
-        setSessions((list) => [...list, created]);
-        await persist((s) => s.saveSession(created));
-        return created;
-      })();
-      benchCreation.current.set(die.id, creation);
-      try {
-        return await creation;
-      } finally {
-        benchCreation.current.delete(die.id);
-      }
+      sessionsRef.current = [...sessionsRef.current, created];
+      setSessions((list) => [...list, created]);
+      return {
+        bench: created,
+        saved: persist((s) => s.saveSession(created)),
+      };
     };
     const benchRecord = (
       die: Die,
@@ -433,9 +444,11 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
             async () => {
               setSessions((list) => byCreation([...list, removed]));
               await persist(async (s) => {
-                await s.saveSession(removed);
-                for (const roll of removedRolls) await s.saveRoll(roll);
-                for (const player of removedPlayers) await s.savePlayer(player);
+                await Promise.all([
+                  s.saveSession(removed),
+                  s.saveRolls(removedRolls),
+                  ...removedPlayers.map((player) => s.savePlayer(player)),
+                ]);
               });
               if (wasCurrent) {
                 updateSettings({ currentSessionId: removed.id });
@@ -450,9 +463,10 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       reveal: (id) => setRevealed((set) => new Set([...set, id])),
       async addRoll({ sessionId, ...input }) {
         // An explicit session (a shared one, just created) may not be in this render's list yet: it is used by id alone.
-        const current = sessionId
-          ? sessions.find((s) => s.id === sessionId)
-          : await ensureSession();
+        const started = sessionId ? undefined : ensureSession();
+        const current = started
+          ? started.created
+          : sessions.find((s) => s.id === sessionId);
         const playerId =
           input.playerId ??
           (current && current.id === session?.id
@@ -466,6 +480,10 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
           playerId,
         });
         setRolls((list) => [...list, record]);
+        const saves = [
+          started?.saved ?? Promise.resolve(),
+          persist((s) => s.saveRoll(record)),
+        ];
         if (current?.passAndPlay && players.length > 1 && activePlayer) {
           const next =
             players[(players.indexOf(activePlayer) + 1) % players.length];
@@ -473,9 +491,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
           setSessions((list) =>
             list.map((s) => (s.id === advanced.id ? advanced : s)),
           );
-          await persist((s) => s.saveSession(advanced));
+          saves.push(persist((s) => s.saveSession(advanced)));
         }
-        await persist((s) => s.saveRoll(record));
+        await Promise.all(saves);
         return record;
       },
       async deleteRoll(id, options = {}) {
@@ -501,9 +519,10 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       players,
       activePlayer,
       async addPlayer(name, options = {}) {
-        const current =
-          sessions.find((s) => s.id === options.sessionId) ??
-          (options.sessionId ? undefined : await ensureSession());
+        const started = options.sessionId ? undefined : ensureSession();
+        const current = started
+          ? started.created
+          : sessions.find((s) => s.id === options.sessionId);
         const player: PlayerRecord = {
           id: options.id ?? newId(),
           sessionId: options.sessionId ?? (current as SessionRecord).id,
@@ -514,14 +533,19 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
           order: (players.at(-1)?.order ?? 0) + 1,
         };
         setPlayers((list) => [...list, player]);
-        await persist((s) => s.savePlayer(player));
+        // A new session's save is placed before this update of it: IndexedDB runs the two in that order.
+        const saves = [
+          started?.saved ?? Promise.resolve(),
+          persist((s) => s.savePlayer(player)),
+        ];
         if (current && !current.activePlayerId) {
           const updated = { ...current, activePlayerId: player.id };
           setSessions((list) =>
             list.map((s) => (s.id === updated.id ? updated : s)),
           );
-          await persist((s) => s.saveSession(updated));
+          saves.push(persist((s) => s.saveSession(updated)));
         }
+        await Promise.all(saves);
       },
       async updatePlayer(player) {
         setPlayers((list) =>
@@ -542,14 +566,14 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         await persist((s) => s.saveSession(updated));
       },
       async addBenchRoll(die, faceIndex, options = {}) {
-        const bench = await benchSession(die);
+        const { bench, saved } = benchSession(die);
         const record = benchRecord(die, bench, faceIndex, options);
-        await persist((s) => s.saveRoll(record));
+        await Promise.all([saved, persist((s) => s.saveRoll(record))]);
         return record;
       },
       async addBenchRolls(die, entries) {
         if (entries.length === 0) return;
-        const bench = await benchSession(die);
+        const { bench, saved } = benchSession(die);
         const now = Date.now();
         // Without times of their own, imported results keep their order a millisecond apart.
         const records = entries.map((entry, index) =>
@@ -557,9 +581,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
             time: entry.time ?? now - entries.length + index,
           }),
         );
-        await persist(async (s) => {
-          for (const record of records) await s.saveRoll(record);
-        });
+        await Promise.all([saved, persist((s) => s.saveRolls(records))]);
       },
       async resetBench(dieId) {
         const bench = sessions.find(

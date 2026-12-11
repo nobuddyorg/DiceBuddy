@@ -102,6 +102,7 @@ export const FEATURES = [
   'oddsLab',
   'gameMaster',
   'cheatSheets',
+  'trophies',
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 export type Features = Readonly<Record<Feature, boolean>>;
@@ -121,6 +122,7 @@ export const DEFAULT_FEATURES: Features = {
   oddsLab: false,
   gameMaster: false,
   cheatSheets: false,
+  trophies: false,
 };
 
 /** What a game master set up for one pool: results to force, and a range limit. */
