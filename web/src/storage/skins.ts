@@ -1,6 +1,6 @@
 import { checkCustomSkin, parseCustomSkin } from '@/lib/customSkin';
 import { imageBytes, imageDataUrl, isImageDataUrl } from '@/lib/skinCodec';
-import { isCustomSkinId } from '@/lib/worldSkins';
+import type { CustomSkinId } from '@/lib/worldSkins';
 
 import type { ExportedSkin, SkinRecord } from './schema';
 
@@ -30,9 +30,9 @@ export function importSkin(raw: unknown): SkinRecord | undefined {
   if (!recipe) return undefined;
   // A recipe was read from it, so it is an object.
   const { id, createdAt, image } = raw as Record<string, unknown>;
-  if (!isCustomSkinId(id)) return undefined;
   if (image !== undefined && !isImageDataUrl(image)) return undefined;
-  const skin = { ...recipe, id };
+  // The id's shape is among what checkCustomSkin checks.
+  const skin = { ...recipe, id: id as CustomSkinId };
   if (checkCustomSkin(skin, image !== undefined).length > 0) return undefined;
   const created = Number.isFinite(createdAt) ? (createdAt as number) : 0;
   if (image === undefined) return { ...skin, createdAt: created };

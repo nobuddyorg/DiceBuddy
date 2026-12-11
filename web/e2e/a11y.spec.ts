@@ -154,7 +154,10 @@ for (const scheme of ['light', 'dark'] as const)
     }) => {
       await page.goto('settings/skins/');
       await page.getByTestId('skin-start-elven').click();
-      await page.getByTestId('skin-colour-accent').fill('#ffff00');
+      // An accent too faint for the scheme's page, so the warning shows: yellow on light, navy on dark.
+      await page
+        .getByTestId('skin-colour-accent')
+        .fill(scheme === 'light' ? '#ffff00' : '#000080');
       await expect(page.getByTestId('contrast-notice')).not.toBeEmpty();
       await expectNoViolations(page);
       await page.getByTestId('skin-save').click();

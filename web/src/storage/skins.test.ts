@@ -68,7 +68,10 @@ describe('importSkin', () => {
     expect(importSkin(exported({ font: 'comic-sans' }))).toBeUndefined();
     expect(importSkin(exported({ pattern: '<svg/>' }))).toBeUndefined();
     expect(
-      importSkin(exported({ image: 'data:image/svg+xml;base64,PHN2Zz4=' })),
+      importSkin(
+        // Under a full veil, so it is the image itself that is refused.
+        exported({ image: 'data:image/svg+xml;base64,PHN2Zz4=', scrim: 1 }),
+      ),
     ).toBeUndefined();
     // An image under a veil too thin to read the text over.
     expect(importSkin(exported({ image: PNG, scrim: 0 }))).toBeUndefined();

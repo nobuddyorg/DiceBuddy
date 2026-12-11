@@ -21,6 +21,8 @@ import {
 
 describe('the world skins', () => {
   it('are dwarf, elven, dragon, cosmic horror and western, with none first among the choices', () => {
+    // And no skin made on the device before the app has set any.
+    expect(listCustomSkins()).toEqual([]);
     expect(SKIN_IDS).toEqual([
       'dwarf',
       'elven',
@@ -95,6 +97,8 @@ describe('skins made on the device', () => {
       'xmy-a',
       42,
       null,
+      // Not a string, though it reads as one.
+      ['my-a'],
     ])
       expect(isCustomSkinId(id)).toBe(false);
   });
@@ -113,6 +117,7 @@ describe('skins made on the device', () => {
     setCustomSkins([mine, { ...mine, id: 'dwarf' }]);
     expect(listener).toHaveBeenCalledTimes(1);
     expect(worldSkin('my-moon')).toBe(mine);
+    expect(worldSkin('my-other')).toBeUndefined();
     expect(worldSkin('dwarf')).toBe(WORLD_SKINS[0]);
     expect(listCustomSkins()).toEqual([mine, { ...mine, id: 'dwarf' }]);
     stop();
