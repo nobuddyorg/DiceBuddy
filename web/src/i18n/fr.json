@@ -32,7 +32,7 @@
   "common": {
     "cancel": "Annuler",
     "close": "Fermer",
-    "labelled": "{label}\u00A0: {value}"
+    "labelled": "{label}\u202F: {value}"
   },
   "info": {
     "open": "Comment est calculé « {title} » ?"
@@ -103,8 +103,8 @@
     "hiddenAnnouncement": "Lancer caché. Appuie pour le révéler.",
     "tapToReveal": "Appuie pour révéler",
     "rareTitle": "Pourquoi est-ce rare ?",
-    "rareHigh": "Rare ! Un résultat aussi haut ou plus sort environ 1 lancer sur {n}.",
-    "rareLow": "Rare ! Un résultat aussi bas ou moins sort environ 1 lancer sur {n}.",
+    "rareHigh": "Rare ! Un résultat au moins aussi haut sort environ 1 fois sur {n}.",
+    "rareLow": "Rare ! Un résultat au moins aussi bas sort environ 1 fois sur {n}.",
     "source": "Source aléatoire : {source}",
     "sourceManual": "Saisi à la main",
     "sourceCamera": "Lu par la caméra",
@@ -131,7 +131,7 @@
     "length": "Longueur",
     "oneIn": "Environ 1 sur",
     "rare": "Un lancer est dit rare quand sa queue – ce résultat ou tout ce qui est plus extrême dans le même sens – a une probabilité inférieure à 5 %.",
-    "source": "Chaque dé provient de {source}, le générateur de nombres aléatoires cryptographique du navigateur.",
+    "source": "Chaque dé provient de {source}, le générateur cryptographique de nombres aléatoires du navigateur.",
     "rejection": "Les nombres aléatoires de 32 bits qui favoriseraient certaines faces (biais du modulo) sont rejetés et tirés à nouveau : chaque face est donc exactement équiprobable.",
     "luck": "Chaque lancer reçoit son centile mi-p : la probabilité de faire moins, plus la moitié de la probabilité de faire exactement ce résultat. 50 % correspond à un lancer parfaitement moyen.",
     "luckMeaning": "Les centiles sont convertis en valeurs z et combinés (méthode de Stouffer). Le résultat indique à quelle fréquence une session au moins aussi chanceuse arrive par hasard. Il ne dit rien du prochain lancer.",
@@ -142,9 +142,9 @@
     "frequency": "Combien de fois une valeur est sortie, comparé au nombre attendu : le nombre de lancers multiplié par sa probabilité.",
     "drought": "La plus longue absence d’une valeur qui a au moins 5 % de probabilité par lancer. Les lancers passés ne la rendent pas plus probable au lancer suivant.",
     "mean": "L’espérance : chaque résultat multiplié par sa probabilité, le tout additionné.",
-    "median": "La valeur que la moitié des lancers atteint ou ne dépasse pas.",
+    "median": "La valeur que la moitié des lancers ne dépassent pas.",
     "calcSum": "Les probabilités de chaque somme de l’intervalle demandé sont additionnées.",
-    "calcCount": "Chaque dé réussit avec sa propre probabilité ; le nombre de réussites suit une loi de Poisson-binomiale, calculée exactement.",
+    "calcCount": "Chaque dé réussit avec sa propre probabilité ; le nombre de réussites suit une loi de Poisson binomiale, calculée exactement.",
     "untilAverage": "Avec une probabilité p par lancer, il faut en moyenne 1 / p lancers pour obtenir la première réussite.",
     "untilWithin": "La probabilité d’au moins une réussite en n lancers vaut 1 − (1 − p)ⁿ.",
     "untilFor": "Le plus petit n pour lequel 1 − (1 − p)ⁿ atteint la probabilité visée.",
@@ -165,7 +165,7 @@
     "sessionRanking": "Seules les sessions d’au moins {min} lancers sont classées ; le centile de chance est calculé comme dans le bilan de session.",
     "inPoints": "En points",
     "inSd": "En écarts types",
-    "boardRolls": "Les lancers de {pool} tombés dans une case jusqu’ici. Chacun est tiré avec la même source aléatoire sûre qu’un vrai lancer ({source}) ; le trajet à travers les clous n’est que décoratif, c’est le lancer qui décide de la case. Rien n’est enregistré. À partir de 1000 d’un coup, les billes sautent la chute.",
+    "boardRolls": "Les lancers de {pool} tombés dans une case jusqu’ici. Chacun est tiré avec la même source aléatoire sûre qu’un vrai lancer ({source}) ; le trajet à travers les clous n’est que décoratif, c’est le lancer qui décide de la case. Rien n’est enregistré. À partir de 1 000 d’un coup, les billes sautent la chute.",
     "boardDistance": "La distance en variation totale entre la part des lancers dans chaque case et sa probabilité exacte : la moitié de la somme de |lancé − exact| sur toutes les cases. 0 % veut dire que les barres collent exactement à la ligne. Elle diminue à mesure que tu lâches des lancers, mais le hasard la garde un peu au-dessus de 0.",
     "boardLast": "Le total de la dernière bille tombée, et la case où elle est tombée.",
     "versusWin": "Chaque total a du premier pool est associé à la probabilité que le second reste en dessous, et le tout est additionné sur tous les totaux : calculé exactement, pas simulé.",
@@ -183,13 +183,13 @@
     "sheet": "Chaque ligne additionne les probabilités des totaux qu’elle couvre : exactement ce total, ce total ou plus, ce total ou moins. Elles viennent de la distribution exacte de la somme, pas d’une simulation.",
     "fingerprint": {
       "mean": "L’espérance : chaque total multiplié par sa probabilité, le tout additionné. Sur de nombreux lancers, la moyenne tombe ici.",
-      "sd": "L’éloignement typique d’un total par rapport à la moyenne : la racine carrée de la distance au carré moyenne. Pour un grand pool, environ deux tiers des lancers tombent à moins d’un écart type de la moyenne.",
+      "sd": "L’éloignement typique d’un total par rapport à la moyenne : la racine carrée de la moyenne des carrés des écarts. Pour un grand pool, environ deux tiers des lancers tombent à moins d’un écart type de la moyenne.",
       "skewness": "De quel côté la distribution penche. 0 signifie symétrique, comme pour n’importe quel nombre du même dé standard ; positif signifie une queue plus longue vers les totaux élevés, négatif vers les faibles.",
       "kurtosis": "L’épaisseur des queues comparée à celle d’une courbe en cloche, qui vaut 0. Négatif signifie moins de totaux extrêmes qu’une courbe en cloche (un dé seul est plat : −1,2 pour un d6) ; positif signifie davantage.",
       "entropy": "La difficulté à deviner le total, en bits : un pile ou face vaut 1 bit, un d20 environ 4,32. Plus il y a de totaux aux probabilités proches, plus elle est élevée.",
       "mode": "Le total le plus probable. Plusieurs totaux peuvent être à égalité : sur un dé seul, chaque face est la plus probable.",
-      "median": "La valeur que la moitié des lancers atteint ou ne dépasse pas.",
-      "percentile": "Le p-ième centile est le plus petit total qu’une part p des lancers atteint ou ne dépasse pas : à 5 %, un seul lancer sur vingt est plus bas ; à 95 %, un sur vingt est plus haut."
+      "median": "La valeur que la moitié des lancers ne dépassent pas.",
+      "percentile": "Le p-ième centile est le plus petit total qu’une part p des lancers ne dépasse pas : à 5 %, un seul lancer sur vingt est plus bas ; à 95 %, un sur vingt est plus haut."
     }
   },
   "manual": {
@@ -310,8 +310,8 @@
     "average": "Moyen",
     "lucky": "Chanceux",
     "noRolls": "Pas encore de lancer avec un total.",
-    "sentenceAbove": "En moyenne {deviation} points ({sd} écarts types) au-dessus de l’attendu. Une session aussi chanceuse ou plus : {percent}.",
-    "sentenceBelow": "En moyenne {deviation} points ({sd} écarts types) en dessous de l’attendu. Une session aussi malchanceuse ou pire : {percent}.",
+    "sentenceAbove": "En moyenne {deviation} points ({sd} écarts types) au-dessus de l’espérance. Une session aussi chanceuse ou plus : {percent}.",
+    "sentenceBelow": "En moyenne {deviation} points ({sd} écarts types) en dessous de l’espérance. Une session aussi malchanceuse ou pire : {percent}.",
     "averageDeviation": "Écart moyen",
     "percentile": "Centile de chance"
   },
@@ -331,8 +331,8 @@
   },
   "curve": {
     "title": "Courbe de chance",
-    "chart": "Écart cumulé par rapport à l’attendu, en points",
-    "description": "Les points au-dessus ou en dessous de l’attendu, cumulés lancer après lancer : une ligne par joueur et une pour tout le monde ; les bandes ombrées montrent la marge du pur hasard.",
+    "chart": "Écart cumulé par rapport à l’espérance, en points",
+    "description": "Les points au-dessus ou en dessous de l’espérance, cumulés lancer après lancer : une ligne par joueur et une pour tout le monde ; les bandes ombrées montrent la marge du pur hasard.",
     "roll": "Lancer",
     "all": "Tout le monde",
     "band1": "68 % des sessions aléatoires",
@@ -464,7 +464,7 @@
     "luckTitle": "Chance de {name}",
     "rolls": "Lancers",
     "frequencies": "Faces obtenues avec {name}",
-    "frequenciesDescription": "Combien de fois chaque face est sortie, comparé à ce qu’elle devrait.",
+    "frequenciesDescription": "Combien de fois chaque face est sortie, comparé à la fréquence attendue.",
     "weights": "Poids",
     "weightsHelp": "Un dé pipé : un entier de 0 à 1000 par face, sa fréquence par rapport aux autres. Laisse vide pour un dé équilibré.",
     "weightsProblem": "Un entier de 0 à 1000 pour chaque face, pas tous à 0.",
@@ -500,7 +500,7 @@
     "fair": "Aucun signe de biais (p = {p}).",
     "often": "Suspect : {face} sort trop souvent (p = {p}).",
     "rarely": "Suspect : {face} sort trop rarement (p = {p}).",
-    "deviating": "Face la plus déviante : {face}",
+    "deviating": "Plus grand écart : {face}",
     "deviatingTitle": "Quelle face s’écarte le plus ?",
     "compare": "Comparer les dés",
     "verdict": "Verdict",
@@ -646,7 +646,7 @@
     "storagePersisted": "Données stockées sur cet appareil ; le navigateur les conservera.",
     "storageBestEffort": "Données stockées sur cet appareil. Le navigateur peut les effacer s’il manque de place – exporte de temps en temps.",
     "readAloud": "Lire les résultats à voix haute",
-    "readAloudHelp": "Après chaque lancer, une voix de cet appareil lit le total et sa probabilité ; rien ne quitte l’appareil. Les lancers cachés ne sont jamais lus. Avec un lecteur d’écran, laisse ceci désactivé : il lit déjà chaque résultat, et les deux le diraient en double.",
+    "readAloudHelp": "Après chaque lancer, une voix de cet appareil lit le total et sa probabilité ; rien ne quitte l’appareil. Les lancers cachés ne sont jamais lus. Avec un lecteur d’écran, laisse cette option désactivée : il lit déjà chaque résultat, qui serait sinon annoncé deux fois.",
     "readAloudUnsupported": "Ce navigateur ne sait pas lire de texte à voix haute.",
     "readAloudDice": "Lire chaque dé",
     "readAloudDiceHelp": "Lit aussi ce que montre chaque dé, jusqu’à {max} dés.",
@@ -793,7 +793,7 @@
     },
     "trophies": {
       "label": "Vitrine à trophées",
-      "help": "Tes moments les plus rares, trouvés dans tes lancers avec leurs probabilités exactes – totaux rares, séries, une session bien au-dessus de l’attendu – chacun avec une carte à partager."
+      "help": "Tes moments les plus rares, trouvés dans tes lancers avec leurs probabilités exactes – totaux rares, séries, une session bien au-dessus des attentes – chacun avec une carte à partager."
     },
     "streamOverlay": {
       "label": "Overlay de stream",
@@ -991,7 +991,7 @@
     },
     "learn": {
       "title": "Apprendre",
-      "text": "Fais tomber de vrais lancers dans la planche à dés et regarde-les s’empiler selon la distribution exacte, regarde la somme d’un nombre croissant de dés devenir une courbe en cloche, et vois les fréquences simulées se fixer sur les probabilités exactes."
+      "text": "Fais tomber de vrais lancers dans la planche à dés et regarde-les s’empiler selon la distribution exacte, regarde la somme d’un nombre croissant de dés devenir une courbe en cloche, et vois les fréquences simulées se stabiliser sur les probabilités exactes."
     },
     "table": {
       "title": "Mode table",
@@ -1104,8 +1104,8 @@
     "sentence": {
       "start": "Saisis les premiers lancers. Tu peux t’arrêter dès que le test rend un verdict.",
       "keepRolling": "Pas encore de verdict : la preuve contre un dé équilibré est de {evidence} ; il faut {needed} : 1 pour le déclarer biaisé.",
-      "looksFair": "Aucun signe de biais : la probabilité de chaque face est à ±{tolerance} de l’équilibre (confiance 95 %, au plus ±{bound}). Ce n’est pas la preuve d’un dé parfait.",
-      "biased": "La preuve contre un dé équilibré a atteint {evidence} (au-delà de 20 : 1 au lancer {roll}). Un dé équilibré y arrive dans moins d’un test sur 20, quelle que soit la durée.",
+      "looksFair": "Aucun signe de biais : la probabilité de chaque face est à ±{tolerance} de l’équilibre (confiance 95 %, au plus ±{bound}). Cela ne prouve pas que le dé est parfait.",
+      "biased": "La preuve contre un dé équilibré a atteint {evidence} (au-delà de 20 : 1 au lancer {roll}). Un dé équilibré y arrive dans moins d’un test sur 20, aussi longtemps que tu lances.",
       "slightlyBiased": "Le dé dévie de façon mesurable (preuve {evidence}, au-delà de 20 : 1 au lancer {roll}), mais chaque face reste à ±{tolerance} de l’équilibre.",
       "often": "Sort trop souvent : {faces}.",
       "rarely": "Sort trop rarement : {faces}."
@@ -1124,7 +1124,7 @@
     "bias": "Plus grand biais",
     "biasValue": "{lower} – {upper}",
     "biasBound": "≤ {upper}",
-    "biasInfo": "À quel point la probabilité de la pire face peut s’écarter de l’équilibre, relativement à celui-ci, avec 95 % de confiance pour toutes les faces à la fois : de la plus petite valeur permise par les intervalles à la plus grande. Un dé équilibré est à 0 %.",
+    "biasInfo": "À quel point la probabilité de la pire face peut s’écarter de l’équilibre, en valeur relative, avec 95 % de confiance pour toutes les faces à la fois : de la plus petite valeur permise par les intervalles à la plus grande. Un dé équilibré est à 0 %.",
     "observed": "Observé",
     "lowerBound": "Au moins",
     "upperBound": "Au plus",
@@ -1135,15 +1135,15 @@
     "outlookLong": "Très longtemps",
     "outlookFair": "Avant « semble équilibré »",
     "outlookBiased": "Avant « probablement biaisé »",
-    "outlookInfo": "Nombres typiques de lancers supplémentaires, calculés à partir des comptes actuels ramenés vers l’équilibre de ce que le hasard seul explique (les petits échantillons semblent plus biaisés qu’ils ne le sont). Ce sont des estimations d’une série typique, pas des promesses : les séries réelles se dispersent autour.",
+    "outlookInfo": "Nombres typiques de lancers supplémentaires, calculés à partir des effectifs actuels, ramenés vers l’équilibre de la part que le hasard seul explique (les petits échantillons semblent plus biaisés qu’ils ne le sont). Ce sont des estimations d’une série typique, pas des promesses : les séries réelles se dispersent autour.",
     "toleranceLabel": "Équilibré : chaque face à moins de",
-    "toleranceNote": "Tu peux changer ceci à tout moment sans risque : les trois se lisent sur les mêmes intervalles, valables pour toutes les tolérances à la fois.",
+    "toleranceNote": "Tu peux changer ce réglage à tout moment sans risque : les trois se lisent sur les mêmes intervalles, valables pour toutes les tolérances à la fois.",
     "method": {
       "title": "Comment fonctionne le test en direct",
       "why": "Un test classique (khi-deux) n’est valide que si tu regardes une seule fois, à un nombre de lancers fixé d’avance. Le consulter après chaque lancer et s’arrêter au premier résultat « significatif » fait grimper les fausses alertes bien au-delà de 5 %. Ce test est conçu pour être suivi : il reste valide quel que soit le nombre de regards et quel que soit le moment où tu t’arrêtes.",
       "how": "Pour chaque face, il suit un score de pari contre « cette face sort 1 fois sur k » : un rapport de vraisemblance de mélange bêta-binomial, avec un a priori centré sur l’équilibre et valant quatre lancers de chaque face. La preuve est la moyenne sur les faces – une face trop lourde, ou trop légère, la fait monter.",
       "stop": "Pour un dé équilibré, la preuve reste en moyenne à 1 quoi qu’il se soit passé avant : la probabilité qu’elle atteigne un jour {odds} : 1 est donc d’au plus 1 sur 20 (inégalité de Ville). C’est à ce seuil que le dé est déclaré biaisé.",
-      "fair": "« Semble équilibré » fonctionne dans l’autre sens : les mêmes scores, inversés, donnent pour la probabilité de chaque face un intervalle valable à tout instant pour toutes les faces ensemble à 95 %. Quand tous sont dans la tolérance, un biais de cette taille est exclu.",
+      "fair": "« Semble équilibré » fonctionne dans l’autre sens : les mêmes scores, inversés, donnent pour la probabilité de chaque face un intervalle valable à tout instant pour toutes les faces ensemble, avec 95 % de confiance. Quand tous sont dans la tolérance, un biais de cette taille est exclu.",
       "references": "Méthode d’après :"
     },
     "rapid": "Mode rapide",
@@ -1181,7 +1181,7 @@
       "info": "Point : la part des lancers qui ont donné la face. Barre : la plage où se trouve sa vraie probabilité.",
       "infoKind": {
         "anytime": "Les intervalles à tout instant valent pour toutes les faces à la fois et pour tout nombre de lancers, à 95 % : c’est sur eux que repose le verdict. Ils sont plus larges que les classiques – le prix à payer pour pouvoir regarder tout le temps.",
-        "wilson": "Les intervalles de Wilson sont l’intervalle classique à 95 % pour une face, lors d’un seul regard fixé. Plus étroits, mais pas faits pour suivre en direct, ni pour toutes les faces à la fois : avec 20 faces, environ une le rate par pur hasard."
+        "wilson": "Les intervalles de Wilson sont l’intervalle classique à 95 % pour une face, consultée une seule fois à un moment fixé. Plus étroits, mais pas faits pour suivre en direct, ni pour toutes les faces à la fois : avec 20 faces, environ un intervalle se trompe par pur hasard."
       },
       "detail": "{face} : {count} lancers, {share} – sa probabilité est entre {lower} et {upper}."
     },
@@ -1199,8 +1199,8 @@
       "band": "Où reste une face équilibrée (95 %, toutes faces, à tout instant)",
       "shareOf": "Part de {face}",
       "others": "Autres faces",
-      "lower": "Entonnoir de",
-      "upper": "Entonnoir à",
+      "lower": "Bas de l’entonnoir",
+      "upper": "Haut de l’entonnoir",
       "info": "Les parts oscillent fortement au début et se stabilisent au fil des lancers. L’entonnoir est la zone où la part d’une face équilibrée reste pour tous les nombres de lancers à la fois (95 % pour toutes les faces ensemble). Une ligne qui sort de l’entonnoir équivaut à une face signalée : le dé est déclaré biaisé."
     },
     "trail": {
@@ -1212,7 +1212,7 @@
     },
     "drift": {
       "title": "Dérive : irrégularité des derniers lancers",
-      "description": "L’irrégularité de chaque tranche de {window} lancers, en unités standard, face à la bande où reste un dé équilibré la plupart du temps.",
+      "description": "L’irrégularité de chaque tranche de {window} lancers, en écarts types, face à la bande où reste un dé équilibré la plupart du temps.",
       "series": "{window} derniers lancers",
       "band1": "±1 (équilibré, la plupart du temps)",
       "band2": "±2 (équilibré, presque toujours)",
@@ -1281,7 +1281,7 @@
     "fairest": {
       "title": "Le plus équilibré",
       "description": "Le plus grand biais de face de chaque dé avec son intervalle ; plus petit, c’est plus équilibré.",
-      "info": "Le plus grand biais de chaque dé : l’écart de sa pire face à l’équilibre, relativement à celui-ci, avec un intervalle valide à tout instant. Classé selon la valeur observée ; un dé n’est clairement le plus équilibré que si son intervalle est entièrement sous tous les autres.",
+      "info": "Le plus grand biais de chaque dé : l’écart de sa pire face à l’équilibre, en valeur relative, avec un intervalle valide à tout instant. Classé selon la valeur observée ; un dé n’est clairement le plus équilibré que si son intervalle est entièrement sous tous les autres.",
       "clear": "{name} est le plus équilibré de ces dés, avec 95 % de confiance.",
       "unclear": "Impossible de trancher pour l’instant : {name} est en tête, mais {others} pourrait encore être plus équilibré. Plus de lancers les départageront.",
       "chart": "Plus grand biais de chaque dé, avec son intervalle"
@@ -1420,7 +1420,7 @@
       "symbols": "Le duel compare des totaux, et un pool avec des dés à symboles n’en a pas."
     },
     "fewest": {
-      "title": "Le moins de dés d’un type",
+      "title": "Le moins de dés d’un même type",
       "die": "Dé",
       "dieHelp": "N’importe quel dé seul : d6, d[0,1,2] ou un dé nommé comme 1{d20 rouge}.",
       "oneDie": "Saisis un seul dé, comme d6 ou d[1,1,2].",
@@ -1601,7 +1601,7 @@
       "allMin": "Tout au minimum",
       "streakHigh": "Série au-dessus de la moyenne",
       "streakLow": "Série en dessous de la moyenne",
-      "session": "Session bien au-dessus de l’attendu"
+      "session": "Session bien au-dessus des attentes"
     },
     "describe": {
       "rareTotalHigh": "{total} avec {pool} : aussi haut ou plus",
@@ -1734,7 +1734,7 @@
     "explain": {
       "total": "Chaque façon dont les dés peuvent tomber est comptée, et chaque combinaison de faces est équiprobable. Les totaux du milieu s’obtiennent de plus de façons que ceux des extrémités : avec plus de dés, les totaux se resserrent donc en cloche. Le graphique montre la probabilité exacte de chaque total ; ceux mis en avant s’additionnent pour donner la réponse.",
       "compare": "Les deux probabilités sont calculées exactement, combinaison par combinaison. Plus de dés étalent les totaux sur un intervalle plus large : chaque total isolé devient donc plus rare, tandis que le milieu de l’intervalle reste le plus probable.",
-      "hits": "Chaque lancer donne un {face} avec une probabilité de 1 sur {sides}, quoi qu’aient fait les autres. Le nombre de {face} en {rolls} lancers suit une loi binomiale : le graphique montre la probabilité de chaque nombre, et la réponse est la somme de ceux mis en avant. Pour « au moins une fois », il existe un raccourci : 1 − (1 − 1/{sides})^{rolls}. Additionner simplement les probabilités ({rolls} × 1/{sides}) donne trop.",
+      "hits": "Chaque lancer donne un {face} avec une probabilité de 1 sur {sides}, quoi qu’aient fait les autres. Le nombre de {face} en {rolls} lancers suit une loi binomiale : le graphique montre la probabilité de chaque nombre, et la réponse est la somme de ceux mis en avant. Pour « au moins une fois », il existe un raccourci : 1 − (1 − 1/{sides})^{rolls}. Additionner simplement les probabilités ({rolls} × 1/{sides}) donne un résultat trop élevé.",
       "fallacy": "Les dés n’ont pas de mémoire : après une longue attente, un {face} est exactement aussi probable que d’habitude, 1 sur {sides}. Une longue absence donne l’impression qu’elle doit bientôt finir – cette impression, c’est l’erreur du parieur. Sur de nombreux lancers, chaque face sort bien à peu près aussi souvent, mais par la seule force du nombre, pas en rattrapant son retard."
     },
     "learnBell": "Voir la courbe en cloche se former",
@@ -1766,7 +1766,7 @@
     "points": "{points} points en moyenne",
     "choicesRight": "Choix justes",
     "ofCount": "{right} sur {count}",
-    "basedOn": "D’après tes {count} dernières réponses. Conservé sur cet appareil avec tes réglages : un export les inclut donc.",
+    "basedOn": "D’après tes {count} dernières réponses. Conservées sur cet appareil avec tes réglages : un export les inclut donc.",
     "explainScore": "Le score de Brier, la mesure habituelle des prévisions, converti en points. Chaque réponse coûte une pénalité de 0 à 1 : pour une estimation, le carré de l’écart (10 points d’écart coûtent 0,01, 30 points 0,09) ; pour un choix, 0 s’il est juste et 1 s’il est faux, car un choix compte comme une certitude à 100 %. Le score vaut 100 × (1 − la pénalité moyenne) sur tes 50 dernières réponses : 100 est parfait.",
     "explainOff": "L’écart moyen entre tes estimations et les probabilités exactes, en points de pourcentage, sur tes 50 dernières réponses.",
     "explainRight": "Combien de tes choix parmi tes 50 dernières réponses étaient justes.",
@@ -1810,7 +1810,7 @@
   "gm": {
     "open": "Outils du MJ",
     "title": "Meneur de jeu",
-    "intro": "Toi seul vois ceci. Pour la table, un lancer orienté ressemble à n’importe quel autre, et il ne compte ni pour la chance ni pour les statistiques.",
+    "intro": "Ceci n’est visible que par toi. Pour la table, un lancer orienté ressemble à n’importe quel autre, et il ne compte ni pour la chance ni pour les statistiques.",
     "forPool": "Pour {pool}",
     "die": "Dé {n} : {die}",
     "total": "Total",
@@ -1944,7 +1944,7 @@
     "importError": {
       "size": "C’est trop gros pour être un skin.",
       "format": "Ce n’est pas un skin DiceBuddy.",
-      "invalid": "Ce skin est inutilisable : il contient quelque chose de manquant, d’inconnu ou de peu lisible.",
+      "invalid": "Ce skin est inutilisable : un élément manque, est inconnu ou illisible.",
       "image": "L’image du skin n’a pas pu être lue."
     },
     "shareTitle": "Partager {name}",
