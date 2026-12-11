@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { RareCelebration } from '@/components/fx/RareCelebration';
 import { CopyLinkButton } from '@/components/palette/CopyLinkButton';
 import { usePageShortcut } from '@/components/palette/PowerTools';
+import { CollectionPick } from '@/components/roll/CollectionPick';
 import { FallacyHint } from '@/components/roll/FallacyHint';
 import { ManualEntry } from '@/components/roll/ManualEntry';
 import { PoolBuilder } from '@/components/roll/PoolBuilder';
@@ -109,6 +110,14 @@ export default function RollPage() {
       <div className="space-y-2">
         {manual && roller.parsed.ok && canRoll ? (
           <Card title={t('manual.title')}>
+            {features.diceWorkshop && (
+              <CollectionPick
+                notation={app.settings.lastPool}
+                onPick={(notation) =>
+                  app.updateSettings({ lastPool: notation })
+                }
+              />
+            )}
             <ManualEntry
               key={app.settings.lastPool}
               pool={roller.parsed.pool}

@@ -20,11 +20,16 @@ export function DataManagement() {
   const [mode, setMode] = useState<'merge' | 'replace'>('merge');
   const [status, setStatus] = useState('');
   const [confirming, setConfirming] = useState(false);
+  // Photos of the dice collection make the file much larger, so they go along only when asked.
+  const [withPhotos, setWithPhotos] = useState(false);
+  const photosId = useId();
   const store = app.store;
   if (!store) return null;
 
   const exportJson = async (sessionOnly: boolean) => {
-    const data = await store.exportAll(Date.now());
+    const data = await store.exportAll(Date.now(), {
+      photos: withPhotos && !sessionOnly,
+    });
     const sessionId = app.session?.id;
     const content =
       sessionOnly && sessionId
@@ -34,6 +39,7 @@ export function DataManagement() {
             rolls: data.rolls.filter((r) => r.sessionId === sessionId),
             players: data.players.filter((p) => p.sessionId === sessionId),
             pools: [],
+            sets: [],
           }
         : data;
     download(
@@ -76,6 +82,19 @@ export function DataManagement() {
     <div className="space-y-4" data-testid="data-management">
       <div className="space-y-2">
         <h3 className="font-semibold">{t('data.export')}</h3>
+        <div className="flex items-start gap-2">
+          <input
+            id={photosId}
+            type="checkbox"
+            className="mt-1 h-4 w-4 accent-[var(--accent)]"
+            checked={withPhotos}
+            onChange={(event) => setWithPhotos(event.target.checked)}
+            data-testid="export-photos"
+          />
+          <label htmlFor={photosId} className="text-sm">
+            {t('data.withPhotos')}
+          </label>
+        </div>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"

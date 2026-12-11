@@ -21,8 +21,10 @@ import { cryptoSource, type RandomSource } from '@/engine/random';
 import { useI18n } from '@/i18n/useI18n';
 import {
   DEFAULT_SETTINGS,
+  type DiceSetRecord,
   type Feature,
   type NamedDieRecord,
+  type PhotoRecord,
   type PlayerRecord,
   type RollRecord,
   type SavedPoolRecord,
@@ -74,6 +76,16 @@ export interface AppState {
   saveDie(die: NamedDieRecord): Promise<void>;
   deleteDie(id: string): Promise<void>;
   parse(notation: string): ParseResult;
+
+  /** The dice collection's sets; their dice are the named dice with their `setId`. */
+  readonly diceSets: readonly DiceSetRecord[];
+  saveSet(set: DiceSetRecord): Promise<void>;
+  /** Deletes the set; its dice stay, as single dice. */
+  deleteSet(id: string): Promise<void>;
+  /** The photo of a die or a set, read when it is shown. */
+  readonly photo: (id: string) => Promise<PhotoRecord | undefined>;
+  savePhoto(photo: PhotoRecord): Promise<void>;
+  deletePhoto(id: string): Promise<void>;
 
   readonly savedPools: readonly SavedPoolRecord[];
   savePool(name: string, notation: string): Promise<void>;
@@ -170,6 +182,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [storageProblem, setStorageProblem] = useState<StorageProblem>();
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [namedDice, setNamedDice] = useState<NamedDieRecord[]>([]);
+  const [diceSets, setDiceSets] = useState<DiceSetRecord[]>([]);
   const [savedPools, setSavedPools] = useState<SavedPoolRecord[]>([]);
   const [sessions, setSessions] = useState<SessionRecord[]>([]);
   const [rolls, setRolls] = useState<RollRecord[]>([]);
@@ -206,12 +219,14 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
   const loadAll = useCallback(
     async (opened: Store) => {
-      const [loadedSettings, dice, pools, loadedSessions] = await Promise.all([
-        opened.readSettings(),
-        opened.listDice(),
-        opened.listPools(),
-        opened.listSessions(),
-      ]);
+      const [loadedSettings, dice, sets, pools, loadedSessions] =
+        await Promise.all([
+          opened.readSettings(),
+          opened.listDice(),
+          opened.listSets(),
+          opened.listPools(),
+          opened.listSessions(),
+        ]);
       const playSessions = loadedSessions.filter(
         (session) => session.kind === 'play',
       );
@@ -221,6 +236,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         ) ?? playSessions.at(-1);
       setSettings({ ...loadedSettings, currentSessionId: current?.id });
       setNamedDice(dice);
+      setDiceSets(sets);
       setSavedPools(pools);
       setSessions(loadedSessions);
       await loadSession(opened, current?.id);
@@ -383,6 +399,30 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         setNamedDice((list) => list.filter((die) => die.id !== id));
         await persist((s) => s.deleteDie(id));
       },
+      diceSets,
+      async saveSet(set) {
+        setDiceSets((list) =>
+          list.some((s) => s.id === set.id)
+            ? list.map((s) => (s.id === set.id ? set : s))
+            : [...list, set],
+        );
+        await persist((s) => s.saveSet(set));
+      },
+      async deleteSet(id) {
+        setDiceSets((list) => list.filter((set) => set.id !== id));
+        setNamedDice((list) =>
+          list.map((die) => {
+            if (die.setId !== id) return die;
+            const single = { ...die };
+            delete single.setId;
+            return single;
+          }),
+        );
+        await persist((s) => s.deleteSet(id));
+      },
+      photo: async (id) => store?.getPhoto(id),
+      savePhoto: (photo) => persist((s) => s.savePhoto(photo)),
+      deletePhoto: (id) => persist((s) => s.deletePhoto(id)),
       savedPools,
       async savePool(name, notation) {
         const pool: SavedPoolRecord = {
@@ -602,6 +642,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     updateSettings,
     setFeature,
     namedDice,
+    diceSets,
     savedPools,
     sessions,
     session,

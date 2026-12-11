@@ -126,6 +126,7 @@ describe('per-die export', () => {
         colour: '#c0392b',
         createdAt: 0,
         jailed: false,
+        setId: 'set:ruby',
       },
       {
         id: 'named:blue',
@@ -140,7 +141,19 @@ describe('per-die export', () => {
       { id: 'ann', sessionId: 'play', name: 'Ann', colour: '#000', order: 1 },
       { id: 'bob', sessionId: 'x', name: 'Bob', colour: '#000', order: 1 },
     ],
+    sets: [
+      { id: 'set:ruby', name: 'Ruby', colour: '#c0392b', createdAt: 0 },
+      { id: 'set:jade', name: 'Jade', colour: '#16a34a', createdAt: 0 },
+    ],
   };
+
+  const photo = (id: string) => ({
+    id,
+    type: 'image/jpeg',
+    width: 2,
+    height: 2,
+    data: 'AA==',
+  });
 
   it('holds the die, its results, their sessions and players – and imports as it is', () => {
     const exported = dieExport(data, red);
@@ -152,15 +165,30 @@ describe('per-die export', () => {
     ]);
     expect(exported.players.map((p) => p.id)).toEqual(['ann']);
     expect(exported.pools).toEqual([]);
+    expect(exported.sets.map((s) => s.id)).toEqual(['set:ruby']);
+    expect(exported).not.toHaveProperty('photos');
     const reread = upgradeExport(JSON.parse(JSON.stringify(exported)));
     expect(labEntries(red, reread.rolls, reread.sessions)).toEqual(
       labEntries(red, exported.rolls, exported.sessions),
     );
   });
 
+  it('takes along the photos of the die and its set, when the export has photos', () => {
+    const withPhotos = {
+      ...data,
+      photos: [photo(red.id), photo('set:ruby'), photo('set:jade')],
+    };
+    expect(dieExport(withPhotos, red).photos?.map((p) => p.id)).toEqual([
+      red.id,
+      'set:ruby',
+    ]);
+    expect(dieExport(withPhotos, d6).photos).toEqual([]);
+  });
+
   it('holds no die record for a standard die', () => {
     const exported = dieExport(data, d6);
     expect(exported.dice).toEqual([]);
+    expect(exported.sets).toEqual([]);
     expect(exported.rolls.map((r) => r.id)).toEqual(['r4']);
   });
 });

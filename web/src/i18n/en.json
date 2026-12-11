@@ -394,7 +394,7 @@
       "bench": "Test bench",
       "compare": "Compare"
     },
-    "none": "No named dice yet. Name a die to follow its luck and test it.",
+    "none": "No dice yet. Name a die or add a set to follow their luck and test them.",
     "add": "Name a die",
     "addTitle": "New named die",
     "editTitle": "Edit {name}",
@@ -665,7 +665,7 @@
     },
     "diceWorkshop": {
       "label": "Dice workshop",
-      "help": "Name your real dice, follow their luck and test them for fairness. Adds the Dice tab."
+      "help": "Name your real dice, collect them in sets with photos, follow their luck and test them for fairness. Adds the Dice tab."
     },
     "learn": {
       "label": "Learn",
@@ -697,6 +697,7 @@
     "allCsv": "Everything (CSV)",
     "sessionJson": "This session (JSON)",
     "sessionCsv": "This session (CSV)",
+    "withPhotos": "Include photos of my dice (makes the file larger)",
     "import": "Import",
     "importMode": "When importing",
     "merge": "Add to my data",
@@ -905,7 +906,7 @@
     },
     "stored": {
       "title": "What is stored",
-      "text": "Your sessions, rolls, players, named dice, favourites and settings."
+      "text": "Your sessions, rolls, players, named dice and dice sets with their photos, favourites and settings."
     },
     "where": {
       "title": "Where",
@@ -1422,5 +1423,56 @@
       "sum": "Sum",
       "expected": "Expected"
     }
+  },
+  "collection": {
+    "photo": "Photo",
+    "photoOf": "Photo of {name}",
+    "noPhoto": "No photo yet.",
+    "takePhoto": "Take a photo",
+    "choosePhoto": "Choose a picture",
+    "removePhoto": "Remove photo",
+    "photoWorking": "Shrinking the photo…",
+    "photoProblem": "This picture could not be read. Try another one.",
+    "photoPrivacy": "The photo is shrunk to at most 512 pixels and stays on this device.",
+    "singles": "Single dice",
+    "addSet": "Add a set",
+    "highlights": "Your collection",
+    "luckiest": "Your luckiest die",
+    "luckiestFigure": "luck {luck} over {rolls} rolls",
+    "mostTested": "Most tested set",
+    "testedFigure": "{count} test rolls",
+    "madeOf": "Made of {material}",
+    "from": "From {origin}",
+    "setLabel": "Set {name}",
+    "setSummary": "Dice: {dice} · Rolls: {rolls} · Test rolls: {tested}",
+    "addToSet": "Add a die to this set",
+    "addStandard": "Add a d{sides} to this set",
+    "addOther": "Other die",
+    "editSet": "Edit set",
+    "deleteSet": "Delete set",
+    "tested": "Tested with {count} rolls: {verdict}",
+    "untested": "Not tested yet.",
+    "test": "Test",
+    "material": "Material",
+    "origin": "Origin",
+    "originPlaceholder": "Shop, gift, convention…",
+    "materials": {
+      "resin": "resin",
+      "acrylic": "acrylic",
+      "metal": "metal",
+      "wood": "wood",
+      "glass": "glass",
+      "stone": "stone",
+      "bone": "bone"
+    },
+    "editSetTitle": "Edit {name}",
+    "addSetTitle": "New dice set",
+    "setPlaceholder": "e.g. Red dragon set",
+    "set": "Set",
+    "noSet": "No set (single die)",
+    "pick": "From my dice",
+    "pickNone": "Choose a set or die…",
+    "sets": "Sets",
+    "dice": "Single dice"
   }
 }

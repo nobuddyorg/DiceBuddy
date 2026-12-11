@@ -394,7 +394,7 @@
       "bench": "Prüfstand",
       "compare": "Vergleich"
     },
-    "none": "Noch keine benannten Würfel. Gib einem Würfel einen Namen, um sein Glück zu verfolgen und ihn zu testen.",
+    "none": "Noch keine Würfel. Benenne einen Würfel oder füge ein Set hinzu, um ihr Glück zu verfolgen und sie zu testen.",
     "add": "Würfel benennen",
     "addTitle": "Neuer benannter Würfel",
     "editTitle": "{name} bearbeiten",
@@ -665,7 +665,7 @@
     },
     "diceWorkshop": {
       "label": "Würfelwerkstatt",
-      "help": "Benenne deine echten Würfel, verfolge ihr Glück und prüfe sie auf Fairness. Fügt den Tab „Würfel“ hinzu."
+      "help": "Benenne deine echten Würfel, sammle sie in Sets mit Fotos, verfolge ihr Glück und prüfe sie auf Fairness. Fügt den Tab „Würfel“ hinzu."
     },
     "learn": {
       "label": "Lernen",
@@ -697,6 +697,7 @@
     "allCsv": "Alles (CSV)",
     "sessionJson": "Diese Runde (JSON)",
     "sessionCsv": "Diese Runde (CSV)",
+    "withPhotos": "Fotos meiner Würfel mitnehmen (macht die Datei größer)",
     "import": "Importieren",
     "importMode": "Beim Importieren",
     "merge": "Zu meinen Daten hinzufügen",
@@ -905,7 +906,7 @@
     },
     "stored": {
       "title": "Was gespeichert wird",
-      "text": "Deine Runden, Würfe, Spielenden, benannten Würfel, Favoriten und Einstellungen."
+      "text": "Deine Runden, Würfe, Spielenden, benannten Würfel und Würfelsets mit ihren Fotos, Favoriten und Einstellungen."
     },
     "where": {
       "title": "Wo",
@@ -1422,5 +1423,56 @@
       "sum": "Summe",
       "expected": "Erwartet"
     }
+  },
+  "collection": {
+    "photo": "Foto",
+    "photoOf": "Foto von {name}",
+    "noPhoto": "Noch kein Foto.",
+    "takePhoto": "Foto aufnehmen",
+    "choosePhoto": "Bild auswählen",
+    "removePhoto": "Foto entfernen",
+    "photoWorking": "Foto wird verkleinert …",
+    "photoProblem": "Dieses Bild konnte nicht gelesen werden. Versuch ein anderes.",
+    "photoPrivacy": "Das Foto wird auf höchstens 512 Pixel verkleinert und bleibt auf diesem Gerät.",
+    "singles": "Einzelne Würfel",
+    "addSet": "Set hinzufügen",
+    "highlights": "Deine Sammlung",
+    "luckiest": "Dein glücklichster Würfel",
+    "luckiestFigure": "Glück {luck} bei {rolls} Würfen",
+    "mostTested": "Am meisten getestetes Set",
+    "testedFigure": "{count} Testwürfe",
+    "madeOf": "Aus {material}",
+    "from": "Herkunft: {origin}",
+    "setLabel": "Set {name}",
+    "setSummary": "Würfel: {dice} · Würfe: {rolls} · Testwürfe: {tested}",
+    "addToSet": "Würfel zu diesem Set hinzufügen",
+    "addStandard": "W{sides} zu diesem Set hinzufügen",
+    "addOther": "Anderer Würfel",
+    "editSet": "Set bearbeiten",
+    "deleteSet": "Set löschen",
+    "tested": "Mit {count} Würfen getestet: {verdict}",
+    "untested": "Noch nicht getestet.",
+    "test": "Testen",
+    "material": "Material",
+    "origin": "Herkunft",
+    "originPlaceholder": "Laden, Geschenk, Messe …",
+    "materials": {
+      "resin": "Kunstharz",
+      "acrylic": "Acryl",
+      "metal": "Metall",
+      "wood": "Holz",
+      "glass": "Glas",
+      "stone": "Stein",
+      "bone": "Knochen"
+    },
+    "editSetTitle": "{name} bearbeiten",
+    "addSetTitle": "Neues Würfelset",
+    "setPlaceholder": "z. B. Rotes Drachenset",
+    "set": "Set",
+    "noSet": "Kein Set (einzelner Würfel)",
+    "pick": "Aus meinen Würfeln",
+    "pickNone": "Set oder Würfel wählen …",
+    "sets": "Sets",
+    "dice": "Einzelne Würfel"
   }
 }

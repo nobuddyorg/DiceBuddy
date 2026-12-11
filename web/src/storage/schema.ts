@@ -3,7 +3,7 @@ import { DEFAULT_SOUND_PACK, type SoundPackId } from '@/feedback/packs';
 import { DEFAULT_APPEARANCE, type Appearance } from '@/lib/appearance';
 
 /** The version of the stored data and of the export format; every change comes with a migration (migrations.ts). */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export type RollSource = 'digital' | 'manual' | 'shared';
 
@@ -61,6 +61,40 @@ export interface NamedDieRecord {
   readonly faces: readonly Face[];
   readonly createdAt: number;
   readonly jailed: boolean;
+  /** The collection (schema 2): what it is made of, where it came from, and the set it belongs to, if any. */
+  readonly material?: string;
+  readonly origin?: string;
+  readonly setId?: string;
+}
+
+/** A set of physical dice in the collection, grouping named dice (their `setId`). Its id is `set:<uuid>`. */
+export interface DiceSetRecord {
+  readonly id: string;
+  readonly name: string;
+  readonly colour: string;
+  readonly material?: string;
+  readonly origin?: string;
+  readonly createdAt: number;
+}
+
+/**
+ * A photo of a die or a set, keyed by its owner's id: taken or chosen on the device, downscaled there and stored as a
+ * Blob in IndexedDB. Never uploaded.
+ */
+export interface PhotoRecord {
+  readonly id: string;
+  readonly blob: Blob;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** A photo in an export file: the image as base64, so the JSON holds it. */
+export interface ExportedPhoto {
+  readonly id: string;
+  readonly type: string;
+  readonly width: number;
+  readonly height: number;
+  readonly data: string;
 }
 
 export interface SavedPoolRecord {
@@ -187,6 +221,9 @@ export interface ExportData {
   readonly rolls: readonly RollRecord[];
   readonly dice: readonly NamedDieRecord[];
   readonly players: readonly PlayerRecord[];
+  readonly sets: readonly DiceSetRecord[];
+  /** Only when the export was asked to include them. */
+  readonly photos?: readonly ExportedPhoto[];
 }
 
 export const STORE_NAMES = [
@@ -196,5 +233,7 @@ export const STORE_NAMES = [
   'rolls',
   'dice',
   'players',
+  'sets',
+  'photos',
 ] as const;
 export type StoreName = (typeof STORE_NAMES)[number];

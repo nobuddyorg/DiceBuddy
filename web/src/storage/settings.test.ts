@@ -21,6 +21,7 @@ import {
 const nothing: DataInUse = {
   pools: [],
   dice: [],
+  sets: [],
   players: [],
   sessions: [],
   rolls: [],
@@ -281,6 +282,15 @@ describe('featuresInUse', () => {
         ...nothing,
         sessions: [session('bench', 'bench')],
         rolls: [roll('bench', 'manual')],
+      }),
+    ).toEqual({ diceWorkshop: true });
+  });
+
+  it('finds a set of the dice collection, even before it holds a die', () => {
+    expect(
+      featuresInUse({
+        ...nothing,
+        sets: [{ id: 'set:a', name: 'Ruby', colour: '#f00', createdAt: 1 }],
       }),
     ).toEqual({ diceWorkshop: true });
   });

@@ -6,11 +6,14 @@ import {
 } from './backend';
 import { MIGRATIONS, upgradeExport, type Migration } from './migrations';
 import { pendingWrites, type PendingWrites } from './pending';
+import { exportPhoto, importPhoto } from './photos';
 import {
   SCHEMA_VERSION,
   STORE_NAMES,
+  type DiceSetRecord,
   type ExportData,
   type NamedDieRecord,
+  type PhotoRecord,
   type PlayerRecord,
   type RollRecord,
   type SavedPoolRecord,
@@ -45,14 +48,26 @@ export interface Store {
 
   listDice(): Promise<NamedDieRecord[]>;
   saveDie(die: NamedDieRecord): Promise<void>;
+  /** Deletes the die with its photo; its rolls keep their copy of it. */
   deleteDie(id: string): Promise<void>;
+
+  listSets(): Promise<DiceSetRecord[]>;
+  saveSet(set: DiceSetRecord): Promise<void>;
+  /** Deletes the set and its photo; its dice stay in the collection, as single dice. */
+  deleteSet(id: string): Promise<void>;
+
+  /** The photo of a die or a set, by its owner's id. */
+  getPhoto(id: string): Promise<PhotoRecord | undefined>;
+  savePhoto(photo: PhotoRecord): Promise<void>;
+  deletePhoto(id: string): Promise<void>;
 
   listPlayers(sessionId: string): Promise<PlayerRecord[]>;
   listAllPlayers(): Promise<PlayerRecord[]>;
   savePlayer(player: PlayerRecord): Promise<void>;
   deletePlayer(id: string): Promise<void>;
 
-  exportAll(now: number): Promise<ExportData>;
+  /** Everything, as an export; with `photos`, the collection's photos too (base64, which makes the file large). */
+  exportAll(now: number, options?: { photos?: boolean }): Promise<ExportData>;
   /** Imports an export of any schema version: `replace` empties the store first, `merge` keeps what is there. */
   importAll(raw: unknown, mode: 'replace' | 'merge'): Promise<ExportData>;
   clearAll(): Promise<void>;
@@ -92,6 +107,7 @@ export function createStore(
         featuresInUse({
           pools: await backend.getAll('pools'),
           dice: await backend.getAll('dice'),
+          sets: await backend.getAll('sets'),
           players: await backend.getAll('players'),
           sessions: await backend.getAll('sessions'),
           rolls: await backend.getAll('rolls'),
@@ -145,7 +161,33 @@ export function createStore(
     listDice: async () =>
       byCreation(await backend.getAll<NamedDieRecord>('dice')),
     saveDie: tracked((die) => backend.put('dice', die)),
-    deleteDie: tracked((id) => backend.delete('dice', id)),
+    deleteDie: tracked(async (id) => {
+      await backend.delete('dice', id);
+      await backend.delete('photos', id);
+    }),
+
+    listSets: async () =>
+      byCreation(await backend.getAll<DiceSetRecord>('sets')),
+    saveSet: tracked((set) => backend.put('sets', set)),
+    deleteSet: tracked(async (id) => {
+      const members = (await backend.getAll<NamedDieRecord>('dice')).filter(
+        (die) => die.setId === id,
+      );
+      await backend.put(
+        'dice',
+        ...members.map((member) => {
+          const single = { ...member };
+          delete single.setId;
+          return single;
+        }),
+      );
+      await backend.delete('sets', id);
+      await backend.delete('photos', id);
+    }),
+
+    getPhoto: (id) => backend.get<PhotoRecord>('photos', id),
+    savePhoto: tracked((photo) => backend.put('photos', photo)),
+    deletePhoto: tracked((id) => backend.delete('photos', id)),
 
     listPlayers: async (sessionId) =>
       (
@@ -159,7 +201,12 @@ export function createStore(
     savePlayer: tracked((player) => backend.put('players', player)),
     deletePlayer: tracked((id) => backend.delete('players', id)),
 
-    async exportAll(now) {
+    async exportAll(now, options = {}) {
+      const photos = options.photos
+        ? await Promise.all(
+            (await backend.getAll<PhotoRecord>('photos')).map(exportPhoto),
+          )
+        : undefined;
       return {
         app: 'DiceBuddy',
         schemaVersion: SCHEMA_VERSION,
@@ -170,6 +217,8 @@ export function createStore(
         rolls: await store.listAllRolls(),
         dice: await backend.getAll('dice'),
         players: await backend.getAll('players'),
+        sets: await store.listSets(),
+        ...(photos ? { photos } : {}),
       };
     },
     importAll: (raw, mode) =>
@@ -199,6 +248,13 @@ export function createStore(
           await backend.put('rolls', ...data.rolls);
           await backend.put('dice', ...data.dice);
           await backend.put('players', ...data.players);
+          await backend.put('sets', ...data.sets);
+          // Entries that are not photos (a hand-edited file) are skipped rather than failing the whole import.
+          await backend.put(
+            'photos',
+            ...(data.photos?.flatMap((entry) => importPhoto(entry) ?? []) ??
+              []),
+          );
           return data;
         })(),
       ),

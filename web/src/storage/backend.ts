@@ -119,6 +119,8 @@ const KEY_PATHS: Record<StoreName, string> = {
   rolls: 'id',
   dice: 'id',
   players: 'id',
+  sets: 'id',
+  photos: 'id',
 };
 
 /** Keeps everything in memory for this visit: what the app falls back to when IndexedDB is unavailable. */
