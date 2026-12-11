@@ -15,9 +15,18 @@ import { prepareLook } from './skins';
 import type { Look } from './stage';
 import { diceContext } from './support';
 
-/** three.js and the stage, fetched once: on the first throw or when the browser is idle. */
+/**
+ * three.js and the stage, fetched once: on the first throw or when the browser is idle. A failed fetch (offline before
+ * the app was cached, a dropped connection) is not kept: that roll shows its numbers, and the next one tries again.
+ */
 let stageModule: Promise<typeof import('./stage')> | undefined;
-export const loadStage = () => (stageModule ??= import('./stage'));
+export function loadStage() {
+  stageModule ??= import('./stage').catch((error: unknown) => {
+    stageModule = undefined;
+    throw error;
+  });
+  return stageModule;
+}
 
 /** The stage, with the look's skin and surface at hand (a registered one may come in its own chunk). */
 export async function stageFor(look: Look) {

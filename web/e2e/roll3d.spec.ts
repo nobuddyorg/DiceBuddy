@@ -20,18 +20,29 @@ async function announcedFaces(page: Page): Promise<string[]> {
 }
 
 /**
- * Holds the page's clock still (timers and animation frames included), so a throw waits mid-air for the test to look
- * at it instead of racing it. The page then runs only what the test lets it.
+ * The first frame compiles the shaders, which a software GPU on a busy CI runner can take a while over; the page answers
+ * no question until it is done, not even whether the dice are there.
  */
-/** The first frame compiles the shaders, which a software GPU on a busy CI runner can take a while over. */
 const CANVAS = { timeout: 15_000 };
 
+/**
+ * Takes over the page's clock, so that freeze() can later hold it still, timers and animation frames included: a throw
+ * then waits mid-air for the test to look at it instead of racing it.
+ */
 async function holdTime(page: Page) {
   await page.clock.install({ time: new Date('2026-06-01T12:00:00') });
 }
 
+/**
+ * Stops the page's time a moment from now (time runs on while the test asks), without jumping far ahead and firing
+ * every timer that was waiting, such as a chunk still loading.
+ */
 async function freeze(page: Page) {
-  await page.clock.pauseAt(new Date('2026-06-01T13:00:00'));
+  // A busy page (shaders compiling) can let that moment pass before the pause arrives: then ask again.
+  await expect(async () => {
+    const now = await page.evaluate(() => Date.now());
+    await page.clock.pauseAt(now + 1_000);
+  }).toPass();
 }
 
 test.describe('3D dice', () => {
@@ -50,7 +61,7 @@ test.describe('3D dice', () => {
     await roll.click();
 
     const dice = page.getByTestId('dice-3d');
-    await expect(dice).toBeVisible();
+    await expect(dice).toBeVisible(CANVAS);
     await expect(dice.locator('canvas')).toHaveCount(1, CANVAS);
     await expect(dice).toHaveAttribute('aria-hidden', 'true');
     // The numbers wait under the dice, but the live region has already spoken.
@@ -115,7 +126,7 @@ test.describe('3D dice', () => {
     await freeze(page);
     await page.getByTestId('roll-button').click();
     const dice = page.getByTestId('dice-3d');
-    await expect(dice).toBeVisible();
+    await expect(dice).toBeVisible(CANVAS);
     await expect(dice).toHaveAttribute('data-showing', '? ? ?');
     await expect(dice.locator('canvas')).toHaveCount(1, CANVAS);
     await page.mouse.click(10, 300);
@@ -133,7 +144,7 @@ test.describe('3D dice', () => {
     await freeze(page);
     await page.getByTestId('roll-button').click();
     const dice = page.getByTestId('dice-3d');
-    await expect(dice).toBeVisible();
+    await expect(dice).toBeVisible(CANVAS);
     const showing = (await dice.getAttribute('data-showing'))!.split(' ');
     expect(showing.length).toBeLessThanOrEqual(12);
     await expect(dice).toContainText('more');
@@ -151,7 +162,7 @@ test.describe('3D dice', () => {
     test.skip(!(await hasWebGL(page)), 'This browser has no WebGL 2.');
     await page.getByTestId('pool-builder-input').fill('3d6+2d20+1d100');
     // Let the idle warm-up fetch three.js and compile the shaders first, as it would while a person builds a pool.
-    await page.waitForTimeout(2_500);
+    await page.waitForTimeout(5_000);
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     // The page keeps its own record: a throttled main thread answers the test's polls too late to see the dice fly.
