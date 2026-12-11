@@ -62,3 +62,18 @@ export function isInArea(pathname: string, href: string): boolean {
       (normalized.startsWith('/stats/') || normalized.startsWith('/pick/')))
   );
 }
+
+/** How a page change looks (globals.css): a slide along the bar between its areas, a crossfade anywhere else. */
+export type PageTransition = 'nav-forward' | 'nav-back' | 'page-fade';
+
+/** The transition for going from `pathname` to `href`: rightwards along the bar slides forward, leftwards back. */
+export function transitionFor(
+  pathname: string,
+  href: string,
+  areas: readonly Area[] = AREAS,
+): PageTransition {
+  const from = areas.findIndex((area) => isInArea(pathname, area.href));
+  const to = areas.findIndex((area) => area.href === href);
+  if (from === -1 || to === -1 || from === to) return 'page-fade';
+  return to > from ? 'nav-forward' : 'nav-back';
+}

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 
+import { RareCelebration } from '@/components/fx/RareCelebration';
 import { CopyLinkButton } from '@/components/palette/CopyLinkButton';
 import { usePageShortcut } from '@/components/palette/PowerTools';
 import { FallacyHint } from '@/components/roll/FallacyHint';
@@ -14,6 +15,7 @@ import { SaveSetHint } from '@/components/roll/SaveSetHint';
 import { PlayerTurn } from '@/components/session/PlayerTurn';
 import { Icon } from '@/components/shell/Icon';
 import { Card } from '@/components/ui/Card';
+import { SkeletonCard } from '@/components/ui/Skeleton';
 import { primaryButton, secondaryButton } from '@/components/ui/classes';
 import { InfoButton } from '@/components/ui/Info';
 import { Switch } from '@/components/ui/Switch';
@@ -182,6 +184,8 @@ export default function RollPage() {
           </p>
         </Card>
       )}
+      <RareCelebration roll={last} active={last?.id === roller.latestId} />
+      {!app.ready && <SkeletonCard lines={3} testId="result-skeleton" />}
       {!last && app.ready && (
         <p
           className="text-center text-muted-foreground"
