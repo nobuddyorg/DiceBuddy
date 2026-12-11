@@ -23,6 +23,8 @@ export const FEATURE_GROUPS: readonly {
       'manualEntry',
       'cameraReader',
       'tableMode',
+      'streamOverlay',
+      'gameMaster',
     ],
   },
   {
@@ -34,6 +36,7 @@ export const FEATURE_GROUPS: readonly {
       'trophies',
       'share',
       'startPlayer',
+      'turnTimer',
     ],
   },
   {

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { standardDie } from '@/engine/dice';
 
 import { csvField, toCsv } from './csv';
+import type { RollRecord } from './schema';
 
 describe('CSV export', () => {
   it('quotes and defuses fields', () => {
@@ -53,7 +54,7 @@ describe('CSV export', () => {
     const lines = csv.trim().split('\r\n');
     expect(lines).toHaveLength(3);
     expect(lines[1]).toBe(
-      '"Friday, late",s,r,1970-01-01T00:00:00.000Z,Al,2d6,1,d6,d6,1,0,7,digital,false',
+      '"Friday, late",s,r,1970-01-01T00:00:00.000Z,Al,2d6,1,d6,d6,1,0,7,digital,false,,',
     );
     expect(
       toCsv({ sessions: [], players: [], rolls: [] }, 'other')
@@ -101,11 +102,11 @@ describe('CSV export details', () => {
   it('writes the header and every session without a filter', () => {
     expect(toCsv(data)).toBe(
       [
-        'session,session_id,roll_id,time,player,pool,die_index,die_id,die,face,modifier,total,source,hidden',
-        'A,a,r-a,1970-01-01T00:00:00.000Z,,1d6,1,d6,d6,3,0,3,digital,true',
-        'B,b,r-b,1970-01-01T00:00:00.000Z,,1d6,1,d6,d6,3,0,3,digital,true',
-        ',gone,r-gone,1970-01-01T00:00:00.000Z,,1d6,1,d6,d6,3,0,3,digital,true',
-        'A,a,r-a,1970-01-01T00:00:00.000Z,,1d6,1,d6,d6,3,0,3,digital,true',
+        'session,session_id,roll_id,time,player,pool,die_index,die_id,die,face,modifier,total,source,hidden,cheat,original_face',
+        'A,a,r-a,1970-01-01T00:00:00.000Z,,1d6,1,d6,d6,3,0,3,digital,true,,',
+        'B,b,r-b,1970-01-01T00:00:00.000Z,,1d6,1,d6,d6,3,0,3,digital,true,,',
+        ',gone,r-gone,1970-01-01T00:00:00.000Z,,1d6,1,d6,d6,3,0,3,digital,true,,',
+        'A,a,r-a,1970-01-01T00:00:00.000Z,,1d6,1,d6,d6,3,0,3,digital,true,,',
         '',
       ].join('\r\n'),
     );
@@ -126,12 +127,48 @@ describe('CSV export details', () => {
       .trim()
       .split('\r\n');
     expect(lines[1]).toBe(
-      ',a,r-a,1970-01-01T00:00:00.000Z,,1d6-2,1,d6,d6,3,-2,1,digital,true',
+      ',a,r-a,1970-01-01T00:00:00.000Z,,1d6-2,1,d6,d6,3,-2,1,digital,true,,',
     );
   });
 
   it('keeps only the asked session', () => {
     const lines = toCsv(data, 'b').trim().split('\r\n');
     expect(lines.slice(1).map((line) => line.split(',')[1])).toEqual(['b']);
+  });
+});
+
+describe('CSV export of steered rolls', () => {
+  it('writes how a roll was steered, and what a fudged die really showed', () => {
+    const d6 = standardDie(6);
+    const roll: RollRecord = {
+      id: 'r',
+      sessionId: 's',
+      time: 0,
+      pool: { entries: [{ die: d6, count: 2 }] },
+      dice: [
+        { dieId: 'd6', faceIndex: 5, face: 6 },
+        { dieId: 'd6', faceIndex: 5, face: 6 },
+      ],
+      total: 12,
+      source: 'digital',
+      hidden: true,
+    };
+    // The last two columns of each row.
+    const steering = (changes: Partial<RollRecord>) =>
+      toCsv({ sessions: [], players: [], rolls: [{ ...roll, ...changes }] })
+        .trim()
+        .split('\r\n')
+        .slice(1)
+        .map((line) => line.split(',').slice(-2).join(','));
+    expect(
+      steering({
+        cheat: 'fudge',
+        fudgedFrom: [
+          { dieId: 'd6', faceIndex: 0, face: 1 },
+          { dieId: 'd6', faceIndex: 1, face: 2 },
+        ],
+      }),
+    ).toEqual(['fudge,1', 'fudge,2']);
+    expect(steering({ cheat: 'forced' })).toEqual(['forced,', 'forced,']);
   });
 });

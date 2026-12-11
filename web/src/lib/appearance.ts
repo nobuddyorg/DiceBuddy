@@ -1,3 +1,4 @@
+import { fontFaceCss } from './skinCss';
 import {
   ACCENT_DEFINITIONS,
   THEMES,
@@ -6,17 +7,27 @@ import {
   type Scheme,
   type ThemeDefinition,
 } from './themes';
+import {
+  isSkinChoice,
+  NO_SKIN,
+  SKIN_IDS,
+  WORLD_SKINS,
+  worldSkin,
+  type SkinChoice,
+} from './worldSkins';
 
 /**
- * The look: a palette (the neutrals and how surfaces are lit), an accent colour, a grain texture and a motion level.
- * Every one of them ends up as an attribute on <html> that globals.css keys its tokens on:
- * `data-palette`, `data-accent`, `data-grain`, `data-motion`, next to the light/dark `data-theme` (useTheme.ts).
+ * The look: a palette (the neutrals and how surfaces are lit), an accent colour, a grain texture, a motion level and a
+ * world skin. Every one of them ends up as an attribute on <html> that globals.css keys its tokens on:
+ * `data-palette`, `data-accent`, `data-grain`, `data-motion`, `data-skin`, next to the light/dark `data-theme`
+ * (useTheme.ts). A skin, while on, outranks palette and accent (worldSkins.ts).
  *
  * The settings store (IndexedDB) is the record; IndexedDB is asynchronous, so a copy of these four lives in
  * localStorage too, where the blocking script in the page head reads it before the first paint.
  */
 
 export type { Accent, Palette, Scheme } from './themes';
+export type { SkinChoice } from './worldSkins';
 
 /** The theme ids, in the order the picker shows them (themes.ts). */
 export const PALETTES: readonly Palette[] = THEMES.map((entry) => entry.id);
@@ -54,6 +65,8 @@ export interface Appearance {
   readonly grain: boolean;
   /** Fewer and shorter animations, whatever the system says. */
   readonly reduceMotion: boolean;
+  /** A whole table world's look (worldSkins.ts), or none: the app's own. */
+  readonly skin: SkinChoice;
 }
 
 export const DEFAULT_APPEARANCE: Appearance = {
@@ -61,7 +74,11 @@ export const DEFAULT_APPEARANCE: Appearance = {
   accent: 'indigo',
   grain: false,
   reduceMotion: false,
+  skin: NO_SKIN,
 };
+
+/** The id of the <style> that holds the active skin's @font-face rules, put in the head only while a skin is on. */
+export const SKIN_FONTS_ID = 'skin-fonts';
 
 export const APPEARANCE_STORAGE_KEY = 'appearance';
 
@@ -90,6 +107,7 @@ export function normalizeAppearance(stored: unknown): Appearance {
     accent: isAccent(value.accent) ? value.accent : DEFAULT_APPEARANCE.accent,
     grain: value.grain === true,
     reduceMotion: value.reduceMotion === true,
+    skin: isSkinChoice(value.skin) ? value.skin : NO_SKIN,
   };
 }
 
@@ -120,43 +138,81 @@ export function backgroundFor(palette: Palette, scheme: Scheme): string {
   return backgrounds[schemeFor(palette, scheme)] ?? backgrounds.light!;
 }
 
-/** The attributes <html> carries for an appearance; `undefined` removes one. */
+/** The scheme a whole look is fixed to: none while a skin is on (every skin comes in both), else its palette's. */
+export function lookFixedScheme(appearance: Appearance): Scheme | undefined {
+  return worldSkin(appearance.skin)
+    ? undefined
+    : fixedScheme(appearance.palette);
+}
+
+/** The scheme on screen for a whole look: the visitor's choice, unless the palette (with no skin on) fixes it. */
+export function lookScheme(appearance: Appearance, chosen: Scheme): Scheme {
+  return lookFixedScheme(appearance) ?? chosen;
+}
+
+/** The page background of a whole look in the scheme chosen, for the browser chrome: the skin's, else the palette's. */
+export function lookBackground(appearance: Appearance, chosen: Scheme): string {
+  const skin = worldSkin(appearance.skin);
+  return skin
+    ? skin.schemes[chosen].background
+    : backgroundFor(appearance.palette, chosen);
+}
+
+/**
+ * The attributes <html> carries for an appearance; `undefined` removes one. A skin names itself and its firing effect
+ * for the start player picker (effects/registry.ts reads `data-pick-effect` first).
+ */
 export function appearanceAttributes(
   appearance: Appearance,
 ): Record<string, string | undefined> {
+  const skin = worldSkin(appearance.skin);
   return {
     'data-palette': appearance.palette,
     'data-accent': appearance.accent,
     'data-grain': appearance.grain ? '' : undefined,
     'data-motion': appearance.reduceMotion ? 'reduce' : undefined,
+    'data-skin': skin?.id,
+    'data-pick-effect': skin?.effect,
   };
 }
 
 /**
- * The blocking script in the page head: it sets data-theme, data-palette, data-accent, data-grain and data-motion
- * before the first paint, from what localStorage holds, so a stored look never flashes the default first.
+ * The blocking script in the page head: it sets data-theme, data-palette, data-accent, data-grain, data-motion and,
+ * with a skin on, data-skin, data-pick-effect and the skin's @font-face rules (the files under `basePath`) before the
+ * first paint, from what localStorage holds, so a stored look never flashes the default first.
  * Built from the constants above so the script and the app cannot disagree on a name.
  */
-export function appearanceInitScript(): string {
+export function appearanceInitScript(basePath = ''): string {
   const fixed = Object.fromEntries(
     PALETTES.flatMap((palette) => {
       const scheme = fixedScheme(palette);
       return scheme ? [[palette, scheme]] : [];
     }),
   );
+  const skins = Object.fromEntries(
+    WORLD_SKINS.map((skin) => [
+      skin.id,
+      [skin.effect, fontFaceCss(skin, basePath)],
+    ]),
+  );
   return [
     '(function(){try{',
     'var d=document.documentElement,a={};',
     `try{a=JSON.parse(localStorage.getItem(${JSON.stringify(APPEARANCE_STORAGE_KEY)})||'{}')||{};}catch(e){}`,
     `var P=${JSON.stringify(PALETTES)},A=${JSON.stringify(ACCENTS)},F=${JSON.stringify(fixed)};`,
+    `var K=${JSON.stringify(SKIN_IDS)},S=${JSON.stringify(skins)};`,
     `var p=P.indexOf(a.palette)>=0?a.palette:${JSON.stringify(DEFAULT_APPEARANCE.palette)};`,
+    `var k=K.indexOf(a.skin)>=0?a.skin:'';`,
     `var s=localStorage.getItem('theme');`,
     `var m=s==='light'||s==='dark'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');`,
-    `d.setAttribute('data-theme',F[p]||m);`,
+    // A skin comes in both schemes, so with one on the palette's fixed scheme does not apply.
+    `d.setAttribute('data-theme',(!k&&F[p])||m);`,
     `d.setAttribute('data-palette',p);`,
     `d.setAttribute('data-accent',A.indexOf(a.accent)>=0?a.accent:${JSON.stringify(DEFAULT_APPEARANCE.accent)});`,
     `if(a.grain===true)d.setAttribute('data-grain','');`,
     `if(a.reduceMotion===true)d.setAttribute('data-motion','reduce');`,
+    `if(k){d.setAttribute('data-skin',k);d.setAttribute('data-pick-effect',S[k][0]);`,
+    `var f=document.createElement('style');f.id=${JSON.stringify(SKIN_FONTS_ID)};f.textContent=S[k][1];document.head.appendChild(f);}`,
     `try{if(sessionStorage.getItem(${JSON.stringify(INTRO_STORAGE_KEY)}))d.setAttribute('data-intro','played');}catch(e){}`,
     // A theme made on the device has no stylesheet: its custom properties (themeCss.ts themeProperties) ride along in
     // the copy and go straight onto <html>, checked the way applyProperties checks them.

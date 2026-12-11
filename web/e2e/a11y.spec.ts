@@ -1,6 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 
+import { WORLD_SKINS } from '../src/lib/worldSkins';
+
 import {
   chooseLook,
   enableFeature,
@@ -60,6 +62,37 @@ for (const theme of ['light', 'dark'] as const) {
       await expectNoViolations(page);
       await page.goto('calculator/');
       await page.getByTestId('calc-builder-0-input').fill('5d6+22d100+20d20');
+      await expectNoViolations(page);
+    });
+
+    test('the game master panel and a loaded die have no WCAG violations', async ({
+      page,
+    }) => {
+      await enableFeature(page, ['gameMaster', 'hiddenRolls', 'diceWorkshop']);
+      await page.goto('dice/');
+      await page.getByTestId('die-new').click();
+      await page.getByTestId('die-name').fill('Lucky');
+      await page
+        .getByTestId('die-weights')
+        .fill('1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 5');
+      await expectNoViolations(page);
+      await page.getByTestId('die-save').click();
+      await expect(page.getByTestId('loaded-odds')).toBeVisible();
+      await expectNoViolations(page);
+      // A hidden roll to fudge, a result waiting and a limit: every part of the panel shows.
+      await page.goto('./');
+      await page.getByTestId('pool-builder-input').fill('2d6');
+      await page.getByTestId('hidden-switch').check();
+      await page.getByTestId('roll-button').click();
+      await expect(page.getByTestId('hidden-result')).toBeVisible();
+      await page.getByTestId('gm-open').click();
+      await page.getByTestId('gm-next-add').click();
+      await page.getByTestId('gm-open').click();
+      await page.getByTestId('gm-limit-min').fill('13');
+      await page.getByTestId('gm-limit-apply').click();
+      await expect(page.getByTestId('gm-limit-problem')).toBeVisible();
+      await expect(page.getByTestId('gm-fudge')).toBeVisible();
+      await expect(page.getByTestId('gm-queue')).toBeVisible();
       await expectNoViolations(page);
     });
 
@@ -141,3 +174,29 @@ for (const look of LOOKS) {
     });
   });
 }
+
+/** Every world skin in both schemes, on the page a roll lands on and on Settings, where every skin is previewed. */
+// One test per page: a skin, a roll and three pages checked in one test came near the 30 s test timeout.
+for (const skin of WORLD_SKINS)
+  for (const scheme of ['light', 'dark'] as const)
+    test.describe(`accessibility, the ${skin.id} skin, ${scheme}`, () => {
+      test.use({ colorScheme: scheme, reducedMotion: 'reduce' });
+
+      for (const route of ['', 'session/', 'settings/'])
+        test(`/${route} has no WCAG violations`, async ({ page }) => {
+          await page.goto('settings/');
+          await page.getByTestId(`skin-${skin.id}`).click();
+          await expect(page.locator('html')).toHaveAttribute(
+            'data-skin',
+            skin.id,
+          );
+          // The roll page with a result on it, so the skin's numerals and cards are checked too.
+          if (route === '') await rollOnce(page);
+          else await page.goto(route);
+          await expect(page.locator('html')).toHaveAttribute(
+            'data-theme',
+            scheme,
+          );
+          await expectNoViolations(page);
+        });
+    });

@@ -181,7 +181,7 @@ export function RollResult({
           <p className="flex flex-col items-center">
             <span className="eyebrow">{t('roll.total')}</span>
             <span
-              className="text-7xl leading-none font-semibold tracking-tighter tabular"
+              className="numeral text-7xl leading-none font-semibold tracking-tighter tabular"
               data-testid="roll-total"
             >
               {formatNumber(odds.total.value, locale)}
@@ -205,8 +205,13 @@ export function RollResult({
           />
           <RareCallout
             odds={odds.total}
+            // A steered roll is no trophy: with the game master extra on no result links to the cabinet, so the
+            // link missing under a steered rare roll gives nothing away.
             trophy={
-              app.settings.features.trophies ? rollMoment(roll)?.id : undefined
+              app.settings.features.trophies &&
+              !app.settings.features.gameMaster
+                ? rollMoment(roll)?.id
+                : undefined
             }
           />
         </>

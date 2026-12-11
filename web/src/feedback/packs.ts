@@ -64,6 +64,8 @@ export const SOUND_PACK_IDS = [
   'glass',
   'metal',
   'stone',
+  'bone',
+  'abyss',
   'silent',
 ] as const;
 export type SoundPackId = (typeof SOUND_PACK_IDS)[number];
@@ -240,6 +242,62 @@ export const SOUND_PACKS: Readonly<Record<SoundPackId, SoundPack>> = {
     },
     brightness: 5000,
     gain: 0.3,
+  },
+  // Dragon-bone dice on a hoard, for the dragon world: a dry, hollow clack with short, bright modes and a lively bounce.
+  bone: {
+    id: 'bone',
+    synth: 'modal',
+    fundamental: 1650,
+    modes: [
+      { ratio: 1, decay: 0.03, gain: 1 },
+      { ratio: 2.13, decay: 0.02, gain: 0.55 },
+      { ratio: 3.47, decay: 0.012, gain: 0.35 },
+      { ratio: 5.2, decay: 0.007, gain: 0.2 },
+    ],
+    spread: 0.08,
+    surface: {
+      filter: 'bandpass',
+      frequency: 2200,
+      q: 1.4,
+      decay: 0.005,
+      gain: 0.75,
+    },
+    bounce: {
+      restitution: 0.46,
+      firstGap: 0.085,
+      maxBounces: 5,
+      minVelocity: 0.09,
+    },
+    brightness: 9000,
+    gain: 0.27,
+  },
+  // Something sunk in deep water, for the cosmic-horror world: a low, muffled thud that keeps on resonating below.
+  abyss: {
+    id: 'abyss',
+    synth: 'modal',
+    fundamental: 140,
+    modes: [
+      { ratio: 1, decay: 0.22, gain: 1 },
+      { ratio: 1.43, decay: 0.16, gain: 0.5 },
+      { ratio: 2.71, decay: 0.08, gain: 0.25 },
+      { ratio: 4.9, decay: 0.03, gain: 0.12 },
+    ],
+    spread: 0.09,
+    surface: {
+      filter: 'lowpass',
+      frequency: 500,
+      q: 1.8,
+      decay: 0.02,
+      gain: 0.9,
+    },
+    bounce: {
+      restitution: 0.3,
+      firstGap: 0.09,
+      maxBounces: 3,
+      minVelocity: 0.12,
+    },
+    brightness: 1400,
+    gain: 0.34,
   },
   // Nothing to hear; the bounce model still paces the haptics.
   silent: {

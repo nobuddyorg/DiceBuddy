@@ -5,8 +5,9 @@ import { useEffect, useState } from 'react';
 import type { PlayerRecord, RollRecord } from '@/storage/schema';
 
 import { useAppState } from './AppState';
+import { honestRolls } from './rolls';
 
-/** Every roll of every session (and every player), re-read whenever something was written. */
+/** Every roll of every session (and every player) but the steered ones, which no figure counts; re-read on every write. */
 export function useAllRolls(): {
   rolls: RollRecord[];
   players: PlayerRecord[];
@@ -23,7 +24,8 @@ export function useAllRolls(): {
     let cancelled = false;
     void Promise.all([store.listAllRolls(), store.listAllPlayers()]).then(
       ([rolls, players]) => {
-        if (!cancelled) setData({ rolls, players, loaded: true });
+        if (!cancelled)
+          setData({ rolls: honestRolls(rolls), players, loaded: true });
       },
     );
     return () => {

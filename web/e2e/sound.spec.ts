@@ -1,5 +1,7 @@
 import type { Page } from '@playwright/test';
 
+import { SOUND_PACK_IDS } from '../src/feedback/packs';
+
 import { expect, storedRecords, test } from './fixture';
 
 /** Settings are saved in the background: wait until the database holds them before leaving the page. */
@@ -130,7 +132,7 @@ test.describe('sound and haptics', () => {
     await expect(page.getByTestId('setting-sound-pack')).toBeVisible();
     await expect(
       page.getByTestId('setting-sound-pack').getByRole('radio'),
-    ).toHaveCount(7);
+    ).toHaveCount(SOUND_PACK_IDS.length);
     await expect(page.getByTestId('sound-pack-classic')).toBeChecked();
     await expect(page.getByTestId('setting-sound-volume')).toHaveValue('80');
     await expect(page.getByTestId('setting-result-cues')).not.toBeChecked();

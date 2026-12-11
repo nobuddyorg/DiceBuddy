@@ -1,4 +1,5 @@
 // Every page and the bundle are precached at install; then cache-first for hashed `_next/static/**`, network-first for the rest, one cache per build.
+// A world skin's fonts are not precached: cache-first into a cache of their own that outlives builds, filled when someone picks that skin.
 
 const CACHE_PREFIX = 'dicebuddy-';
 
@@ -10,22 +11,29 @@ function cacheNameFor(search) {
 
 const CACHE_NAME = cacheNameFor(self.location.search);
 
+// The skins' font files never change under a name: a new file gets a new name, or this version goes up.
+const SKIN_CACHE = `${CACHE_PREFIX}skins-v1`;
+
 // The prefix spares other sites' caches: every project page of an account shares one github.io origin.
 function isStaleCache(key, current) {
-  return key.startsWith(CACHE_PREFIX) && key !== current;
+  return key.startsWith(CACHE_PREFIX) && key !== current && key !== SKIN_CACHE;
+}
+
+function isSkinAsset(pathname) {
+  return pathname.includes('/skins/fonts/');
 }
 
 function isHashedStaticAsset(pathname) {
   return pathname.includes('/_next/static/');
 }
 
-async function cacheFirst(request) {
+async function cacheFirst(request, cacheName = CACHE_NAME) {
   const cached = await caches.match(request);
   // A copy takes the request's URL; the stored one lost any fragment a worker chunk boots from.
   if (cached) return new Response(cached.body, cached);
   const response = await fetch(request);
   if (response.ok) {
-    const cache = await caches.open(CACHE_NAME);
+    const cache = await caches.open(cacheName);
     void cache.put(request, response.clone());
   }
   return response;
@@ -123,5 +131,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   if (isHashedStaticAsset(url.pathname)) event.respondWith(cacheFirst(request));
+  else if (isSkinAsset(url.pathname))
+    event.respondWith(cacheFirst(request, SKIN_CACHE));
   else event.respondWith(networkFirst(request));
 });

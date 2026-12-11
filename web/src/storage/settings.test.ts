@@ -14,6 +14,7 @@ import {
 import {
   featuresInUse,
   lacksFeatures,
+  normalizeGameMaster,
   withDefaults,
   type DataInUse,
 } from './settings';
@@ -124,6 +125,51 @@ describe('withDefaults, sound settings', () => {
   });
 });
 
+describe('withDefaults, reading aloud', () => {
+  it('is off by default, without the dice, with no chosen voice, at the normal speed', () => {
+    expect(withDefaults({ sound: false })).toMatchObject({
+      readAloud: false,
+      readAloudDice: false,
+      readAloudVoice: '',
+      readAloudRate: 1,
+    });
+  });
+
+  it('keeps what was chosen', () => {
+    expect(
+      withDefaults({
+        readAloud: true,
+        readAloudDice: true,
+        readAloudVoice: 'urn:voice:anna',
+        readAloudRate: 1.4,
+      }),
+    ).toMatchObject({
+      readAloud: true,
+      readAloudDice: true,
+      readAloudVoice: 'urn:voice:anna',
+      readAloudRate: 1.4,
+    });
+  });
+
+  it('reads values of the wrong kind as the defaults and keeps the speed in reach', () => {
+    expect(
+      withDefaults({
+        readAloud: 'yes' as never,
+        readAloudDice: 1 as never,
+        readAloudVoice: 7 as never,
+        readAloudRate: 'fast' as never,
+      }),
+    ).toMatchObject({
+      readAloud: false,
+      readAloudDice: false,
+      readAloudVoice: '',
+      readAloudRate: 1,
+    });
+    expect(withDefaults({ readAloudRate: 9 }).readAloudRate).toBe(2);
+    expect(withDefaults({ readAloudRate: 0 }).readAloudRate).toBe(0.5);
+  });
+});
+
 describe('withDefaults', () => {
   it('gives nothing stored the defaults', () => {
     expect(withDefaults(undefined)).toEqual(DEFAULT_SETTINGS);
@@ -204,6 +250,7 @@ describe('withDefaults and the look', () => {
       accent: 'indigo',
       grain: false,
       reduceMotion: false,
+      skin: 'none',
     });
     expect(withDefaults({ sound: false }).appearance).toEqual(
       DEFAULT_SETTINGS.appearance,
@@ -220,7 +267,24 @@ describe('withDefaults and the look', () => {
       accent: 'indigo',
       grain: true,
       reduceMotion: false,
+      skin: 'none',
     });
+  });
+
+  it('keeps a stored world skin, and reads one this version does not know as none', () => {
+    expect(
+      withDefaults({
+        appearance: { palette: 'mono', skin: 'western' } as never,
+      }).appearance,
+    ).toEqual({
+      ...DEFAULT_SETTINGS.appearance,
+      palette: 'mono',
+      skin: 'western',
+    });
+    for (const skin of ['steampunk', 'Dwarf', 3, null])
+      expect(
+        withDefaults({ appearance: { skin } as never }).appearance.skin,
+      ).toBe('none');
   });
 
   it('falls back on a palette or accent this version does not know', () => {
@@ -354,5 +418,54 @@ describe('the 3D dice settings', () => {
         diceTable: 'felt',
       } as never),
     ).toMatchObject({ dice3d: true, diceSkin: 'auto', diceTable: 'mat' });
+  });
+});
+
+describe('the game master set-up', () => {
+  it('starts empty, also for settings stored before it existed', () => {
+    expect(DEFAULT_SETTINGS.gameMaster).toEqual({ pools: {} });
+    expect(DEFAULT_FEATURES.gameMaster).toBe(false);
+    expect(withDefaults({ sound: false }).gameMaster).toEqual({ pools: {} });
+  });
+
+  it('keeps a stored set-up', () => {
+    const gameMaster = {
+      pools: {
+        '2×d6': { next: [[5, 5]], allowed: { d6: [1, 2] }, min: 4, max: 9 },
+        '1×d20': { next: [], min: 2 },
+        '1×d8': { next: [], max: 7 },
+        '1×d4': { next: [], allowed: { d4: [3] } },
+      },
+    };
+    expect(withDefaults({ gameMaster }).gameMaster).toEqual(gameMaster);
+  });
+
+  it('drops what does not have the stored shape', () => {
+    expect(normalizeGameMaster(undefined)).toEqual({ pools: {} });
+    expect(normalizeGameMaster('x')).toEqual({ pools: {} });
+    expect(normalizeGameMaster({ pools: [] })).toEqual({ pools: {} });
+    expect(normalizeGameMaster({ pools: null })).toEqual({ pools: {} });
+    expect(
+      normalizeGameMaster({
+        pools: {
+          a: 'nonsense',
+          b: null,
+          c: { next: 'x' },
+          d: { next: [] },
+          e: { next: [[1, -1], [1.5], 'x', [2]] },
+          f: { allowed: { d6: [0, 1], d8: 'x', d4: [-1] }, min: 1.5, max: 'x' },
+          g: { allowed: [], min: 3 },
+          h: { allowed: { d6: 'x' } },
+          i: { max: -4 },
+        },
+      }),
+    ).toEqual({
+      pools: {
+        e: { next: [[2]] },
+        f: { next: [], allowed: { d6: [0, 1] } },
+        g: { next: [], min: 3 },
+        i: { next: [], max: -4 },
+      },
+    });
   });
 });

@@ -1,0 +1,369 @@
+/*
+ * The world skins' own stylesheet (lib/worldSkins.ts), for what their tokens (themes/skins.css) cannot say: where the
+ * ornaments sit, how headings are set, and the motion behind the page. Every rule is scoped by [data-skin], so with no
+ * skin on nothing here applies and the app looks exactly as it does without skins.
+ */
+
+/* Every card carries the skin's ornament in its top left corner, turned round in the bottom right: small enough that
+   the card's title, inside its padding, sits beside the flourish rather than on it. */
+[data-skin] .surface {
+  background-repeat: no-repeat;
+  background-position:
+    left 4px top 4px,
+    right 4px bottom 4px;
+  background-size: 32px auto;
+}
+
+/* Headings and the wordmark in the skin's display face, cased and spaced as the skin sets them. A face comes in one
+   weight, so the browser uses it for every weight rather than smearing a fake bold over it. */
+[data-skin] :is(h1, h2, h3, .wordmark) {
+  font-family: var(--font-display);
+  text-transform: var(--heading-case);
+  letter-spacing: var(--heading-tracking);
+  font-synthesis-weight: none;
+}
+
+/* The big figures (a roll's total, the dice) in the skin's numeral face. */
+[data-skin] .numeral {
+  font-family: var(--font-numeral);
+}
+
+[data-skin] :is(.numeral, .display-num) {
+  font-synthesis-weight: none;
+}
+
+/* The skin's flourish under each page's title. */
+[data-skin] h1:not(.sr-only)::after {
+  content: '';
+  display: block;
+  width: min(100%, var(--divider-width));
+  height: var(--divider-height);
+  margin-top: 0.375rem;
+  background: var(--heading-ornament) no-repeat left center / contain;
+}
+
+/* A theme's preview inside a skinned page shows the theme, not the skin's artwork and type. */
+[data-skin] .swatch:not([data-skin]) {
+  --pattern: initial;
+  --card-ornament: initial;
+  --font-display: initial;
+  --font-numeral: initial;
+}
+
+/* A skin's preview in Settings → Appearance: its pattern over its light, and the card's ornaments at a smaller size. */
+.skin-swatch[data-skin] {
+  background: var(--pattern), var(--ambient), var(--background);
+}
+
+.skin-swatch[data-skin] .surface {
+  background-size: 20px auto;
+}
+
+/*
+ * The motion behind the page (Ambient.tsx): transform and opacity only, so the compositor runs it with no main-thread
+ * work; paused while the tab is hidden, and still under reduced motion, asked by the system or in Settings.
+ */
+.skin-layer > * {
+  position: absolute;
+  will-change: transform, opacity;
+}
+
+.ambient[data-paused] .skin-layer * {
+  animation-play-state: paused;
+}
+
+/* Dwarf and dragon: the glow of fire at the foot of the page, flickering unevenly. */
+[data-skin] .forge-glow {
+  left: -10%;
+  right: -10%;
+  bottom: -30vh;
+  height: 60vh;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--skin-glow) 34%, transparent),
+    transparent
+  );
+  animation: forge-flicker 4.7s ease-in-out infinite;
+}
+
+[data-skin] .spark {
+  left: var(--x);
+  bottom: -2vh;
+  width: 3px;
+  height: 3px;
+  border-radius: 9999px;
+  background: var(--skin-glow);
+  box-shadow: 0 0 6px 1px color-mix(in oklab, var(--skin-glow) 70%, transparent);
+  opacity: 0;
+  animation: spark-rise var(--s) ease-out var(--t) infinite;
+}
+
+[data-skin] .skin-embers .spark {
+  width: 4px;
+  height: 4px;
+  animation-timing-function: cubic-bezier(0.3, 0.1, 0.6, 1);
+}
+
+@keyframes forge-flicker {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: scale(1);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1.04, 1.08);
+  }
+  31% {
+    opacity: 0.82;
+  }
+  47% {
+    opacity: 0.95;
+    transform: scale(0.98, 1.02);
+  }
+  72% {
+    opacity: 0.7;
+  }
+  86% {
+    opacity: 0.92;
+    transform: scale(1.02, 1.05);
+  }
+}
+
+@keyframes spark-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  10% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift), -62vh, 0) scale(0.3);
+  }
+}
+
+/* Elven: the moon's halo, and motes of light that wander and blink. */
+[data-skin] .moon-halo {
+  top: -22vmax;
+  right: -18vmax;
+  width: 60vmax;
+  height: 60vmax;
+  border-radius: 9999px;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--skin-glow) 30%, transparent),
+    transparent
+  );
+  animation: halo-breathe 14s ease-in-out infinite alternate;
+}
+
+[data-skin] .mote {
+  left: var(--x);
+  top: 70%;
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--skin-glow) 85%, white);
+  box-shadow: 0 0 8px 2px color-mix(in oklab, var(--skin-glow) 50%, transparent);
+  opacity: 0;
+  animation: mote-drift var(--s) ease-in-out var(--t) infinite;
+}
+
+@keyframes halo-breathe {
+  from {
+    opacity: 0.7;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes mote-drift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  20% {
+    opacity: 0.8;
+  }
+  35% {
+    opacity: 0.25;
+  }
+  55% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift), -45vh, 0);
+  }
+}
+
+/* Western: a beam of light slanting in, dust turning in it, smaller and dimmer than the elves' motes. */
+[data-skin] .dust-beam {
+  top: -20vh;
+  left: 10vw;
+  width: 34vw;
+  height: 140vh;
+  transform: rotate(-24deg);
+  background: linear-gradient(
+    to right,
+    transparent,
+    color-mix(in oklab, var(--skin-glow) 12%, transparent) 40%,
+    color-mix(in oklab, var(--skin-glow) 12%, transparent) 60%,
+    transparent
+  );
+  animation: beam-shift 18s ease-in-out infinite alternate;
+}
+
+[data-skin] .skin-dust .mote {
+  width: 2px;
+  height: 2px;
+  top: 55%;
+  box-shadow: none;
+  background: color-mix(in oklab, var(--skin-glow) 70%, var(--foreground));
+}
+
+@keyframes beam-shift {
+  from {
+    opacity: 0.6;
+    transform: rotate(-24deg) translateX(0);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-21deg) translateX(4vw);
+  }
+}
+
+/*
+ * Cosmic horror: tentacles from below the page. Each sways on keyframes spaced unevenly and on its own period (13, 17
+ * and 23 s), so the three never repeat a pose together; now and then one stretches. Unsettling, but only at the edges,
+ * behind the content and faint.
+ */
+[data-skin] .abyss-glow {
+  left: -20%;
+  right: -20%;
+  bottom: -35vh;
+  height: 75vh;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--skin-glow) 26%, transparent),
+    transparent
+  );
+  animation: abyss-swell 9s ease-in-out infinite;
+}
+
+[data-skin] .tentacle {
+  bottom: -6vh;
+  height: 58vh;
+  aspect-ratio: 120 / 400;
+  transform-origin: 50% 100%;
+  color: color-mix(in oklab, var(--skin-glow) 22%, transparent);
+  animation: tentacle-sway 13s ease-in-out infinite;
+}
+
+[data-skin] .tentacle svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+[data-skin] .tentacle-body {
+  fill: currentColor;
+}
+
+[data-skin] .tentacle-suckers {
+  fill: var(--background);
+  opacity: 0.55;
+}
+
+[data-skin] .tentacle-a {
+  left: -2vw;
+}
+
+[data-skin] .tentacle-b {
+  right: -3vw;
+  height: 70vh;
+  scale: -1 1;
+  animation-duration: 17s;
+  animation-delay: -6s;
+}
+
+[data-skin] .tentacle-c {
+  right: 22vw;
+  bottom: -26vh;
+  height: 44vh;
+  opacity: 0.6;
+  animation-name: tentacle-reach;
+  animation-duration: 23s;
+  animation-delay: -11s;
+}
+
+@keyframes tentacle-sway {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  17% {
+    transform: rotate(3deg) scaleY(1.03);
+  }
+  29% {
+    transform: rotate(1deg);
+  }
+  52% {
+    transform: rotate(-6deg) scaleY(0.97);
+  }
+  61% {
+    transform: rotate(-3deg);
+  }
+  83% {
+    transform: rotate(5deg) scaleY(1.05);
+  }
+}
+
+@keyframes tentacle-reach {
+  0%,
+  100% {
+    transform: translateY(0) rotate(2deg);
+  }
+  38% {
+    transform: translateY(-10vh) rotate(-5deg) scaleY(1.08);
+  }
+  44% {
+    transform: translateY(-11vh) rotate(-3deg) scaleY(1.1);
+  }
+  71% {
+    transform: translateY(-3vh) rotate(6deg);
+  }
+}
+
+@keyframes abyss-swell {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: scale(1);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.06, 1.1);
+  }
+  58% {
+    opacity: 0.85;
+  }
+}
+
+/* Reduced motion, asked by the system or in Settings → Appearance: nothing moves; last, so it outranks the above. */
+@media (prefers-reduced-motion: reduce) {
+  [data-skin] .ambient .skin-layer * {
+    animation: none;
+  }
+}
+
+[data-skin][data-motion='reduce'] .ambient .skin-layer * {
+  animation: none;
+}
