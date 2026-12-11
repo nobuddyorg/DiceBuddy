@@ -7,15 +7,23 @@ import { checkTokens, contrast } from './themeCheck';
 import {
   artUrl,
   checkSkin,
+  cursorUrl,
   encodeSvg,
+  EXTREME_PATTERN,
+  extremePattern,
   fontFaceCss,
   fontFaceRule,
   fontLoads,
   fontStack,
   isSafeArt,
+  MIST,
+  mixHex,
+  sceneryShade,
+  SHADOW,
   SKIN_FONT_DIRECTORY,
   skinStylesheet,
   skinTokens,
+  textureBudget,
 } from './skinCss';
 import { THEMES } from './themes';
 import { WORLD_SKINS, type SkinArt, type WorldSkin } from './worldSkins';
@@ -195,6 +203,15 @@ describe('skinTokens', () => {
       'font-numeral': "'Rye', Rockwell, 'Courier New', Georgia, serif",
       'heading-case': 'uppercase',
       'heading-tracking': '0.04em',
+      'skin-ornament': colours.ornament,
+      'pattern-strong': artUrl(
+        { ...WESTERN.pattern, opacity: 0.19 },
+        colours.ornament,
+      ),
+      scenery: artUrl({ ...WESTERN.scenery, opacity: 0.7 }, '#ffffff'),
+      vignette:
+        'radial-gradient(130% 95% at 50% 30%, transparent 55%, rgb(255 255 255 / 0.55))',
+      cursor: cursorUrl(colours),
       accent: colours.accent,
       'accent-hover': colours['accent-hover'],
       'accent-foreground': colours['accent-foreground'],
@@ -212,6 +229,19 @@ describe('skinTokens', () => {
     );
     expect(skinTokens(DRAGON, 'light').highlight).toBe(
       THEMES[0].schemes.light.highlight,
+    );
+  });
+
+  it('shades the scenery and vignette into the dark under light text, and leaves out scenery a skin has none of', () => {
+    const tokens = skinTokens(DRAGON, 'dark');
+    expect(tokens.scenery).toBe(
+      artUrl({ ...DRAGON.scenery, opacity: 0.6 }, '#000000'),
+    );
+    expect(tokens.vignette).toBe(
+      'radial-gradient(130% 95% at 50% 30%, transparent 55%, rgb(0 0 0 / 0.5))',
+    );
+    expect(skinTokens(variant({ scenery: undefined }), 'dark').scenery).toBe(
+      'none',
     );
   });
 
@@ -237,8 +267,8 @@ describe('fonts', () => {
     );
     expect(fontFaceCss(COSMIC, '')).toBe(
       [
-        "@font-face{font-family:'IM Fell English';src:url('/skins/fonts/im-fell-english-latin-400-normal.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}",
-        "@font-face{font-family:'Cormorant Garamond';src:url('/skins/fonts/cormorant-garamond-latin-600-normal.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap;font-feature-settings:'lnum'}",
+        "@font-face{font-family:'IM Fell English';src:url('/skins/fonts/im-fell-english-latin-400-normal.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap;size-adjust:106%}",
+        "@font-face{font-family:'Cormorant Garamond';src:url('/skins/fonts/cormorant-garamond-latin-600-normal.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap;font-feature-settings:'lnum';size-adjust:112%}",
       ].join('\n'),
     );
     // One font alone: what the skin editor puts on the page for its font tiles.
@@ -315,6 +345,7 @@ describe('isSafeArt', () => {
     expect(isSafeArt('')).toBe(true);
     expect(isSafeArt("<path d='M0 0' />")).toBe(true);
     expect(isSafeArt("<path  d='M0 0'\n fill='none'/>")).toBe(true);
+    expect(isSafeArt("<path fill-rule='evenodd' d='M0 0'/>")).toBe(true);
   });
 
   it('refuses anything else: other elements, attributes, references, text, entities, double quotes', () => {
@@ -455,6 +486,11 @@ describe('checkSkin', () => {
       { kind: 'art', part: 'pattern' },
       { kind: 'art', part: 'divider' },
     ]);
+    // Scenery is for going all the way: a skin may have none, but what it has is drawing too.
+    expect(checkSkin(variant({ scenery: undefined }))).toEqual([]);
+    expect(
+      checkSkin(variant({ scenery: { ...DWARF.scenery, width: 600 } })),
+    ).toEqual([{ kind: 'art', part: 'scenery' }]);
   });
 
   it('reports a font that is not one of our files, or a weight that does not exist', () => {
@@ -481,12 +517,21 @@ describe('checkSkin', () => {
       { weight: 650 },
       { weight: 0 },
       { weight: 1000 },
+      { size: 49 },
+      { size: 201 },
+      { size: 100.5 },
     ])
       expect({ changes, issues: font(changes) }).toEqual({
         changes,
         issues: [{ kind: 'font', part: 'numeral' }],
       });
-    for (const changes of [{ weight: 100 }, { weight: 900 }])
+    for (const changes of [
+      { weight: 100 },
+      { weight: 900 },
+      { size: 50 },
+      { size: 200 },
+      { size: undefined },
+    ])
       expect(font(changes)).toEqual([]);
     expect(
       checkSkin(
@@ -521,5 +566,146 @@ describe('checkSkin', () => {
     expect(
       checkSkin(variant({ dice: { material: 'glass', table: 'none' } })),
     ).toEqual([]);
+  });
+});
+
+describe('turned all the way up', () => {
+  it('mixes colours as the browser lays a translucent one over another', () => {
+    expect(mixHex('#000000', '#ffffff', 0.5)).toBe('#808080');
+    expect(mixHex('#102030', '#ffffff', 0)).toBe('#102030');
+    expect(mixHex('#102030', '#405060', 1)).toBe('#405060');
+    expect(mixHex('#ff0000', '#0000ff', 0.25)).toBe('#bf0040');
+  });
+
+  it('lets as much texture lie over the page as leaves every text on it at 4.5:1', () => {
+    expect(
+      WORLD_SKINS.map((skin) =>
+        SCHEMES.map((scheme) => textureBudget(skin.schemes[scheme], 1)),
+      ),
+    ).toEqual([
+      [0.22, 0.26],
+      [0.23, 0.29],
+      [0.24, 0.5],
+      [0.3, 0.33],
+      [0.26, 0.41],
+    ]);
+    const colours = DWARF.schemes.dark;
+    // No more than asked for, in hundredths.
+    expect(textureBudget(colours, 0.123)).toBe(0.12);
+    expect(textureBudget(colours, 0)).toBe(0);
+    // Artwork in the page's own colour never costs contrast.
+    expect(
+      textureBudget({ ...colours, ornament: colours.background }, 0.9),
+    ).toBe(0.9);
+    // None where even the bare page fails, and none for colours that are no colours.
+    expect(
+      textureBudget({ ...colours, foreground: colours.background }, 0.5),
+    ).toBe(0);
+    for (const token of [
+      'background',
+      'ornament',
+      'foreground',
+      'muted-foreground',
+      'accent',
+      'danger',
+    ] as const)
+      expect(textureBudget({ ...colours, [token]: 'red' }, 0.5)).toBe(0);
+  });
+
+  it('keeps every skin’s own pattern within that budget, so its faint lines never cost a word its contrast', () => {
+    for (const skin of WORLD_SKINS)
+      for (const scheme of SCHEMES)
+        expect(textureBudget(skin.schemes[scheme], skin.pattern.opacity)).toBe(
+          skin.pattern.opacity,
+        );
+  });
+
+  it('draws the pattern stronger, as far as the budget lets it and never fainter than without', () => {
+    expect(EXTREME_PATTERN).toBe(1.6);
+    expect(
+      WORLD_SKINS.map((skin) =>
+        SCHEMES.map((scheme) => extremePattern(skin, scheme)),
+      ),
+    ).toEqual([
+      [0.18, 0.18],
+      [0.22, 0.22],
+      [0.22, 0.22],
+      [0.29, 0.29],
+      [0.19, 0.19],
+    ]);
+    // A scheme with no room left keeps its pattern as it is.
+    const tight = variant({
+      schemes: {
+        light: DWARF.schemes.light,
+        dark: { ...DWARF.schemes.dark, foreground: '#5a4d40' },
+      },
+    });
+    expect(extremePattern(tight, 'dark')).toBe(DWARF.pattern.opacity);
+    // At most all of it, however strong the pattern already is.
+    const solid = variant({
+      pattern: { ...DWARF.pattern, opacity: 0.9 },
+      schemes: {
+        light: DWARF.schemes.light,
+        dark: {
+          ...DWARF.schemes.dark,
+          ornament: DWARF.schemes.dark.background,
+        },
+      },
+    });
+    expect(extremePattern(solid, 'dark')).toBe(1);
+  });
+
+  it('shades scenery away from the text: into the dark under light text, into the light under dark text', () => {
+    expect(SHADOW).toEqual({
+      colour: '#000000',
+      opacity: 0.6,
+      edge: 'rgb(0 0 0 / 0.5)',
+    });
+    expect(MIST).toEqual({
+      colour: '#ffffff',
+      opacity: 0.7,
+      edge: 'rgb(255 255 255 / 0.55)',
+    });
+    for (const skin of WORLD_SKINS) {
+      expect(sceneryShade(skin.schemes.light)).toBe(MIST);
+      expect(sceneryShade(skin.schemes.dark)).toBe(SHADOW);
+    }
+    const dark = DWARF.schemes.dark;
+    expect(sceneryShade({ ...dark, foreground: dark.background })).toBe(MIST);
+    expect(sceneryShade({ ...dark, foreground: 'white' })).toBe(MIST);
+    expect(sceneryShade({ ...dark, background: 'black' })).toBe(MIST);
+  });
+
+  it('only ever adds contrast with its scenery: every text on the page stays on the far side of it', () => {
+    for (const skin of WORLD_SKINS)
+      for (const scheme of SCHEMES) {
+        const colours = skin.schemes[scheme];
+        const shade = sceneryShade(colours);
+        const under = mixHex(colours.background, shade.colour, shade.opacity);
+        for (const text of [
+          'foreground',
+          'muted-foreground',
+          'accent',
+          'danger',
+        ] as const)
+          expect(contrast(colours[text], under)).toBeGreaterThan(
+            contrast(colours[text], colours.background),
+          );
+      }
+  });
+
+  it('points with an arrow in the accent, edged in the text colour', () => {
+    const colours = WESTERN.schemes.dark;
+    expect(cursorUrl(colours)).toBe(
+      artUrl(
+        {
+          width: 24,
+          height: 24,
+          opacity: 1,
+          markup: `<path fill='currentColor' stroke='${colours.foreground}' stroke-width='1.5' stroke-linejoin='round' d='M4 2l14 9.5-6.5 1.5 3.8 7.2-2.8 1.5-3.8-7.3L4 19z'/>`,
+        },
+        colours.accent,
+      ),
+    );
   });
 });

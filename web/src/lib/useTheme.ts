@@ -167,5 +167,7 @@ export function useTheme() {
     grain: appearance.grain,
     /** The world skin on screen, or none, from the same copy. */
     skin: appearance.skin,
+    /** Whether the skin is turned all the way up, from the same copy. */
+    extreme: appearance.extreme,
   };
 }

@@ -12,9 +12,12 @@ import { isSoundPackId } from '@/feedback/packs';
 
 import {
   checkTokens,
+  contrast,
   isTokenName,
+  luminance,
   parseHex,
   resolveTokens,
+  toHex,
   type Issue,
   type ResolvedTokens,
 } from './themeCheck';
@@ -25,6 +28,7 @@ import {
   SKIN_MOTIONS,
   WORLD_SKINS,
   type SkinArt,
+  type SkinColours,
   type SkinFont,
   type WorldSkin,
 } from './worldSkins';
@@ -58,6 +62,104 @@ export function artUrl(art: SkinArt, colour: string, turned = false): string {
   return `url("data:image/svg+xml,${encodeSvg(svg)}")`;
 }
 
+/** `a` with `amount` (0–1) of `b` laid over it, as the browser composites a translucent `b`: two #rrggbb colours. */
+export function mixHex(a: string, b: string, amount: number): string {
+  const under = parseHex(a)!;
+  const over = parseHex(b)!;
+  return toHex(
+    under.map((channel, index) => channel + (over[index] - channel) * amount),
+  );
+}
+
+/** The text colours that may sit right on the page background, held to 4.5:1 there as they are on the surfaces. */
+const PAGE_TEXTS = [
+  'foreground',
+  'muted-foreground',
+  'accent',
+  'danger',
+] as const;
+
+/**
+ * How much of the artwork's colour may lie over the page background, at most `wanted` (0–1), in hundredths, with every
+ * text that can sit on the page still at 4.5:1 over the mix: the most texture the scheme can carry where a line of the
+ * pattern runs under a word. None for colours that are not #rrggbb (checkSkin reports those).
+ */
+export function textureBudget(colours: SkinColours, wanted: number): number {
+  const colourful = [colours.background, colours.ornament].concat(
+    PAGE_TEXTS.map((text) => colours[text]),
+  );
+  if (!colourful.every((colour) => parseHex(colour))) return 0;
+  const readable = (hundredths: number) => {
+    const under = mixHex(
+      colours.background,
+      colours.ornament,
+      hundredths / 100,
+    );
+    // Stryker disable next-line EqualityOperator: a mix lands exactly on 4.5:1 only by chance.
+    return PAGE_TEXTS.every((text) => contrast(colours[text], under) >= 4.5);
+  };
+  let hundredths = Math.round(wanted * 100);
+  while (hundredths > 0 && !readable(hundredths)) hundredths -= 1;
+  return hundredths / 100;
+}
+
+/** How much stronger the pattern is drawn with the skin turned all the way up. */
+export const EXTREME_PATTERN = 1.6;
+
+/** The pattern's opacity with the skin turned all the way up: {@link EXTREME_PATTERN} times as strong, within budget. */
+export function extremePattern(skin: WorldSkin, scheme: Scheme): number {
+  const wanted = Math.min(1, skin.pattern.opacity * EXTREME_PATTERN);
+  return Math.max(
+    skin.pattern.opacity,
+    textureBudget(skin.schemes[scheme], wanted),
+  );
+}
+
+/** How the scenery and the vignette are shaded: a colour, how much of it, and the vignette's edge. */
+export interface Shade {
+  readonly colour: string;
+  readonly opacity: number;
+  readonly edge: string;
+}
+
+/** Into the dark, for light text: the scenery in shadow against the forge's glow, the edges of the page darker. */
+export const SHADOW: Shade = {
+  colour: '#000000',
+  opacity: 0.6,
+  edge: 'rgb(0 0 0 / 0.5)',
+};
+
+/** Into the light, for dark text: the scenery in mist over the day's parchment, the edges paler. */
+export const MIST: Shade = {
+  colour: '#ffffff',
+  opacity: 0.7,
+  edge: 'rgb(255 255 255 / 0.55)',
+};
+
+/**
+ * How the scenery and vignette are drawn in a scheme: away from the text, darker than the page under light text and
+ * lighter under dark text, so that they can only add contrast. Colours that are not #rrggbb count as dark text.
+ */
+export function sceneryShade(colours: SkinColours): Shade {
+  const known = parseHex(colours.foreground) && parseHex(colours.background);
+  return known && luminance(colours.foreground) > luminance(colours.background)
+    ? SHADOW
+    : MIST;
+}
+
+/** The pointer with the skin turned all the way up: an arrow in the accent, edged in the text colour. */
+export function cursorUrl(colours: SkinColours): string {
+  return artUrl(
+    {
+      width: 24,
+      height: 24,
+      opacity: 1,
+      markup: `<path fill='currentColor' stroke='${colours.foreground}' stroke-width='1.5' stroke-linejoin='round' d='M4 2l14 9.5-6.5 1.5 3.8 7.2-2.8 1.5-3.8-7.3L4 19z'/>`,
+    },
+    colours.accent,
+  );
+}
+
 /** The font's family, then its fallbacks: a CSS font-family list. */
 export function fontStack(font: SkinFont): string {
   return `'${font.family}', ${font.fallback}`;
@@ -79,6 +181,7 @@ export function skinTokens(skin: WorldSkin, scheme: Scheme): ResolvedTokens {
     ...surfaces
   } = skin.schemes[scheme];
   const dark = scheme === 'dark';
+  const shade = sceneryShade(skin.schemes[scheme]);
   return resolveTokens(
     {
       ...base,
@@ -101,6 +204,19 @@ export function skinTokens(skin: WorldSkin, scheme: Scheme): ResolvedTokens {
       'font-numeral': fontStack(skin.font.numeral),
       'heading-case': skin.font.case,
       'heading-tracking': skin.font.tracking,
+      // Turned all the way up (world.css, [data-extreme]): the pattern stronger, the scenery, a vignette in the dark, the
+      // pointer in the accent.
+      'skin-ornament': ornament,
+      'pattern-strong': artUrl(
+        { ...skin.pattern, opacity: extremePattern(skin, scheme) },
+        ornament,
+      ),
+      scenery: skin.scenery
+        ? artUrl({ ...skin.scenery, opacity: shade.opacity }, shade.colour)
+        : 'none',
+      // Away from the text too: the edges darker in the dark, paler in the day.
+      vignette: `radial-gradient(130% 95% at 50% 30%, transparent 55%, ${shade.edge})`,
+      cursor: cursorUrl(skin.schemes[scheme]),
     },
     {
       accent,
@@ -132,7 +248,7 @@ function fontsOf(skin: WorldSkin): SkinFont[] {
 
 /** The @font-face rule of one bundled font, the file under `basePath`. */
 export function fontFaceRule(font: SkinFont, basePath: string): string {
-  return `@font-face{font-family:'${font.family}';src:url('${basePath}${SKIN_FONT_DIRECTORY}${font.file}') format('woff2');font-weight:${font.weight};font-style:${font.style};font-display:swap${font.lining ? ";font-feature-settings:'lnum'" : ''}}`;
+  return `@font-face{font-family:'${font.family}';src:url('${basePath}${SKIN_FONT_DIRECTORY}${font.file}') format('woff2');font-weight:${font.weight};font-style:${font.style};font-display:swap${font.lining ? ";font-feature-settings:'lnum'" : ''}${font.size ? `;size-adjust:${font.size}%` : ''}}`;
 }
 
 /** The @font-face rules of a skin, the files under `basePath`: what goes on the page while the skin is on. */
@@ -186,6 +302,7 @@ const ART_ATTRIBUTES = new Set([
   'opacity',
   'fill-opacity',
   'stroke-opacity',
+  'fill-rule',
 ]);
 
 /**
@@ -223,17 +340,18 @@ export type SkinIssue =
     };
 
 function artIssues(skin: WorldSkin): SkinIssue[] {
-  return (['pattern', 'ornament', 'divider'] as const)
+  return (['pattern', 'ornament', 'divider', 'scenery'] as const)
     .filter((part) => {
       const art = skin[part];
       return !(
-        isSafeArt(art.markup) &&
-        art.width > 0 &&
-        art.width <= 512 &&
-        art.height > 0 &&
-        art.height <= 512 &&
-        art.opacity > 0 &&
-        art.opacity <= 1
+        art === undefined ||
+        (isSafeArt(art.markup) &&
+          art.width > 0 &&
+          art.width <= 512 &&
+          art.height > 0 &&
+          art.height <= 512 &&
+          art.opacity > 0 &&
+          art.opacity <= 1)
       );
     })
     .map((part) => ({ kind: 'art', part }));
@@ -249,7 +367,9 @@ function fontIssues(skin: WorldSkin): SkinIssue[] {
         /^[A-Za-z0-9 ,'-]+$/.test(font.fallback) &&
         Number.isInteger(font.weight / 100) &&
         font.weight >= 100 &&
-        font.weight <= 900
+        font.weight <= 900 &&
+        (font.size === undefined ||
+          (Number.isInteger(font.size) && font.size >= 50 && font.size <= 200))
       );
     })
     .map((part) => ({ kind: 'font', part }));

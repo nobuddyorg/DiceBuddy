@@ -17,6 +17,7 @@ import { EFFECTS } from '@/effects/registry';
 import type { Burst } from '@/effects/types';
 import { cryptoSource } from '@/engine/random';
 import { useI18n } from '@/i18n/useI18n';
+import { burstPower } from '@/lib/appearance';
 import { useClientValue, useMediaQuery } from '@/lib/useClientValue';
 import { useWakeLock } from '@/lib/useWakeLock';
 import { useAppState } from '@/state/AppState';
@@ -220,7 +221,7 @@ export function Picker() {
           y: finger.y,
           colour: TEAM_COLOURS[outcome.teams?.[index] ?? 0].hex,
           // Every ring goes off, so each one a little: together they are as big as one winner's.
-          power: 0.25,
+          power: burstPower(app.settings.appearance, 0.25),
         }),
       );
     else {
@@ -229,7 +230,7 @@ export function Picker() {
         x: winner.x,
         y: winner.y,
         colour: ringColour(winner.colour).hex,
-        power: 1,
+        power: burstPower(app.settings.appearance, 1),
       });
     }
   }
