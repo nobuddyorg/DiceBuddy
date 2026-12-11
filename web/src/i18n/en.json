@@ -444,7 +444,8 @@
     "tab": {
       "board": "Dice board",
       "bell": "Bell curve",
-      "lln": "Law of large numbers"
+      "lln": "Law of large numbers",
+      "quiz": "Odds quiz"
     },
     "setup": "Simulation",
     "simulated": "Simulated rolls, not saved",
@@ -658,7 +659,7 @@
     },
     "learn": {
       "label": "Learn",
-      "help": "Drop real rolls through the dice board, and watch the bell curve and the law of large numbers at work. Adds the Learn tab."
+      "help": "Drop real rolls through the dice board, watch the bell curve and the law of large numbers at work, and train your sense of odds in a quiz. Adds the Learn tab."
     },
     "off": {
       "title": "Switched off",
@@ -1293,5 +1294,89 @@
       "chart": "Hits in {n} rolls",
       "chartDescription": "How many of the rolls are hits. Hatched bars have at least the hits you want."
     }
+  },
+  "quiz": {
+    "title": "Odds quiz",
+    "intro": "Guess the odds, then see the exact answer. Five questions a day, the same for everyone and worked out on this device – or practise as long as you like.",
+    "mode": "Mode",
+    "daily": "Today's five",
+    "practice": "Practice",
+    "progress": "Question {number} of {count}",
+    "event": {
+      "exactly": "exactly {value} on {pool}",
+      "atLeast": "{value} or more on {pool}"
+    },
+    "question": {
+      "compare": "Which is likelier: {a} or {b}?",
+      "total": "What is the chance of {event}?",
+      "hits1": "What is the chance of rolling a {face} at least once in {rolls} rolls of a d{sides}?",
+      "hits2": "What is the chance of rolling a {face} at least twice in {rolls} rolls of a d{sides}?",
+      "fallacy": "A d{sides} hasn't shown a {face} for {missing} rolls. On the next roll, its chance of a {face} is …"
+    },
+    "choice": {
+      "a": "{event}",
+      "b": "{event}",
+      "equal": "Equally likely",
+      "higher": "higher – it's due",
+      "same": "the same as always",
+      "lower": "lower – it's gone cold"
+    },
+    "choices": "Your answer",
+    "estimate": "Your estimate",
+    "check": "Check",
+    "next": "Next question",
+    "exact": "Exact answer",
+    "oneIn": "about 1 in {n}",
+    "right": "Right!",
+    "wrong": "Not quite.",
+    "spotOn": "You said {estimate}: spot on.",
+    "off": "You said {estimate}: {points} percentage points off.",
+    "answer": {
+      "a": "{event} is likelier: {chanceA} against {chanceB}.",
+      "b": "{event} is likelier: {chanceB} against {chanceA}.",
+      "equal": "Both are exactly as likely: {chanceA}.",
+      "same": "Exactly the same as always: {chance}."
+    },
+    "explain": {
+      "total": "Every way the dice can fall is counted, and each combination of faces is equally likely. Totals in the middle can be made in more ways than those at the edges, so with more dice the totals bunch up into a bell. The chart shows every total's exact chance; the highlighted ones add up to the answer.",
+      "compare": "Both chances are counted exactly, combination by combination. More dice spread the totals over a wider range, so any single total gets rarer, while the middle of the range stays the likeliest.",
+      "hits": "Each roll shows a {face} with a chance of 1 in {sides}, whatever the others did. The number of {face}s in {rolls} rolls follows a binomial distribution: the chart shows each count's chance, and the answer is the highlighted ones added up. For “at least once” there is a shortcut, 1 − (1 − 1/{sides})^{rolls}. Adding the chances up instead ({rolls} × 1/{sides}) overshoots.",
+      "fallacy": "Dice have no memory: after a long wait a {face} is exactly as likely as ever, 1 in {sides}. A drought feels as if it has to end soon – that feeling is the gambler's fallacy. Over many rolls each face does come up about equally often, but through sheer numbers, not by catching up."
+    },
+    "learnBell": "See the bell curve take shape",
+    "learnLln": "Watch the law of large numbers",
+    "fallacyHint": "Turn on gambler's fallacy hints while rolling",
+    "chart": {
+      "total": "Chance of each total of {pool}",
+      "totalDescription": "Bars: the exact chance of each total. Highlighted: the totals the question asks about.",
+      "hits": "Chance of each number of {face}s in {rolls} rolls",
+      "hitsDescription": "Bars: the exact chance of each count. Highlighted: the counts the question asks about.",
+      "compare": "The two chances side by side",
+      "compareDescription": "The exact chance of each of the two totals. Highlighted: the likelier one.",
+      "fallacy": "Chance of each face on the next roll",
+      "fallacyDescription": "Every face of a fair die is equally likely on every roll, however long one has been missing.",
+      "chance": "Chance",
+      "count": "{count} ×"
+    },
+    "dayDone": "Today's five are done. A new set comes tomorrow.",
+    "dayScore": "Today's score",
+    "dayAnswers": "Today's answers",
+    "resultRight": "right",
+    "resultWrong": "wrong",
+    "resultOff": "{points} points off",
+    "calibration": "Your calibration",
+    "calibrationEmpty": "Answer a few questions to see how well your sense of odds matches the exact figures.",
+    "score": "Calibration score",
+    "scoreValue": "{score} of 100",
+    "estimatesOff": "Estimates off by",
+    "points": "{points} points on average",
+    "choicesRight": "Picks right",
+    "ofCount": "{right} of {count}",
+    "basedOn": "From your last {count} answers. Kept on this device with your settings, so an export takes them along.",
+    "explainScore": "The Brier score, the usual measure for forecasts, turned into points. Each answer costs a penalty from 0 to 1: for an estimate the square of how far off it was (10 points off costs 0.01, 30 points off 0.09), for a pick 0 when right and 1 when wrong, as a pick counts as 100 % sure. The score is 100 × (1 − the average penalty) over your last 50 answers: 100 is perfect.",
+    "explainOff": "The average distance between your estimates and the exact chances, in percentage points, over your last 50 answers.",
+    "explainRight": "How many of your picks among your last 50 answers were right.",
+    "penalty": "Average penalty",
+    "answers": "Answers"
   }
 }
