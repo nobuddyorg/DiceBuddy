@@ -38,6 +38,8 @@ export default defineConfig({
     : [['list']],
   use: {
     baseURL,
+    // Rolls show their numbers at once, as for anyone who asks for reduced motion; roll3d.spec.ts lets the dice fly.
+    reducedMotion: 'reduce',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
