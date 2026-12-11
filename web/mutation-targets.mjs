@@ -33,6 +33,8 @@ export const LOGIC_INCLUDE = [
   'src/components/pick/machine.ts',
   'src/components/pick/announce.ts',
   'src/components/pick/colours.ts',
+  // The stream overlay's message protocol and its address.
+  'src/components/overlay/{protocol,options}.ts',
   // The game-night turn clock and the order a pick hands to it.
   'src/components/timer/{clock,order}.ts',
   'src/effects/**/*.ts',
