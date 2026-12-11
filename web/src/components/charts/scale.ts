@@ -19,15 +19,22 @@ export function niceTicks(min: number, max: number, count = 5): number[] {
   const step =
     (normalized < 1.5 ? 1 : normalized < 3 ? 2 : normalized < 7 ? 5 : 10) *
     magnitude;
+  // Counted in whole steps, a bounded number of them: a step below the numbers' precision would never move on.
+  const first = Math.ceil(min / step);
+  const last = Math.floor(max / step + 1e-9);
   const ticks: number[] = [];
-  for (
-    let value = Math.ceil(min / step) * step;
-    value <= max + step * 1e-9;
-    value += step
-  ) {
-    ticks.push(Number(value.toPrecision(12)));
+  for (let offset = 0; offset <= count * 4; offset++) {
+    const index = first + offset;
+    if (index > last) break;
+    const value = Number((index * step).toPrecision(12));
+    if (ticks.at(-1) !== value) ticks.push(value);
   }
-  return ticks;
+  return ticks.length > 0 ? ticks : [min];
+}
+
+/** Whether `a` and `b` are the same to within the precision of a 64-bit number, so no scale can tell them apart. */
+function indistinguishable(a: number, b: number): boolean {
+  return Math.abs(a - b) <= Math.max(Math.abs(a), Math.abs(b)) * 1e-12;
 }
 
 /** The extent of all values, padded so lines do not touch the frame; always includes `include` (e.g. zero). */
@@ -40,7 +47,7 @@ export function extent(
   if (all.length === 0) return [0, 1];
   let min = Math.min(...all);
   let max = Math.max(...all);
-  if (min === max) {
+  if (indistinguishable(min, max)) {
     min -= 1;
     max += 1;
   }
