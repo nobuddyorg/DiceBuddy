@@ -140,11 +140,18 @@ test.describe('sound and haptics', () => {
     page,
   }) => {
     await page.goto('settings/');
-    // Set, then read back after a reload: the write to storage is asynchronous.
+    // Set, stored, then read back after a reload.
     await expect(async () => {
       await page.getByTestId('sound-pack-stone').check();
       await page.getByTestId('setting-sound-volume').fill('40');
       await page.getByTestId('setting-result-cues').check();
+      await settingsStored(
+        page,
+        (settings) =>
+          settings.soundPack === 'stone' &&
+          settings.soundVolume === 0.4 &&
+          settings.resultCues === true,
+      );
       await page.reload();
       await expect(page.getByTestId('sound-pack-stone')).toBeChecked({
         timeout: 2_000,
