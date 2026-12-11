@@ -72,17 +72,17 @@ export function SeveralHits({
   const triesText = (tries: number) =>
     Number.isFinite(tries)
       ? formatNumber(tries, locale)
-      : t('lab.tries.more', { max: MAX_TRIES });
+      : t('oddsLab.tries.more', { max: MAX_TRIES });
 
   return (
     <Card
-      title={t('lab.tries.title', { n: rolls })}
+      title={t('oddsLab.tries.title', { n: rolls })}
       headingLevel={3}
-      testId="lab-tries"
+      testId="oddslab-tries"
       actions={<LabBadge />}
     >
       <label htmlFor={hitsId} className="text-sm font-semibold">
-        {t('lab.tries.hits')}
+        {t('oddsLab.tries.hits')}
       </label>
       <input
         id={hitsId}
@@ -99,14 +99,14 @@ export function SeveralHits({
             ),
           )
         }
-        data-testid="lab-tries-hits"
+        data-testid="oddslab-tries-hits"
       />
       <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
         <Figure
-          label={t('lab.tries.atLeast', { k: hits })}
+          label={t('oddsLab.tries.atLeast', { k: hits })}
           value={formatPercent(atLeast, locale)}
-          infoTitle={t('lab.tries.atLeast', { k: hits })}
-          testId="lab-tries-at-least"
+          infoTitle={t('oddsLab.tries.atLeast', { k: hits })}
+          testId="oddslab-tries-at-least"
           info={
             <>
               <p>{t('explain.triesAtLeast')}</p>
@@ -116,10 +116,10 @@ export function SeveralHits({
           }
         />
         <Figure
-          label={t('lab.tries.exactly', { k: hits })}
+          label={t('oddsLab.tries.exactly', { k: hits })}
           value={formatPercent(exactly, locale)}
-          infoTitle={t('lab.tries.exactly', { k: hits })}
-          testId="lab-tries-exactly"
+          infoTitle={t('oddsLab.tries.exactly', { k: hits })}
+          testId="oddslab-tries-exactly"
           info={
             <>
               <p>{t('explain.triesExactly')}</p>
@@ -129,10 +129,10 @@ export function SeveralHits({
           }
         />
         <Figure
-          label={t('lab.tries.expectedHits')}
+          label={t('oddsLab.tries.expectedHits')}
           value={formatNumber(rolls * p, locale)}
-          infoTitle={t('lab.tries.expectedHits')}
-          testId="lab-tries-expected-hits"
+          infoTitle={t('oddsLab.tries.expectedHits')}
+          testId="oddslab-tries-expected-hits"
           info={
             <>
               <p>{t('explain.triesHits')}</p>
@@ -142,10 +142,10 @@ export function SeveralHits({
           }
         />
         <Figure
-          label={t('lab.tries.expectedRolls', { k: hits })}
+          label={t('oddsLab.tries.expectedRolls', { k: hits })}
           value={formatNumber(expectedTries(p, hits), locale, 1)}
-          infoTitle={t('lab.tries.expectedRolls', { k: hits })}
-          testId="lab-tries-expected-rolls"
+          infoTitle={t('oddsLab.tries.expectedRolls', { k: hits })}
+          testId="oddslab-tries-expected-rolls"
           info={
             <>
               <p>{t('explain.triesRolls')}</p>
@@ -155,7 +155,7 @@ export function SeveralHits({
           }
         />
         {TARGETS.map((target, index) => {
-          const label = t('lab.tries.forChance', {
+          const label = t('oddsLab.tries.forChance', {
             k: hits,
             chance: formatPercent(target, locale),
           });
@@ -166,7 +166,7 @@ export function SeveralHits({
               label={label}
               value={triesText(tries)}
               infoTitle={label}
-              testId={`lab-tries-for-${Math.round(target * 100)}`}
+              testId={`oddslab-tries-for-${Math.round(target * 100)}`}
               info={
                 <>
                   <p>{t('explain.triesFor')}</p>
@@ -188,8 +188,8 @@ export function SeveralHits({
       </div>
       <div className="mt-4">
         <BarChart
-          title={t('lab.tries.chart', { n: rolls })}
-          description={t('lab.tries.chartDescription')}
+          title={t('oddsLab.tries.chart', { n: rolls })}
+          description={t('oddsLab.tries.chartDescription')}
           bars={bars.map((bar) => ({
             label: formatBin(bar.bin, locale),
             tick: formatBinTick(bar.bin, locale),
@@ -199,7 +199,7 @@ export function SeveralHits({
           }))}
           valueName={t('calculator.probability')}
           formatValue={(value) => formatPercent(value, locale)}
-          testId="lab-tries-chart"
+          testId="oddslab-tries-chart"
         />
       </div>
     </Card>

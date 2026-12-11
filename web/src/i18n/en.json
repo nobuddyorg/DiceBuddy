@@ -1059,7 +1059,7 @@
     "faces": "The dice",
     "more": "+{count} more"
   },
-  "lab": {
+  "oddsLab": {
     "badge": "Odds lab",
     "linkOff": "This link uses the odds lab, which is switched off. Switch it on to see all of it.",
     "versus": {

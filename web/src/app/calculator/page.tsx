@@ -48,7 +48,7 @@ export default function CalculatorPage() {
         onChange={setTab}
         testId="calculator-tabs"
       />
-      {labLink && <FeatureNote feature="oddsLab" text={t('lab.linkOff')} />}
+      {labLink && <FeatureNote feature="oddsLab" text={t('oddsLab.linkOff')} />}
       {tab === 'chances' && (
         <Chances key={nonce} initial={link?.tab ? undefined : link} />
       )}

@@ -28,10 +28,10 @@ function useSingleDie(text: string): { die?: Die; problem?: string } {
   const app = useAppState();
   const parsed = app.parse(text);
   if (!parsed.ok || parsed.pool.entries.length !== 1)
-    return { problem: t('lab.fewest.oneDie') };
+    return { problem: t('oddsLab.fewest.oneDie') };
   const [entry] = parsed.pool.entries;
-  if (entry.count !== 1) return { problem: t('lab.fewest.oneDie') };
-  if (!isNumericDie(entry.die)) return { problem: t('lab.fewest.symbols') };
+  if (entry.count !== 1) return { problem: t('oddsLab.fewest.oneDie') };
+  if (!isNumericDie(entry.die)) return { problem: t('oddsLab.fewest.symbols') };
   return { die: entry.die };
 }
 
@@ -67,14 +67,14 @@ export function FewestDice({
     [faces, condition, target],
   );
   const targetText = formatPercent(target, locale);
-  const goal = t('lab.fewest.for', {
+  const goal = t('oddsLab.fewest.for', {
     condition: conditionText,
     target: targetText,
   });
   const inputs = (rows: (readonly [string, string])[]) => (
     <Inputs
       rows={[
-        [t('lab.fewest.die'), die ? poolOf(die, 1) : dieText],
+        [t('oddsLab.fewest.die'), die ? poolOf(die, 1) : dieText],
         [t('reverse.condition'), conditionText],
         [t('until.target'), targetText],
         ...rows,
@@ -93,14 +93,14 @@ export function FewestDice({
 
   return (
     <Card
-      title={t('lab.fewest.title')}
+      title={t('oddsLab.fewest.title')}
       headingLevel={3}
-      testId="lab-fewest"
+      testId="oddslab-fewest"
       actions={<LabBadge />}
     >
       <p className="mb-3 text-sm text-muted-foreground">{goal}</p>
       <label htmlFor={inputId} className="text-sm font-semibold">
-        {t('lab.fewest.die')}
+        {t('oddsLab.fewest.die')}
       </label>
       <input
         id={inputId}
@@ -110,10 +110,10 @@ export function FewestDice({
         aria-describedby={helpId}
         autoComplete="off"
         spellCheck={false}
-        data-testid="lab-fewest-die"
+        data-testid="oddslab-fewest-die"
       />
       <p id={helpId} className="mt-1 text-xs text-muted-foreground">
-        {t('lab.fewest.dieHelp')}
+        {t('oddsLab.fewest.dieHelp')}
       </p>
       <div className="mt-2 flex flex-wrap gap-2">
         {QUICK_DICE.map((quick) => (
@@ -131,7 +131,7 @@ export function FewestDice({
       {problem && (
         <p
           className="mt-3 text-sm text-danger"
-          data-testid="lab-fewest-problem"
+          data-testid="oddslab-fewest-problem"
         >
           {problem}
         </p>
@@ -141,13 +141,13 @@ export function FewestDice({
           {result.found ? (
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
               <Figure
-                label={t('lab.fewest.needed')}
+                label={t('oddsLab.fewest.needed')}
                 value={poolOf(die, result.dice)}
-                infoTitle={t('lab.fewest.needed')}
+                infoTitle={t('oddsLab.fewest.needed')}
                 large
-                testId="lab-fewest-needed"
+                testId="oddslab-fewest-needed"
                 info={explanation([
-                  [t('lab.fewest.needed'), String(result.dice)],
+                  [t('oddsLab.fewest.needed'), String(result.dice)],
                   [
                     t('explain.result'),
                     formatPercent(result.probability, locale),
@@ -155,14 +155,14 @@ export function FewestDice({
                 ])}
               />
               <Figure
-                label={t('lab.fewest.chance', {
+                label={t('oddsLab.fewest.chance', {
                   pool: poolOf(die, result.dice),
                 })}
                 value={formatPercent(result.probability, locale)}
-                infoTitle={t('lab.fewest.chance', {
+                infoTitle={t('oddsLab.fewest.chance', {
                   pool: poolOf(die, result.dice),
                 })}
-                testId="lab-fewest-chance"
+                testId="oddslab-fewest-chance"
                 info={
                   <>
                     <p>{t('explain.calcSum')}</p>
@@ -179,14 +179,14 @@ export function FewestDice({
               />
               {result.fewer !== undefined && (
                 <Figure
-                  label={t('lab.fewest.fewer', {
+                  label={t('oddsLab.fewest.fewer', {
                     pool: poolOf(die, result.dice - 1),
                   })}
                   value={formatPercent(result.fewer, locale)}
-                  infoTitle={t('lab.fewest.fewer', {
+                  infoTitle={t('oddsLab.fewest.fewer', {
                     pool: poolOf(die, result.dice - 1),
                   })}
-                  testId="lab-fewest-fewer"
+                  testId="oddslab-fewest-fewer"
                   info={
                     <>
                       <p>{t('explain.calcSum')}</p>
@@ -206,23 +206,25 @@ export function FewestDice({
           ) : (
             <div className="grid grid-cols-2 gap-4">
               <Figure
-                label={t('lab.fewest.needed')}
-                value={t('lab.fewest.none', { cap: poolOf(die, result.cap) })}
-                infoTitle={t('lab.fewest.needed')}
-                testId="lab-fewest-needed"
+                label={t('oddsLab.fewest.needed')}
+                value={t('oddsLab.fewest.none', {
+                  cap: poolOf(die, result.cap),
+                })}
+                infoTitle={t('oddsLab.fewest.needed')}
+                testId="oddslab-fewest-needed"
                 info={explanation([
-                  [t('lab.fewest.needed'), `> ${result.cap}`],
+                  [t('oddsLab.fewest.needed'), `> ${result.cap}`],
                 ])}
               />
               <Figure
-                label={t('lab.fewest.best', {
+                label={t('oddsLab.fewest.best', {
                   pool: poolOf(die, result.bestDice),
                 })}
                 value={formatPercent(result.best, locale)}
-                infoTitle={t('lab.fewest.best', {
+                infoTitle={t('oddsLab.fewest.best', {
                   pool: poolOf(die, result.bestDice),
                 })}
-                testId="lab-fewest-best"
+                testId="oddslab-fewest-best"
                 info={explanation([
                   [t('explain.pool'), poolOf(die, result.bestDice)],
                   [t('explain.result'), formatPercent(result.best, locale)],
@@ -232,9 +234,9 @@ export function FewestDice({
           )}
           <p
             className="text-sm text-muted-foreground"
-            data-testid="lab-fewest-cap"
+            data-testid="oddslab-fewest-cap"
           >
-            {t('lab.fewest.cap', { cap: result.cap })}
+            {t('oddsLab.fewest.cap', { cap: result.cap })}
           </p>
         </div>
       )}
@@ -270,15 +272,15 @@ export function ReachableTotal({
 
   return (
     <Card
-      title={t('lab.reach.title')}
+      title={t('oddsLab.reach.title')}
       headingLevel={3}
-      testId="lab-reach"
+      testId="oddslab-reach"
       actions={<LabBadge />}
     >
       <PoolBuilder
         notation={notation}
         onChange={onNotation}
-        testId="lab-reach-builder"
+        testId="oddslab-reach-builder"
       />
       {pool && !distribution && (
         <p className="mt-3 text-sm text-danger">
@@ -287,7 +289,7 @@ export function ReachableTotal({
       )}
       {distribution && !direction && (
         <p className="mt-3 text-sm text-muted-foreground">
-          {t('lab.reach.exactly')}
+          {t('oddsLab.reach.exactly')}
         </p>
       )}
       {pool && reach && direction && (
@@ -348,25 +350,25 @@ function ReachFigures({
   return (
     <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
       <Figure
-        label={t(`lab.reach.${direction}`, { chance })}
+        label={t(`oddsLab.reach.${direction}`, { chance })}
         value={formatNumber(total, locale)}
-        infoTitle={t('lab.reach.infoTitle', { pool: poolText })}
+        infoTitle={t('oddsLab.reach.infoTitle', { pool: poolText })}
         large
-        testId="lab-reach-total"
+        testId="oddslab-reach-total"
         info={info}
       />
       <Figure
-        label={t('lab.reach.chance', { condition })}
+        label={t('oddsLab.reach.chance', { condition })}
         value={formatPercent(probability, locale)}
-        infoTitle={t('lab.reach.chance', { condition })}
-        testId="lab-reach-chance"
+        infoTitle={t('oddsLab.reach.chance', { condition })}
+        testId="oddslab-reach-chance"
         info={info}
       />
       <Figure
-        label={t('lab.reach.next')}
+        label={t('oddsLab.reach.next')}
         value={formatPercent(next, locale)}
-        infoTitle={t('lab.reach.next')}
-        testId="lab-reach-next"
+        infoTitle={t('oddsLab.reach.next')}
+        testId="oddslab-reach-next"
         info={
           <>
             <p>{t('explain.reach')}</p>

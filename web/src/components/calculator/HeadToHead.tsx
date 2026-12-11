@@ -45,25 +45,25 @@ export function HeadToHead({
   const [a, b] = pairs[pairIndex];
   return (
     <Card
-      title={t('lab.versus.title')}
+      title={t('oddsLab.versus.title')}
       headingLevel={3}
-      testId="lab-versus"
+      testId="oddslab-versus"
       actions={<LabBadge />}
     >
       {pairs.length > 1 && (
         <div className="mb-4">
           <Segmented
-            label={t('lab.versus.pair')}
+            label={t('oddsLab.versus.pair')}
             options={pairs.map(([x, y], index) => ({
               value: String(index),
-              label: t('lab.versus.pairOption', {
+              label: t('oddsLab.versus.pairOption', {
                 a: letter(x.index),
                 b: letter(y.index),
               }),
             }))}
             value={String(pairIndex)}
             onChange={setChosen}
-            testId="lab-versus-pair"
+            testId="oddslab-versus-pair"
           />
         </div>
       )}
@@ -87,7 +87,7 @@ function Matchup({ a, b }: { a: Contender; b: Contender }) {
   const nameA = t('calculator.poolLabel', { letter: letter(a.index) });
   const nameB = t('calculator.poolLabel', { letter: letter(b.index) });
   if (!result || !bars)
-    return <p className="text-sm text-danger">{t('lab.versus.symbols')}</p>;
+    return <p className="text-sm text-danger">{t('oddsLab.versus.symbols')}</p>;
   const notationA = formatPool(a.pool);
   const notationB = formatPool(b.pool);
   const inputs = (rows: (readonly [string, string])[] = []) => (
@@ -96,14 +96,14 @@ function Matchup({ a, b }: { a: Contender; b: Contender }) {
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted-foreground">
-        {t('lab.versus.matchup', { a: notationA, b: notationB })}
+        {t('oddsLab.versus.matchup', { a: notationA, b: notationB })}
       </p>
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <Figure
-          label={t('lab.versus.win', { pool: nameA })}
+          label={t('oddsLab.versus.win', { pool: nameA })}
           value={formatPercent(result.win, locale)}
-          infoTitle={t('lab.versus.win', { pool: nameA })}
-          testId="lab-versus-win"
+          infoTitle={t('oddsLab.versus.win', { pool: nameA })}
+          testId="oddslab-versus-win"
           info={
             <>
               <p>{t('explain.versusWin')}</p>
@@ -115,10 +115,10 @@ function Matchup({ a, b }: { a: Contender; b: Contender }) {
           }
         />
         <Figure
-          label={t('lab.versus.tie')}
+          label={t('oddsLab.versus.tie')}
           value={formatPercent(result.tie, locale)}
-          infoTitle={t('lab.versus.tie')}
-          testId="lab-versus-tie"
+          infoTitle={t('oddsLab.versus.tie')}
+          testId="oddslab-versus-tie"
           info={
             <>
               <p>{t('explain.versusTie')}</p>
@@ -130,10 +130,10 @@ function Matchup({ a, b }: { a: Contender; b: Contender }) {
           }
         />
         <Figure
-          label={t('lab.versus.win', { pool: nameB })}
+          label={t('oddsLab.versus.win', { pool: nameB })}
           value={formatPercent(result.loss, locale)}
-          infoTitle={t('lab.versus.win', { pool: nameB })}
-          testId="lab-versus-loss"
+          infoTitle={t('oddsLab.versus.win', { pool: nameB })}
+          testId="oddslab-versus-loss"
           info={
             <>
               <p>{t('explain.versusLoss')}</p>
@@ -145,10 +145,10 @@ function Matchup({ a, b }: { a: Contender; b: Contender }) {
           }
         />
         <Figure
-          label={t('lab.versus.margin')}
+          label={t('oddsLab.versus.margin')}
           value={formatSigned(result.mean, locale)}
-          infoTitle={t('lab.versus.marginTitle', { a: nameA, b: nameB })}
-          testId="lab-versus-margin"
+          infoTitle={t('oddsLab.versus.marginTitle', { a: nameA, b: nameB })}
+          testId="oddslab-versus-margin"
           info={
             <>
               <p>{t('explain.versusMargin')}</p>
@@ -156,9 +156,9 @@ function Matchup({ a, b }: { a: Contender; b: Contender }) {
                 {'E[A − B] = E[A] − E[B],  σ = √(Var A + Var B)'}
               </Formula>
               {inputs([
-                [t('lab.versus.margin'), formatSigned(result.mean, locale)],
+                [t('oddsLab.versus.margin'), formatSigned(result.mean, locale)],
                 [
-                  t('lab.versus.spread'),
+                  t('oddsLab.versus.spread'),
                   formatNumber(result.standardDeviation, locale),
                 ],
               ])}
@@ -167,8 +167,8 @@ function Matchup({ a, b }: { a: Contender; b: Contender }) {
         />
       </div>
       <BarChart
-        title={t('lab.versus.chart', { a: notationA, b: notationB })}
-        description={t('lab.versus.chartDescription', { a: notationA })}
+        title={t('oddsLab.versus.chart', { a: notationA, b: notationB })}
+        description={t('oddsLab.versus.chartDescription', { a: notationA })}
         bars={bars.map((bar) => ({
           label: formatBin(bar.bin, locale),
           tick: formatBinTick(bar.bin, locale),
@@ -178,7 +178,7 @@ function Matchup({ a, b }: { a: Contender; b: Contender }) {
         }))}
         valueName={t('calculator.probability')}
         formatValue={(value) => formatPercent(value, locale)}
-        testId="lab-versus-chart"
+        testId="oddslab-versus-chart"
       />
     </div>
   );

@@ -1059,7 +1059,7 @@
     "faces": "Die Würfel",
     "more": "+{count} weitere"
   },
-  "lab": {
+  "oddsLab": {
     "badge": "Chancenlabor",
     "linkOff": "Dieser Link nutzt das Chancenlabor, das ausgeschaltet ist. Schalte es ein, um alles zu sehen.",
     "versus": {
