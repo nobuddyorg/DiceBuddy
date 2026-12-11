@@ -21,7 +21,7 @@ import {
 } from './worldSkins';
 
 describe('the world skins', () => {
-  it('are dwarf, elven, dragon, cosmic horror, western, ocean, desert and cyberpunk, with none first among the choices', () => {
+  it('are dwarf, elven, dragon, cosmic horror, western, ocean, desert, cyberpunk and arcane, with none first among the choices', () => {
     // And no skin made on the device before the app has set any.
     expect(listCustomSkins()).toEqual([]);
     expect(SKIN_IDS).toEqual([
@@ -33,6 +33,7 @@ describe('the world skins', () => {
       'ocean',
       'desert',
       'cyberpunk',
+      'arcane',
     ]);
     expect(NO_SKIN).toBe('none');
     expect(SKIN_CHOICES).toEqual(['none', ...SKIN_IDS]);
@@ -45,6 +46,7 @@ describe('the world skins', () => {
       'tide',
       'heat',
       'rain',
+      'stars',
     ]);
   });
 
@@ -71,6 +73,7 @@ describe('the world skins', () => {
       ocean: ['nacre', 'sand', 'surf', 'splash', 'tide'],
       desert: ['lapis', 'sandstone', 'clay', 'sandstorm', 'heat'],
       cyberpunk: ['neon', 'circuit', 'chrome', 'glitch', 'rain'],
+      arcane: ['amethyst', 'starcloth', 'crystal', 'sigil', 'stars'],
     });
   });
 
@@ -162,6 +165,7 @@ describe('skins made on the device', () => {
       'marcellus',
       'messiri',
       'oxanium',
+      'metamorphous',
     ]);
   });
 
@@ -182,6 +186,7 @@ describe('skins made on the device', () => {
       marcellus: undefined,
       messiri: undefined,
       oxanium: undefined,
+      metamorphous: undefined,
     });
   });
 });

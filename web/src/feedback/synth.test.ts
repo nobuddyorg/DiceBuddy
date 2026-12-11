@@ -82,6 +82,7 @@ describe('sound packs', () => {
       'surf',
       'clay',
       'chrome',
+      'crystal',
     ]);
     const sets = modal.map((id) => modalFrequencies(SOUND_PACKS[id]));
     for (const set of sets) {
@@ -140,6 +141,7 @@ describe('sound packs', () => {
       surf: [4, 'bandpass', bounce(0.4, 0.08, 4, 0.1)],
       clay: [4, 'highpass', bounce(0.34, 0.07, 4, 0.1)],
       chrome: [4, 'highpass', bounce(0.52, 0.09, 5, 0.08)],
+      crystal: [5, 'highpass', bounce(0.58, 0.1, 5, 0.09)],
       // Nothing to hear, but the bounces still pace the haptics.
       silent: [0, 'bandpass', bounce(0.5, 0.09, 4, 0.1)],
     });
@@ -241,6 +243,7 @@ describe('renderImpact, exactly', () => {
       stone: 'd4d7e208e2847cf6',
       surf: '8021faf63eec4c60',
       wood: '897ec777bc135db3',
+      crystal: '33d05607d9552040',
     });
   });
 });

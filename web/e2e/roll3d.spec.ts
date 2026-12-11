@@ -398,6 +398,24 @@ test.describe('3D dice', () => {
     expect(errors).toEqual([]);
   });
 
+  test('the arcane dice land on their star cloth', async ({ page }) => {
+    await page.goto('settings/');
+    test.skip(!(await hasWebGL(page)), 'This browser has no WebGL 2.');
+    await page.getByTestId('skin-arcane').click();
+    await expect(page.locator('html')).toHaveAttribute('data-skin', 'arcane');
+    await settingsStored(
+      page,
+      (settings) =>
+        (settings.appearance as { skin?: string } | undefined)?.skin ===
+        'arcane',
+    );
+    await page.goto('./');
+    await page.getByTestId('roll-button').click();
+    const dice = page.getByTestId('dice-3d');
+    await expect(dice.locator('canvas')).toHaveCount(1, CANVAS);
+    await expect(dice).toHaveAttribute('data-table', 'starcloth');
+  });
+
   test('table mode steps aside while the dice are out: the skin shows behind the veil, the controls come back after', async ({
     page,
   }) => {

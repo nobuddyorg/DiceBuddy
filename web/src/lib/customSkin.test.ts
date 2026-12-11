@@ -40,6 +40,7 @@ describe('what a skin of ones own can be made of', () => {
       'marcellus',
       'messiri',
       'oxanium',
+      'metamorphous',
     ]);
     expect(SKIN_MATERIALS).toEqual([
       'auto',
@@ -56,6 +57,7 @@ describe('what a skin of ones own can be made of', () => {
       'nacre',
       'lapis',
       'neon',
+      'amethyst',
     ]);
     expect(SKIN_TABLES).toEqual([
       'none',
@@ -65,6 +67,7 @@ describe('what a skin of ones own can be made of', () => {
       'sand',
       'sandstone',
       'circuit',
+      'starcloth',
     ]);
     expect(COLOUR_TOKENS).toEqual(Object.keys(DWARF.schemes.light));
     expect(NO_ART).toBe('none');

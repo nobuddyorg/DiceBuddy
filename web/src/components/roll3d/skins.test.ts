@@ -454,6 +454,20 @@ describe('the world skins’ dice', () => {
     motif: { kind: 'circuit', colour: '#1f6f86' },
     label: label("'Oxanium', Eurostile, 'Arial Narrow', sans-serif", 600),
   };
+  const AMETHYST = {
+    ...STANDARD,
+    finish: 'amethyst',
+    body: '#4a1d78',
+    ink: '#f7e7b4',
+    accent: '#fff6d6',
+    roughness: 0.16,
+    inkRoughness: 0.35,
+    clearcoat: 1,
+    clearcoatRoughness: 0.05,
+    sheen: 0.5,
+    motif: { kind: 'crystal', colour: '#9b6ad6' },
+    label: label("'Metamorphous', 'Palatino Linotype', Georgia, serif", 400),
+  };
   const DICE = {
     runestone: [
       RUNESTONE,
@@ -532,6 +546,14 @@ describe('the world skins’ dice', () => {
         motif: { kind: 'circuit', colour: '#8b93a3' },
       },
     ],
+    amethyst: [
+      AMETHYST,
+      {
+        ...AMETHYST,
+        body: '#1b1a4a',
+        motif: { kind: 'crystal', colour: '#4b4a9a' },
+      },
+    ],
   };
 
   it('are cut from the same stone, scale or wood in either theme, with a tens die of their own', () => {
@@ -560,6 +582,7 @@ describe('the world skins’ dice', () => {
       'nacre',
       'strata',
       'circuit',
+      'crystal',
     ]);
     for (const skin of WORLD_DICE) {
       expect(MOTIFS).toContain(skinLook(skin, 'dark').motif!.kind);
@@ -615,6 +638,23 @@ describe('the world skins’ dice', () => {
     expect(surfaceFactory('circuit')).toBeTypeOf('function');
   });
 
+  it('land the arcane dice on a starry cloth, its stars pale on midnight-blue velvet', () => {
+    expect(tableLook('starcloth', 'light')).toEqual({
+      surface: 'starcloth',
+      colour: '#2a3466',
+      roughness: 0.94,
+      grain: 0.05,
+      shadow: 1,
+      stars: '#f3e8ff',
+    });
+    expect(tableLook('starcloth', 'dark')).toMatchObject({
+      colour: '#161c3c',
+      stars: '#d8c8ff',
+    });
+    // The other tables have none.
+    expect(tableLook('wood', 'dark').stars).toBeUndefined();
+  });
+
   it('say which skins and surfaces are registered', () => {
     for (const skin of [...WORLD_DICE, ...DICE_SKINS])
       expect(hasDiceSkin(skin)).toBe(true);
@@ -624,6 +664,7 @@ describe('the world skins’ dice', () => {
       'sand',
       'sandstone',
       'circuit',
+      'starcloth',
     ])
       expect(hasSurface(table)).toBe(true);
     expect(hasDiceSkin('jade')).toBe(false);

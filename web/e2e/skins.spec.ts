@@ -273,6 +273,58 @@ test.describe('cyberpunk’s rain', () => {
   });
 });
 
+test.describe('arcane’s motion', () => {
+  /** The running animations of the stars and the rune circles. */
+  const skyMotion = (page: Page) =>
+    page.evaluate(() =>
+      [
+        ...document.querySelectorAll(
+          '.skin-stars .twinkle, .skin-stars .rune-circle',
+        ),
+      ].map((element) => getComputedStyle(element).animationName),
+    );
+
+  test.describe('with motion welcome', () => {
+    test.use({ reducedMotion: 'no-preference' });
+
+    test('the stars twinkle and the rune circle turns, until animations are reduced in Settings', async ({
+      page,
+    }) => {
+      await chooseSkin(page, 'arcane');
+      await expect(page.locator('.skin-stars .twinkle')).toHaveCount(15);
+      await expect(page.locator('.rune-circle')).toHaveCount(1);
+      const moving = await skyMotion(page);
+      expect(new Set(moving)).toEqual(new Set(['twinkle', 'rune-turn']));
+      await page.getByTestId('setting-reduce-motion').check();
+      await expect(page.locator('html')).toHaveAttribute(
+        'data-motion',
+        'reduce',
+      );
+      expect(new Set(await skyMotion(page))).toEqual(new Set(['none']));
+    });
+
+    test('turned all the way up, more stars, a second circle and shooting stars', async ({
+      page,
+    }) => {
+      await chooseSkin(page, 'arcane');
+      await goAllTheWay(page);
+      await expect(page.locator('.skin-stars .twinkle')).toHaveCount(23);
+      await expect(page.locator('.rune-circle')).toHaveCount(2);
+      await expect(page.locator('.shooting-star')).toHaveCount(2);
+    });
+  });
+
+  test('the sky holds still when the system asks for reduced motion', async ({
+    page,
+  }) => {
+    await chooseSkin(page, 'arcane');
+    await goAllTheWay(page);
+    await expect(page.locator('.skin-stars .twinkle')).toHaveCount(15);
+    await expect(page.locator('.shooting-star')).toHaveCount(0);
+    expect(new Set(await skyMotion(page))).toEqual(new Set(['none']));
+  });
+});
+
 /** Turns the skin on screen all the way up in Settings, and waits until that is stored for the head script. */
 async function goAllTheWay(page: Page) {
   await page.getByTestId('setting-extreme').check();
@@ -371,6 +423,7 @@ test.describe('going all the way', () => {
       ocean: 'groove',
       desert: 'groove',
       cyberpunk: 'solid',
+      arcane: 'groove',
     });
   });
 

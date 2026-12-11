@@ -605,7 +605,8 @@
       "abyss": "Abgrund",
       "surf": "Brandung",
       "clay": "Ton auf Sandstein",
-      "chrome": "Chrom"
+      "chrome": "Chrom",
+      "crystal": "Kristallklang"
     },
     "soundPackHelp": {
       "classic": "Das ursprüngliche Klappern.",
@@ -619,7 +620,8 @@
       "abyss": "Etwas sinkt in tiefes Wasser, mit dumpfem Nachhall.",
       "surf": "Perlmuttwürfel auf nassem Sand: ein gläserner, wässriger Klang und das Rauschen der Gischt.",
       "clay": "Gebrannter Ton auf Sandstein, trocken und kurz, mit rieselndem Sand.",
-      "chrome": "Chromwürfel klicken auf einer Platine, jeder Aufschlag mit einem kurzen elektronischen Piepen."
+      "chrome": "Chromwürfel klicken auf einer Platine, jeder Aufschlag mit einem kurzen elektronischen Piepen.",
+      "crystal": "Kristallwürfel, die auf einer Sternkarte klingen, hell wie kleine Glöckchen."
     },
     "soundPreview": "Probehören",
     "soundVolume": "Lautstärke",
@@ -1081,7 +1083,8 @@
     "oak": "Eiche",
     "nacre": "Perlmutt",
     "lapis": "Lapislazuli",
-    "neon": "Neon-Acryl"
+    "neon": "Neon-Acryl",
+    "amethyst": "Amethyst"
   },
   "diceTable": {
     "none": "Keine",
@@ -1090,7 +1093,8 @@
     "wood": "Holz",
     "sand": "Sand",
     "sandstone": "Sandstein",
-    "circuit": "Platine"
+    "circuit": "Platine",
+    "starcloth": "Sternentuch"
   },
   "roll3d": {
     "skip": "Tippen oder Taste drücken zum Überspringen",
@@ -1899,6 +1903,10 @@
     "cyberpunk": {
       "name": "Cyberpunk",
       "description": "Neon im Regen, Leiterbahnen und Chrom. Würfel aus Neon-Acryl auf einer Platine, elektronisches Klicken, ein Glitch."
+    },
+    "arcane": {
+      "name": "Arkan",
+      "description": "Sternkarten, Runenkreise und leuchtende Glyphen. Amethystwürfel auf einem Sternentuch, Kristallklang, ein funkelndes Siegel."
     }
   },
   "skinEditor": {

@@ -605,7 +605,8 @@
       "abyss": "Abyss",
       "surf": "Surf",
       "clay": "Clay on sandstone",
-      "chrome": "Chrome"
+      "chrome": "Chrome",
+      "crystal": "Crystal chimes"
     },
     "soundPackHelp": {
       "classic": "The original clatter.",
@@ -619,7 +620,8 @@
       "abyss": "Something sinking into deep water, with a low echo.",
       "surf": "Pearl dice on wet sand: a glassy, watery ring and the hush of foam.",
       "clay": "Fired clay on sandstone, dry and short, with a hiss of sand.",
-      "chrome": "Chrome dice clicking on a circuit board, each knock with a short electronic blip."
+      "chrome": "Chrome dice clicking on a circuit board, each knock with a short electronic blip.",
+      "crystal": "Crystal dice chiming on a star chart, clear as little bells."
     },
     "soundPreview": "Preview",
     "soundVolume": "Volume",
@@ -1081,7 +1083,8 @@
     "oak": "Oak",
     "nacre": "Mother-of-pearl",
     "lapis": "Lapis",
-    "neon": "Neon acrylic"
+    "neon": "Neon acrylic",
+    "amethyst": "Amethyst"
   },
   "diceTable": {
     "none": "None",
@@ -1090,7 +1093,8 @@
     "wood": "Wood",
     "sand": "Sand",
     "sandstone": "Sandstone",
-    "circuit": "Circuit board"
+    "circuit": "Circuit board",
+    "starcloth": "Star cloth"
   },
   "roll3d": {
     "skip": "Tap or press any key to skip",
@@ -1899,6 +1903,10 @@
     "cyberpunk": {
       "name": "Cyberpunk",
       "description": "Neon in the rain, circuit traces and chrome. Neon acrylic dice on a circuit board, electronic clicks, a glitch."
+    },
+    "arcane": {
+      "name": "Arcane",
+      "description": "Star charts, rune circles and glowing glyphs. Amethyst dice on a starry cloth, crystal chimes, a sigil that sparkles."
     }
   },
   "skinEditor": {

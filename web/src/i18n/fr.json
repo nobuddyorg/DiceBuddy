@@ -605,7 +605,8 @@
       "abyss": "Abysses",
       "surf": "Ressac",
       "clay": "Argile sur grès",
-      "chrome": "Chrome"
+      "chrome": "Chrome",
+      "crystal": "Carillon de cristal"
     },
     "soundPackHelp": {
       "classic": "Le cliquetis d’origine.",
@@ -619,7 +620,8 @@
       "abyss": "Quelque chose qui sombre en eau profonde, avec un écho grave.",
       "surf": "Des dés de nacre sur le sable mouillé : un tintement cristallin et liquide, et le murmure de l’écume.",
       "clay": "De l’argile cuite sur du grès, sèche et brève, avec un souffle de sable.",
-      "chrome": "Des dés chromés qui cliquettent sur un circuit imprimé, chaque choc suivi d’un bref bip électronique."
+      "chrome": "Des dés chromés qui cliquettent sur un circuit imprimé, chaque choc suivi d’un bref bip électronique.",
+      "crystal": "Des dés de cristal qui tintent sur une carte du ciel, clairs comme des clochettes."
     },
     "soundPreview": "Écouter",
     "soundVolume": "Volume",
@@ -1081,7 +1083,8 @@
     "oak": "Chêne",
     "nacre": "Nacre",
     "lapis": "Lapis-lazuli",
-    "neon": "Acrylique néon"
+    "neon": "Acrylique néon",
+    "amethyst": "Améthyste"
   },
   "diceTable": {
     "none": "Aucune",
@@ -1090,7 +1093,8 @@
     "wood": "Bois",
     "sand": "Sable",
     "sandstone": "Grès",
-    "circuit": "Circuit imprimé"
+    "circuit": "Circuit imprimé",
+    "starcloth": "Drap étoilé"
   },
   "roll3d": {
     "skip": "Appuie sur l’écran ou une touche pour passer",
@@ -1901,6 +1905,10 @@
     "cyberpunk": {
       "name": "Cyberpunk",
       "description": "Néons sous la pluie, pistes de circuit et chrome. Dés en acrylique néon sur un circuit imprimé, clics électroniques, un glitch."
+    },
+    "arcane": {
+      "name": "Arcanes",
+      "description": "Cartes du ciel, cercles de runes et glyphes lumineux. Dés en améthyste sur un drap étoilé, carillon de cristal, un sceau qui scintille."
     }
   },
   "skinEditor": {

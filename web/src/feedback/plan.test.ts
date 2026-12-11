@@ -289,7 +289,7 @@ describe('rollPlan', () => {
             );
           values.push(...hapticPattern(plan.impacts), '|');
         }
-    expect(digest(values)).toBe('f6f7a8d9b81fba01');
+    expect(digest(values)).toBe('3ecf90b13ff776d5');
   });
 
   it('throws two dice as worked out by hand', () => {

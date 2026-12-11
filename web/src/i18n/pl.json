@@ -605,7 +605,8 @@
       "abyss": "Otchłań",
       "surf": "Przybój",
       "clay": "Glina na piaskowcu",
-      "chrome": "Chrom"
+      "chrome": "Chrom",
+      "crystal": "Kryształowe dzwonki"
     },
     "soundPackHelp": {
       "classic": "Oryginalny stukot.",
@@ -619,7 +620,8 @@
       "abyss": "Coś tonie w głębokiej wodzie, z niskim echem.",
       "surf": "Kości z masy perłowej na mokrym piasku: szklisty, wodnisty dźwięk i szum piany.",
       "clay": "Wypalana glina na piaskowcu, sucho i krótko, z szelestem piasku.",
-      "chrome": "Chromowane kości stukające o płytkę drukowaną, każde uderzenie z krótkim elektronicznym piknięciem."
+      "chrome": "Chromowane kości stukające o płytkę drukowaną, każde uderzenie z krótkim elektronicznym piknięciem.",
+      "crystal": "Kryształowe kości dźwięczące na mapie nieba, jasno jak dzwoneczki."
     },
     "soundPreview": "Odsłuchaj",
     "soundVolume": "Głośność",
@@ -1081,7 +1083,8 @@
     "oak": "Dąb",
     "nacre": "Masa perłowa",
     "lapis": "Lapis lazuli",
-    "neon": "Neonowy akryl"
+    "neon": "Neonowy akryl",
+    "amethyst": "Ametyst"
   },
   "diceTable": {
     "none": "Brak",
@@ -1090,7 +1093,8 @@
     "wood": "Drewno",
     "sand": "Piasek",
     "sandstone": "Piaskowiec",
-    "circuit": "Płytka drukowana"
+    "circuit": "Płytka drukowana",
+    "starcloth": "Gwiezdne sukno"
   },
   "roll3d": {
     "skip": "Dotknij lub naciśnij dowolny klawisz, by pominąć",
@@ -1903,6 +1907,10 @@
     "cyberpunk": {
       "name": "Cyberpunk",
       "description": "Neon w deszczu, ścieżki obwodów i chrom. Kości z neonowego akrylu na płytce drukowanej, elektroniczne kliknięcia, glitch."
+    },
+    "arcane": {
+      "name": "Arkana",
+      "description": "Mapy nieba, kręgi run i świecące glify. Ametystowe kości na gwiaździstym suknie, kryształowe dzwonki, iskrząca się pieczęć."
     }
   },
   "skinEditor": {

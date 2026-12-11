@@ -605,7 +605,8 @@
       "abyss": "Afgrond",
       "surf": "Branding",
       "clay": "Klei op zandsteen",
-      "chrome": "Chroom"
+      "chrome": "Chroom",
+      "crystal": "Kristalklank"
     },
     "soundPackHelp": {
       "classic": "Het oorspronkelijke gerammel.",
@@ -619,7 +620,8 @@
       "abyss": "Iets dat in diep water zinkt, met een lage echo.",
       "surf": "Parelmoeren dobbelstenen op nat zand: een glazige, waterige klank en het ruisen van schuim.",
       "clay": "Gebakken klei op zandsteen, droog en kort, met ruisend zand.",
-      "chrome": "Chromen dobbelstenen die tikken op een printplaat, elke klap met een korte elektronische piep."
+      "chrome": "Chromen dobbelstenen die tikken op een printplaat, elke klap met een korte elektronische piep.",
+      "crystal": "Kristallen dobbelstenen die op een sterrenkaart tinkelen, helder als belletjes."
     },
     "soundPreview": "Beluisteren",
     "soundVolume": "Volume",
@@ -1081,7 +1083,8 @@
     "oak": "Eiken",
     "nacre": "Parelmoer",
     "lapis": "Lapis lazuli",
-    "neon": "Neonacryl"
+    "neon": "Neonacryl",
+    "amethyst": "Amethist"
   },
   "diceTable": {
     "none": "Geen",
@@ -1090,7 +1093,8 @@
     "wood": "Hout",
     "sand": "Zand",
     "sandstone": "Zandsteen",
-    "circuit": "Printplaat"
+    "circuit": "Printplaat",
+    "starcloth": "Sterrendoek"
   },
   "roll3d": {
     "skip": "Tik of druk op een toets om over te slaan",
@@ -1899,6 +1903,10 @@
     "cyberpunk": {
       "name": "Cyberpunk",
       "description": "Neon in de regen, printsporen en chroom. Dobbelstenen van neonacryl op een printplaat, elektronische klikjes, een glitch."
+    },
+    "arcane": {
+      "name": "Arcaan",
+      "description": "Sterrenkaarten, runencirkels en gloeiende tekens. Amethisten dobbelstenen op een sterrendoek, kristalklank, een fonkelend zegel."
     }
   },
   "skinEditor": {

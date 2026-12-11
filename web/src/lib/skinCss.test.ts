@@ -300,6 +300,7 @@ describe('fonts', () => {
       ],
       desert: ["normal 600 1em 'El Messiri'"],
       cyberpunk: ["normal 600 1em 'Oxanium'"],
+      arcane: ["normal 400 1em 'Metamorphous'"],
     });
   });
 
@@ -341,6 +342,10 @@ describe('fonts', () => {
       [
         "'Oxanium', Eurostile, 'Bank Gothic', 'Arial Narrow', sans-serif",
         "'Oxanium', Eurostile, 'Bank Gothic', 'Arial Narrow', sans-serif",
+      ],
+      [
+        "'Metamorphous', 'Palatino Linotype', 'Book Antiqua', Georgia, serif",
+        "'Metamorphous', 'Palatino Linotype', 'Book Antiqua', Georgia, serif",
       ],
     ]);
   });
@@ -609,6 +614,7 @@ describe('turned all the way up', () => {
       [0.3, 0.45],
       [0.13, 0.33],
       [0.25, 0.25],
+      [0.3, 0.4],
     ]);
     const colours = DWARF.schemes.dark;
     // No more than asked for, in hundredths.
@@ -655,6 +661,7 @@ describe('turned all the way up', () => {
       [0.19, 0.19],
       [0.21, 0.21],
       [0.13, 0.18],
+      [0.21, 0.21],
       [0.21, 0.21],
     ]);
     // A scheme with no room left keeps its pattern as it is.

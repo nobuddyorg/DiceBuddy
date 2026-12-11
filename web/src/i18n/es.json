@@ -605,7 +605,8 @@
       "abyss": "Abismo",
       "surf": "Oleaje",
       "clay": "Arcilla sobre arenisca",
-      "chrome": "Cromo"
+      "chrome": "Cromo",
+      "crystal": "Campanillas de cristal"
     },
     "soundPackHelp": {
       "classic": "El repiqueteo original.",
@@ -619,7 +620,8 @@
       "abyss": "Algo que se hunde en aguas profundas, con un eco grave.",
       "surf": "Dados de nácar sobre arena mojada: un tintineo cristalino y acuoso y el susurro de la espuma.",
       "clay": "Arcilla cocida sobre arenisca, seca y breve, con un siseo de arena.",
-      "chrome": "Dados de cromo chasqueando sobre una placa de circuito, cada golpe con un breve pitido electrónico."
+      "chrome": "Dados de cromo chasqueando sobre una placa de circuito, cada golpe con un breve pitido electrónico.",
+      "crystal": "Dados de cristal que tintinean sobre una carta estelar, claros como campanillas."
     },
     "soundPreview": "Escuchar",
     "soundVolume": "Volumen",
@@ -1081,7 +1083,8 @@
     "oak": "Roble",
     "nacre": "Nácar",
     "lapis": "Lapislázuli",
-    "neon": "Acrílico neón"
+    "neon": "Acrílico neón",
+    "amethyst": "Amatista"
   },
   "diceTable": {
     "none": "Ninguna",
@@ -1090,7 +1093,8 @@
     "wood": "Madera",
     "sand": "Arena",
     "sandstone": "Arenisca",
-    "circuit": "Placa de circuito"
+    "circuit": "Placa de circuito",
+    "starcloth": "Paño estrellado"
   },
   "roll3d": {
     "skip": "Toca o pulsa una tecla para saltar",
@@ -1901,6 +1905,10 @@
     "cyberpunk": {
       "name": "Ciberpunk",
       "description": "Neón bajo la lluvia, pistas de circuito y cromo. Dados de acrílico neón sobre una placa de circuito, chasquidos electrónicos, un fallo de imagen."
+    },
+    "arcane": {
+      "name": "Arcano",
+      "description": "Cartas estelares, círculos rúnicos y glifos luminosos. Dados de amatista sobre un paño estrellado, campanillas de cristal, un sello que centellea."
     }
   },
   "skinEditor": {

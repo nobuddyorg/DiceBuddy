@@ -605,7 +605,8 @@
       "abyss": "Abisso",
       "surf": "Risacca",
       "clay": "Argilla su arenaria",
-      "chrome": "Cromo"
+      "chrome": "Cromo",
+      "crystal": "Campanelli di cristallo"
     },
     "soundPackHelp": {
       "classic": "Il rumore originale.",
@@ -619,7 +620,8 @@
       "abyss": "Qualcosa che sprofonda in acque profonde, con un’eco cupa.",
       "surf": "Dadi di madreperla sulla sabbia bagnata: un tintinnio vitreo e acquoso e il fruscio della schiuma.",
       "clay": "Argilla cotta sull’arenaria, secca e breve, con un fruscio di sabbia.",
-      "chrome": "Dadi cromati che ticchettano su un circuito stampato, ogni colpo con un breve bip elettronico."
+      "chrome": "Dadi cromati che ticchettano su un circuito stampato, ogni colpo con un breve bip elettronico.",
+      "crystal": "Dadi di cristallo che tintinnano su una mappa stellare, limpidi come campanelli."
     },
     "soundPreview": "Ascolta",
     "soundVolume": "Volume",
@@ -1081,7 +1083,8 @@
     "oak": "Quercia",
     "nacre": "Madreperla",
     "lapis": "Lapislazzuli",
-    "neon": "Acrilico neon"
+    "neon": "Acrilico neon",
+    "amethyst": "Ametista"
   },
   "diceTable": {
     "none": "Nessuna",
@@ -1090,7 +1093,8 @@
     "wood": "Legno",
     "sand": "Sabbia",
     "sandstone": "Arenaria",
-    "circuit": "Circuito stampato"
+    "circuit": "Circuito stampato",
+    "starcloth": "Panno stellato"
   },
   "roll3d": {
     "skip": "Tocca o premi un tasto per saltare",
@@ -1901,6 +1905,10 @@
     "cyberpunk": {
       "name": "Cyberpunk",
       "description": "Neon sotto la pioggia, piste di circuito e cromo. Dadi in acrilico neon su un circuito stampato, clic elettronici, un glitch."
+    },
+    "arcane": {
+      "name": "Arcano",
+      "description": "Mappe stellari, cerchi di rune e glifi luminosi. Dadi di ametista su un panno stellato, campanelli di cristallo, un sigillo che scintilla."
     }
   },
   "skinEditor": {
