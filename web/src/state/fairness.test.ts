@@ -140,6 +140,7 @@ describe('per-die export', () => {
       { id: 'ann', sessionId: 'play', name: 'Ann', colour: '#000', order: 1 },
       { id: 'bob', sessionId: 'x', name: 'Bob', colour: '#000', order: 1 },
     ],
+    skins: [],
   };
 
   it('holds the die, its results, their sessions and players – and imports as it is', () => {

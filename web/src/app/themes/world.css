@@ -367,3 +367,38 @@
 [data-skin][data-motion='reduce'] .ambient .skin-layer * {
   animation: none;
 }
+
+/* A skin's own background image (Ambient.tsx), covering the page, under a scrim of the page colour so text stays
+   readable over it (lib/skinColours.ts). */
+.skin-image {
+  background: var(--skin-image) center / cover no-repeat;
+}
+
+.skin-image::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--background);
+  opacity: var(--skin-scrim);
+}
+
+/* The skin editor's live preview (SkinPreview.tsx): the title set as the skin sets headings, its flourish under it,
+   and the card's ornaments a little larger than on the pickers' small tiles. */
+[data-skin] .skin-preview-title {
+  font-family: var(--font-display);
+  text-transform: var(--heading-case);
+  letter-spacing: var(--heading-tracking);
+  font-synthesis-weight: none;
+}
+
+[data-skin] .skin-preview-divider {
+  display: block;
+  width: min(100%, var(--divider-width));
+  height: var(--divider-height);
+  margin-top: 0.375rem;
+  background: var(--heading-ornament) no-repeat left center / contain;
+}
+
+.skin-swatch[data-skin][data-testid='skin-preview'] .surface {
+  background-size: 28px auto;
+}

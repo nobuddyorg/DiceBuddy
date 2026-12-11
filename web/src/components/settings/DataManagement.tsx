@@ -20,11 +20,15 @@ export function DataManagement() {
   const [mode, setMode] = useState<'merge' | 'replace'>('merge');
   const [status, setStatus] = useState('');
   const [confirming, setConfirming] = useState(false);
+  const [images, setImages] = useState(true);
   const store = app.store;
   if (!store) return null;
+  const skinImages = app.customSkins.some((skin) => skin.image);
 
   const exportJson = async (sessionOnly: boolean) => {
-    const data = await store.exportAll(Date.now());
+    const data = await store.exportAll(Date.now(), {
+      images: images && !sessionOnly,
+    });
     const sessionId = app.session?.id;
     const content =
       sessionOnly && sessionId
@@ -34,6 +38,7 @@ export function DataManagement() {
             rolls: data.rolls.filter((r) => r.sessionId === sessionId),
             players: data.players.filter((p) => p.sessionId === sessionId),
             pools: [],
+            skins: [],
           }
         : data;
     download(
@@ -57,11 +62,13 @@ export function DataManagement() {
         mode,
       );
       await app.reload();
+      const counts = {
+        rolls: data.rolls.length,
+        sessions: data.sessions.length,
+        skins: data.skins.length,
+      };
       setStatus(
-        t('data.imported', {
-          rolls: data.rolls.length,
-          sessions: data.sessions.length,
-        }),
+        t(counts.skins > 0 ? 'data.importedSkins' : 'data.imported', counts),
       );
     } catch (error) {
       setStatus(
@@ -113,6 +120,18 @@ export function DataManagement() {
             </>
           )}
         </div>
+        {skinImages && (
+          <label className="flex min-h-11 items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              className="h-4 w-4 accent-accent"
+              checked={images}
+              onChange={(event) => setImages(event.target.checked)}
+              data-testid="export-skin-images"
+            />
+            {t('data.includeImages')}
+          </label>
+        )}
       </div>
       <div className="space-y-2">
         <h3 className="font-semibold">{t('data.import')}</h3>

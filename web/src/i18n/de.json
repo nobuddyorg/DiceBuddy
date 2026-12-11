@@ -54,7 +54,6 @@
     "custom": "Eigener Würfel …",
     "inPool": "Würfel im Pool",
     "removeDie": "Einen {die} entfernen",
-    "removeModifier": "Die {modifier} entfernen",
     "clear": "Leeren",
     "diceCount": "{count} Würfel",
     "customTitle": "Eigener Würfel",
@@ -71,7 +70,8 @@
     "saveHint": "Dieses Set speichern?",
     "saveHintText": "Schalte Favoriten ein, um es unter einem Namen zu behalten und mit einem Tipp wieder auszuwählen.",
     "saveHintEnable": "Favoriten einschalten",
-    "saveHintDismiss": "Nicht jetzt"
+    "saveHintDismiss": "Nicht jetzt",
+    "removeModifier": "Die {modifier} entfernen"
   },
   "notation": {
     "empty": "Füge mindestens einen Würfel hinzu.",
@@ -125,7 +125,6 @@
   "explain": {
     "odds": "Die Chance wird exakt über alle Kombinationen der Würfel gezählt, nicht simuliert. Sie beschreibt {what} vor dem Wurf.",
     "convolution": "Jeder Würfel ist eine Liste gleich wahrscheinlicher Seiten. Beim Kombinieren (Faltung) wird jedes Paar von Ergebnissen addiert und ihre Chancen multipliziert.",
-    "modifier": "Die {modifier} kommt zu jeder Summe dazu: Sie verschiebt die Summen, ihre Chancen bleiben die der Würfel.",
     "pool": "Pool",
     "value": "Wert",
     "result": "Ergebnis",
@@ -191,7 +190,8 @@
       "mode": "Die Summe mit der größten Chance. Mehrere Summen können gleichauf liegen: bei einem einzelnen Würfel ist jede Seite die wahrscheinlichste.",
       "median": "Der Wert, den die Hälfte aller Würfe erreicht oder unterschreitet.",
       "percentile": "Das p-te Perzentil ist die kleinste Summe, die ein Anteil p aller Würfe erreicht oder unterschreitet: bei 5 % liegt nur jeder zwanzigste Wurf darunter, bei 95 % jeder zwanzigste darüber."
-    }
+    },
+    "modifier": "Die {modifier} kommt zu jeder Summe dazu: Sie verschiebt die Summen, ihre Chancen bleiben die der Würfel."
   },
   "manual": {
     "title": "Echte Würfel eintragen",
@@ -575,17 +575,6 @@
     "vibrationHelp": "Kurzes Tippen im Takt der springenden Würfel, wo das Gerät es kann.",
     "vibrationReduced": "Aus, solange dein System reduzierte Bewegung wünscht.",
     "vibrationUnsupported": "Dieser Browser kann nicht vibrieren, hier wirkt das also nicht.",
-    "readAloud": "Ergebnisse vorlesen",
-    "readAloudHelp": "Nach jedem Wurf liest eine Stimme auf diesem Gerät die Summe vor und wie wahrscheinlich sie war; nichts verlässt das Gerät. Verdeckte Würfe werden nie vorgelesen. Mit einem Screenreader lass das aus: Er liest jedes Ergebnis schon vor, und beide zusammen würden es doppelt sagen.",
-    "readAloudUnsupported": "Dieser Browser kann keinen Text vorlesen.",
-    "readAloudDice": "Jeden Würfel vorlesen",
-    "readAloudDiceHelp": "Liest auch vor, was jeder Würfel zeigt, bei bis zu {max} Würfeln.",
-    "readAloudVoice": "Stimme",
-    "readAloudVoiceAuto": "Automatisch",
-    "readAloudNoVoice": "Dieses Gerät hat keine eigene deutsche Stimme, daher wird nichts vorgelesen. Stimmen, die auf einem Server sprechen, werden nicht genutzt: Das Ergebnis würde das Gerät verlassen.",
-    "readAloudRate": "Tempo",
-    "readAloudRateValue": "{rate}×",
-    "readAloudPreview": "Anhören",
     "dice3d": "3D-Würfel",
     "dice3dHelp": "Würfe rollen erst als 3D-Würfel über den Bildschirm; das Ergebnis bleiben die Zahlen. Tippen oder eine Taste drücken überspringt.",
     "dice3dReduced": "Aus, solange Animationen reduziert sind – hier unter Darstellung oder durch dein System.",
@@ -609,7 +598,18 @@
     "storagePersisted": "Auf diesem Gerät gespeichert; der Browser behält die Daten.",
     "storageBestEffort": "Auf diesem Gerät gespeichert. Der Browser kann sie bei Platzmangel löschen – exportiere ab und zu.",
     "skinSetsDice": "Der Skin {skin} bringt eigene Würfel und einen eigenen Tisch mit; deine kommen zurück, wenn der Skin aus ist.",
-    "skinSetsSound": "Der Skin {skin} bringt seinen eigenen Klang mit; deiner kommt zurück, wenn der Skin aus ist."
+    "skinSetsSound": "Der Skin {skin} bringt seinen eigenen Klang mit; deiner kommt zurück, wenn der Skin aus ist.",
+    "readAloud": "Ergebnisse vorlesen",
+    "readAloudHelp": "Nach jedem Wurf liest eine Stimme auf diesem Gerät die Summe vor und wie wahrscheinlich sie war; nichts verlässt das Gerät. Verdeckte Würfe werden nie vorgelesen. Mit einem Screenreader lass das aus: Er liest jedes Ergebnis schon vor, und beide zusammen würden es doppelt sagen.",
+    "readAloudUnsupported": "Dieser Browser kann keinen Text vorlesen.",
+    "readAloudDice": "Jeden Würfel vorlesen",
+    "readAloudDiceHelp": "Liest auch vor, was jeder Würfel zeigt, bei bis zu {max} Würfeln.",
+    "readAloudVoice": "Stimme",
+    "readAloudVoiceAuto": "Automatisch",
+    "readAloudNoVoice": "Dieses Gerät hat keine eigene deutsche Stimme, daher wird nichts vorgelesen. Stimmen, die auf einem Server sprechen, werden nicht genutzt: Das Ergebnis würde das Gerät verlassen.",
+    "readAloudRate": "Tempo",
+    "readAloudRateValue": "{rate}×",
+    "readAloudPreview": "Anhören"
   },
   "appearance": {
     "style": "Stil",
@@ -704,10 +704,6 @@
       "label": "Wer fängt an?",
       "help": "Alle legen einen Finger auf den Bildschirm, und die App lost aus, wer beginnt, die Reihenfolge oder Teams – mit einem Effekt passend zum Design."
     },
-    "turnTimer": {
-      "label": "Zug-Timer",
-      "help": "Eine Schachuhr für den Tisch: Tippen gibt den Zug weiter, auf Wunsch mit Zeitlimit pro Zug und sanfter Warnung, dazu ein Rundenzähler mit Rückgängig. Nimmt die Spielenden der Runde oder die ausgeloste Reihenfolge."
-    },
     "diceWorkshop": {
       "label": "Würfelwerkstatt",
       "help": "Benenne deine echten Würfel, verfolge ihr Glück und prüfe sie auf Fairness. Fügt den Tab „Würfel“ hinzu."
@@ -735,6 +731,10 @@
       "label": "Trophäenschrank",
       "help": "Deine seltensten Momente, gefunden in deinen Würfen, mit ihren exakten Chancen – seltene Summen, Serien, eine Runde weit über der Erwartung – jeweils mit einer Karte zum Teilen."
     },
+    "turnTimer": {
+      "label": "Zug-Timer",
+      "help": "Eine Schachuhr für den Tisch: Tippen gibt den Zug weiter, auf Wunsch mit Zeitlimit pro Zug und sanfter Warnung, dazu ein Rundenzähler mit Rückgängig. Nimmt die Spielenden der Runde oder die ausgeloste Reihenfolge."
+    },
     "gameMaster": {
       "label": "Spielleitung",
       "help": "Unauffällige Werkzeuge hinter einem kleinen Knopf auf der Würfelseite: einen verdeckten Wurf vor dem Aufdecken ändern, das nächste Ergebnis festlegen und den Bereich begrenzen – und benannte Würfel in der Werkstatt zinken. Gelenkte Würfe sehen aus wie alle anderen und bleiben aus deiner Statistik raus."
@@ -761,7 +761,9 @@
     "deleteAll": "Alle Daten löschen",
     "deleteTitle": "Alles löschen?",
     "deleteConfirm": "Alle Runden, Würfe, Würfel und Einstellungen auf diesem Gerät werden gelöscht. Das lässt sich nicht rückgängig machen.",
-    "deleted": "Alle Daten gelöscht."
+    "deleted": "Alle Daten gelöscht.",
+    "importedSkins": "{sessions} Runden mit {rolls} Würfen und {skins} Skins importiert.",
+    "includeImages": "Hintergrundbilder der Skins mitnehmen"
   },
   "table": {
     "title": "Tischmodus",
@@ -848,54 +850,13 @@
       "pick": "Unter {count} Spielenden auslosen",
       "players": "Unter den {count} Spielenden der Runde auslosen"
     },
-    "toTimer": "Timer mit dieser Reihenfolge starten",
     "fair": {
       "title": "Wie wird ausgelost?",
       "text": "Jeder Finger hat dieselbe Chance. Gezogen wird mit dem sicheren Zufallsgenerator deines Geräts, und Ziehungen, die einzelne Finger bevorzugen würden, werden verworfen (Verwerfungsmethode): Bei drei Fingern beginnt jeder mit einer Wahrscheinlichkeit von genau einem Drittel.",
       "order": "Eine Reihenfolge ist ein Mischen, bei dem jede Reihenfolge gleich wahrscheinlich ist. Teams werden daraus reihum verteilt und sind deshalb höchstens um eine Person verschieden groß.",
       "source": "Zufallsquelle: {source}"
-    }
-  },
-  "timer": {
-    "title": "Zug-Timer",
-    "open": "Zug-Timer",
-    "exit": "Zurück",
-    "setup": "Neues Spiel",
-    "intro": "Eine Uhr pro Person, wie beim Schach: Tippe auf den großen Knopf, um den Zug weiterzugeben. Nach der letzten Person beginnt die nächste Runde.",
-    "sessionPlayers": "Die Spielenden der Runde, in dieser Reihenfolge",
-    "pickedPlayers": "In der eben ausgelosten Reihenfolge",
-    "dropPick": "Stattdessen die Spielenden der Runde nehmen",
-    "orderHint": "Lieber eine andere Reihenfolge? Lass sie unter „Wer fängt an?“ auslosen und starte den Timer von dort.",
-    "count": "Anzahl Spielende",
-    "addPlayers": "Füge der Runde Spielende hinzu, dann stehen hier ihre Namen.",
-    "playersOff": "Mit „Spielende und Reihenfolge“ eingeschaltet stehen hier die Spielenden der Runde mit Namen.",
-    "playerN": "Person {n}",
-    "limit": "Zeit pro Zug",
-    "limitNone": "Kein Limit",
-    "seconds": "{count} s",
-    "minutes": "{count} min",
-    "signal": "Ton und Vibration für die Warnung",
-    "signalHelp": "Wenn noch ein Fünftel der Zeit übrig ist und wenn sie um ist; nur soweit Ton und Vibration unter Rückmeldung an sind, und ohne Vibration bei reduzierter Bewegung.",
-    "start": "Starten",
-    "round": "Runde {round}",
-    "nextRound": "Nächste Runde",
-    "undo": "Rückgängig",
-    "pause": "Pause",
-    "resume": "Weiter",
-    "paused": "Pausiert",
-    "end": "Spiel beenden",
-    "ended": "Spiel beendet.",
-    "turnTime": "Dieser Zug",
-    "left": "Übrig in diesem Zug",
-    "warning": "Die Zeit wird knapp",
-    "over": "Die Zeit ist um",
-    "tapToPass": "Tippen: {name} ist dran",
-    "pass": "Nächste Person",
-    "totals": "Zeit pro Person",
-    "saidTurn": "{name} ist dran, Runde {round}.",
-    "saidRound": "Runde {round}.",
-    "saidWarning": "{name}, die Zeit wird knapp.",
-    "saidOver": "{name}, die Zeit ist um."
+    },
+    "toTimer": "Timer mit dieser Reihenfolge starten"
   },
   "fair": {
     "title": "Faire Würfe",
@@ -1015,6 +976,10 @@
     "offline": {
       "title": "Offline und installieren",
       "text": "Nach dem ersten Besuch funktioniert DiceBuddy ohne Netz. Leg es auf den Startbildschirm, um es wie eine App zu nutzen."
+    },
+    "timer": {
+      "title": "Zug-Timer",
+      "text": "Eine Schachuhr für den Spieleabend: Ein großes Tippen gibt den Zug weiter, nach der letzten Person zählt die Runde weiter. Mit einer Zeit pro Zug kommt eine sanfte Warnung, wenn noch ein Fünftel übrig ist. Rückgängig nimmt ein versehentliches Tippen zurück. Starte ihn aus „Wer fängt an?“, um die ausgeloste Reihenfolge zu behalten; er läuft auch im Tischmodus und nach dem Neuladen weiter."
     }
   },
   "privacy": {
@@ -1052,12 +1017,18 @@
     "glass": "Glas",
     "metal": "Gebürstetes Metall",
     "resin": "Indigo-Harz",
-    "autoHelp": "Folgt dem Farbschema"
+    "autoHelp": "Folgt dem Farbschema",
+    "runestone": "Runenstein",
+    "moonstone": "Mondstein",
+    "dragonscale": "Drachenschuppe",
+    "abyssal": "Abgrund",
+    "oak": "Eiche"
   },
   "diceTable": {
     "none": "Keine",
     "mat": "Matte",
-    "slate": "Schiefer"
+    "slate": "Schiefer",
+    "wood": "Holz"
   },
   "roll3d": {
     "skip": "Tippen oder Taste drücken zum Überspringen",
@@ -1456,6 +1427,32 @@
       "total": "Summe"
     }
   },
+  "skins": {
+    "none": {
+      "name": "Keiner",
+      "description": "Der eigene Look von DiceBuddy."
+    },
+    "dwarf": {
+      "name": "Zwerge",
+      "description": "Behauener Stein, Runen und Essenglut. Runensteinwürfel, Steinklang, Funken aus der Esse."
+    },
+    "elven": {
+      "name": "Elfen",
+      "description": "Blattfiligran im Mondlicht. Mondsteinwürfel, gläserner Klang, fallende Blätter."
+    },
+    "dragon": {
+      "name": "Drache",
+      "description": "Schuppen und Glut. Drachenschuppenwürfel, Knochenklappern, ein Stoß Drachenfeuer."
+    },
+    "cosmic-horror": {
+      "name": "Kosmischer Horror",
+      "description": "Tiefseegrün, Tentakel und etwas, das sich regt. Abgrundwürfel, Klang aus der Tiefe, ein Riss, der sich auftut."
+    },
+    "western": {
+      "name": "Western",
+      "description": "Holz, Leder und Steckbrief-Schrift. Eichenwürfel auf Dielen, eine Wolke Pulverdampf."
+    }
+  },
   "sheet": {
     "title": "Spickzettel",
     "open": "Spickzettel",
@@ -1544,16 +1541,82 @@
       "expected": "Erwartet"
     }
   },
-  "speech": {
-    "total": "Summe {total}.",
-    "symbols": "{list}.",
-    "symbol": "{label}: {count}",
-    "dice": "{count} Würfel: {faces}.",
-    "dice_one": "{count} Würfel: {faces}.",
-    "plus": "{faces}, plus {modifier}",
-    "minus": "{faces}, minus {modifier}",
-    "chance": "Chance auf genau das: {percent} Prozent.",
-    "chanceUnder": "Chance auf genau das: unter {percent} Prozent."
+  "skinEditor": {
+    "title": "Deine Skins",
+    "intro": "Nimm einen Welt-Skin als Ausgangspunkt und mach ihn zu deinem: Farben, Schrift, Verzierungen, Würfel, Klang und ein Hintergrundbild. Deine Skins und Bilder bleiben auf diesem Gerät.",
+    "makeYourOwn": "Eigenen Skin gestalten",
+    "manage": "Deine Skins: gestalten, bearbeiten, teilen",
+    "yours": "Dein eigener Skin.",
+    "previewOf": "Vorschau von {name}",
+    "previewText": "So sieht die Seite in diesem Skin aus.",
+    "previewTotal": "Summe",
+    "previewLink": "Chancen zeigen",
+    "previewButton": "Würfeln",
+    "newTitle": "Neuer Skin",
+    "editTitle": "Skin bearbeiten",
+    "name": "Name",
+    "scheme": "Farben für",
+    "colours": "Farben, {scheme}",
+    "colour": {
+      "accent": "Akzent",
+      "background": "Seite",
+      "card": "Karten",
+      "foreground": "Text"
+    },
+    "contrastMoved": "Angepasst, damit alles gut lesbar bleibt (WCAG AA):",
+    "contrastChange": "{colour}: aus {from} wurde {to}",
+    "font": "Schrift",
+    "pattern": "Muster",
+    "ornament": "Verzierungen",
+    "noArt": "Keine",
+    "material": "Würfel",
+    "table": "Tisch",
+    "sound": "Klang",
+    "image": "Hintergrundbild",
+    "imageHelp": "Ein eigenes Bild hinter der Seite. Es bleibt auf diesem Gerät, wird verkleinert (höchstens 1600 px) und nie hochgeladen.",
+    "imageChoose": "Bild wählen",
+    "imageReplace": "Anderes Bild wählen",
+    "imageRemove": "Bild entfernen",
+    "imageProblem": "Dieses Bild ließ sich nicht lesen. Versuch es mit JPEG, PNG oder WebP.",
+    "scrim": "Schleier über dem Bild: {value}",
+    "scrimHelp": "Mindestens {value}, damit Text über jeder Stelle des Bilds lesbar bleibt.",
+    "untitled": "Mein Skin",
+    "invalid": "So lässt sich der Skin nicht speichern. Ändere eine Farbe und versuch es noch mal.",
+    "save": "Skin speichern",
+    "saved": "{name} ist gespeichert. Du findest ihn unter Einstellungen → Darstellung, oder nimm ihn hier mit „Verwenden“.",
+    "copyName": "Mein {name}",
+    "yourSkins": "Deine Skins",
+    "inUse": "In Verwendung",
+    "use": "Verwenden",
+    "edit": "Bearbeiten",
+    "editNamed": "{name} bearbeiten",
+    "copy": "Kopieren",
+    "copyNamed": "{name} kopieren",
+    "share": "Teilen",
+    "shareNamed": "{name} teilen",
+    "delete": "Löschen",
+    "deleteNamed": "{name} löschen",
+    "deleteTitle": "{name} löschen?",
+    "deleteConfirm": "Der Skin und sein Bild werden von diesem Gerät gelöscht. Ist er gerade in Verwendung, kehrt der Look zu „Keiner“ zurück.",
+    "startTitle": "Neuer Skin",
+    "startHelp": "Wähl eine Welt als Ausgangspunkt. Du bekommst eine Kopie zum Ändern; die Welt selbst bleibt, wie sie ist.",
+    "importTitle": "Geteilten Skin hinzufügen",
+    "importHelp": "Aus einer Skin-Datei oder aus dem QR-Code einer Freundin oder eines Freundes, auch als Text. Es kommen nur Farben und die Schriften, Muster, Würfel und Klänge der App selbst herein, sonst nichts.",
+    "importFile": "Skin-Datei wählen",
+    "importCode": "Skin-Code scannen oder einfügen",
+    "imported": "{name} ist jetzt bei deinen Skins.",
+    "importError": {
+      "size": "Das ist zu groß für einen Skin.",
+      "format": "Das ist kein DiceBuddy-Skin.",
+      "invalid": "Dieser Skin lässt sich nicht verwenden: Etwas darin fehlt, ist unbekannt oder schlecht lesbar.",
+      "image": "Das Bild des Skins ließ sich nicht lesen."
+    },
+    "shareTitle": "{name} teilen",
+    "shareFile": "Als Datei speichern",
+    "shareFileHelp": "Eine kleine Datei, die du verschicken kannst, wie du magst. Nichts geht über einen Server.",
+    "shareFileImage": "Die Datei enthält auch das Hintergrundbild. Der QR-Code unten enthält alles andere.",
+    "shareCode": "Oder lass ihn scannen",
+    "back": "Zurück zu den Einstellungen"
   },
   "quiz": {
     "title": "Chancenquiz",
@@ -1639,6 +1702,58 @@
     "penalty": "Durchschnittliche Strafe",
     "answers": "Antworten"
   },
+  "timer": {
+    "title": "Zug-Timer",
+    "open": "Zug-Timer",
+    "exit": "Zurück",
+    "setup": "Neues Spiel",
+    "intro": "Eine Uhr pro Person, wie beim Schach: Tippe auf den großen Knopf, um den Zug weiterzugeben. Nach der letzten Person beginnt die nächste Runde.",
+    "sessionPlayers": "Die Spielenden der Runde, in dieser Reihenfolge",
+    "pickedPlayers": "In der eben ausgelosten Reihenfolge",
+    "dropPick": "Stattdessen die Spielenden der Runde nehmen",
+    "orderHint": "Lieber eine andere Reihenfolge? Lass sie unter „Wer fängt an?“ auslosen und starte den Timer von dort.",
+    "count": "Anzahl Spielende",
+    "addPlayers": "Füge der Runde Spielende hinzu, dann stehen hier ihre Namen.",
+    "playersOff": "Mit „Spielende und Reihenfolge“ eingeschaltet stehen hier die Spielenden der Runde mit Namen.",
+    "playerN": "Person {n}",
+    "limit": "Zeit pro Zug",
+    "limitNone": "Kein Limit",
+    "seconds": "{count} s",
+    "minutes": "{count} min",
+    "signal": "Ton und Vibration für die Warnung",
+    "signalHelp": "Wenn noch ein Fünftel der Zeit übrig ist und wenn sie um ist; nur soweit Ton und Vibration unter Rückmeldung an sind, und ohne Vibration bei reduzierter Bewegung.",
+    "start": "Starten",
+    "round": "Runde {round}",
+    "nextRound": "Nächste Runde",
+    "undo": "Rückgängig",
+    "pause": "Pause",
+    "resume": "Weiter",
+    "paused": "Pausiert",
+    "end": "Spiel beenden",
+    "ended": "Spiel beendet.",
+    "turnTime": "Dieser Zug",
+    "left": "Übrig in diesem Zug",
+    "warning": "Die Zeit wird knapp",
+    "over": "Die Zeit ist um",
+    "tapToPass": "Tippen: {name} ist dran",
+    "pass": "Nächste Person",
+    "totals": "Zeit pro Person",
+    "saidTurn": "{name} ist dran, Runde {round}.",
+    "saidRound": "Runde {round}.",
+    "saidWarning": "{name}, die Zeit wird knapp.",
+    "saidOver": "{name}, die Zeit ist um."
+  },
+  "speech": {
+    "total": "Summe {total}.",
+    "symbols": "{list}.",
+    "symbol": "{label}: {count}",
+    "dice": "{count} Würfel: {faces}.",
+    "dice_one": "{count} Würfel: {faces}.",
+    "plus": "{faces}, plus {modifier}",
+    "minus": "{faces}, minus {modifier}",
+    "chance": "Chance auf genau das: {percent} Prozent.",
+    "chanceUnder": "Chance auf genau das: unter {percent} Prozent."
+  },
   "gm": {
     "open": "Werkzeuge der Spielleitung",
     "title": "Spielleitung",
@@ -1682,31 +1797,5 @@
       "limited": "begrenzt"
     },
     "markerLabel": "Von der Spielleitung gelenkt: {how}"
-  },
-  "skins": {
-    "none": {
-      "name": "Keiner",
-      "description": "Der eigene Look von DiceBuddy."
-    },
-    "dwarf": {
-      "name": "Zwerge",
-      "description": "Behauener Stein, Runen und Essenglut. Runensteinwürfel, Steinklang, Funken aus der Esse."
-    },
-    "elven": {
-      "name": "Elfen",
-      "description": "Blattfiligran im Mondlicht. Mondsteinwürfel, gläserner Klang, fallende Blätter."
-    },
-    "dragon": {
-      "name": "Drache",
-      "description": "Schuppen und Glut. Drachenschuppenwürfel, Knochenklappern, ein Stoß Drachenfeuer."
-    },
-    "cosmic-horror": {
-      "name": "Kosmischer Horror",
-      "description": "Tiefseegrün, Tentakel und etwas, das sich regt. Abgrundwürfel, Klang aus der Tiefe, ein Riss, der sich auftut."
-    },
-    "western": {
-      "name": "Western",
-      "description": "Holz, Leder und Steckbrief-Schrift. Eichenwürfel auf Dielen, eine Wolke Pulverdampf."
-    }
   }
 }

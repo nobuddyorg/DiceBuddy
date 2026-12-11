@@ -77,8 +77,18 @@ export const DEFAULT_APPEARANCE: Appearance = {
   skin: NO_SKIN,
 };
 
-/** The id of the <style> that holds the active skin's @font-face rules, put in the head only while a skin is on. */
+/**
+ * The id of the <style> that holds the active skin's @font-face rules (and, for a skin made on the device, its tokens),
+ * put in the head only while a skin is on.
+ */
 export const SKIN_FONTS_ID = 'skin-fonts';
+
+/**
+ * Where a skin made on the device waits for the head script: its id, firing effect and the CSS that #skin-fonts holds
+ * while it is on (customSkin.ts skinPageCss). The skin itself lives in IndexedDB, which the head script cannot reach
+ * before the first paint; the app keeps this copy in step while the skin is on, and removes it when it goes.
+ */
+export const CUSTOM_SKIN_STORAGE_KEY = 'appearance-skin';
 
 export const APPEARANCE_STORAGE_KEY = 'appearance';
 
@@ -138,11 +148,14 @@ export function backgroundFor(palette: Palette, scheme: Scheme): string {
   return backgrounds[schemeFor(palette, scheme)] ?? backgrounds.light!;
 }
 
-/** The scheme a whole look is fixed to: none while a skin is on (every skin comes in both), else its palette's. */
+/**
+ * The scheme a whole look is fixed to: none while a skin is on (every skin comes in both, a skin of one's own too, even
+ * before the app has loaded it), else its palette's.
+ */
 export function lookFixedScheme(appearance: Appearance): Scheme | undefined {
-  return worldSkin(appearance.skin)
-    ? undefined
-    : fixedScheme(appearance.palette);
+  return appearance.skin === NO_SKIN
+    ? fixedScheme(appearance.palette)
+    : undefined;
 }
 
 /** The scheme on screen for a whole look: the visitor's choice, unless the palette (with no skin on) fixes it. */
@@ -203,6 +216,9 @@ export function appearanceInitScript(basePath = ''): string {
     `var K=${JSON.stringify(SKIN_IDS)},S=${JSON.stringify(skins)};`,
     `var p=P.indexOf(a.palette)>=0?a.palette:${JSON.stringify(DEFAULT_APPEARANCE.palette)};`,
     `var k=K.indexOf(a.skin)>=0?a.skin:'';`,
+    // A skin made on the device: the copy the app keeps of its CSS, if it is the one chosen.
+    `var c={};try{c=JSON.parse(localStorage.getItem(${JSON.stringify(CUSTOM_SKIN_STORAGE_KEY)})||'{}')||{};}catch(e){}`,
+    `if(!k&&c.id===a.skin&&/^my-[a-z0-9]{1,24}$/.test(c.id)&&typeof c.css==='string'){k=c.id;S[k]=[String(c.effect),c.css];}`,
     `var s=localStorage.getItem('theme');`,
     `var m=s==='light'||s==='dark'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');`,
     // A skin comes in both schemes, so with one on the palette's fixed scheme does not apply.

@@ -28,7 +28,8 @@ export function parseHex(value: string): [number, number, number] | undefined {
   ];
 }
 
-function toHex([r, g, b]: readonly number[]): string {
+/** Three channels, 0–255 (rounded and clamped), as a #rrggbb colour. */
+export function toHex([r, g, b]: readonly number[]): string {
   return `#${[r, g, b]
     .map((channel) =>
       Math.round(Math.min(255, Math.max(0, channel)))
