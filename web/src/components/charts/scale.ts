@@ -11,7 +11,6 @@ export function linearScale(
 
 /** About `count` round tick values (1, 2 or 5 × 10ⁿ apart) covering [min, max]. */
 export function niceTicks(min: number, max: number, count = 5): number[] {
-  // Stryker disable next-line ConditionalExpression,LogicalOperator: a non-finite bound makes the step NaN or infinite, which yields no ticks either; the guard only says so up front.
   if (!Number.isFinite(min) || !Number.isFinite(max)) return [];
   if (min === max) return [min];
   const rough = (max - min) / Math.max(1, count);
@@ -20,16 +19,18 @@ export function niceTicks(min: number, max: number, count = 5): number[] {
   const step =
     (normalized < 1.5 ? 1 : normalized < 3 ? 2 : normalized < 7 ? 5 : 10) *
     magnitude;
+  // Counted in whole steps, a bounded number of them: a step below the numbers' precision would never move on.
+  const first = Math.ceil(min / step);
+  const last = Math.floor(max / step + 1e-9);
   const ticks: number[] = [];
-  for (
-    let value = Math.ceil(min / step) * step;
-    // Stryker disable next-line EqualityOperator: max + step·10⁻⁹ is never itself a tick, so < and <= agree.
-    value <= max + step * 1e-9;
-    value += step
-  ) {
-    ticks.push(Number(value.toPrecision(12)));
+  // Stryker disable next-line EqualityOperator: a step from count yields at most count + 2 ticks, so the cap of 4·count + 1 only stops a step below the precision, where < and <= agree.
+  for (let offset = 0; offset <= count * 4; offset++) {
+    const index = first + offset;
+    if (index > last) break;
+    const value = Number((index * step).toPrecision(12));
+    if (ticks.at(-1) !== value) ticks.push(value);
   }
-  return ticks;
+  return ticks.length > 0 ? ticks : [min];
 }
 
 /** The extent of all values, padded so lines do not touch the frame; always includes `include` (e.g. zero). */
@@ -43,7 +44,8 @@ export function extent(
   if (all.length === 0) return [0, 1];
   let min = Math.min(...all);
   let max = Math.max(...all);
-  if (min === max) {
+  // Equal to within the precision of a 64-bit number, so no scale can tell them apart: widened like a single value.
+  if (max - min <= Math.abs(max) * 1e-12) {
     min -= 1;
     max += 1;
   }
