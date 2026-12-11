@@ -28,6 +28,7 @@ export const FEATURE_GROUPS: readonly {
       'trophies',
       'share',
       'startPlayer',
+      'turnTimer',
     ],
   },
   {
