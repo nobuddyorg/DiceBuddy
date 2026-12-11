@@ -9,9 +9,13 @@ import { hapticsSupported, soundEngine } from '@/feedback/sound';
 import { configureSound } from '@/feedback/useRollFeedback';
 import { useI18n } from '@/i18n/useI18n';
 import { useClientValue, useMediaQuery } from '@/lib/useClientValue';
+import { skinFeedback } from '@/lib/worldSkins';
 import { useAppState } from '@/state/AppState';
 
-/** Sound on or off; with it on, the pack (with a preview), the volume and the result cues. Then haptics. */
+/**
+ * Sound on or off; with it on, the pack (with a preview), the volume and the result cues. Then haptics. While a world
+ * skin is on, its own pack plays and the visitor's choice waits for the skin to go.
+ */
 export function SoundSettings() {
   const { t, locale } = useI18n();
   const app = useAppState();
@@ -24,10 +28,11 @@ export function SoundSettings() {
     maximumFractionDigits: 0,
   }).format(settings.soundVolume);
 
+  const world = settings.appearance.skin;
   const preview = () => {
     configureSound(settings);
     // From the tap itself: the one moment a browser lets the audio start.
-    soundEngine().playRoll(3, settings.soundPack);
+    soundEngine().playRoll(3, skinFeedback(settings).soundPack);
   };
 
   return (
@@ -41,35 +46,47 @@ export function SoundSettings() {
       />
       {settings.sound && (
         <div className="space-y-4 border-l-2 border-border py-2 pl-4">
-          <fieldset data-testid="setting-sound-pack">
-            <legend className="mb-2 text-sm font-semibold">
-              {t('settings.soundPack')}
-            </legend>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {SOUND_PACK_IDS.map((pack) => (
-                <label
-                  key={pack}
-                  className="grid min-h-11 cursor-pointer grid-cols-[auto_1fr] items-start gap-x-3 rounded-lg border border-control-border px-3 py-2 transition-colors hover:bg-muted has-[:checked]:border-accent has-[:checked]:bg-accent/10 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
-                >
-                  <input
-                    type="radio"
-                    name="sound-pack"
-                    value={pack}
-                    className="row-span-2 mt-1 accent-accent"
-                    checked={settings.soundPack === pack}
-                    onChange={() => app.updateSettings({ soundPack: pack })}
-                    data-testid={`sound-pack-${pack}`}
-                  />
-                  <span className="text-sm font-semibold">
-                    {t(`settings.soundPacks.${pack}`)}
-                  </span>
-                  <span className="text-sm text-muted-foreground">
-                    {t(`settings.soundPackHelp.${pack}`)}
-                  </span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
+          {world !== 'none' && (
+            <p
+              className="text-sm text-muted-foreground"
+              data-testid="sound-set-by-skin"
+            >
+              {t('settings.skinSetsSound', {
+                skin: t(`skins.${world}.name`),
+              })}
+            </p>
+          )}
+          {world === 'none' && (
+            <fieldset data-testid="setting-sound-pack">
+              <legend className="mb-2 text-sm font-semibold">
+                {t('settings.soundPack')}
+              </legend>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {SOUND_PACK_IDS.map((pack) => (
+                  <label
+                    key={pack}
+                    className="grid min-h-11 cursor-pointer grid-cols-[auto_1fr] items-start gap-x-3 rounded-lg border border-control-border px-3 py-2 transition-colors hover:bg-muted has-[:checked]:border-accent has-[:checked]:bg-accent/10 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
+                  >
+                    <input
+                      type="radio"
+                      name="sound-pack"
+                      value={pack}
+                      className="row-span-2 mt-1 accent-accent"
+                      checked={settings.soundPack === pack}
+                      onChange={() => app.updateSettings({ soundPack: pack })}
+                      data-testid={`sound-pack-${pack}`}
+                    />
+                    <span className="text-sm font-semibold">
+                      {t(`settings.soundPacks.${pack}`)}
+                    </span>
+                    <span className="text-sm text-muted-foreground">
+                      {t(`settings.soundPackHelp.${pack}`)}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
           <button
             type="button"
             className={secondaryButton}

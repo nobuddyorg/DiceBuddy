@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 
+import { skinFeedback } from '@/lib/worldSkins';
 import type { Settings } from '@/storage/schema';
 
 import type { ResultCue } from './plan';
@@ -16,11 +17,11 @@ import {
   type Impact,
 } from './sound';
 
-/** The sound engine set as the settings say: on or off, which pack, how loud. */
+/** The sound engine set as the settings say: on or off, which pack (a world skin's own while one is on), how loud. */
 export function configureSound(settings: Settings): void {
   soundEngine().configure({
     enabled: settings.sound,
-    pack: settings.soundPack,
+    pack: skinFeedback(settings).soundPack,
     volume: settings.soundVolume,
   });
 }

@@ -524,6 +524,8 @@
       "glass": "Glass",
       "metal": "Metal dice",
       "stone": "Stone",
+      "bone": "Dragon bone",
+      "abyss": "Abyss",
       "silent": "Silent"
     },
     "soundPackHelp": {
@@ -533,6 +535,8 @@
       "glass": "Glass on glass, bright and ringing.",
       "metal": "Heavy metal dice that ring on.",
       "stone": "Stone on stone, heavy and dull.",
+      "bone": "Bone dice clacking on a hoard, dry and hollow.",
+      "abyss": "Something sinking into deep water, with a low echo.",
       "silent": "No roll sound."
     },
     "soundPreview": "Preview",
@@ -564,7 +568,9 @@
     "data": "Your data",
     "storageMemory": "Storage is not available: data is lost when the page closes.",
     "storagePersisted": "Stored on this device; the browser will keep it.",
-    "storageBestEffort": "Stored on this device. The browser may clear it when space runs low – export now and then."
+    "storageBestEffort": "Stored on this device. The browser may clear it when space runs low – export now and then.",
+    "skinSetsDice": "The {skin} skin brings its own dice and table; yours come back when the skin is off.",
+    "skinSetsSound": "The {skin} skin brings its own sound; yours comes back when the skin is off."
   },
   "appearance": {
     "style": "Style",
@@ -606,7 +612,10 @@
       "amber": "Amber",
       "rose": "Rose",
       "ink": "Ink"
-    }
+    },
+    "skins": "Skins",
+    "skinsHelp": "A whole table world: colours, type, ornaments, dice, sound and the start player effect. With None, everything stays as set above.",
+    "skinOn": "While the {skin} skin is on, it sets colours and type; your style and accent come back with None."
   },
   "features": {
     "title": "Features",
@@ -1292,6 +1301,32 @@
       "more": "over {max}",
       "chart": "Hits in {n} rolls",
       "chartDescription": "How many of the rolls are hits. Hatched bars have at least the hits you want."
+    }
+  },
+  "skins": {
+    "none": {
+      "name": "None",
+      "description": "DiceBuddy's own look."
+    },
+    "dwarf": {
+      "name": "Dwarf",
+      "description": "Hewn stone, runes and forge glow. Runestone dice, a stone clatter, sparks from the forge."
+    },
+    "elven": {
+      "name": "Elven",
+      "description": "Leaf filigree in moonlight. Moonstone dice, glassy chimes, falling leaves."
+    },
+    "dragon": {
+      "name": "Dragon",
+      "description": "Scales and embers. Dragon-scale dice, a bone clatter, a burst of dragonfire."
+    },
+    "cosmic-horror": {
+      "name": "Cosmic horror",
+      "description": "Deep-sea greens, tentacles and something that moves. Abyssal dice, sounds from the deep, a rift opening."
+    },
+    "western": {
+      "name": "Western",
+      "description": "Wood, leather and wanted-poster type. Oak dice on planks, a puff of gunsmoke."
     }
   }
 }
