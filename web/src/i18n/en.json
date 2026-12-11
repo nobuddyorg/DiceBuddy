@@ -175,7 +175,8 @@
     "triesExactly": "The binomial chance of exactly k hits in n rolls.",
     "triesHits": "On average, n · p of the n rolls are hits.",
     "triesRolls": "On average, the k-th hit comes after k / p rolls.",
-    "triesFor": "The fewest rolls n for which at least k hits have the target chance. The k-th hit lands on roll n with the negative binomial chance; these are added up roll by roll."
+    "triesFor": "The fewest rolls n for which at least k hits have the target chance. The k-th hit lands on roll n with the negative binomial chance; these are added up roll by roll.",
+    "sheet": "Each row adds up the chances of the totals it covers: exactly that total, that total or more, that total or less. They come from the exact distribution of the sum, not from a simulation."
   },
   "manual": {
     "title": "Enter real dice",
@@ -670,6 +671,10 @@
     "oddsLab": {
       "label": "Odds lab",
       "help": "More exact maths in the Calculator: two pools head to head with the margin, the fewest dice for a goal, the total a pool reaches with a chance, and several hits over many rolls."
+    },
+    "cheatSheets": {
+      "label": "Cheat sheets",
+      "help": "Print the odds of your pools, or save them as a PDF: exactly, at least and at most for every total, with a small chart. Adds a button to the Calculator."
     },
     "trophies": {
       "label": "Trophy cabinet",
@@ -1297,6 +1302,39 @@
       "chart": "Hits in {n} rolls",
       "chartDescription": "How many of the rolls are hits. Hatched bars have at least the hits you want."
     }
+  },
+  "sheet": {
+    "title": "Cheat sheet",
+    "open": "Cheat sheet",
+    "intro": "A printed page with the odds of the pools you play with, for the table without a phone.",
+    "choose": "Pools on the sheet",
+    "pool": "Pool to add",
+    "add": "Add to the sheet",
+    "full": "The sheet is full: {max} pools at most.",
+    "favourites": "Favourites",
+    "allFavourites": "Add all favourites",
+    "onSheet": "Pools on the sheet",
+    "up": "Move {pool} up",
+    "remove": "Remove {pool} from the sheet",
+    "print": "Print or save as PDF",
+    "back": "Back to the Calculator",
+    "printHelp": "Saving as a PDF goes through your browser's print dialog: pick “Save as PDF” as the printer. The sheet is made on this device and nothing is sent anywhere. It fits A4 and Letter and prints in black and white.",
+    "heading": "Odds cheat sheet",
+    "empty": "No pools on the sheet yet. Add one above.",
+    "footer": "Exact chances of the sum, counted from every way the dice can land; rounded to one decimal.",
+    "symbols": "These dice have symbols, so there is no sum to list.",
+    "invalid": "This is no pool DiceBuddy can read any more, perhaps a named die that is gone.",
+    "summary": "Totals {min} to {max}, mean {mean}",
+    "mean": "Mean",
+    "infoTitle": "The odds of {pool}",
+    "tableCaption": "Chances of each total of {pool}",
+    "total": "Total",
+    "exactly": "Exactly",
+    "atLeast": "At least",
+    "atMost": "At most",
+    "chart": "Distribution of the sum of {pool}",
+    "chartDescription": "The chance of each total.",
+    "ranged": "A wide pool is listed in ranges of totals: “exactly” is the chance of the range, “at least” counts from its first total, “at most” up to its last."
   },
   "trophies": {
     "title": "Trophy cabinet",

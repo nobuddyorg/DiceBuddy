@@ -100,6 +100,7 @@ export const ROUTES = [
   '',
   'session/',
   'calculator/',
+  'calculator/sheet/',
   'dice/',
   'learn/',
   'stats/',
