@@ -173,11 +173,6 @@ test('the app works offline after the first visit', async ({
     'Service workers under test automation are reliable in Chromium only.',
   );
   await page.goto('./');
-  // Service workers exist only in a secure context: a plain-http deploy has no offline mode to test.
-  test.skip(
-    !(await page.evaluate(() => window.isSecureContext)),
-    'No service worker outside a secure context.',
-  );
   await page.evaluate(() =>
     navigator.serviceWorker.ready.then(() => undefined),
   );

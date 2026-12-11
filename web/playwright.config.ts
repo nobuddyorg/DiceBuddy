@@ -10,6 +10,17 @@ const localURL = `http://127.0.0.1:${PORT}${EXPORT_BASE_PATH}/`;
 const baseURL = process.env.E2E_BASE_URL ?? localURL;
 const isRemote = Boolean(process.env.E2E_BASE_URL);
 
+// The camera, Bluetooth, motion sensors, clipboard and service worker exist only in a secure context: https, or a
+// loopback address (the local server). Against a plain-http site those tests would fail for want of the API, not a bug.
+const target = new URL(baseURL);
+if (
+  target.protocol !== 'https:' &&
+  !['localhost', '127.0.0.1', '[::1]'].includes(target.hostname)
+)
+  throw new Error(
+    `E2E_BASE_URL ${baseURL} is not a secure context; use its https:// address.`,
+  );
+
 // A container may ship only a Chromium of another revision; CI downloads the matching one and leaves this unset.
 const chromiumExecutable = process.env.CHROMIUM_EXECUTABLE_PATH;
 // Firefox and WebKit on request only: CI runs the two Chromium projects the suite was written and verified against.
