@@ -422,32 +422,35 @@ function NamedDieCard({
         <div className="flex items-start gap-3">
           <Photo id={die.id} name={die.name} />
           <div className="min-w-0 space-y-1">
-            <p className="font-mono text-sm text-muted-foreground">
+            <p className="font-mono text-sm break-all text-muted-foreground">
               {faceList(die.faces)}
             </p>
             <Provenance material={die.material} origin={die.origin} />
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-3">
-          <Figure
-            label={t('dice.rolls')}
-            value={formatNumber(outcomes.length, locale)}
-            infoTitle={t('dice.rolls')}
-            info={
-              <>
-                <p>{t('explain.dieRolls')}</p>
-                <Inputs rows={[[t('dice.rolls'), String(outcomes.length)]]} />
-              </>
-            }
-          />
-          {luck && (
+        {/* Side by side where there is room, one figure a row in a narrow card (a set's die on a phone). */}
+        <div className="@container/figures">
+          <div className="grid grid-cols-2 gap-3 @max-xs/figures:grid-cols-1">
             <Figure
-              label={t('dice.luck')}
-              value={`${formatPercent(luck.percentile, locale)} · ${formatSigned(luck.averageDeviation, locale)}`}
-              infoTitle={t('dice.luckTitle', { name: die.name })}
-              info={<LuckExplanation luck={luck} />}
+              label={t('dice.rolls')}
+              value={formatNumber(outcomes.length, locale)}
+              infoTitle={t('dice.rolls')}
+              info={
+                <>
+                  <p>{t('explain.dieRolls')}</p>
+                  <Inputs rows={[[t('dice.rolls'), String(outcomes.length)]]} />
+                </>
+              }
             />
-          )}
+            {luck && (
+              <Figure
+                label={t('dice.luck')}
+                value={`${formatPercent(luck.percentile, locale)} · ${formatSigned(luck.averageDeviation, locale)}`}
+                infoTitle={t('dice.luckTitle', { name: die.name })}
+                info={<LuckExplanation luck={luck} />}
+              />
+            )}
+          </div>
         </div>
         {outcomes.length > 0 && (
           <BarChart
