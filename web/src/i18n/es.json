@@ -103,8 +103,8 @@
     "hiddenAnnouncement": "Tirada oculta. Toca para descubrirla.",
     "tapToReveal": "Toca para descubrir",
     "rareTitle": "¿Por qué es poco común?",
-    "rareHigh": "¡Poco común! Un resultado así de alto o más sale aproximadamente 1 de cada {n} tiradas.",
-    "rareLow": "¡Poco común! Un resultado así de bajo o menos sale aproximadamente 1 de cada {n} tiradas.",
+    "rareHigh": "¡Poco común! Un resultado así de alto o más sale aproximadamente en 1 de cada {n} tiradas.",
+    "rareLow": "¡Poco común! Un resultado así de bajo o menos sale aproximadamente en 1 de cada {n} tiradas.",
     "source": "Fuente aleatoria: {source}",
     "sourceManual": "Introducido a mano",
     "sourceCamera": "Leído con la cámara",
@@ -132,8 +132,8 @@
     "oneIn": "Aprox. 1 de cada",
     "rare": "Una tirada se considera poco común cuando su cola (este resultado o cualquiera más extremo en la misma dirección) tiene una probabilidad inferior al 5 %.",
     "source": "Cada dado sale de {source}, el generador de números aleatorios criptográfico del navegador.",
-    "rejection": "Los números aleatorios de 32 bits que favorecerían a algunas caras (sesgo del módulo) se descartan y se vuelven a generar, así que todas las caras son exactamente igual de probables.",
-    "luck": "Cada tirada recibe su percentil medio: la probabilidad de sacar menos, más la mitad de la probabilidad de sacar exactamente esto. Un 50 % es una tirada perfectamente media.",
+    "rejection": "Los números aleatorios de 32 bits que favorecerían a algunas caras (sesgo de módulo) se descartan y se vuelven a generar, así que todas las caras son exactamente igual de probables.",
+    "luck": "Cada tirada recibe su percentil medio: la probabilidad de sacar menos, más la mitad de la probabilidad de sacar exactamente esto. Un 50 % es una tirada justo en la media.",
     "luckMeaning": "Los percentiles se convierten en valores z y se combinan (método de Stouffer). El resultado indica con qué frecuencia una sesión al menos así de afortunada ocurre por azar. No dice nada sobre la próxima tirada.",
     "deviation": "La media de (resultado − valor esperado), en puntos, y lo mismo en desviaciones estándar: la desviación de cada tirada dividida entre la desviación estándar de su propia reserva, y luego promediada. Los puntos dicen cuánto se desviaron los totales; las desviaciones estándar, lo inusual que es eso, así que se pueden comparar reservas de cualquier tamaño.",
     "luckyOne": "El jugador con el percentil de suerte combinado más alto entre quienes tiraron. Con pocas tiradas es sobre todo azar.",
@@ -142,10 +142,10 @@
     "frequency": "Cuántas veces salió un valor, frente a cuántas se esperaba: el número de tiradas por su probabilidad.",
     "drought": "El tramo más largo sin un valor que tiene al menos un 5 % de probabilidad por tirada. Las tiradas anteriores no lo hacen más probable la próxima vez.",
     "mean": "El valor esperado: cada resultado por su probabilidad, todo sumado.",
-    "median": "El valor que deja a la mitad de las tiradas en él o por debajo.",
+    "median": "El valor que la mitad de las tiradas no llega a superar.",
     "calcSum": "Se suman las probabilidades de cada total del rango pedido.",
     "calcCount": "Cada dado tiene éxito con su propia probabilidad; el número de éxitos sigue una distribución binomial de Poisson, calculada exactamente.",
-    "untilAverage": "Con una probabilidad p por tirada, hacen falta de media 1 / p tiradas hasta el primer éxito.",
+    "untilAverage": "Con una probabilidad p por tirada, hacen falta en promedio 1 / p tiradas hasta el primer éxito.",
     "untilWithin": "La probabilidad de al menos un éxito en n tiradas es 1 − (1 − p)ⁿ.",
     "untilFor": "El menor n con el que 1 − (1 − p)ⁿ alcanza la probabilidad objetivo.",
     "untilP": "Probabilidad por tirada",
@@ -176,8 +176,8 @@
     "reach": "Las probabilidades de los totales se suman desde el extremo hacia dentro hasta alcanzar la probabilidad objetivo; el total donde ocurre es la respuesta. Un paso más allá, la probabilidad queda por debajo del objetivo.",
     "triesAtLeast": "Cada tirada acierta con probabilidad p, con independencia de las demás, así que el número de aciertos K en n tiradas es binomial. Se suman las probabilidades desde k aciertos en adelante.",
     "triesExactly": "La probabilidad binomial de exactamente k aciertos en n tiradas.",
-    "triesHits": "De media, n · p de las n tiradas son aciertos.",
-    "triesRolls": "De media, el k-ésimo acierto llega tras k / p tiradas.",
+    "triesHits": "En promedio, n · p de las n tiradas son aciertos.",
+    "triesRolls": "En promedio, el k-ésimo acierto llega tras k / p tiradas.",
     "triesFor": "El menor número de tiradas n con el que al menos k aciertos alcanzan la probabilidad objetivo. El k-ésimo acierto cae en la tirada n con la probabilidad binomial negativa; estas se suman tirada a tirada.",
     "modifier": "El {modifier} se suma a cada total: desplaza los totales y sus probabilidades siguen siendo las de los dados.",
     "sheet": "Cada fila suma las probabilidades de los totales que abarca: exactamente ese total, ese total o más, ese total o menos. Salen de la distribución exacta de la suma, no de una simulación.",
@@ -187,8 +187,8 @@
       "skewness": "Hacia qué lado se inclina la distribución. 0 es simétrica, como cualquier número de dados estándar iguales; positiva significa una cola más larga hacia los totales altos, negativa hacia los bajos.",
       "kurtosis": "Cuánto pesan las colas en comparación con una campana de Gauss, que tiene 0. Negativa significa menos totales extremos que una campana (un solo dado es plano: −1,2 en un d6); positiva, más.",
       "entropy": "Lo difícil que es adivinar el total, en bits: lanzar una moneda es 1 bit; un d20, unos 4,32. Cuantos más totales con probabilidades parecidas, más alta es.",
-      "mode": "El total con la mayor probabilidad. Varios totales pueden empatar: en un solo dado, todas las caras son las más probables.",
-      "median": "El valor que deja a la mitad de las tiradas en él o por debajo.",
+      "mode": "El total con la mayor probabilidad. Varios totales pueden empatar: en un solo dado, cualquier cara es la más probable.",
+      "median": "El valor que la mitad de las tiradas no llega a superar.",
       "percentile": "El percentil p es el menor total que una proporción p de todas las tiradas no supera: en el 5 %, solo una tirada de cada veinte es menor; en el 95 %, una de cada veinte es mayor."
     }
   },
@@ -214,7 +214,7 @@
     "none": "No se encontraron dados. Sepáralos sobre una superficie lisa que contraste y vuelve a intentarlo.",
     "unsure": "Los dados con contorno discontinuo eran difíciles de leer: revísalos.",
     "die": "Dado {number}: {value}. Toca para cambiarlo.",
-    "dieUnknown": "Dado {number}: no leído. Toca para fijarlo.",
+    "dieUnknown": "Dado {number}: no leído. Toca para indicarlo.",
     "problem": {
       "denied": "Se denegó el acceso a la cámara. Permite la cámara para este sitio en los ajustes del navegador y vuelve a intentarlo.",
       "noCamera": "No se encontró ninguna cámara en este dispositivo.",
@@ -230,7 +230,7 @@
     "connect": "Conectar un dado inteligente",
     "vendors": "Funciona con dados Pixels. Despierta el dado agitándolo antes de conectarlo.",
     "privacy": "El dado habla directamente con este dispositivo: sin cuenta, sin app del fabricante, nada sale a internet.",
-    "unsupported": "Este navegador no puede conectar dados Bluetooth. Usa Chrome o Edge en Android o en un ordenador; Safari en iPhone y iPad y Firefox no ofrecen Web Bluetooth.",
+    "unsupported": "Este navegador no puede conectar dados Bluetooth. Usa Chrome o Edge en Android o en una computadora; Safari en iPhone y iPad y Firefox no ofrecen Web Bluetooth.",
     "insecure": "Los dados Bluetooth necesitan una página segura (https).",
     "failed": "El dado no se conectó. Despiértalo agitándolo, acércalo y vuelve a intentarlo.",
     "status": {
@@ -310,8 +310,8 @@
     "average": "Normal",
     "lucky": "Con suerte",
     "noRolls": "Aún no hay tiradas con total.",
-    "sentenceAbove": "De media, {deviation} puntos ({sd} desviaciones estándar) por encima de lo esperado. Una sesión con tanta suerte o más: {percent}.",
-    "sentenceBelow": "De media, {deviation} puntos ({sd} desviaciones estándar) por debajo de lo esperado. Una sesión con tan mala suerte o peor: {percent}.",
+    "sentenceAbove": "En promedio, {deviation} puntos ({sd} desviaciones estándar) por encima de lo esperado. Una sesión con tanta suerte o más: {percent}.",
+    "sentenceBelow": "En promedio, {deviation} puntos ({sd} desviaciones estándar) por debajo de lo esperado. Una sesión con tan mala suerte o peor: {percent}.",
     "averageDeviation": "Desviación media",
     "percentile": "Percentil de suerte"
   },
@@ -327,7 +327,7 @@
     "mean": "Total medio",
     "mostRange": "Rango más frecuente",
     "leastRange": "Rango menos frecuente",
-    "perRange": "Los totales sueltos de esta reserva son demasiado raros para repetirse (el más probable tiene {percent}, menos de {threshold}), así que los totales se comparan por rangos y se omiten las rachas y sequías de totales sueltos."
+    "perRange": "Los totales sueltos de esta reserva son demasiado improbables para repetirse (el más probable tiene {percent}, menos de {threshold}), así que los totales se comparan por rangos y se omiten las rachas y sequías de totales sueltos."
   },
   "curve": {
     "title": "Curva de suerte",
@@ -347,7 +347,7 @@
     "rolls": "{count} tiradas",
     "luck": "Suerte {percent} · {deviation} σ",
     "luckyOne": "Con más suerte: {name}",
-    "rarest": "Tirada más rara: {notation} = {total} ({percent})"
+    "rarest": "Tirada más improbable: {notation} = {total} ({percent})"
   },
   "jail": {
     "jailed": "En la cárcel",
@@ -364,7 +364,7 @@
     "allTime": "Desde siempre",
     "sessions": "Sesiones",
     "rolls": "Tiradas",
-    "rarest": "Tirada más rara",
+    "rarest": "Tirada más improbable",
     "perPlayer": "Suerte por jugador",
     "perDie": "Suerte por dado con nombre",
     "rollCount": "{count} tiradas",
@@ -394,7 +394,7 @@
     "atMost": "como máximo",
     "value": "Valor",
     "atLeastDice": "Al menos esta cantidad de dados",
-    "showing": "Que muestren",
+    "showing": "que muestren",
     "faceEquals": "= {value}",
     "faceAtLeast": "≥ {value}",
     "faceAtMost": "≤ {value}",
@@ -414,7 +414,7 @@
     "sd": "Desviación estándar",
     "chartSum": "Distribución de la suma de {pool}",
     "chartCount": "Distribución de dados que coinciden en {pool}",
-    "chartDescription": "Las barras rayadas son los resultados por los que pregunta tu consulta. Una reserva amplia se muestra en rangos de totales; un rango que la pregunta corta se raya en la parte que queda dentro.",
+    "chartDescription": "Las barras rayadas son los resultados por los que preguntas. Una reserva amplia se muestra en rangos de totales; un rango que la pregunta corta se raya en la parte que queda dentro.",
     "symbolsNoSum": "Estos dados tienen símbolos, así que no hay suma. Pregunta mejor cuántos dados muestran una cara.",
     "compare": "Comparación",
     "best": "mejor"
@@ -425,7 +425,7 @@
     "target": "Probabilidad objetivo",
     "results": "Hasta {success}",
     "perRoll": "Probabilidad por tirada",
-    "average": "Tiradas de media",
+    "average": "Media de tiradas",
     "withinLabel": "Tiradas permitidas",
     "within": "En {n} tiradas",
     "forChance": "Tiradas para {chance}"
@@ -624,7 +624,7 @@
     "vibrationReduced": "Desactivada mientras el sistema pida reducir el movimiento.",
     "vibrationUnsupported": "Este navegador no puede vibrar, así que aquí no tiene efecto.",
     "dice3d": "Dados 3D",
-    "dice3dHelp": "Las tiradas se lanzan primero como dados 3D; los números siguen siendo el resultado. Toca o pulsa una tecla para saltarlo.",
+    "dice3dHelp": "Las tiradas se lanzan primero como dados 3D; los números siguen siendo el resultado. Toca o pulsa una tecla para saltar la animación.",
     "dice3dReduced": "Desactivado mientras las animaciones estén reducidas, aquí en Apariencia o en tu sistema.",
     "dice3dUnsupported": "Este navegador no puede dibujar gráficos 3D (WebGL), así que las tiradas muestran sus números al instante.",
     "diceSkin": "Dados",
@@ -632,7 +632,7 @@
     "dicePreview": "Vista previa",
     "dicePreviewRoll": "Lanzar",
     "shake": "Agitar para tirar",
-    "shakeHelp": "Agita el móvil para tirar los dados actuales.",
+    "shakeHelp": "Agita el teléfono para tirar los dados actuales.",
     "shakeUnsupported": "Este dispositivo no tiene un sensor de movimiento que el navegador pueda leer.",
     "shakeDenied": "Se denegó el acceso al movimiento.",
     "hints": "Avisos",
@@ -658,7 +658,7 @@
     "readAloudPreview": "Escuchar",
     "skinSetsDice": "El aspecto {skin} trae sus propios dados y mesa; los tuyos vuelven al quitarlo.",
     "skinSetsSound": "El aspecto {skin} trae su propio sonido; el tuyo vuelve al quitarlo.",
-    "diceUntilTap": "Dejar los dados hasta que toque",
+    "diceUntilTap": "Dejar los dados hasta que los toque",
     "diceUntilTapHelp": "Los dados lanzados se quedan en pantalla hasta que tocas o pulsas una tecla. Si no, dejan paso a los números al poco rato."
   },
   "appearance": {
@@ -742,7 +742,7 @@
     },
     "rollClips": {
       "label": "Clips de tiradas",
-      "help": "Graba una tirada 3D como un vídeo corto con su resultado y probabilidades, para compartirlo o guardarlo. Añade «Grabar la próxima tirada» a la página Tirar."
+      "help": "Graba una tirada 3D como un video corto con su resultado y probabilidades, para compartirlo o guardarlo. Añade «Grabar la próxima tirada» a la página Tirar."
     },
     "players": {
       "label": "Jugadores y turnos",
@@ -793,7 +793,7 @@
     },
     "trophies": {
       "label": "Vitrina de trofeos",
-      "help": "Tus momentos más raros, encontrados en tus tiradas con sus probabilidades exactas (totales poco comunes, rachas, una sesión muy por encima de lo esperado), cada uno con una tarjeta para compartir."
+      "help": "Tus momentos más improbables, encontrados en tus tiradas con sus probabilidades exactas (totales poco comunes, rachas, una sesión muy por encima de lo esperado), cada uno con una tarjeta para compartir."
     },
     "streamOverlay": {
       "label": "Overlay para streaming",
@@ -979,7 +979,7 @@
     },
     "session": {
       "title": "Sesiones y suerte",
-      "text": "Las tiradas se reúnen en sesiones. La evaluación compara lo que sacaste con lo esperado, mide la suerte de cada jugador y encuentra rachas y sequías. Las estadísticas a largo plazo abarcan todas las sesiones. La vitrina de trofeos reúne tus momentos más raros con sus probabilidades exactas."
+      "text": "Las tiradas se reúnen en sesiones. La evaluación compara lo que sacaste con lo esperado, mide la suerte de cada jugador y encuentra rachas y sequías. Las estadísticas a largo plazo abarcan todas las sesiones. La vitrina de trofeos reúne tus momentos más improbables con sus probabilidades exactas."
     },
     "calculator": {
       "title": "Calculadora",
@@ -1104,9 +1104,9 @@
     "sentence": {
       "start": "Introduce las primeras tiradas. Puedes parar en cuanto la prueba dé un veredicto.",
       "keepRolling": "Aún no hay veredicto: la evidencia contra un dado justo es {evidence}; hace falta {needed} : 1 para considerarlo sesgado.",
-      "looksFair": "Ningún indicio de sesgo: la probabilidad de cada cara está a ±{tolerance} de la justa (95 % de confianza, como mucho ±{bound}). Eso no prueba que el dado sea perfecto.",
+      "looksFair": "Ningún indicio de sesgo: la probabilidad de cada cara no se aleja más de ±{tolerance} de la justa (95 % de confianza, como mucho ±{bound}). Eso no prueba que el dado sea perfecto.",
       "biased": "La evidencia contra un dado justo llegó a {evidence} (superó 20 : 1 en la tirada {roll}). Un dado justo llega ahí en menos de 1 de cada 20 pruebas, por mucho que tires.",
-      "slightlyBiased": "El dado tiene un sesgo medible (evidencia {evidence}, superó 20 : 1 en la tirada {roll}), pero todas las caras quedan a ±{tolerance} de lo justo.",
+      "slightlyBiased": "El dado tiene un sesgo medible (evidencia {evidence}, superó 20 : 1 en la tirada {roll}), pero todas las caras quedan dentro de ±{tolerance} de lo justo.",
       "often": "Sale demasiado a menudo: {faces}.",
       "rarely": "Sale demasiado poco: {faces}."
     },
@@ -1142,7 +1142,7 @@
       "title": "Cómo funciona la prueba en vivo",
       "why": "Una prueba clásica (chi cuadrado) solo es válida si miras una vez, tras un número de tiradas fijado de antemano. Consultarla tras cada tirada y parar en el primer resultado «significativo» dispara las falsas alarmas muy por encima del 5 %. Esta prueba está hecha para mirarla: sigue siendo válida por muchas veces que mires y pares cuando pares.",
       "how": "Para cada cara sigue una puntuación de apuesta contra «esta cara sale 1 de cada k»: un cociente de verosimilitudes de mezcla beta-binomial, con una distribución a priori centrada en lo justo y equivalente a cuatro tiradas de cada cara. La evidencia es la media sobre las caras: una cara demasiado pesada, o demasiado ligera, la hace subir.",
-      "stop": "Para un dado justo, la evidencia se mantiene de media en 1 pase lo que pase antes, así que llega alguna vez a {odds} : 1 con una probabilidad de como mucho 1 entre 20 (desigualdad de Ville). Es entonces cuando el dado se considera sesgado.",
+      "stop": "Para un dado justo, la evidencia se mantiene en promedio en 1 pase lo que pase antes, así que la probabilidad de que llegue alguna vez a {odds} : 1 es como mucho de 1 entre 20 (desigualdad de Ville). Es entonces cuando el dado se considera sesgado.",
       "fair": "«Parece justo» es al revés: las mismas puntuaciones, invertidas, dan un intervalo para la probabilidad de cada cara que se cumple en todo momento para todas las caras a la vez con un 95 %. Cuando todos quedan dentro de la tolerancia, se descarta un sesgo de ese tamaño.",
       "references": "Método de:"
     },
@@ -1177,11 +1177,11 @@
         "anytime": "Siempre válido (veredicto)",
         "wilson": "Wilson (una mirada)"
       },
-      "legend": "Línea discontinua: la probabilidad justa. Banda sombreada: a ±{tolerance} de lo justo. Se marca la cara cuyo intervalo no toca la línea discontinua.",
+      "legend": "Línea discontinua: la probabilidad justa. Banda sombreada: dentro de ±{tolerance} de lo justo. Se marca la cara cuyo intervalo no toca la línea discontinua.",
       "info": "Punto: la proporción de tiradas en que salió la cara. Barra: el rango en el que está su probabilidad real.",
       "infoKind": {
         "anytime": "Los intervalos siempre válidos valen para todas las caras a la vez y con cualquier número de tiradas, con un 95 %: son los que usa el veredicto. Son más anchos que los clásicos, el precio de poder mirar siempre que quieras.",
-        "wilson": "Los intervalos de Wilson son el intervalo clásico del 95 % para una cara en una única mirada fijada. Más estrechos, pero no sirven para seguirlos en vivo ni para todas las caras a la vez: con 20 caras, más o menos una falla por puro azar."
+        "wilson": "Los intervalos de Wilson son el intervalo clásico del 95 % para una cara y una sola mirada fijada de antemano. Más estrechos, pero no sirven para seguirlos en vivo ni para todas las caras a la vez: con 20 caras, más o menos una falla por puro azar."
       },
       "detail": "{face}: {count} tiradas, {share}; su probabilidad está entre {lower} y {upper}."
     },
@@ -1189,7 +1189,7 @@
       "title": "El dado desplegado",
       "descriptionCube": "Las seis caras del cubo extendidas en plano, las caras opuestas enfrentadas, cada una coloreada según lo lejos que está de lo justo.",
       "descriptionRing": "Cada cara como un segmento de un anillo que sobresale en proporción a su parte: el círculo discontinuo es lo justo. Coloreado según lo lejos que está cada cara de lo justo.",
-      "info": "El color muestra a cuántas desviaciones estándar está el recuento de una cara de lo que da un dado justo: pálido es dentro del azar; color pleno, tres o más. Las caras marcadas llevan un contorno oscuro. Las caras opuestas se colocan enfrentadas, así que un lado lastrado se ve como una cara pesada frente a una ligera.",
+      "info": "El color muestra a cuántas desviaciones estándar está el recuento de una cara de lo que da un dado justo: pálido, dentro de lo que explica el azar; color pleno, tres o más. Las caras marcadas llevan un contorno oscuro. Las caras opuestas se colocan enfrentadas, así que un lado lastrado se ve como una cara pesada frente a una ligera.",
       "detail": "{face}: {count} tiradas, {relative} frente a lo justo ({z} σ)."
     },
     "funnel": {
@@ -1216,7 +1216,7 @@
       "series": "Últimas {window} tiradas",
       "band1": "±1 (justo, la mayor parte del tiempo)",
       "band2": "±2 (justo, casi siempre)",
-      "info": "Busca un dado que cambia mientras lo pruebas: desgaste, una arista mellada o un lanzamiento que se va calentando. Cada punto puntúa una ventana deslizante de tiradas; un dado justo se mantiene casi siempre dentro de ±2. Se comparan muchos puntos, así que es normal alguna salida suelta de vez en cuando.",
+      "info": "Busca un dado que cambia mientras lo pruebas: desgaste, una arista mellada o un lanzamiento que se va calentando. Cada punto evalúa una ventana deslizante de tiradas; un dado justo se mantiene casi siempre dentro de ±2. Se comparan muchos puntos, así que es normal alguna salida suelta de vez en cuando.",
       "notYet": "La deriva aparece cuando hay {window} tiradas.",
       "window": "Ventana",
       "points": "Ventanas",
@@ -1225,7 +1225,7 @@
     },
     "split": {
       "label": "Primera mitad frente a segunda mitad",
-      "info": "Compara las caras de la primera mitad de las tiradas con las de la segunda (prueba de homogeneidad de chi cuadrado; la división es fija, no se elige para que parezca espectacular). Un p pequeño sugiere que el dado cambió. Es un valor de una sola mirada: no es siempre válido, así que un valor bajo tras consultarlo muchas veces significa menos.",
+      "info": "Compara las caras de la primera mitad de las tiradas con las de la segunda (prueba de homogeneidad de chi cuadrado; la división es fija, no se elige para que parezca espectacular). Un valor p pequeño sugiere que el dado cambió. Es un valor de una sola mirada: no es siempre válido, así que un valor bajo tras consultarlo muchas veces significa menos.",
       "early": "Primera mitad",
       "late": "Segunda mitad"
     },
@@ -1238,7 +1238,7 @@
       "heading": "Informe de equidad de DiceBuddy",
       "bound": "Mayor sesgo",
       "chart": "La proporción de cada cara, con su intervalo del 95 % siempre válido",
-      "footer": "Prueba secuencial siempre válida (mezcla beta-binomial, α = {alpha}); justo significa cada cara a ±{tolerance}. Creado en este dispositivo.",
+      "footer": "Prueba secuencial siempre válida (mezcla beta-binomial, α = {alpha}); justo significa cada cara dentro de ±{tolerance}. Creado en este dispositivo.",
       "alt": "Informe de equidad de {name}: {verdict}"
     },
     "export": {
@@ -1280,18 +1280,18 @@
     "bonferroni": "Se comparan {count} dados a la vez, así que cada intervalo se calcula al {alpha} en lugar del 5 % (Bonferroni): juntos siguen valiendo con un 95 %.",
     "fairest": {
       "title": "El más justo",
-      "description": "El mayor sesgo de cara de cada dado con su intervalo; menor es más justo.",
+      "description": "El mayor sesgo de cara de cada dado con su intervalo; cuanto menor, más justo.",
       "info": "El mayor sesgo de cada dado: cuánto se aleja su peor cara de lo justo, en relación con lo justo, con un intervalo siempre válido. Ordenados por el valor observado; un dado es claramente el más justo solo si su intervalo queda entero por debajo de todos los demás.",
       "clear": "{name} es el más justo de estos, con un 95 % de confianza.",
-      "unclear": "Aún no se sabe: {name} va en cabeza, pero {others} aún podría ser más justo. Más tiradas los separarán.",
+      "unclear": "Aún no se sabe: {name} va en cabeza, pero {others} todavía podría ser más justo. Más tiradas los separarán.",
       "chart": "Mayor sesgo de cada dado, con su intervalo"
     },
     "luckiest": {
       "title": "El de más suerte",
-      "description": "La suerte media de cada dado en desviaciones estándar, con su intervalo; más alto es más suerte.",
+      "description": "La suerte media de cada dado en desviaciones estándar, con su intervalo; cuanto más alto, más suerte.",
       "info": "La suerte es la cara media en desviaciones estándar del dado: 0 es la media de un dado justo; +0,2, una quinta parte de desviación estándar por encima. El intervalo es siempre válido (una frontera de mezcla normal), así que se puede consultar tantas veces como quieras.",
       "clear": "{name} es el de más suerte de estos, con un 95 % de confianza.",
-      "unclear": "Aún no se sabe: {name} va en cabeza, pero {others} aún podría tener más suerte. Más tiradas los separarán.",
+      "unclear": "Aún no se sabe: {name} va en cabeza, pero {others} todavía podría tener más suerte. Más tiradas los separarán.",
       "chart": "Suerte media de cada dado en desviaciones estándar, con su intervalo"
     }
   },
@@ -1378,7 +1378,7 @@
   "undo": {
     "action": "Deshacer",
     "dismiss": "Descartar",
-    "rollRemoved": "Tirada quitada.",
+    "rollRemoved": "Tirada eliminada.",
     "sessionDeleted": "Sesión «{name}» borrada.",
     "favouriteDeleted": "Favorito «{name}» borrado.",
     "sessionStarted": "Nueva sesión «{name}» iniciada.",
@@ -1417,7 +1417,7 @@
       "spread": "Dispersión del margen",
       "chart": "Distribución del margen {a} − {b}",
       "chartDescription": "Cuánto queda {a} por delante (positivo) o por detrás (negativo). Las barras rayadas son victorias de {a}; un rango que contiene el 0 se raya hasta donde llegan sus victorias.",
-      "symbols": "Cara a cara compara totales, y una reserva con dados de símbolos no tiene."
+      "symbols": "El cara a cara compara totales, y una reserva con dados de símbolos no los tiene."
     },
     "fewest": {
       "title": "Mínimo de dados de un tipo",
@@ -1436,7 +1436,7 @@
     "reach": {
       "title": "Total alcanzable",
       "atLeast": "Con {chance} llegas al menos a",
-      "atMost": "Con {chance} te quedas en o por debajo de",
+      "atMost": "Con {chance} te quedas como máximo en",
       "exactly": "Elige «al menos» o «como máximo» arriba para encontrar el total que alcanza una reserva con la probabilidad objetivo.",
       "chance": "Probabilidad de {condition}",
       "next": "Probabilidad un paso más allá",
@@ -1447,8 +1447,8 @@
       "hits": "Aciertos buscados",
       "atLeast": "Al menos {k} aciertos",
       "exactly": "Exactamente {k} aciertos",
-      "expectedHits": "Aciertos de media",
-      "expectedRolls": "Tiradas de media para {k} aciertos",
+      "expectedHits": "Media de aciertos",
+      "expectedRolls": "Media de tiradas para {k} aciertos",
       "forChance": "Tiradas para {k} aciertos con {chance}",
       "more": "más de {max}",
       "chart": "Aciertos en {n} tiradas",
@@ -1458,7 +1458,7 @@
       "title": "Huella de la reserva",
       "intro": "La forma del total de cada reserva en unas pocas cifras exactas: dónde se centra, cuánto se dispersa, hacia dónde se inclina y lo difícil que es adivinarlo. Toca la i para ver la fórmula.",
       "skipped": "Las reservas con dados de símbolos no tienen total y se omiten.",
-      "symbols": "La huella describe totales, y una reserva con dados de símbolos no tiene.",
+      "symbols": "La huella describe totales, y una reserva con dados de símbolos no los tiene.",
       "shape": "Cifras de forma de cada reserva",
       "figure": "Cifra",
       "mean": "Media",
@@ -1479,7 +1479,7 @@
   },
   "clips": {
     "title": "Clip de tirada",
-    "help": "Graba los dados 3D de tu próxima tirada como un vídeo corto que termina con el resultado y sus probabilidades. Se crea en este dispositivo; no se sube nada.",
+    "help": "Graba los dados 3D de tu próxima tirada como un video corto que termina con el resultado y sus probabilidades. Se crea en este dispositivo; no se sube nada.",
     "arm": "Grabar la próxima tirada",
     "armed": "Se grabará la próxima tirada.",
     "cancel": "Cancelar",
@@ -1493,13 +1493,13 @@
     "again": "Grabar otro",
     "discard": "Descartar",
     "shared": "Compartido.",
-    "saved": "Guardado como vídeo.",
+    "saved": "Guardado como video.",
     "failed": "No se pudo grabar el clip. Vuelve a intentarlo con la próxima tirada.",
-    "unsupported": "Este navegador no puede grabar vídeo, así que aquí no hay clips.",
+    "unsupported": "Este navegador no puede grabar video, así que aquí no hay clips.",
     "no3d": "Los clips graban los dados 3D, que están desactivados: actívalos en Ajustes, en Efectos.",
     "reduced": "Los clips graban los dados 3D, que se quedan quietos mientras las animaciones estén reducidas: en Ajustes, en Apariencia, o en tu sistema.",
     "tilt": "Inclinar la bandeja",
-    "tiltHelp": "Inclina el móvil y la mesa se inclina con él antes de cada lanzamiento.",
+    "tiltHelp": "Inclina el teléfono y la mesa se inclina con él antes de cada lanzamiento.",
     "tiltDenied": "No se permitieron los sensores de movimiento, así que la bandeja se queda nivelada.",
     "card": {
       "hidden": "Tirada oculta: el resultado sigue en secreto.",
@@ -1553,7 +1553,7 @@
   "sheet": {
     "title": "Tabla de probabilidades",
     "open": "Tabla de probabilidades",
-    "intro": "Una página impresa con las probabilidades de las reservas con las que juegas, para la mesa sin móvil.",
+    "intro": "Una página impresa con las probabilidades de las reservas con las que juegas, para la mesa sin teléfono.",
     "choose": "Reservas en la tabla",
     "pool": "Reserva para añadir",
     "add": "Añadir a la tabla",
@@ -1586,11 +1586,11 @@
   "trophies": {
     "title": "Vitrina de trofeos",
     "open": "Vitrina de trofeos",
-    "intro": "Tus momentos más raros, encontrados en tus tiradas guardadas con sus probabilidades exactas. Se calculan en este dispositivo cada vez: si borras una tirada, su momento se va con ella.",
+    "intro": "Tus momentos más improbables, encontrados en tus tiradas guardadas con sus probabilidades exactas. Se calculan en este dispositivo cada vez: si borras una tirada, su momento se va con ella.",
     "rulesTitle": "Qué entra en la vitrina",
     "rules": "Un total que sale 1 de cada 100 tiradas o menos, todos los dados en su cara más alta o más baja (tres dados o más), cinco o más tiradas seguidas por encima o por debajo de su media, y una sesión cuyos dados sumaron muy por encima de lo esperado; cada uno solo cuando su probabilidad es de 1 entre 100 o menos.",
     "rulesCounted": "Cuentan las tiradas de tus sesiones, también las compartidas. Las tiradas del banco de pruebas son sobre el dado, no sobre la suerte. Las tiradas ocultas siguen en secreto: nunca se convierten en un momento, no suman nada a una sesión y una racha termina en ellas.",
-    "empty": "Aún no hay momentos raros. Un total que sale solo 1 de cada 100 tiradas llega aquí solo.",
+    "empty": "Aún no hay momentos improbables. Un total que solo sale 1 de cada 100 tiradas aparece aquí automáticamente.",
     "moments": "Momentos",
     "showAll": "Ver los {count}",
     "tier": "1 de cada {n}+",
@@ -1626,9 +1626,9 @@
       "fairDie": "{die} parece justo tras {results} resultados"
     },
     "inCabinet": "En tu vitrina de trofeos",
-    "allMoments": "Todos tus momentos raros",
+    "allMoments": "Todos tus momentos improbables",
     "explain": {
-      "rareTotal": "La cola más rara del total: con qué frecuencia sale un total al menos así de extremo; la misma cifra que el aviso «¡Poco común!» y la tirada más rara.",
+      "rareTotal": "La cola menos probable del total: con qué frecuencia sale un total al menos así de extremo; la misma cifra que el aviso «¡Poco común!» y la tirada más improbable.",
       "allSame": "El total más extremo necesita todos los dados en su cara más extrema, así que su probabilidad es el producto de las probabilidades de los dados.",
       "streak": "Lo probable que era una racha así de larga en cualquier punto de las tiradas de la sesión, no solo donde ocurrió: la racha podría haber empezado en cualquier tirada, y cada tirada tiene su propia probabilidad de quedar por encima (o por debajo) de su media. Calculado exactamente, tirada a tirada, llevando la cuenta de la longitud de la racha actual. No es simplemente pᵏ, que ignoraría los muchos sitios donde puede empezar una racha.",
       "session": "Lo probable que era que estas tiradas, con estos dados, sumaran esto o más: la distribución exacta de la suma de todos los dados tirados en la sesión.",
@@ -1642,7 +1642,7 @@
     "photo": "Foto",
     "photoOf": "Foto de {name}",
     "noPhoto": "Aún no hay foto.",
-    "takePhoto": "Hacer una foto",
+    "takePhoto": "Tomar una foto",
     "choosePhoto": "Elegir una imagen",
     "removePhoto": "Quitar foto",
     "photoWorking": "Reduciendo la foto…",
@@ -1733,18 +1733,18 @@
     },
     "explain": {
       "total": "Se cuentan todas las formas en que pueden caer los dados, y cada combinación de caras es igual de probable. Los totales del medio se pueden formar de más maneras que los de los extremos, así que con más dados los totales se agrupan en forma de campana. El gráfico muestra la probabilidad exacta de cada total; los resaltados suman la respuesta.",
-      "compare": "Las dos probabilidades se calculan exactamente, combinación a combinación. Con más dados, los totales se reparten en un rango más amplio, así que cada total concreto se vuelve más raro, mientras que el centro del rango sigue siendo lo más probable.",
-      "hits": "Cada tirada saca un {face} con una probabilidad de 1 entre {sides}, hagan lo que hagan las demás. El número de veces que sale {face} en {rolls} tiradas sigue una distribución binomial: el gráfico muestra la probabilidad de cada cantidad, y la respuesta es la suma de las resaltadas. Para «al menos una vez» hay un atajo: 1 − (1 − 1/{sides})^{rolls}. Sumar las probabilidades sin más ({rolls} × 1/{sides}) se pasa.",
-      "fallacy": "Los dados no tienen memoria: tras una larga espera, un {face} es exactamente igual de probable que siempre, 1 entre {sides}. Una sequía da la sensación de que tiene que acabar pronto: esa sensación es la falacia del jugador. A lo largo de muchas tiradas, cada cara sí sale más o menos igual de a menudo, pero por pura cantidad, no porque se ponga al día."
+      "compare": "Las dos probabilidades se calculan exactamente, combinación a combinación. Con más dados, los totales se reparten en un rango más amplio, así que cada total concreto se vuelve menos probable, mientras que el centro del rango sigue siendo lo más probable.",
+      "hits": "Cada tirada saca un {face} con una probabilidad de 1 entre {sides}, hagan lo que hagan las demás. El número de veces que sale {face} en {rolls} tiradas sigue una distribución binomial: el gráfico muestra la probabilidad de cada cantidad, y la respuesta es la suma de las resaltadas. Para «al menos una vez» hay un atajo: 1 − (1 − 1/{sides})^{rolls}. Sumar las probabilidades sin más ({rolls} × 1/{sides}) da demasiado.",
+      "fallacy": "Los dados no tienen memoria: tras una larga espera, un {face} es exactamente igual de probable que siempre, 1 entre {sides}. Una sequía da la sensación de que tiene que acabar pronto: esa sensación es la falacia del jugador. A lo largo de muchas tiradas, cada cara sí sale más o menos igual de a menudo, pero por pura cantidad, no porque se compense."
     },
     "learnBell": "Mira cómo toma forma la campana de Gauss",
     "learnLln": "Mira la ley de los grandes números",
     "fallacyHint": "Activa los avisos de la falacia del jugador al tirar",
     "chart": {
       "total": "Probabilidad de cada total de {pool}",
-      "totalDescription": "Barras: la probabilidad exacta de cada total. Resaltados: los totales por los que pregunta la pregunta.",
+      "totalDescription": "Barras: la probabilidad exacta de cada total. Resaltados: los totales por los que se pregunta.",
       "hits": "Probabilidad de cada número de veces que sale {face} en {rolls} tiradas",
-      "hitsDescription": "Barras: la probabilidad exacta de cada cantidad. Resaltadas: las cantidades por las que pregunta la pregunta.",
+      "hitsDescription": "Barras: la probabilidad exacta de cada cantidad. Resaltadas: las cantidades por las que se pregunta.",
       "compare": "Las dos probabilidades una al lado de otra",
       "compareDescription": "La probabilidad exacta de cada uno de los dos totales. Resaltada: la más probable.",
       "fallacy": "Probabilidad de cada cara en la próxima tirada",
@@ -1752,7 +1752,7 @@
       "chance": "Probabilidad",
       "count": "{count} ×"
     },
-    "dayDone": "Las cinco de hoy están hechas. Mañana llega una nueva tanda.",
+    "dayDone": "Ya respondiste las cinco de hoy. Mañana llega una nueva tanda.",
     "dayScore": "Puntuación de hoy",
     "dayAnswers": "Respuestas de hoy",
     "resultRight": "correcta",
@@ -1763,7 +1763,7 @@
     "score": "Puntuación de calibración",
     "scoreValue": "{score} de 100",
     "estimatesOff": "Error de las estimaciones",
-    "points": "{points} puntos de media",
+    "points": "{points} puntos en promedio",
     "choicesRight": "Elecciones acertadas",
     "ofCount": "{right} de {count}",
     "basedOn": "De tus últimas {count} respuestas. Se guardan en este dispositivo con tus ajustes, así que una exportación las incluye.",

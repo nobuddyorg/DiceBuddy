@@ -58,7 +58,9 @@ test.describe('the language menu', () => {
     await page.keyboard.press('Home');
     await expect(page.getByTestId('language-option-en')).toBeFocused();
     await page.keyboard.press('End');
-    await expect(page.getByTestId('language-option-de')).toBeFocused();
+    await expect(
+      page.getByTestId(`language-option-${LANGUAGE_REGISTRY.at(-1)!.code}`),
+    ).toBeFocused();
     // Escape closes it and gives focus back to the button.
     await page.keyboard.press('Escape');
     await expect(page.getByRole('menu')).toHaveCount(0);
