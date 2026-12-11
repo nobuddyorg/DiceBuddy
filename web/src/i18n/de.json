@@ -675,6 +675,10 @@
     "cheatSheets": {
       "label": "Spickzettel",
       "help": "Drucke die Chancen deiner Pools oder sichere sie als PDF: genau, mindestens und höchstens für jede Summe, mit einem kleinen Diagramm. Fügt dem Rechner einen Knopf hinzu."
+    },
+    "trophies": {
+      "label": "Trophäenschrank",
+      "help": "Deine seltensten Momente, gefunden in deinen Würfen, mit ihren exakten Chancen – seltene Summen, Serien, eine Runde weit über der Erwartung – jeweils mit einer Karte zum Teilen."
     }
   },
   "data": {
@@ -847,7 +851,7 @@
     },
     "session": {
       "title": "Runden und Glück",
-      "text": "Würfe werden in Runden gesammelt. Die Auswertung vergleicht Gewürfeltes mit Erwartetem, misst das Glück pro Person und findet Serien und Durststrecken. Die Langzeitstatistik umfasst alle Runden."
+      "text": "Würfe werden in Runden gesammelt. Die Auswertung vergleicht Gewürfeltes mit Erwartetem, misst das Glück pro Person und findet Serien und Durststrecken. Die Langzeitstatistik umfasst alle Runden. Der Trophäenschrank sammelt deine seltensten Momente mit ihren exakten Chancen."
     },
     "calculator": {
       "title": "Rechner",
@@ -1331,5 +1335,60 @@
     "chart": "Verteilung der Summe von {pool}",
     "chartDescription": "Die Chance jeder Summe.",
     "ranged": "Ein breiter Pool steht in Bereichen von Summen da: „genau“ ist die Chance des Bereichs, „mindestens“ zählt ab seiner ersten Summe, „höchstens“ bis zu seiner letzten."
+  },
+  "trophies": {
+    "title": "Trophäenschrank",
+    "open": "Trophäenschrank",
+    "intro": "Deine seltensten Momente, gefunden in deinen gespeicherten Würfen, mit ihren exakten Chancen. Jedes Mal auf diesem Gerät berechnet: Löschst du einen Wurf, verschwindet auch sein Moment.",
+    "rulesTitle": "Was in den Schrank kommt",
+    "rules": "Eine Summe, die nur 1 von 100 Würfen oder seltener kommt, alle Würfel auf ihrer höchsten oder niedrigsten Seite (ab drei Würfeln), fünf oder mehr Würfe in Folge über oder unter ihrem Durchschnitt und eine Runde, deren Würfel weit über der Erwartung lagen – jeweils nur, wenn die Chance 1 zu 100 oder kleiner ist.",
+    "rulesCounted": "Es zählen die Würfe deiner Runden, auch geteilte. Würfe vom Prüfstand gehen um den Würfel, nicht ums Glück. Verdeckte Würfe bleiben geheim: Sie werden nie zum Moment, zählen nicht zur Summe einer Runde, und eine Serie endet an ihnen.",
+    "empty": "Noch keine seltenen Momente. Eine Summe, die nur 1 von 100 Würfen kommt, landet ganz von selbst hier.",
+    "moments": "Momente",
+    "showAll": "Alle {count} zeigen",
+    "tier": "1 zu {n}+",
+    "odds": "1 zu {n}",
+    "kind": {
+      "rareTotal": "Seltene Summe",
+      "allMax": "Alles Maximum",
+      "allMin": "Alles Minimum",
+      "streakHigh": "Serie über dem Durchschnitt",
+      "streakLow": "Serie unter dem Durchschnitt",
+      "session": "Runde weit über der Erwartung"
+    },
+    "describe": {
+      "rareTotalHigh": "{total} mit {pool}: so hoch oder höher",
+      "rareTotalLow": "{total} mit {pool}: so niedrig oder niedriger",
+      "allMax": "{total} mit {pool}: alle {dice} Würfel auf ihrer höchsten Seite",
+      "allMin": "{total} mit {pool}: alle {dice} Würfel auf ihrer niedrigsten Seite",
+      "streakHigh": "{length} Würfe in Folge über ihrem Durchschnitt, von {rolls}",
+      "streakLow": "{length} Würfe in Folge unter ihrem Durchschnitt, von {rolls}",
+      "session": "{sum} aus {rolls} Würfen, erwartet {expected}"
+    },
+    "exact": "Exakte Chance",
+    "pools": "Würfel",
+    "player": "Person",
+    "session": "Runde",
+    "when": "Wann",
+    "share": "Karte teilen",
+    "shareLabel": "Karte teilen: {what}",
+    "milestones": "Meilensteine",
+    "milestone": {
+      "rolls": "{count} Würfe",
+      "sessions": "{count} Runden",
+      "fairDie": "{die} wirkt fair nach {results} Ergebnissen"
+    },
+    "inCabinet": "In deinem Trophäenschrank",
+    "allMoments": "Alle deine seltenen Momente",
+    "explain": {
+      "rareTotal": "Der seltenere Rand der Summe: wie oft eine mindestens so extreme Summe kommt – dieselbe Zahl wie beim Hinweis „Selten!“ und beim seltensten Wurf.",
+      "allSame": "Die extremste Summe gibt es nur, wenn jeder Würfel auf seiner extremsten Seite liegt. Ihre Chance ist also das Produkt der Chancen der einzelnen Würfel.",
+      "streak": "Wie wahrscheinlich eine so lange Serie irgendwo in den Würfen der Runde war, nicht nur genau dort: Sie hätte bei jedem Wurf beginnen können, und jeder Wurf hat seine eigene Chance, über (oder unter) seinem Durchschnitt zu landen. Exakt berechnet, Wurf für Wurf, mit der Länge der laufenden Serie. Nicht einfach pᵏ – das übersähe die vielen Stellen, an denen eine Serie beginnen kann.",
+      "session": "Wie wahrscheinlich diese Würfe mit diesen Würfeln so viel oder mehr ergeben: die exakte Verteilung der Summe aller Würfel, die in der Runde gefallen sind.",
+      "run": "Serie",
+      "rolls": "Würfe",
+      "sum": "Summe",
+      "expected": "Erwartet"
+    }
   }
 }

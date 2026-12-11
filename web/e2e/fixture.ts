@@ -104,6 +104,7 @@ export const ROUTES = [
   'dice/',
   'learn/',
   'stats/',
+  'trophies/',
   'settings/',
   'help/',
   'privacy/',

@@ -20,7 +20,12 @@ import { useI18n } from '@/i18n/useI18n';
 import { newId } from '@/lib/id';
 import { formatNumber, formatPercent } from '@/lib/format';
 import { namedDie, useAppState } from '@/state/AppState';
-import { entryCounts, labEntries, type LabEntry } from '@/state/fairness';
+import {
+  BENCH_SIDES,
+  entryCounts,
+  labEntries,
+  type LabEntry,
+} from '@/state/fairness';
 import { useAllRolls } from '@/state/useAllRolls';
 import type { RollRecord, SessionRecord } from '@/storage/schema';
 
@@ -35,7 +40,6 @@ import { LiveVerdict, verdictSentence } from './LiveVerdict';
 import { OverTime } from './OverTime';
 import { ReportCard } from './ReportCard';
 
-const BENCH_SIDES = [4, 6, 8, 10, 12, 20];
 const VIEWS = ['intervals', 'net', 'time'] as const;
 type View = (typeof VIEWS)[number];
 
