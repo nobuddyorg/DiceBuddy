@@ -283,12 +283,17 @@ test.describe('going all the way', () => {
       ornaments: 4,
       pointer: true,
     });
-    expect(after.title).toBeGreaterThan(before.title);
+    // Bigger once the page's style transitions have run their (near-zero) course.
+    await expect
+      .poll(async () => (await extremeLook(page)).title)
+      .toBeGreaterThan(before.title);
+    const settled = await extremeLook(page);
 
+    // Set before first paint: the same at once after a reload.
     await page.reload();
     await expect(html).toHaveAttribute('data-extreme', '');
     await expect(extreme).toBeChecked();
-    expect(await extremeLook(page)).toEqual(after);
+    expect(await extremeLook(page)).toEqual(settled);
 
     // No skin, nothing to turn up; the choice waits for the next skin.
     await chooseSkin(page, 'none');
