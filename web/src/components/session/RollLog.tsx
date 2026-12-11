@@ -3,6 +3,7 @@
 import { formatPool } from '@/engine/notation';
 import { useI18n } from '@/i18n/useI18n';
 import { useAppState } from '@/state/AppState';
+import { rollOrigin } from '@/state/rolls';
 
 import { RollFaces } from '../roll/RollFaces';
 import { quietButton } from '../ui/classes';
@@ -59,7 +60,7 @@ export function RollLog() {
               <div className="flex flex-wrap gap-x-2 text-xs text-muted-foreground">
                 <span>{time.format(roll.time)}</span>
                 {player && <span>{player.name}</span>}
-                <span>{t(`source.${roll.source}`)}</span>
+                <span>{t(`source.${rollOrigin(roll)}`)}</span>
                 {roll.hidden && <span>{t('roll.hiddenBadge')}</span>}
               </div>
             </div>

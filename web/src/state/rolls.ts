@@ -7,7 +7,7 @@ import {
 import type { ScoredRoll } from '@/engine/luck';
 import { rollOdds, totalOdds, type RollOdds } from '@/engine/odds';
 import type { DieResult } from '@/engine/random';
-import type { RollRecord, RollSource } from '@/storage/schema';
+import type { RollInput, RollRecord, RollSource } from '@/storage/schema';
 
 /** A key that is equal for equal pools: the dice ids, faces and counts. */
 export function poolKey(pool: Pool): string {
@@ -38,6 +38,7 @@ export interface NewRoll {
   readonly pool: Pool;
   readonly results: readonly DieResult[];
   readonly source: RollSource;
+  readonly via?: RollInput;
   readonly hidden: boolean;
   readonly playerId?: string;
   readonly rollNumber?: number;
@@ -59,6 +60,7 @@ export function rollRecord(roll: NewRoll): RollRecord {
       face: result.face,
     })),
     source: roll.source,
+    ...(roll.via === undefined ? {} : { via: roll.via }),
     hidden: roll.hidden,
     ...(numeric
       ? {
@@ -71,6 +73,13 @@ export function rollRecord(roll: NewRoll): RollRecord {
     ...(roll.playerId === undefined ? {} : { playerId: roll.playerId }),
     ...(roll.rollNumber === undefined ? {} : { rollNumber: roll.rollNumber }),
   };
+}
+
+/** Where a roll came from, as the log says it: a smart die's rolls are manual ones that name the die as their origin. */
+export function rollOrigin(
+  roll: Pick<RollRecord, 'source' | 'via'>,
+): RollSource | RollInput {
+  return roll.via ?? roll.source;
 }
 
 /** The numeric rolls with their distributions: what luck is computed from. Symbol rolls have no total and are left out. */

@@ -7,6 +7,12 @@ export const SCHEMA_VERSION = 1;
 
 export type RollSource = 'digital' | 'manual' | 'shared';
 
+/**
+ * How a roll of physical dice (source 'manual') reached the app when nobody tapped it in: from a smart die over
+ * Bluetooth. Such a roll is a manual one in every statistic and fairness test; this only says where it came from.
+ */
+export type RollInput = 'bluetooth';
+
 /** One die of a roll: the face it showed and the definition of the die it came from. */
 export interface DieOutcome {
   readonly dieId: string;
@@ -26,6 +32,8 @@ export interface RollRecord {
   /** The sum, for numeric pools. */
   readonly total?: number;
   readonly source: RollSource;
+  /** Set for a physical roll that came from a device; absent for those entered by hand (and in data written before). */
+  readonly via?: RollInput;
   readonly hidden: boolean;
   /** The roll's number in a provably fair shared session. */
   readonly rollNumber?: number;
@@ -87,6 +95,7 @@ export const FEATURES = [
   'diceWorkshop',
   'learn',
   'oddsLab',
+  'smartDice',
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 export type Features = Readonly<Record<Feature, boolean>>;
@@ -104,6 +113,7 @@ export const DEFAULT_FEATURES: Features = {
   diceWorkshop: false,
   learn: false,
   oddsLab: false,
+  smartDice: false,
 };
 
 /** The looks of the 3D dice; 'auto' follows the theme (ivory on light, graphite on dark). */
@@ -145,6 +155,8 @@ export interface Settings {
   readonly features: Features;
   /** The look: palette, accent, grain and motion (Settings → Appearance); see lib/appearance.ts. */
   readonly appearance: Appearance;
+  /** Smart dice linked to named dice: the browser's device id to the named die's id (smartdice/dice.ts). */
+  readonly smartDiceLinks: Readonly<Record<string, string>>;
   /** The Roll page's "Save this set? Switch on favourites" hint was waved away: it does not come back. */
   readonly favouritesHintDismissed?: boolean;
 }
@@ -164,6 +176,7 @@ export const DEFAULT_SETTINGS: Settings = {
   lastPool: '2d6',
   features: DEFAULT_FEATURES,
   appearance: DEFAULT_APPEARANCE,
+  smartDiceLinks: {},
 };
 
 /** The complete data, as exported and imported; the field names are the stores'. */

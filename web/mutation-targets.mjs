@@ -31,6 +31,8 @@ export const LOGIC_INCLUDE = [
   'src/components/pick/announce.ts',
   'src/components/pick/colours.ts',
   'src/effects/**/*.ts',
+  // Smart dice: the vendors' protocols and what a value means for a die of the app.
+  'src/smartdice/{pixels,dice}.ts',
 ];
 
 export const LOGIC_EXCLUDE = ['src/**/use*.ts', '**/*.d.ts'];

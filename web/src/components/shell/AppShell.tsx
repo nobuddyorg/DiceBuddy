@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, ViewTransition } from 'react';
 
 import { useQuickRollPress } from '@/components/palette/PaletteButton';
+import { SmartDiceRolls } from '@/components/smartdice/SmartDice';
 import { useI18n } from '@/i18n/useI18n';
 import { INTRO_STORAGE_KEY } from '@/lib/appearance';
 import { useReducedMotion } from '@/lib/useMotion';
@@ -55,6 +56,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         }
       >
         <StorageBanner />
+        {/* Smart dice stay connected from page to page; switched off, they are let go. */}
+        {ready && settings.features.smartDice && <SmartDiceRolls />}
         <PageTransition>{children}</PageTransition>
       </main>
       {!tableMode && (

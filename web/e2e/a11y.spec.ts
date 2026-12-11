@@ -9,6 +9,7 @@ import {
   ROUTES,
   test,
 } from './fixture';
+import { fakePixelsDie } from './smartdiceFake';
 
 /** WCAG 2.2 AA. */
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
@@ -60,6 +61,19 @@ for (const theme of ['light', 'dark'] as const) {
       await expectNoViolations(page);
       await page.goto('calculator/');
       await page.getByTestId('calc-builder-0-input').fill('5d6+22d100+20d20');
+      await expectNoViolations(page);
+    });
+
+    test('a connected smart die has no WCAG violations', async ({ page }) => {
+      await page.addInitScript(fakePixelsDie);
+      await enableFeature(page, 'smartDice');
+      await page.goto('./');
+      await page.getByTestId('smart-connect').click();
+      await expect(page.getByTestId('smart-die-status')).toContainText(
+        'Connected',
+      );
+      await page.evaluate(() => window.smartDie.roll(19));
+      await expect(page.getByTestId('roll-total')).toHaveText('20');
       await expectNoViolations(page);
     });
 
