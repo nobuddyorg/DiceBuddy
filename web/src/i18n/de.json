@@ -175,7 +175,8 @@
     "triesExactly": "Die Binomial-Chance auf genau k Treffer in n Würfen.",
     "triesHits": "Im Mittel sind n · p der n Würfe Treffer.",
     "triesRolls": "Im Mittel kommt der k-te Treffer nach k / p Würfen.",
-    "triesFor": "Die wenigsten Würfe n, bei denen mindestens k Treffer die Zielchance haben. Der k-te Treffer fällt mit der negativen Binomial-Chance genau auf Wurf n; diese Chancen werden Wurf für Wurf addiert."
+    "triesFor": "Die wenigsten Würfe n, bei denen mindestens k Treffer die Zielchance haben. Der k-te Treffer fällt mit der negativen Binomial-Chance genau auf Wurf n; diese Chancen werden Wurf für Wurf addiert.",
+    "sheet": "Jede Zeile addiert die Chancen der Summen, die sie abdeckt: genau diese Summe, diese oder mehr, diese oder weniger. Sie stammen aus der exakten Verteilung der Summe, nicht aus einer Simulation."
   },
   "manual": {
     "title": "Echte Würfel eintragen",
@@ -670,6 +671,10 @@
     "oddsLab": {
       "label": "Chancenlabor",
       "help": "Mehr exakte Mathematik im Rechner: zwei Pools im direkten Duell mit dem Vorsprung, die wenigsten Würfel für ein Ziel, die Summe, die ein Pool mit einer Chance erreicht, und mehrere Treffer über viele Würfe."
+    },
+    "cheatSheets": {
+      "label": "Spickzettel",
+      "help": "Drucke die Chancen deiner Pools oder sichere sie als PDF: genau, mindestens und höchstens für jede Summe, mit einem kleinen Diagramm. Fügt dem Rechner einen Knopf hinzu."
     }
   },
   "data": {
@@ -1293,5 +1298,38 @@
       "chart": "Treffer in {n} Würfen",
       "chartDescription": "Wie viele der Würfe Treffer sind. Schraffierte Balken haben mindestens so viele Treffer, wie du willst."
     }
+  },
+  "sheet": {
+    "title": "Spickzettel",
+    "open": "Spickzettel",
+    "intro": "Eine gedruckte Seite mit den Chancen der Pools, mit denen du spielst, für den Tisch ohne Handy.",
+    "choose": "Pools auf dem Zettel",
+    "pool": "Pool zum Hinzufügen",
+    "add": "Auf den Zettel",
+    "full": "Der Zettel ist voll: höchstens {max} Pools.",
+    "favourites": "Favoriten",
+    "allFavourites": "Alle Favoriten hinzufügen",
+    "onSheet": "Pools auf dem Zettel",
+    "up": "{pool} nach oben",
+    "remove": "{pool} vom Zettel nehmen",
+    "print": "Drucken oder als PDF sichern",
+    "back": "Zurück zum Rechner",
+    "printHelp": "Als PDF speichern geht über den Druckdialog deines Browsers: wähle „Als PDF speichern“ als Drucker. Der Zettel entsteht auf diesem Gerät, nichts wird irgendwohin geschickt. Er passt auf A4 und Letter und druckt in Schwarz-Weiß.",
+    "heading": "Spickzettel mit Chancen",
+    "empty": "Noch keine Pools auf dem Zettel. Füge oben einen hinzu.",
+    "footer": "Exakte Chancen der Summe, gezählt aus allen Arten, wie die Würfel fallen können; auf eine Nachkommastelle gerundet.",
+    "symbols": "Diese Würfel haben Symbole, also gibt es keine Summe aufzulisten.",
+    "invalid": "Diesen Pool kann DiceBuddy nicht mehr lesen, vielleicht ein benannter Würfel, den es nicht mehr gibt.",
+    "summary": "Summen {min} bis {max}, Mittelwert {mean}",
+    "mean": "Mittelwert",
+    "infoTitle": "Die Chancen von {pool}",
+    "tableCaption": "Chancen jeder Summe von {pool}",
+    "total": "Summe",
+    "exactly": "Genau",
+    "atLeast": "Mindestens",
+    "atMost": "Höchstens",
+    "chart": "Verteilung der Summe von {pool}",
+    "chartDescription": "Die Chance jeder Summe.",
+    "ranged": "Ein breiter Pool steht in Bereichen von Summen da: „genau“ ist die Chance des Bereichs, „mindestens“ zählt ab seiner ersten Summe, „höchstens“ bis zu seiner letzten."
   }
 }
