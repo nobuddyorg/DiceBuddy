@@ -1,6 +1,7 @@
 import type { Face, Pool } from '@/engine/dice';
 import { DEFAULT_SOUND_PACK, type SoundPackId } from '@/feedback/packs';
 import { DEFAULT_APPEARANCE, type Appearance } from '@/lib/appearance';
+import { DEFAULT_QUIZ, type QuizProgress } from '@/state/quiz';
 
 /** The version of the stored data and of the export format; every change comes with a migration (migrations.ts). */
 export const SCHEMA_VERSION = 1;
@@ -153,6 +154,8 @@ export interface Settings {
   readonly sheetPools: readonly string[];
   /** The Roll page's "Save this set? Switch on favourites" hint was waved away: it does not come back. */
   readonly favouritesHintDismissed?: boolean;
+  /** Learn → Quiz: the answers given, each as its question's seed (state/quiz.ts); scores are worked out from them. */
+  readonly quiz: QuizProgress;
 }
 
 /** At most this many pools go on a cheat sheet: a few pages of odds, not a book. */
@@ -174,6 +177,7 @@ export const DEFAULT_SETTINGS: Settings = {
   sheetPools: ['2d6'],
   features: DEFAULT_FEATURES,
   appearance: DEFAULT_APPEARANCE,
+  quiz: DEFAULT_QUIZ,
 };
 
 /** The complete data, as exported and imported; the field names are the stores'. */
