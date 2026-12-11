@@ -10,6 +10,7 @@ import {
   DICE_TABLES,
   FEATURES,
   MAX_SHEET_POOLS,
+  type DiceSetRecord,
   type Feature,
   type Features,
   type GameMasterSetup,
@@ -26,13 +27,14 @@ import {
 export interface DataInUse {
   readonly pools: readonly SavedPoolRecord[];
   readonly dice: readonly NamedDieRecord[];
+  readonly sets: readonly DiceSetRecord[];
   readonly players: readonly PlayerRecord[];
   readonly sessions: readonly SessionRecord[];
   readonly rolls: readonly RollRecord[];
 }
 
 /**
- * The extras the data shows in use: favourites saved, named dice or a test bench, players, hidden or real-dice rolls.
+ * The extras the data shows in use: favourites saved, named dice, sets or a test bench, players, hidden or real-dice rolls.
  * Settings stored before the switches existed get these switched on, so nothing someone made disappears from view.
  */
 export function featuresInUse(data: DataInUse): Partial<Features> {
@@ -46,7 +48,8 @@ export function featuresInUse(data: DataInUse): Partial<Features> {
   );
   const inUse: Partial<Record<Feature, boolean>> = {
     favourites: data.pools.length > 0,
-    diceWorkshop: data.dice.length > 0 || bench.size > 0,
+    diceWorkshop:
+      data.dice.length > 0 || data.sets.length > 0 || bench.size > 0,
     players: data.players.length > 0,
     hiddenRolls: played.some((roll) => roll.hidden),
     manualEntry: played.some((roll) => roll.source === 'manual'),

@@ -62,8 +62,9 @@ export function entryCounts(
 }
 
 /**
- * Everything a die's test rests on, as a DiceBuddy export: the die (if named), the rolls with its results, their
- * sessions and players. Settings → Import reads it back, so a test moves to another device or survives a reset.
+ * Everything a die's test rests on, as a DiceBuddy export: the die (if named) with its set and photos, the rolls with
+ * its results, their sessions and players. Settings → Import reads it back, so a test moves to another device or
+ * survives a reset.
  */
 export function dieExport(data: ExportData, die: Die): ExportData {
   const ids = new Set(
@@ -71,10 +72,19 @@ export function dieExport(data: ExportData, die: Die): ExportData {
   );
   const rolls = data.rolls.filter((roll) => ids.has(roll.id));
   const sessionIds = new Set(rolls.map((roll) => roll.sessionId));
+  const dice = data.dice.filter((record) => record.id === die.id);
+  const owners = new Set<string | undefined>([
+    ...dice.map((record) => record.id),
+    ...dice.map((record) => record.setId),
+  ]);
   return {
     ...data,
     pools: [],
-    dice: data.dice.filter((record) => record.id === die.id),
+    dice,
+    sets: data.sets.filter((set) => owners.has(set.id)),
+    ...(data.photos && {
+      photos: data.photos.filter((photo) => owners.has(photo.id)),
+    }),
     sessions: data.sessions.filter((s) => sessionIds.has(s.id)),
     rolls,
     players: data.players.filter((p) => sessionIds.has(p.sessionId)),

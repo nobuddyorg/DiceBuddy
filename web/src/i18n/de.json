@@ -424,7 +424,7 @@
       "bench": "Prüfstand",
       "compare": "Vergleich"
     },
-    "none": "Noch keine benannten Würfel. Gib einem Würfel einen Namen, um sein Glück zu verfolgen und ihn zu testen.",
+    "none": "Noch keine Würfel. Benenne einen Würfel oder füge ein Set hinzu, um ihr Glück zu verfolgen und sie zu testen.",
     "add": "Würfel benennen",
     "addTitle": "Neuer benannter Würfel",
     "editTitle": "{name} bearbeiten",
@@ -577,9 +577,9 @@
       "glass": "Glas",
       "metal": "Metallwürfel",
       "stone": "Stein",
+      "silent": "Stumm",
       "bone": "Drachenknochen",
-      "abyss": "Abgrund",
-      "silent": "Stumm"
+      "abyss": "Abgrund"
     },
     "soundPackHelp": {
       "classic": "Das ursprüngliche Klappern.",
@@ -588,9 +588,9 @@
       "glass": "Glas auf Glas, hell und klingend.",
       "metal": "Schwere Metallwürfel, die nachklingen.",
       "stone": "Stein auf Stein, schwer und dumpf.",
+      "silent": "Kein Würfelgeräusch.",
       "bone": "Knochenwürfel, die auf einen Hort klacken, trocken und hohl.",
-      "abyss": "Etwas sinkt in tiefes Wasser, mit dumpfem Nachhall.",
-      "silent": "Kein Würfelgeräusch."
+      "abyss": "Etwas sinkt in tiefes Wasser, mit dumpfem Nachhall."
     },
     "soundPreview": "Probehören",
     "soundVolume": "Lautstärke",
@@ -622,8 +622,6 @@
     "storageMemory": "Speicher ist nicht verfügbar: Daten gehen beim Schließen verloren.",
     "storagePersisted": "Auf diesem Gerät gespeichert; der Browser behält die Daten.",
     "storageBestEffort": "Auf diesem Gerät gespeichert. Der Browser kann sie bei Platzmangel löschen – exportiere ab und zu.",
-    "skinSetsDice": "Der Skin {skin} bringt eigene Würfel und einen eigenen Tisch mit; deine kommen zurück, wenn der Skin aus ist.",
-    "skinSetsSound": "Der Skin {skin} bringt seinen eigenen Klang mit; deiner kommt zurück, wenn der Skin aus ist.",
     "readAloud": "Ergebnisse vorlesen",
     "readAloudHelp": "Nach jedem Wurf liest eine Stimme auf diesem Gerät die Summe vor und wie wahrscheinlich sie war; nichts verlässt das Gerät. Verdeckte Würfe werden nie vorgelesen. Mit einem Screenreader lass das aus: Er liest jedes Ergebnis schon vor, und beide zusammen würden es doppelt sagen.",
     "readAloudUnsupported": "Dieser Browser kann keinen Text vorlesen.",
@@ -634,7 +632,9 @@
     "readAloudNoVoice": "Dieses Gerät hat keine eigene deutsche Stimme, daher wird nichts vorgelesen. Stimmen, die auf einem Server sprechen, werden nicht genutzt: Das Ergebnis würde das Gerät verlassen.",
     "readAloudRate": "Tempo",
     "readAloudRateValue": "{rate}×",
-    "readAloudPreview": "Anhören"
+    "readAloudPreview": "Anhören",
+    "skinSetsDice": "Der Skin {skin} bringt eigene Würfel und einen eigenen Tisch mit; deine kommen zurück, wenn der Skin aus ist.",
+    "skinSetsSound": "Der Skin {skin} bringt seinen eigenen Klang mit; deiner kommt zurück, wenn der Skin aus ist."
   },
   "appearance": {
     "style": "Stil",
@@ -709,10 +709,6 @@
       "label": "Tischmodus",
       "help": "Ein großes Ergebnis für die Tischmitte, von beiden Seiten lesbar."
     },
-    "streamOverlay": {
-      "label": "Stream-Overlay",
-      "help": "Eine transparente Seite für OBS, die jeden Wurf mit seiner Wahrscheinlichkeit, seinem Glück und einem Hinweis bei seltenen Würfen zeigt. Würfe erreichen sie nur innerhalb dieses Browsers; eingerichtet wird sie in den Einstellungen."
-    },
     "players": {
       "label": "Spielende und Reihenfolge",
       "help": "Füge einer Runde Spielende hinzu: Jeder Wurf zählt für die Person, die dran ist, und die Auswertung vergleicht ihr Glück."
@@ -735,7 +731,7 @@
     },
     "diceWorkshop": {
       "label": "Würfelwerkstatt",
-      "help": "Benenne deine echten Würfel, verfolge ihr Glück und prüfe sie auf Fairness. Fügt den Tab „Würfel“ hinzu."
+      "help": "Benenne deine echten Würfel, sammle sie in Sets mit Fotos, verfolge ihr Glück und prüfe sie auf Fairness. Fügt den Tab „Würfel“ hinzu."
     },
     "learn": {
       "label": "Lernen",
@@ -767,6 +763,10 @@
     "gameMaster": {
       "label": "Spielleitung",
       "help": "Unauffällige Werkzeuge hinter einem kleinen Knopf auf der Würfelseite: einen verdeckten Wurf vor dem Aufdecken ändern, das nächste Ergebnis festlegen und den Bereich begrenzen – und benannte Würfel in der Werkstatt zinken. Gelenkte Würfe sehen aus wie alle anderen und bleiben aus deiner Statistik raus."
+    },
+    "streamOverlay": {
+      "label": "Stream-Overlay",
+      "help": "Eine transparente Seite für OBS, die jeden Wurf mit seiner Wahrscheinlichkeit, seinem Glück und einem Hinweis bei seltenen Würfen zeigt. Würfe erreichen sie nur innerhalb dieses Browsers; eingerichtet wird sie in den Einstellungen."
     }
   },
   "data": {
@@ -775,6 +775,7 @@
     "allCsv": "Alles (CSV)",
     "sessionJson": "Diese Runde (JSON)",
     "sessionCsv": "Diese Runde (CSV)",
+    "withPhotos": "Fotos meiner Würfel mitnehmen (macht die Datei größer)",
     "import": "Importieren",
     "importMode": "Beim Importieren",
     "merge": "Zu meinen Daten hinzufügen",
@@ -802,28 +803,6 @@
     "fullscreen": "Vollbild",
     "exitFullscreen": "Vollbild beenden",
     "exit": "Beenden"
-  },
-  "overlay": {
-    "title": "Stream-Overlay",
-    "intro": "Füge die Adresse unten in OBS als Browserquelle hinzu. Jeder Wurf von hier erscheint dort; ein verdeckter erst, wenn du ihn aufdeckst. Die Würfe gehen nur innerhalb dieses Browsers ans Overlay, nie übers Internet.",
-    "layout": "Anordnung",
-    "layouts": {
-      "lower-third": "Bauchbinde",
-      "corner": "Ecke",
-      "centre": "Groß in der Mitte"
-    },
-    "placeholder": "Verdeckte Würfe als Platzhalter zeigen",
-    "placeholderHelp": "Aus: Das Overlay bleibt leer, bis ein verdeckter Wurf aufgedeckt ist. An: Es zeigt so lange „Verdeckter Wurf“. Das Ergebnis wird nie gesendet, bevor du es aufdeckst.",
-    "url": "Adresse für OBS",
-    "copy": "Adresse kopieren",
-    "open": "Overlay öffnen",
-    "obs": "Öffne DiceBuddy in OBS als benutzerdefiniertes Browser-Dock (Docks → Benutzerdefinierte Browser-Docks) und würfle dort: Dock und Browserquelle teilen sich den Browser von OBS, so erreichen die Würfe das Overlay. Die Adresse enthält dein aktuelles Aussehen; kopiere sie nach einer Änderung neu.",
-    "byPlayer": "{player} · {notation}",
-    "hidden": "Verdeckter Wurf",
-    "chance": "Chance {chance}",
-    "luck": "Mehr Glück als {percent} der Würfe",
-    "rareHigh": "Selten! So viel oder mehr: 1 von {n}",
-    "rareLow": "Selten! So wenig oder weniger: 1 von {n}"
   },
   "pick": {
     "title": "Wer fängt an?",
@@ -982,14 +961,6 @@
       "title": "Tischmodus",
       "text": "Große Würfel für die Tischmitte. Tippe irgendwo, um zu würfeln."
     },
-    "timer": {
-      "title": "Zug-Timer",
-      "text": "Eine Schachuhr für den Spieleabend: Ein großes Tippen gibt den Zug weiter, nach der letzten Person zählt die Runde weiter. Mit einer Zeit pro Zug kommt eine sanfte Warnung, wenn noch ein Fünftel übrig ist. Rückgängig nimmt ein versehentliches Tippen zurück. Starte ihn aus „Wer fängt an?“, um die ausgeloste Reihenfolge zu behalten; er läuft auch im Tischmodus und nach dem Neuladen weiter."
-    },
-    "overlay": {
-      "title": "Stream-Overlay",
-      "text": "Für gestreamte Spiele: Schalte das Stream-Overlay ein, wähle in den Einstellungen eine Anordnung und füge die dort gezeigte Adresse in OBS als Browserquelle hinzu. Jeder Wurf erscheint im Stream mit seiner Chance, seinem Glück und einem Hinweis, wenn er selten ist; ein verdeckter erst, wenn du ihn aufdeckst. Die Würfe gehen innerhalb des Browsers weiter (über einen BroadcastChannel), nie übers Internet – würfle also im selben Browser, in OBS in einem benutzerdefinierten Browser-Dock."
-    },
     "share": {
       "title": "Geteilte Runden",
       "text": "Verbinde Geräte durch Scannen von Codes. Der Host würfelt für alle mit einem Festlegen-und-Aufdecken-Verfahren, sodass Gäste am Ende prüfen können, dass kein Wurf verändert wurde."
@@ -1009,6 +980,10 @@
     "timer": {
       "title": "Zug-Timer",
       "text": "Eine Schachuhr für den Spieleabend: Ein großes Tippen gibt den Zug weiter, nach der letzten Person zählt die Runde weiter. Mit einer Zeit pro Zug kommt eine sanfte Warnung, wenn noch ein Fünftel übrig ist. Rückgängig nimmt ein versehentliches Tippen zurück. Starte ihn aus „Wer fängt an?“, um die ausgeloste Reihenfolge zu behalten; er läuft auch im Tischmodus und nach dem Neuladen weiter."
+    },
+    "overlay": {
+      "title": "Stream-Overlay",
+      "text": "Für gestreamte Spiele: Schalte das Stream-Overlay ein, wähle in den Einstellungen eine Anordnung und füge die dort gezeigte Adresse in OBS als Browserquelle hinzu. Jeder Wurf erscheint im Stream mit seiner Chance, seinem Glück und einem Hinweis, wenn er selten ist; ein verdeckter erst, wenn du ihn aufdeckst. Die Würfe gehen innerhalb des Browsers weiter (über einen BroadcastChannel), nie übers Internet – würfle also im selben Browser, in OBS in einem benutzerdefinierten Browser-Dock."
     }
   },
   "privacy": {
@@ -1020,7 +995,7 @@
     },
     "stored": {
       "title": "Was gespeichert wird",
-      "text": "Deine Runden, Würfe, Spielenden, benannten Würfel, Favoriten und Einstellungen."
+      "text": "Deine Runden, Würfe, Spielenden, benannten Würfel und Würfelsets mit ihren Fotos, Favoriten und Einstellungen."
     },
     "where": {
       "title": "Wo",
@@ -1460,32 +1435,6 @@
       "total": "Summe"
     }
   },
-  "skins": {
-    "none": {
-      "name": "Keiner",
-      "description": "Der eigene Look von DiceBuddy."
-    },
-    "dwarf": {
-      "name": "Zwerge",
-      "description": "Behauener Stein, Runen und Essenglut. Runensteinwürfel, Steinklang, Funken aus der Esse."
-    },
-    "elven": {
-      "name": "Elfen",
-      "description": "Blattfiligran im Mondlicht. Mondsteinwürfel, gläserner Klang, fallende Blätter."
-    },
-    "dragon": {
-      "name": "Drache",
-      "description": "Schuppen und Glut. Drachenschuppenwürfel, Knochenklappern, ein Stoß Drachenfeuer."
-    },
-    "cosmic-horror": {
-      "name": "Kosmischer Horror",
-      "description": "Tiefseegrün, Tentakel und etwas, das sich regt. Abgrundwürfel, Klang aus der Tiefe, ein Riss, der sich auftut."
-    },
-    "western": {
-      "name": "Western",
-      "description": "Holz, Leder und Steckbrief-Schrift. Eichenwürfel auf Dielen, eine Wolke Pulverdampf."
-    }
-  },
   "sheet": {
     "title": "Spickzettel",
     "open": "Spickzettel",
@@ -1574,82 +1523,97 @@
       "expected": "Erwartet"
     }
   },
-  "skinEditor": {
-    "title": "Deine Skins",
-    "intro": "Nimm einen Welt-Skin als Ausgangspunkt und mach ihn zu deinem: Farben, Schrift, Verzierungen, Würfel, Klang und ein Hintergrundbild. Deine Skins und Bilder bleiben auf diesem Gerät.",
-    "makeYourOwn": "Eigenen Skin gestalten",
-    "manage": "Deine Skins: gestalten, bearbeiten, teilen",
-    "yours": "Dein eigener Skin.",
-    "previewOf": "Vorschau von {name}",
-    "previewText": "So sieht die Seite in diesem Skin aus.",
-    "previewTotal": "Summe",
-    "previewLink": "Chancen zeigen",
-    "previewButton": "Würfeln",
-    "newTitle": "Neuer Skin",
-    "editTitle": "Skin bearbeiten",
-    "name": "Name",
-    "scheme": "Farben für",
-    "colours": "Farben, {scheme}",
-    "colour": {
-      "accent": "Akzent",
-      "background": "Seite",
-      "card": "Karten",
-      "foreground": "Text"
+  "collection": {
+    "photo": "Foto",
+    "photoOf": "Foto von {name}",
+    "noPhoto": "Noch kein Foto.",
+    "takePhoto": "Foto aufnehmen",
+    "choosePhoto": "Bild auswählen",
+    "removePhoto": "Foto entfernen",
+    "photoWorking": "Foto wird verkleinert …",
+    "photoProblem": "Dieses Bild konnte nicht gelesen werden. Versuch ein anderes.",
+    "photoPrivacy": "Das Foto wird auf höchstens 512 Pixel verkleinert und bleibt auf diesem Gerät.",
+    "singles": "Einzelne Würfel",
+    "addSet": "Set hinzufügen",
+    "highlights": "Deine Sammlung",
+    "luckiest": "Dein glücklichster Würfel",
+    "luckiestFigure": "Glück {luck} bei {rolls} Würfen",
+    "mostTested": "Am meisten getestetes Set",
+    "testedFigure": "{count} Testwürfe",
+    "madeOf": "Aus {material}",
+    "from": "Herkunft: {origin}",
+    "setLabel": "Set {name}",
+    "setSummary": "Würfel: {dice} · Würfe: {rolls} · Testwürfe: {tested}",
+    "addToSet": "Würfel zu diesem Set hinzufügen",
+    "addStandard": "W{sides} zu diesem Set hinzufügen",
+    "addOther": "Anderer Würfel",
+    "editSet": "Set bearbeiten",
+    "deleteSet": "Set löschen",
+    "tested": "Mit {count} Würfen getestet: {verdict}",
+    "untested": "Noch nicht getestet.",
+    "test": "Testen",
+    "material": "Material",
+    "origin": "Herkunft",
+    "originPlaceholder": "Laden, Geschenk, Messe …",
+    "materials": {
+      "resin": "Kunstharz",
+      "acrylic": "Acryl",
+      "metal": "Metall",
+      "wood": "Holz",
+      "glass": "Glas",
+      "stone": "Stein",
+      "bone": "Knochen"
     },
-    "contrastMoved": "Angepasst, damit alles gut lesbar bleibt (WCAG AA):",
-    "contrastChange": "{colour}: aus {from} wurde {to}",
-    "font": "Schrift",
-    "pattern": "Muster",
-    "ornament": "Verzierungen",
-    "noArt": "Keine",
-    "material": "Würfel",
-    "table": "Tisch",
-    "sound": "Klang",
-    "image": "Hintergrundbild",
-    "imageHelp": "Ein eigenes Bild hinter der Seite. Es bleibt auf diesem Gerät, wird verkleinert (höchstens 1600 px) und nie hochgeladen.",
-    "imageChoose": "Bild wählen",
-    "imageReplace": "Anderes Bild wählen",
-    "imageRemove": "Bild entfernen",
-    "imageProblem": "Dieses Bild ließ sich nicht lesen. Versuch es mit JPEG, PNG oder WebP.",
-    "scrim": "Schleier über dem Bild: {value}",
-    "scrimHelp": "Mindestens {value}, damit Text über jeder Stelle des Bilds lesbar bleibt.",
-    "untitled": "Mein Skin",
-    "invalid": "So lässt sich der Skin nicht speichern. Ändere eine Farbe und versuch es noch mal.",
-    "save": "Skin speichern",
-    "saved": "{name} ist gespeichert. Du findest ihn unter Einstellungen → Darstellung, oder nimm ihn hier mit „Verwenden“.",
-    "copyName": "Mein {name}",
-    "yourSkins": "Deine Skins",
-    "inUse": "In Verwendung",
-    "use": "Verwenden",
-    "edit": "Bearbeiten",
-    "editNamed": "{name} bearbeiten",
-    "copy": "Kopieren",
-    "copyNamed": "{name} kopieren",
-    "share": "Teilen",
-    "shareNamed": "{name} teilen",
-    "delete": "Löschen",
-    "deleteNamed": "{name} löschen",
-    "deleteTitle": "{name} löschen?",
-    "deleteConfirm": "Der Skin und sein Bild werden von diesem Gerät gelöscht. Ist er gerade in Verwendung, kehrt der Look zu „Keiner“ zurück.",
-    "startTitle": "Neuer Skin",
-    "startHelp": "Wähl eine Welt als Ausgangspunkt. Du bekommst eine Kopie zum Ändern; die Welt selbst bleibt, wie sie ist.",
-    "importTitle": "Geteilten Skin hinzufügen",
-    "importHelp": "Aus einer Skin-Datei oder aus dem QR-Code einer Freundin oder eines Freundes, auch als Text. Es kommen nur Farben und die Schriften, Muster, Würfel und Klänge der App selbst herein, sonst nichts.",
-    "importFile": "Skin-Datei wählen",
-    "importCode": "Skin-Code scannen oder einfügen",
-    "imported": "{name} ist jetzt bei deinen Skins.",
-    "importError": {
-      "size": "Das ist zu groß für einen Skin.",
-      "format": "Das ist kein DiceBuddy-Skin.",
-      "invalid": "Dieser Skin lässt sich nicht verwenden: Etwas darin fehlt, ist unbekannt oder schlecht lesbar.",
-      "image": "Das Bild des Skins ließ sich nicht lesen."
-    },
-    "shareTitle": "{name} teilen",
-    "shareFile": "Als Datei speichern",
-    "shareFileHelp": "Eine kleine Datei, die du verschicken kannst, wie du magst. Nichts geht über einen Server.",
-    "shareFileImage": "Die Datei enthält auch das Hintergrundbild. Der QR-Code unten enthält alles andere.",
-    "shareCode": "Oder lass ihn scannen",
-    "back": "Zurück zu den Einstellungen"
+    "editSetTitle": "{name} bearbeiten",
+    "addSetTitle": "Neues Würfelset",
+    "setPlaceholder": "z. B. Rotes Drachenset",
+    "set": "Set",
+    "noSet": "Kein Set (einzelner Würfel)",
+    "pick": "Aus meinen Würfeln",
+    "pickNone": "Set oder Würfel wählen …",
+    "sets": "Sets",
+    "dice": "Einzelne Würfel"
+  },
+  "timer": {
+    "title": "Zug-Timer",
+    "open": "Zug-Timer",
+    "exit": "Zurück",
+    "setup": "Neues Spiel",
+    "intro": "Eine Uhr pro Person, wie beim Schach: Tippe auf den großen Knopf, um den Zug weiterzugeben. Nach der letzten Person beginnt die nächste Runde.",
+    "sessionPlayers": "Die Spielenden der Runde, in dieser Reihenfolge",
+    "pickedPlayers": "In der eben ausgelosten Reihenfolge",
+    "dropPick": "Stattdessen die Spielenden der Runde nehmen",
+    "orderHint": "Lieber eine andere Reihenfolge? Lass sie unter „Wer fängt an?“ auslosen und starte den Timer von dort.",
+    "count": "Anzahl Spielende",
+    "addPlayers": "Füge der Runde Spielende hinzu, dann stehen hier ihre Namen.",
+    "playersOff": "Mit „Spielende und Reihenfolge“ eingeschaltet stehen hier die Spielenden der Runde mit Namen.",
+    "playerN": "Person {n}",
+    "limit": "Zeit pro Zug",
+    "limitNone": "Kein Limit",
+    "seconds": "{count} s",
+    "minutes": "{count} min",
+    "signal": "Ton und Vibration für die Warnung",
+    "signalHelp": "Wenn noch ein Fünftel der Zeit übrig ist und wenn sie um ist; nur soweit Ton und Vibration unter Rückmeldung an sind, und ohne Vibration bei reduzierter Bewegung.",
+    "start": "Starten",
+    "round": "Runde {round}",
+    "nextRound": "Nächste Runde",
+    "undo": "Rückgängig",
+    "pause": "Pause",
+    "resume": "Weiter",
+    "paused": "Pausiert",
+    "end": "Spiel beenden",
+    "ended": "Spiel beendet.",
+    "turnTime": "Dieser Zug",
+    "left": "Übrig in diesem Zug",
+    "warning": "Die Zeit wird knapp",
+    "over": "Die Zeit ist um",
+    "tapToPass": "Tippen: {name} ist dran",
+    "pass": "Nächste Person",
+    "totals": "Zeit pro Person",
+    "saidTurn": "{name} ist dran, Runde {round}.",
+    "saidRound": "Runde {round}.",
+    "saidWarning": "{name}, die Zeit wird knapp.",
+    "saidOver": "{name}, die Zeit ist um."
   },
   "quiz": {
     "title": "Chancenquiz",
@@ -1735,47 +1699,6 @@
     "penalty": "Durchschnittliche Strafe",
     "answers": "Antworten"
   },
-  "timer": {
-    "title": "Zug-Timer",
-    "open": "Zug-Timer",
-    "exit": "Zurück",
-    "setup": "Neues Spiel",
-    "intro": "Eine Uhr pro Person, wie beim Schach: Tippe auf den großen Knopf, um den Zug weiterzugeben. Nach der letzten Person beginnt die nächste Runde.",
-    "sessionPlayers": "Die Spielenden der Runde, in dieser Reihenfolge",
-    "pickedPlayers": "In der eben ausgelosten Reihenfolge",
-    "dropPick": "Stattdessen die Spielenden der Runde nehmen",
-    "orderHint": "Lieber eine andere Reihenfolge? Lass sie unter „Wer fängt an?“ auslosen und starte den Timer von dort.",
-    "count": "Anzahl Spielende",
-    "addPlayers": "Füge der Runde Spielende hinzu, dann stehen hier ihre Namen.",
-    "playersOff": "Mit „Spielende und Reihenfolge“ eingeschaltet stehen hier die Spielenden der Runde mit Namen.",
-    "playerN": "Person {n}",
-    "limit": "Zeit pro Zug",
-    "limitNone": "Kein Limit",
-    "seconds": "{count} s",
-    "minutes": "{count} min",
-    "signal": "Ton und Vibration für die Warnung",
-    "signalHelp": "Wenn noch ein Fünftel der Zeit übrig ist und wenn sie um ist; nur soweit Ton und Vibration unter Rückmeldung an sind, und ohne Vibration bei reduzierter Bewegung.",
-    "start": "Starten",
-    "round": "Runde {round}",
-    "nextRound": "Nächste Runde",
-    "undo": "Rückgängig",
-    "pause": "Pause",
-    "resume": "Weiter",
-    "paused": "Pausiert",
-    "end": "Spiel beenden",
-    "ended": "Spiel beendet.",
-    "turnTime": "Dieser Zug",
-    "left": "Übrig in diesem Zug",
-    "warning": "Die Zeit wird knapp",
-    "over": "Die Zeit ist um",
-    "tapToPass": "Tippen: {name} ist dran",
-    "pass": "Nächste Person",
-    "totals": "Zeit pro Person",
-    "saidTurn": "{name} ist dran, Runde {round}.",
-    "saidRound": "Runde {round}.",
-    "saidWarning": "{name}, die Zeit wird knapp.",
-    "saidOver": "{name}, die Zeit ist um."
-  },
   "speech": {
     "total": "Summe {total}.",
     "symbols": "{list}.",
@@ -1830,5 +1753,130 @@
       "limited": "begrenzt"
     },
     "markerLabel": "Von der Spielleitung gelenkt: {how}"
+  },
+  "overlay": {
+    "title": "Stream-Overlay",
+    "intro": "Füge die Adresse unten in OBS als Browserquelle hinzu. Jeder Wurf von hier erscheint dort; ein verdeckter erst, wenn du ihn aufdeckst. Die Würfe gehen nur innerhalb dieses Browsers ans Overlay, nie übers Internet.",
+    "layout": "Anordnung",
+    "layouts": {
+      "lower-third": "Bauchbinde",
+      "corner": "Ecke",
+      "centre": "Groß in der Mitte"
+    },
+    "placeholder": "Verdeckte Würfe als Platzhalter zeigen",
+    "placeholderHelp": "Aus: Das Overlay bleibt leer, bis ein verdeckter Wurf aufgedeckt ist. An: Es zeigt so lange „Verdeckter Wurf“. Das Ergebnis wird nie gesendet, bevor du es aufdeckst.",
+    "url": "Adresse für OBS",
+    "copy": "Adresse kopieren",
+    "open": "Overlay öffnen",
+    "obs": "Öffne DiceBuddy in OBS als benutzerdefiniertes Browser-Dock (Docks → Benutzerdefinierte Browser-Docks) und würfle dort: Dock und Browserquelle teilen sich den Browser von OBS, so erreichen die Würfe das Overlay. Die Adresse enthält dein aktuelles Aussehen; kopiere sie nach einer Änderung neu.",
+    "byPlayer": "{player} · {notation}",
+    "hidden": "Verdeckter Wurf",
+    "chance": "Chance {chance}",
+    "luck": "Mehr Glück als {percent} der Würfe",
+    "rareHigh": "Selten! So viel oder mehr: 1 von {n}",
+    "rareLow": "Selten! So wenig oder weniger: 1 von {n}"
+  },
+  "skins": {
+    "none": {
+      "name": "Keiner",
+      "description": "Der eigene Look von DiceBuddy."
+    },
+    "dwarf": {
+      "name": "Zwerge",
+      "description": "Behauener Stein, Runen und Essenglut. Runensteinwürfel, Steinklang, Funken aus der Esse."
+    },
+    "elven": {
+      "name": "Elfen",
+      "description": "Blattfiligran im Mondlicht. Mondsteinwürfel, gläserner Klang, fallende Blätter."
+    },
+    "dragon": {
+      "name": "Drache",
+      "description": "Schuppen und Glut. Drachenschuppenwürfel, Knochenklappern, ein Stoß Drachenfeuer."
+    },
+    "cosmic-horror": {
+      "name": "Kosmischer Horror",
+      "description": "Tiefseegrün, Tentakel und etwas, das sich regt. Abgrundwürfel, Klang aus der Tiefe, ein Riss, der sich auftut."
+    },
+    "western": {
+      "name": "Western",
+      "description": "Holz, Leder und Steckbrief-Schrift. Eichenwürfel auf Dielen, eine Wolke Pulverdampf."
+    }
+  },
+  "skinEditor": {
+    "title": "Deine Skins",
+    "intro": "Nimm einen Welt-Skin als Ausgangspunkt und mach ihn zu deinem: Farben, Schrift, Verzierungen, Würfel, Klang und ein Hintergrundbild. Deine Skins und Bilder bleiben auf diesem Gerät.",
+    "makeYourOwn": "Eigenen Skin gestalten",
+    "manage": "Deine Skins: gestalten, bearbeiten, teilen",
+    "yours": "Dein eigener Skin.",
+    "previewOf": "Vorschau von {name}",
+    "previewText": "So sieht die Seite in diesem Skin aus.",
+    "previewTotal": "Summe",
+    "previewLink": "Chancen zeigen",
+    "previewButton": "Würfeln",
+    "newTitle": "Neuer Skin",
+    "editTitle": "Skin bearbeiten",
+    "name": "Name",
+    "scheme": "Farben für",
+    "colours": "Farben, {scheme}",
+    "colour": {
+      "accent": "Akzent",
+      "background": "Seite",
+      "card": "Karten",
+      "foreground": "Text"
+    },
+    "contrastMoved": "Angepasst, damit alles gut lesbar bleibt (WCAG AA):",
+    "contrastChange": "{colour}: aus {from} wurde {to}",
+    "font": "Schrift",
+    "pattern": "Muster",
+    "ornament": "Verzierungen",
+    "noArt": "Keine",
+    "material": "Würfel",
+    "table": "Tisch",
+    "sound": "Klang",
+    "image": "Hintergrundbild",
+    "imageHelp": "Ein eigenes Bild hinter der Seite. Es bleibt auf diesem Gerät, wird verkleinert (höchstens 1600 px) und nie hochgeladen.",
+    "imageChoose": "Bild wählen",
+    "imageReplace": "Anderes Bild wählen",
+    "imageRemove": "Bild entfernen",
+    "imageProblem": "Dieses Bild ließ sich nicht lesen. Versuch es mit JPEG, PNG oder WebP.",
+    "scrim": "Schleier über dem Bild: {value}",
+    "scrimHelp": "Mindestens {value}, damit Text über jeder Stelle des Bilds lesbar bleibt.",
+    "untitled": "Mein Skin",
+    "invalid": "So lässt sich der Skin nicht speichern. Ändere eine Farbe und versuch es noch mal.",
+    "save": "Skin speichern",
+    "saved": "{name} ist gespeichert. Du findest ihn unter Einstellungen → Darstellung, oder nimm ihn hier mit „Verwenden“.",
+    "copyName": "Mein {name}",
+    "yourSkins": "Deine Skins",
+    "inUse": "In Verwendung",
+    "use": "Verwenden",
+    "edit": "Bearbeiten",
+    "editNamed": "{name} bearbeiten",
+    "copy": "Kopieren",
+    "copyNamed": "{name} kopieren",
+    "share": "Teilen",
+    "shareNamed": "{name} teilen",
+    "delete": "Löschen",
+    "deleteNamed": "{name} löschen",
+    "deleteTitle": "{name} löschen?",
+    "deleteConfirm": "Der Skin und sein Bild werden von diesem Gerät gelöscht. Ist er gerade in Verwendung, kehrt der Look zu „Keiner“ zurück.",
+    "startTitle": "Neuer Skin",
+    "startHelp": "Wähl eine Welt als Ausgangspunkt. Du bekommst eine Kopie zum Ändern; die Welt selbst bleibt, wie sie ist.",
+    "importTitle": "Geteilten Skin hinzufügen",
+    "importHelp": "Aus einer Skin-Datei oder aus dem QR-Code einer Freundin oder eines Freundes, auch als Text. Es kommen nur Farben und die Schriften, Muster, Würfel und Klänge der App selbst herein, sonst nichts.",
+    "importFile": "Skin-Datei wählen",
+    "importCode": "Skin-Code scannen oder einfügen",
+    "imported": "{name} ist jetzt bei deinen Skins.",
+    "importError": {
+      "size": "Das ist zu groß für einen Skin.",
+      "format": "Das ist kein DiceBuddy-Skin.",
+      "invalid": "Dieser Skin lässt sich nicht verwenden: Etwas darin fehlt, ist unbekannt oder schlecht lesbar.",
+      "image": "Das Bild des Skins ließ sich nicht lesen."
+    },
+    "shareTitle": "{name} teilen",
+    "shareFile": "Als Datei speichern",
+    "shareFileHelp": "Eine kleine Datei, die du verschicken kannst, wie du magst. Nichts geht über einen Server.",
+    "shareFileImage": "Die Datei enthält auch das Hintergrundbild. Der QR-Code unten enthält alles andere.",
+    "shareCode": "Oder lass ihn scannen",
+    "back": "Zurück zu den Einstellungen"
   }
 }

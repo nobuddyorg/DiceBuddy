@@ -1,5 +1,7 @@
 'use client';
 
+import { useState } from 'react';
+
 import { CompareLab } from '@/components/dice/CompareLab';
 import { NamedDice } from '@/components/dice/NamedDice';
 import { TestBench } from '@/components/dice/TestBench';
@@ -21,6 +23,8 @@ export default function DicePage() {
 function DiceWorkshop() {
   const { t } = useI18n();
   const [tab, setTab] = useHashTab(TABS);
+  // A die's "Test it" opens the bench with that die picked.
+  const [benchDie, setBenchDie] = useState<string>();
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">{t('dice.title')}</h1>
@@ -35,9 +39,14 @@ function DiceWorkshop() {
         testId="dice-tabs"
       />
       {tab === 'set' ? (
-        <NamedDice />
+        <NamedDice
+          onTest={(dieId) => {
+            setBenchDie(dieId);
+            setTab('bench');
+          }}
+        />
       ) : tab === 'bench' ? (
-        <TestBench />
+        <TestBench initialDie={benchDie} />
       ) : (
         <CompareLab />
       )}
