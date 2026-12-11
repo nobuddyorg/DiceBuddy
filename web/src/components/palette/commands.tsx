@@ -382,14 +382,20 @@ export function useCommands(query: string, close: () => void): Command[] {
   page(
     'until',
     '/calculator/#until',
-    `${t('nav.calculator')}: ${t('calculator.tab.until')}`,
+    t('common.labelled', {
+      label: t('nav.calculator'),
+      value: t('calculator.tab.until'),
+    }),
     'calculator',
     ['calculator.tab.until'],
   );
   page(
     'reverse',
     '/calculator/#reverse',
-    `${t('nav.calculator')}: ${t('calculator.tab.reverse')}`,
+    t('common.labelled', {
+      label: t('nav.calculator'),
+      value: t('calculator.tab.reverse'),
+    }),
     'calculator',
     ['calculator.tab.reverse'],
   );
@@ -442,7 +448,10 @@ export function useCommands(query: string, close: () => void): Command[] {
   page(
     'features',
     '/settings/#features',
-    `${t('nav.settings')}: ${t('features.title')}`,
+    t('common.labelled', {
+      label: t('nav.settings'),
+      value: t('features.title'),
+    }),
     'settings',
     ['features.title'],
   );
