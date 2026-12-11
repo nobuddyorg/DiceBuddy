@@ -455,7 +455,8 @@
     "tab": {
       "board": "Würfelbrett",
       "bell": "Glockenkurve",
-      "lln": "Gesetz der großen Zahlen"
+      "lln": "Gesetz der großen Zahlen",
+      "quiz": "Chancenquiz"
     },
     "setup": "Simulation",
     "simulated": "Simulierte Würfe, nicht gespeichert",
@@ -669,7 +670,7 @@
     },
     "learn": {
       "label": "Lernen",
-      "help": "Lass echte Würfe durch das Würfelbrett fallen und sieh der Glockenkurve und dem Gesetz der großen Zahlen bei der Arbeit zu. Fügt den Tab „Lernen“ hinzu."
+      "help": "Lass echte Würfe durch das Würfelbrett fallen, sieh der Glockenkurve und dem Gesetz der großen Zahlen bei der Arbeit zu und trainier dein Gespür für Chancen im Quiz. Fügt den Tab „Lernen“ hinzu."
     },
     "off": {
       "title": "Ausgeschaltet",
@@ -1422,5 +1423,89 @@
       "sum": "Summe",
       "expected": "Erwartet"
     }
+  },
+  "quiz": {
+    "title": "Chancenquiz",
+    "intro": "Schätz die Chance und sieh dann die exakte Antwort. Fünf Fragen am Tag, für alle dieselben und auf diesem Gerät berechnet – oder üb, so lange du magst.",
+    "mode": "Modus",
+    "daily": "Die fünf von heute",
+    "practice": "Üben",
+    "progress": "Frage {number} von {count}",
+    "event": {
+      "exactly": "genau {value} mit {pool}",
+      "atLeast": "{value} oder mehr mit {pool}"
+    },
+    "question": {
+      "compare": "Was ist wahrscheinlicher: {a} oder {b}?",
+      "total": "Wie groß ist die Chance auf {event}?",
+      "hits1": "Wie groß ist die Chance, in {rolls} Würfen mit einem d{sides} mindestens einmal eine {face} zu würfeln?",
+      "hits2": "Wie groß ist die Chance, in {rolls} Würfen mit einem d{sides} mindestens zweimal eine {face} zu würfeln?",
+      "fallacy": "Ein d{sides} hat seit {missing} Würfen keine {face} gezeigt. Beim nächsten Wurf ist seine Chance auf eine {face} …"
+    },
+    "choice": {
+      "a": "{event}",
+      "b": "{event}",
+      "equal": "Gleich wahrscheinlich",
+      "higher": "höher – sie ist fällig",
+      "same": "genau wie immer",
+      "lower": "niedriger – der Würfel ist kalt"
+    },
+    "choices": "Deine Antwort",
+    "estimate": "Deine Schätzung",
+    "check": "Prüfen",
+    "next": "Nächste Frage",
+    "exact": "Exakte Antwort",
+    "oneIn": "etwa 1 zu {n}",
+    "right": "Richtig!",
+    "wrong": "Nicht ganz.",
+    "spotOn": "Du hast {estimate} gesagt: genau getroffen.",
+    "off": "Du hast {estimate} gesagt: {points} Prozentpunkte daneben.",
+    "answer": {
+      "a": "{event} ist wahrscheinlicher: {chanceA} gegen {chanceB}.",
+      "b": "{event} ist wahrscheinlicher: {chanceB} gegen {chanceA}.",
+      "equal": "Beide sind genau gleich wahrscheinlich: {chanceA}.",
+      "same": "Genau wie immer: {chance}."
+    },
+    "explain": {
+      "total": "Jede Art, wie die Würfel fallen können, wird gezählt, und jede Kombination von Seiten ist gleich wahrscheinlich. Summen in der Mitte lassen sich auf mehr Arten bilden als die am Rand, deshalb drängen sich die Summen mit mehr Würfeln zu einer Glocke. Das Diagramm zeigt die exakte Chance jeder Summe; die hervorgehobenen ergeben zusammen die Antwort.",
+      "compare": "Beide Chancen werden exakt gezählt, Kombination für Kombination. Mehr Würfel verteilen die Summen auf einen breiteren Bereich, deshalb wird jede einzelne Summe seltener, während die Mitte des Bereichs am wahrscheinlichsten bleibt.",
+      "hits": "Jeder Wurf zeigt eine {face} mit einer Chance von 1 zu {sides}, egal was die anderen gezeigt haben. Wie oft eine {face} in {rolls} Würfen kommt, folgt einer Binomialverteilung: Das Diagramm zeigt die Chance jeder Anzahl, und die Antwort sind die hervorgehobenen zusammen. Für „mindestens einmal“ gibt es eine Abkürzung: 1 − (1 − 1/{sides})^{rolls}. Die Chancen einfach zu addieren ({rolls} × 1/{sides}) schießt übers Ziel hinaus.",
+      "fallacy": "Würfel haben kein Gedächtnis: Nach langer Wartezeit ist eine {face} genauso wahrscheinlich wie immer, 1 zu {sides}. Eine Durststrecke fühlt sich an, als müsse sie bald enden – dieses Gefühl ist der Spielerfehlschluss. Über viele Würfe kommt zwar jede Seite etwa gleich oft, aber durch die schiere Menge, nicht durch Aufholen."
+    },
+    "learnBell": "Sieh zu, wie die Glockenkurve entsteht",
+    "learnLln": "Sieh dem Gesetz der großen Zahlen zu",
+    "fallacyHint": "Hinweise zum Spielerfehlschluss beim Würfeln einschalten",
+    "chart": {
+      "total": "Chance jeder Summe von {pool}",
+      "totalDescription": "Balken: die exakte Chance jeder Summe. Hervorgehoben: die Summen, nach denen die Frage fragt.",
+      "hits": "Chance, wie oft eine {face} in {rolls} Würfen kommt",
+      "hitsDescription": "Balken: die exakte Chance jeder Anzahl. Hervorgehoben: die Anzahlen, nach denen die Frage fragt.",
+      "compare": "Die beiden Chancen nebeneinander",
+      "compareDescription": "Die exakte Chance jeder der beiden Summen. Hervorgehoben: die wahrscheinlichere.",
+      "fallacy": "Chance jeder Seite beim nächsten Wurf",
+      "fallacyDescription": "Jede Seite eines fairen Würfels ist bei jedem Wurf gleich wahrscheinlich, egal wie lange eine schon fehlt.",
+      "chance": "Chance",
+      "count": "{count} ×"
+    },
+    "dayDone": "Die fünf von heute sind geschafft. Morgen gibt es neue.",
+    "dayScore": "Punkte heute",
+    "dayAnswers": "Deine Antworten heute",
+    "resultRight": "richtig",
+    "resultWrong": "falsch",
+    "resultOff": "{points} Punkte daneben",
+    "calibration": "Deine Kalibrierung",
+    "calibrationEmpty": "Beantworte ein paar Fragen, dann siehst du, wie gut dein Gespür für Chancen zu den exakten Zahlen passt.",
+    "score": "Kalibrierungswert",
+    "scoreValue": "{score} von 100",
+    "estimatesOff": "Schätzungen daneben um",
+    "points": "im Schnitt {points} Punkte",
+    "choicesRight": "Richtig gewählt",
+    "ofCount": "{right} von {count}",
+    "basedOn": "Aus deinen letzten {count} Antworten. Mit deinen Einstellungen auf diesem Gerät gespeichert, ein Export nimmt sie also mit.",
+    "explainScore": "Der Brier-Score, das übliche Maß für Vorhersagen, in Punkte übersetzt. Jede Antwort kostet eine Strafe von 0 bis 1: bei einer Schätzung das Quadrat davon, wie weit sie danebenlag (10 Punkte daneben kosten 0,01, 30 Punkte 0,09), bei einer Auswahl 0, wenn sie stimmt, und 1, wenn nicht – eine Auswahl zählt als 100 % sicher. Der Wert ist 100 × (1 − die durchschnittliche Strafe) über deine letzten 50 Antworten: 100 ist perfekt.",
+    "explainOff": "Der durchschnittliche Abstand deiner Schätzungen von den exakten Chancen, in Prozentpunkten, über deine letzten 50 Antworten.",
+    "explainRight": "Wie viele deiner Auswahlen unter deinen letzten 50 Antworten richtig waren.",
+    "penalty": "Durchschnittliche Strafe",
+    "answers": "Antworten"
   }
 }
