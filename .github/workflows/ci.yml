@@ -42,17 +42,42 @@ jobs:
       - name: Unit tests with coverage
         run: npx vitest run --coverage
 
+  # The Playwright suite in four parallel parts: run as one, its 700+ tests on two projects outgrew the 30-minute limit.
+  # playwright.config.ts runs fully parallel, so the parts split by test and come out the same size, about 175 tests each.
+  # Each part builds the static export it serves; the run passes only when every part does.
+  e2e:
+    runs-on: ubuntu-latest
+    # A part takes about ten minutes; one stuck test fails it here rather than at the half hour.
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    name: e2e (${{ matrix.shard }}/4)
+    defaults:
+      run:
+        working-directory: ./web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup-web
+
+      - name: Build Next.js application
+        run: npm run build
+
       - name: Install Playwright's Chromium
         run: npx playwright install --with-deps chromium
 
       # Desktop and phone: every page, axe on both themes, offline, a two-device shared session.
       - name: End-to-end tests
-        run: npm run e2e -- --project=chromium --project=mobile
+        run: npm run e2e -- --project=chromium --project=mobile --shard=${{ matrix.shard }}/4
 
       - name: Keep the report from a failed run
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: web/playwright-report
           retention-days: 7
