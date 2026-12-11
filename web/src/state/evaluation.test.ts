@@ -153,3 +153,20 @@ describe('session evaluation details', () => {
     expect(jailSuggestions(lucky, red)).toEqual([]);
   });
 });
+
+describe('steered rolls', () => {
+  it('count for no die’s luck, fairness or jail', () => {
+    const honest = roll('r1', [6, 6]);
+    const forced: RollRecord = { ...roll('r2', [1, 1]), cheat: 'forced' };
+    expect(dieOutcomes([honest, forced], 'named:red')).toHaveLength(1);
+    expect(dieOutcomes([forced], 'named:red', 'digital')).toEqual([]);
+    expect(dieLuck([forced], 'named:red')).toBeUndefined();
+    const unlucky = Array.from({ length: 12 }, (_, i) => ({
+      ...roll(`r${i + 10}`, [1, 1]),
+      cheat: 'limited' as const,
+    }));
+    expect(
+      jailSuggestions(unlucky, [{ id: 'named:red', jailed: false }]),
+    ).toEqual([]);
+  });
+});

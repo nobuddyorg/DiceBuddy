@@ -1,6 +1,6 @@
 import type { Pool } from './dice';
 import { maxValue, type Distribution } from './distribution';
-import { rollPool, totalOf, type RandomSource } from './random';
+import { rollPool, rollTotal, type RandomSource } from './random';
 
 /** A running tally of simulated totals: counts per value, and how far the relative frequencies are from the exact ones. */
 export interface Tally {
@@ -25,7 +25,7 @@ export function simulate(
 ): Tally {
   const counts = [...tally.counts];
   for (let step = 0; step < steps; step++) {
-    const total = totalOf(rollPool(pool, source));
+    const total = rollTotal(pool, rollPool(pool, source));
     if (total >= distribution.min && total <= maxValue(distribution))
       counts[total - distribution.min]++;
   }

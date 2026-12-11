@@ -70,7 +70,8 @@
     "saveHint": "Dieses Set speichern?",
     "saveHintText": "Schalte Favoriten ein, um es unter einem Namen zu behalten und mit einem Tipp wieder auszuwählen.",
     "saveHintEnable": "Favoriten einschalten",
-    "saveHintDismiss": "Nicht jetzt"
+    "saveHintDismiss": "Nicht jetzt",
+    "removeModifier": "Die {modifier} entfernen"
   },
   "notation": {
     "empty": "Füge mindestens einen Würfel hinzu.",
@@ -82,7 +83,10 @@
     "tooManyFaces": "Ein eigener Würfel kann höchstens 100 Seiten haben.",
     "fraction": "Zahlen auf Seiten müssen ganze Zahlen sein (Position {position}).",
     "unknownDie": "Es gibt keinen Würfel namens „{text}“.",
-    "jailedDie": "„{text}“ sitzt im Würfelknast. Lass ihn erst auf der Würfel-Seite frei."
+    "jailedDie": "„{text}“ sitzt im Würfelknast. Lass ihn erst auf der Würfel-Seite frei.",
+    "modifier": "Die Zahl zu den Würfeln darf höchstens 1000 sein, nach oben wie nach unten.",
+    "subtractDice": "Würfel kannst du nur dazuzählen, abziehen geht nur mit einer Zahl (Position {position}).",
+    "modifierSymbols": "Würfel mit Symbolen haben keine Summe, also kann keine Zahl dazukommen (Position {position})."
   },
   "roll": {
     "title": "Würfeln",
@@ -186,7 +190,8 @@
       "mode": "Die Summe mit der größten Chance. Mehrere Summen können gleichauf liegen: bei einem einzelnen Würfel ist jede Seite die wahrscheinlichste.",
       "median": "Der Wert, den die Hälfte aller Würfe erreicht oder unterschreitet.",
       "percentile": "Das p-te Perzentil ist die kleinste Summe, die ein Anteil p aller Würfe erreicht oder unterschreitet: bei 5 % liegt nur jeder zwanzigste Wurf darunter, bei 95 % jeder zwanzigste darüber."
-    }
+    },
+    "modifier": "Die {modifier} kommt zu jeder Summe dazu: Sie verschiebt die Summen, ihre Chancen bleiben die der Würfel."
   },
   "manual": {
     "title": "Echte Würfel eintragen",
@@ -411,7 +416,18 @@
     "luckTitle": "Glück von {name}",
     "rolls": "Würfe",
     "frequencies": "Gewürfelte Seiten von {name}",
-    "frequenciesDescription": "Wie oft jede Seite kam, verglichen mit der Erwartung."
+    "frequenciesDescription": "Wie oft jede Seite kam, verglichen mit der Erwartung.",
+    "weights": "Gewichte",
+    "weightsHelp": "Ein gezinkter Würfel: eine ganze Zahl von 0 bis 1000 pro Seite – wie oft sie im Vergleich zu den anderen fällt. Leer lassen für einen fairen Würfel.",
+    "weightsProblem": "Eine ganze Zahl von 0 bis 1000 für jede Seite, nicht alle 0.",
+    "trueOdds": "Echte Chancen von {name}",
+    "trueOddsDescription": "Die Chance jeder Seite mit ihren Gewichten, verglichen mit einem fairen Würfel.",
+    "trueMean": "Durchschnittlicher Wurf",
+    "trueMeanValue": "{value} (fair {fair})",
+    "trueMeanTitle": "Durchschnittlicher Wurf von {name}",
+    "trueMeanExplain": "Der Durchschnitt der Seiten, jede gewichtet mit ihrer Chance: die Summe aus Seite × Gewicht geteilt durch die Summe der Gewichte.",
+    "chance": "Chance",
+    "fairChance": "Fair"
   },
   "bench": {
     "pick": "Welcher Würfel?",
@@ -582,7 +598,18 @@
     "storagePersisted": "Auf diesem Gerät gespeichert; der Browser behält die Daten.",
     "storageBestEffort": "Auf diesem Gerät gespeichert. Der Browser kann sie bei Platzmangel löschen – exportiere ab und zu.",
     "skinSetsDice": "Der Skin {skin} bringt eigene Würfel und einen eigenen Tisch mit; deine kommen zurück, wenn der Skin aus ist.",
-    "skinSetsSound": "Der Skin {skin} bringt seinen eigenen Klang mit; deiner kommt zurück, wenn der Skin aus ist."
+    "skinSetsSound": "Der Skin {skin} bringt seinen eigenen Klang mit; deiner kommt zurück, wenn der Skin aus ist.",
+    "readAloud": "Ergebnisse vorlesen",
+    "readAloudHelp": "Nach jedem Wurf liest eine Stimme auf diesem Gerät die Summe vor und wie wahrscheinlich sie war; nichts verlässt das Gerät. Verdeckte Würfe werden nie vorgelesen. Mit einem Screenreader lass das aus: Er liest jedes Ergebnis schon vor, und beide zusammen würden es doppelt sagen.",
+    "readAloudUnsupported": "Dieser Browser kann keinen Text vorlesen.",
+    "readAloudDice": "Jeden Würfel vorlesen",
+    "readAloudDiceHelp": "Liest auch vor, was jeder Würfel zeigt, bei bis zu {max} Würfeln.",
+    "readAloudVoice": "Stimme",
+    "readAloudVoiceAuto": "Automatisch",
+    "readAloudNoVoice": "Dieses Gerät hat keine eigene deutsche Stimme, daher wird nichts vorgelesen. Stimmen, die auf einem Server sprechen, werden nicht genutzt: Das Ergebnis würde das Gerät verlassen.",
+    "readAloudRate": "Tempo",
+    "readAloudRateValue": "{rate}×",
+    "readAloudPreview": "Anhören"
   },
   "appearance": {
     "style": "Stil",
@@ -699,6 +726,14 @@
     "trophies": {
       "label": "Trophäenschrank",
       "help": "Deine seltensten Momente, gefunden in deinen Würfen, mit ihren exakten Chancen – seltene Summen, Serien, eine Runde weit über der Erwartung – jeweils mit einer Karte zum Teilen."
+    },
+    "turnTimer": {
+      "label": "Zug-Timer",
+      "help": "Eine Schachuhr für den Tisch: Tippen gibt den Zug weiter, auf Wunsch mit Zeitlimit pro Zug und sanfter Warnung, dazu ein Rundenzähler mit Rückgängig. Nimmt die Spielenden der Runde oder die ausgeloste Reihenfolge."
+    },
+    "gameMaster": {
+      "label": "Spielleitung",
+      "help": "Unauffällige Werkzeuge hinter einem kleinen Knopf auf der Würfelseite: einen verdeckten Wurf vor dem Aufdecken ändern, das nächste Ergebnis festlegen und den Bereich begrenzen – und benannte Würfel in der Werkstatt zinken. Gelenkte Würfe sehen aus wie alle anderen und bleiben aus deiner Statistik raus."
     }
   },
   "data": {
@@ -794,7 +829,8 @@
       "text": "Jeder Finger hat dieselbe Chance. Gezogen wird mit dem sicheren Zufallsgenerator deines Geräts, und Ziehungen, die einzelne Finger bevorzugen würden, werden verworfen (Verwerfungsmethode): Bei drei Fingern beginnt jeder mit einer Wahrscheinlichkeit von genau einem Drittel.",
       "order": "Eine Reihenfolge ist ein Mischen, bei dem jede Reihenfolge gleich wahrscheinlich ist. Teams werden daraus reihum verteilt und sind deshalb höchstens um eine Person verschieden groß.",
       "source": "Zufallsquelle: {source}"
-    }
+    },
+    "toTimer": "Timer mit dieser Reihenfolge starten"
   },
   "fair": {
     "title": "Faire Würfe",
@@ -869,7 +905,7 @@
     },
     "notation": {
       "title": "Würfelnotation",
-      "text": "2d6+1d8 – zwei sechsseitige und ein achtseitiger Würfel (auch 2w6)\nd% – ein W100\n3d[1,1,2] – drei Würfel mit den Seiten 1, 1, 2\nd[★,☐] – ein Würfel mit Symbolen\n2{Roter W20} – zwei deiner benannten Würfel"
+      "text": "2d6+1d8 – zwei sechsseitige und ein achtseitiger Würfel (auch 2w6)\n2d10+1 – zwei zehnseitige Würfel plus 1 (1d20-2: minus 2)\nd% – ein W100\n3d[1,1,2] – drei Würfel mit den Seiten 1, 1, 2\nd[★,☐] – ein Würfel mit Symbolen\n2{Roter W20} – zwei deiner benannten Würfel"
     },
     "session": {
       "title": "Runden und Glück",
@@ -906,6 +942,10 @@
     "offline": {
       "title": "Offline und installieren",
       "text": "Nach dem ersten Besuch funktioniert DiceBuddy ohne Netz. Leg es auf den Startbildschirm, um es wie eine App zu nutzen."
+    },
+    "timer": {
+      "title": "Zug-Timer",
+      "text": "Eine Schachuhr für den Spieleabend: Ein großes Tippen gibt den Zug weiter, nach der letzten Person zählt die Runde weiter. Mit einer Zeit pro Zug kommt eine sanfte Warnung, wenn noch ein Fünftel übrig ist. Rückgängig nimmt ein versehentliches Tippen zurück. Starte ihn aus „Wer fängt an?“, um die ausgeloste Reihenfolge zu behalten; er läuft auch im Tischmodus und nach dem Neuladen weiter."
     }
   },
   "privacy": {
@@ -1627,5 +1667,101 @@
     "explainRight": "Wie viele deiner Auswahlen unter deinen letzten 50 Antworten richtig waren.",
     "penalty": "Durchschnittliche Strafe",
     "answers": "Antworten"
+  },
+  "timer": {
+    "title": "Zug-Timer",
+    "open": "Zug-Timer",
+    "exit": "Zurück",
+    "setup": "Neues Spiel",
+    "intro": "Eine Uhr pro Person, wie beim Schach: Tippe auf den großen Knopf, um den Zug weiterzugeben. Nach der letzten Person beginnt die nächste Runde.",
+    "sessionPlayers": "Die Spielenden der Runde, in dieser Reihenfolge",
+    "pickedPlayers": "In der eben ausgelosten Reihenfolge",
+    "dropPick": "Stattdessen die Spielenden der Runde nehmen",
+    "orderHint": "Lieber eine andere Reihenfolge? Lass sie unter „Wer fängt an?“ auslosen und starte den Timer von dort.",
+    "count": "Anzahl Spielende",
+    "addPlayers": "Füge der Runde Spielende hinzu, dann stehen hier ihre Namen.",
+    "playersOff": "Mit „Spielende und Reihenfolge“ eingeschaltet stehen hier die Spielenden der Runde mit Namen.",
+    "playerN": "Person {n}",
+    "limit": "Zeit pro Zug",
+    "limitNone": "Kein Limit",
+    "seconds": "{count} s",
+    "minutes": "{count} min",
+    "signal": "Ton und Vibration für die Warnung",
+    "signalHelp": "Wenn noch ein Fünftel der Zeit übrig ist und wenn sie um ist; nur soweit Ton und Vibration unter Rückmeldung an sind, und ohne Vibration bei reduzierter Bewegung.",
+    "start": "Starten",
+    "round": "Runde {round}",
+    "nextRound": "Nächste Runde",
+    "undo": "Rückgängig",
+    "pause": "Pause",
+    "resume": "Weiter",
+    "paused": "Pausiert",
+    "end": "Spiel beenden",
+    "ended": "Spiel beendet.",
+    "turnTime": "Dieser Zug",
+    "left": "Übrig in diesem Zug",
+    "warning": "Die Zeit wird knapp",
+    "over": "Die Zeit ist um",
+    "tapToPass": "Tippen: {name} ist dran",
+    "pass": "Nächste Person",
+    "totals": "Zeit pro Person",
+    "saidTurn": "{name} ist dran, Runde {round}.",
+    "saidRound": "Runde {round}.",
+    "saidWarning": "{name}, die Zeit wird knapp.",
+    "saidOver": "{name}, die Zeit ist um."
+  },
+  "speech": {
+    "total": "Summe {total}.",
+    "symbols": "{list}.",
+    "symbol": "{label}: {count}",
+    "dice": "{count} Würfel: {faces}.",
+    "dice_one": "{count} Würfel: {faces}.",
+    "plus": "{faces}, plus {modifier}",
+    "minus": "{faces}, minus {modifier}",
+    "chance": "Chance auf genau das: {percent} Prozent.",
+    "chanceUnder": "Chance auf genau das: unter {percent} Prozent."
+  },
+  "gm": {
+    "open": "Werkzeuge der Spielleitung",
+    "title": "Spielleitung",
+    "intro": "Das siehst nur du. Für den Tisch sieht ein gelenkter Wurf aus wie jeder andere, und er zählt nicht für Glück und Statistik.",
+    "forPool": "Für {pool}",
+    "die": "Würfel {n}: {die}",
+    "total": "Summe",
+    "pick": "Seiten wählen",
+    "pickHelp": "Seiten für diese Summe, so wie ein fairer Wurf darauf landen würde.",
+    "noTotal": "Keine Seiten dieser Würfel ergeben {total}.",
+    "fudge": {
+      "title": "Verdeckten Wurf ändern",
+      "help": "Ändere, was der verdeckte Wurf zeigt, bevor du ihn aufdeckst.",
+      "save": "Diese Seiten zeigen"
+    },
+    "next": {
+      "title": "Nächstes Ergebnis festlegen",
+      "help": "Der nächste Wurf dieser Würfel zeigt diese Seiten, und die 3D-Würfel landen darauf.",
+      "add": "Als nächstes Ergebnis festlegen",
+      "waiting": "Wartende Ergebnisse",
+      "clear": "Leeren",
+      "full": "Mehr als {n} Ergebnisse können nicht warten."
+    },
+    "limit": {
+      "title": "Bereich begrenzen",
+      "help": "Würfe bleiben zufällig, aber nur innerhalb dieser Grenzen – gezogen aus den exakten Chancen, die übrig bleiben.",
+      "faces": "Seiten, die {die} zeigen darf",
+      "min": "Kleinste Summe",
+      "max": "Größte Summe",
+      "apply": "Grenze setzen",
+      "remove": "Grenze aufheben",
+      "active": "Für diese Würfel gilt eine Grenze.",
+      "impossible": "Innerhalb dieser Grenze lässt sich nichts würfeln.",
+      "tooLarge": "Das sind zu viele Würfel, um ihre Summe exakt zu begrenzen. Begrenze stattdessen einzelne Seiten.",
+      "manyFaces": "Würfel mit mehr als {n} Seiten lassen sich nicht Seite für Seite begrenzen."
+    },
+    "marker": {
+      "fudge": "geändert",
+      "forced": "festgelegt",
+      "loaded": "gezinkt",
+      "limited": "begrenzt"
+    },
+    "markerLabel": "Von der Spielleitung gelenkt: {how}"
   }
 }
