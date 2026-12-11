@@ -8,6 +8,7 @@ import { useQuickRollPress } from '@/components/palette/PaletteButton';
 import { SmartDiceRolls } from '@/components/smartdice/SmartDice';
 import { useI18n } from '@/i18n/useI18n';
 import { INTRO_STORAGE_KEY } from '@/lib/appearance';
+import { FONT_WAIT_MS, showPage } from '@/lib/boot';
 import { useReducedMotion } from '@/lib/useMotion';
 import { useServiceWorker } from '@/lib/useServiceWorker';
 import { useAppState } from '@/state/AppState';
@@ -30,6 +31,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 /** A page alone: no bars, no background, no skip link; the main landmark still says when the saved data is in. */
 function BareShell({ children }: { children: React.ReactNode }) {
   const { ready } = useAppState();
+  useShowWhenReady(ready);
   return (
     // The whole screen, though nothing on it shows: a browser source is sized as a screen.
     <main
@@ -55,6 +57,7 @@ function FullShell({
   useAppearance();
   const moved = useHasMoved(pathname);
   const { ready, settings } = useAppState();
+  const shown = useShowWhenReady(ready);
   // A long press on the Roll tab rolls from wherever one is (the power tools' quick roll).
   const quickRollPress = useQuickRollPress();
   // Table mode, the start player picker and the turn timer have no bar; switched off, their pages are ordinary ones that
@@ -91,7 +94,7 @@ function FullShell({
         <StorageBanner />
         {/* Smart dice stay connected from page to page; switched off, they are let go. */}
         {ready && settings.features.smartDice && <SmartDiceRolls />}
-        <PageTransition>{children}</PageTransition>
+        <PageTransition shown={shown}>{children}</PageTransition>
       </main>
       {!tableMode && (
         <nav
@@ -136,10 +139,18 @@ function FullShell({
  * React starts it only where the browser has `document.startViewTransition`, and everywhere else the page simply
  * changes. When the app opens, the page's sections rise in one after another, once per tab (see INTRO_STORAGE_KEY).
  */
-function PageTransition({ children }: { children: React.ReactNode }) {
+function PageTransition({
+  shown,
+  children,
+}: {
+  /** Whether the page is on screen yet (useShowWhenReady): the sections rise from then on. */
+  shown: boolean;
+  children: React.ReactNode;
+}) {
   const reduced = useReducedMotion();
   const [entered, setEntered] = useState(false);
   useEffect(() => {
+    if (!shown) return;
     const timer = setTimeout(() => {
       setEntered(true);
       try {
@@ -149,7 +160,7 @@ function PageTransition({ children }: { children: React.ReactNode }) {
       }
     }, 900);
     return () => clearTimeout(timer);
-  }, []);
+  }, [shown]);
   const slide = reduced
     ? 'none'
     : {
@@ -165,6 +176,32 @@ function PageTransition({ children }: { children: React.ReactNode }) {
       </div>
     </ViewTransition>
   );
+}
+
+/**
+ * Shows the content (lib/boot.ts) once the app is `ready`: in the reader's language, with their saved data in. It waits
+ * for the skin's faces too, so no heading changes width a moment later, but never longer than FONT_WAIT_MS. Returns
+ * whether the content has been shown.
+ */
+function useShowWhenReady(ready: boolean): boolean {
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    if (!ready) return;
+    let done = false;
+    const show = () => {
+      if (done) return;
+      done = true;
+      showPage(document.documentElement);
+      setShown(true);
+    };
+    void document.fonts.ready.then(show);
+    const timer = setTimeout(show, FONT_WAIT_MS);
+    return () => {
+      done = true;
+      clearTimeout(timer);
+    };
+  }, [ready]);
+  return shown;
 }
 
 /** Whether this page has seen a client-side navigation since it loaded. */
