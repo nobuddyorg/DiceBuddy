@@ -70,7 +70,8 @@
     "saveHint": "Dieses Set speichern?",
     "saveHintText": "Schalte Favoriten ein, um es unter einem Namen zu behalten und mit einem Tipp wieder auszuwählen.",
     "saveHintEnable": "Favoriten einschalten",
-    "saveHintDismiss": "Nicht jetzt"
+    "saveHintDismiss": "Nicht jetzt",
+    "removeModifier": "Die {modifier} entfernen"
   },
   "notation": {
     "empty": "Füge mindestens einen Würfel hinzu.",
@@ -82,7 +83,10 @@
     "tooManyFaces": "Ein eigener Würfel kann höchstens 100 Seiten haben.",
     "fraction": "Zahlen auf Seiten müssen ganze Zahlen sein (Position {position}).",
     "unknownDie": "Es gibt keinen Würfel namens „{text}“.",
-    "jailedDie": "„{text}“ sitzt im Würfelknast. Lass ihn erst auf der Würfel-Seite frei."
+    "jailedDie": "„{text}“ sitzt im Würfelknast. Lass ihn erst auf der Würfel-Seite frei.",
+    "modifier": "Die Zahl zu den Würfeln darf höchstens 1000 sein, nach oben wie nach unten.",
+    "subtractDice": "Würfel kannst du nur dazuzählen, abziehen geht nur mit einer Zahl (Position {position}).",
+    "modifierSymbols": "Würfel mit Symbolen haben keine Summe, also kann keine Zahl dazukommen (Position {position})."
   },
   "roll": {
     "title": "Würfeln",
@@ -186,7 +190,8 @@
       "mode": "Die Summe mit der größten Chance. Mehrere Summen können gleichauf liegen: bei einem einzelnen Würfel ist jede Seite die wahrscheinlichste.",
       "median": "Der Wert, den die Hälfte aller Würfe erreicht oder unterschreitet.",
       "percentile": "Das p-te Perzentil ist die kleinste Summe, die ein Anteil p aller Würfe erreicht oder unterschreitet: bei 5 % liegt nur jeder zwanzigste Wurf darunter, bei 95 % jeder zwanzigste darüber."
-    }
+    },
+    "modifier": "Die {modifier} kommt zu jeder Summe dazu: Sie verschiebt die Summen, ihre Chancen bleiben die der Würfel."
   },
   "manual": {
     "title": "Echte Würfel eintragen",
@@ -455,7 +460,8 @@
     "tab": {
       "board": "Würfelbrett",
       "bell": "Glockenkurve",
-      "lln": "Gesetz der großen Zahlen"
+      "lln": "Gesetz der großen Zahlen",
+      "quiz": "Chancenquiz"
     },
     "setup": "Simulation",
     "simulated": "Simulierte Würfe, nicht gespeichert",
@@ -669,7 +675,7 @@
     },
     "learn": {
       "label": "Lernen",
-      "help": "Lass echte Würfe durch das Würfelbrett fallen und sieh der Glockenkurve und dem Gesetz der großen Zahlen bei der Arbeit zu. Fügt den Tab „Lernen“ hinzu."
+      "help": "Lass echte Würfe durch das Würfelbrett fallen, sieh der Glockenkurve und dem Gesetz der großen Zahlen bei der Arbeit zu und trainier dein Gespür für Chancen im Quiz. Fügt den Tab „Lernen“ hinzu."
     },
     "off": {
       "title": "Ausgeschaltet",
@@ -689,6 +695,10 @@
     "trophies": {
       "label": "Trophäenschrank",
       "help": "Deine seltensten Momente, gefunden in deinen Würfen, mit ihren exakten Chancen – seltene Summen, Serien, eine Runde weit über der Erwartung – jeweils mit einer Karte zum Teilen."
+    },
+    "turnTimer": {
+      "label": "Zug-Timer",
+      "help": "Eine Schachuhr für den Tisch: Tippen gibt den Zug weiter, auf Wunsch mit Zeitlimit pro Zug und sanfter Warnung, dazu ein Rundenzähler mit Rückgängig. Nimmt die Spielenden der Runde oder die ausgeloste Reihenfolge."
     }
   },
   "data": {
@@ -783,7 +793,8 @@
       "text": "Jeder Finger hat dieselbe Chance. Gezogen wird mit dem sicheren Zufallsgenerator deines Geräts, und Ziehungen, die einzelne Finger bevorzugen würden, werden verworfen (Verwerfungsmethode): Bei drei Fingern beginnt jeder mit einer Wahrscheinlichkeit von genau einem Drittel.",
       "order": "Eine Reihenfolge ist ein Mischen, bei dem jede Reihenfolge gleich wahrscheinlich ist. Teams werden daraus reihum verteilt und sind deshalb höchstens um eine Person verschieden groß.",
       "source": "Zufallsquelle: {source}"
-    }
+    },
+    "toTimer": "Timer mit dieser Reihenfolge starten"
   },
   "fair": {
     "title": "Faire Würfe",
@@ -858,7 +869,7 @@
     },
     "notation": {
       "title": "Würfelnotation",
-      "text": "2d6+1d8 – zwei sechsseitige und ein achtseitiger Würfel (auch 2w6)\nd% – ein W100\n3d[1,1,2] – drei Würfel mit den Seiten 1, 1, 2\nd[★,☐] – ein Würfel mit Symbolen\n2{Roter W20} – zwei deiner benannten Würfel"
+      "text": "2d6+1d8 – zwei sechsseitige und ein achtseitiger Würfel (auch 2w6)\n2d10+1 – zwei zehnseitige Würfel plus 1 (1d20-2: minus 2)\nd% – ein W100\n3d[1,1,2] – drei Würfel mit den Seiten 1, 1, 2\nd[★,☐] – ein Würfel mit Symbolen\n2{Roter W20} – zwei deiner benannten Würfel"
     },
     "session": {
       "title": "Runden und Glück",
@@ -895,6 +906,10 @@
     "offline": {
       "title": "Offline und installieren",
       "text": "Nach dem ersten Besuch funktioniert DiceBuddy ohne Netz. Leg es auf den Startbildschirm, um es wie eine App zu nutzen."
+    },
+    "timer": {
+      "title": "Zug-Timer",
+      "text": "Eine Schachuhr für den Spieleabend: Ein großes Tippen gibt den Zug weiter, nach der letzten Person zählt die Runde weiter. Mit einer Zeit pro Zug kommt eine sanfte Warnung, wenn noch ein Fünftel übrig ist. Rückgängig nimmt ein versehentliches Tippen zurück. Starte ihn aus „Wer fängt an?“, um die ausgeloste Reihenfolge zu behalten; er läuft auch im Tischmodus und nach dem Neuladen weiter."
     }
   },
   "privacy": {
@@ -1474,5 +1489,130 @@
     "pickNone": "Set oder Würfel wählen …",
     "sets": "Sets",
     "dice": "Einzelne Würfel"
+  },
+  "timer": {
+    "title": "Zug-Timer",
+    "open": "Zug-Timer",
+    "exit": "Zurück",
+    "setup": "Neues Spiel",
+    "intro": "Eine Uhr pro Person, wie beim Schach: Tippe auf den großen Knopf, um den Zug weiterzugeben. Nach der letzten Person beginnt die nächste Runde.",
+    "sessionPlayers": "Die Spielenden der Runde, in dieser Reihenfolge",
+    "pickedPlayers": "In der eben ausgelosten Reihenfolge",
+    "dropPick": "Stattdessen die Spielenden der Runde nehmen",
+    "orderHint": "Lieber eine andere Reihenfolge? Lass sie unter „Wer fängt an?“ auslosen und starte den Timer von dort.",
+    "count": "Anzahl Spielende",
+    "addPlayers": "Füge der Runde Spielende hinzu, dann stehen hier ihre Namen.",
+    "playersOff": "Mit „Spielende und Reihenfolge“ eingeschaltet stehen hier die Spielenden der Runde mit Namen.",
+    "playerN": "Person {n}",
+    "limit": "Zeit pro Zug",
+    "limitNone": "Kein Limit",
+    "seconds": "{count} s",
+    "minutes": "{count} min",
+    "signal": "Ton und Vibration für die Warnung",
+    "signalHelp": "Wenn noch ein Fünftel der Zeit übrig ist und wenn sie um ist; nur soweit Ton und Vibration unter Rückmeldung an sind, und ohne Vibration bei reduzierter Bewegung.",
+    "start": "Starten",
+    "round": "Runde {round}",
+    "nextRound": "Nächste Runde",
+    "undo": "Rückgängig",
+    "pause": "Pause",
+    "resume": "Weiter",
+    "paused": "Pausiert",
+    "end": "Spiel beenden",
+    "ended": "Spiel beendet.",
+    "turnTime": "Dieser Zug",
+    "left": "Übrig in diesem Zug",
+    "warning": "Die Zeit wird knapp",
+    "over": "Die Zeit ist um",
+    "tapToPass": "Tippen: {name} ist dran",
+    "pass": "Nächste Person",
+    "totals": "Zeit pro Person",
+    "saidTurn": "{name} ist dran, Runde {round}.",
+    "saidRound": "Runde {round}.",
+    "saidWarning": "{name}, die Zeit wird knapp.",
+    "saidOver": "{name}, die Zeit ist um."
+  },
+  "quiz": {
+    "title": "Chancenquiz",
+    "intro": "Schätz die Chance und sieh dann die exakte Antwort. Fünf Fragen am Tag, für alle dieselben und auf diesem Gerät berechnet – oder üb, so lange du magst.",
+    "mode": "Modus",
+    "daily": "Die fünf von heute",
+    "practice": "Üben",
+    "progress": "Frage {number} von {count}",
+    "event": {
+      "exactly": "genau {value} mit {pool}",
+      "atLeast": "{value} oder mehr mit {pool}"
+    },
+    "question": {
+      "compare": "Was ist wahrscheinlicher: {a} oder {b}?",
+      "total": "Wie groß ist die Chance auf {event}?",
+      "hits1": "Wie groß ist die Chance, in {rolls} Würfen mit einem d{sides} mindestens einmal eine {face} zu würfeln?",
+      "hits2": "Wie groß ist die Chance, in {rolls} Würfen mit einem d{sides} mindestens zweimal eine {face} zu würfeln?",
+      "fallacy": "Ein d{sides} hat seit {missing} Würfen keine {face} gezeigt. Beim nächsten Wurf ist seine Chance auf eine {face} …"
+    },
+    "choice": {
+      "a": "{event}",
+      "b": "{event}",
+      "equal": "Gleich wahrscheinlich",
+      "higher": "höher – sie ist fällig",
+      "same": "genau wie immer",
+      "lower": "niedriger – der Würfel ist kalt"
+    },
+    "choices": "Deine Antwort",
+    "estimate": "Deine Schätzung",
+    "check": "Prüfen",
+    "next": "Nächste Frage",
+    "exact": "Exakte Antwort",
+    "oneIn": "etwa 1 zu {n}",
+    "right": "Richtig!",
+    "wrong": "Nicht ganz.",
+    "spotOn": "Du hast {estimate} gesagt: genau getroffen.",
+    "off": "Du hast {estimate} gesagt: {points} Prozentpunkte daneben.",
+    "answer": {
+      "a": "{event} ist wahrscheinlicher: {chanceA} gegen {chanceB}.",
+      "b": "{event} ist wahrscheinlicher: {chanceB} gegen {chanceA}.",
+      "equal": "Beide sind genau gleich wahrscheinlich: {chanceA}.",
+      "same": "Genau wie immer: {chance}."
+    },
+    "explain": {
+      "total": "Jede Art, wie die Würfel fallen können, wird gezählt, und jede Kombination von Seiten ist gleich wahrscheinlich. Summen in der Mitte lassen sich auf mehr Arten bilden als die am Rand, deshalb drängen sich die Summen mit mehr Würfeln zu einer Glocke. Das Diagramm zeigt die exakte Chance jeder Summe; die hervorgehobenen ergeben zusammen die Antwort.",
+      "compare": "Beide Chancen werden exakt gezählt, Kombination für Kombination. Mehr Würfel verteilen die Summen auf einen breiteren Bereich, deshalb wird jede einzelne Summe seltener, während die Mitte des Bereichs am wahrscheinlichsten bleibt.",
+      "hits": "Jeder Wurf zeigt eine {face} mit einer Chance von 1 zu {sides}, egal was die anderen gezeigt haben. Wie oft eine {face} in {rolls} Würfen kommt, folgt einer Binomialverteilung: Das Diagramm zeigt die Chance jeder Anzahl, und die Antwort sind die hervorgehobenen zusammen. Für „mindestens einmal“ gibt es eine Abkürzung: 1 − (1 − 1/{sides})^{rolls}. Die Chancen einfach zu addieren ({rolls} × 1/{sides}) schießt übers Ziel hinaus.",
+      "fallacy": "Würfel haben kein Gedächtnis: Nach langer Wartezeit ist eine {face} genauso wahrscheinlich wie immer, 1 zu {sides}. Eine Durststrecke fühlt sich an, als müsse sie bald enden – dieses Gefühl ist der Spielerfehlschluss. Über viele Würfe kommt zwar jede Seite etwa gleich oft, aber durch die schiere Menge, nicht durch Aufholen."
+    },
+    "learnBell": "Sieh zu, wie die Glockenkurve entsteht",
+    "learnLln": "Sieh dem Gesetz der großen Zahlen zu",
+    "fallacyHint": "Hinweise zum Spielerfehlschluss beim Würfeln einschalten",
+    "chart": {
+      "total": "Chance jeder Summe von {pool}",
+      "totalDescription": "Balken: die exakte Chance jeder Summe. Hervorgehoben: die Summen, nach denen die Frage fragt.",
+      "hits": "Chance, wie oft eine {face} in {rolls} Würfen kommt",
+      "hitsDescription": "Balken: die exakte Chance jeder Anzahl. Hervorgehoben: die Anzahlen, nach denen die Frage fragt.",
+      "compare": "Die beiden Chancen nebeneinander",
+      "compareDescription": "Die exakte Chance jeder der beiden Summen. Hervorgehoben: die wahrscheinlichere.",
+      "fallacy": "Chance jeder Seite beim nächsten Wurf",
+      "fallacyDescription": "Jede Seite eines fairen Würfels ist bei jedem Wurf gleich wahrscheinlich, egal wie lange eine schon fehlt.",
+      "chance": "Chance",
+      "count": "{count} ×"
+    },
+    "dayDone": "Die fünf von heute sind geschafft. Morgen gibt es neue.",
+    "dayScore": "Punkte heute",
+    "dayAnswers": "Deine Antworten heute",
+    "resultRight": "richtig",
+    "resultWrong": "falsch",
+    "resultOff": "{points} Punkte daneben",
+    "calibration": "Deine Kalibrierung",
+    "calibrationEmpty": "Beantworte ein paar Fragen, dann siehst du, wie gut dein Gespür für Chancen zu den exakten Zahlen passt.",
+    "score": "Kalibrierungswert",
+    "scoreValue": "{score} von 100",
+    "estimatesOff": "Schätzungen daneben um",
+    "points": "im Schnitt {points} Punkte",
+    "choicesRight": "Richtig gewählt",
+    "ofCount": "{right} von {count}",
+    "basedOn": "Aus deinen letzten {count} Antworten. Mit deinen Einstellungen auf diesem Gerät gespeichert, ein Export nimmt sie also mit.",
+    "explainScore": "Der Brier-Score, das übliche Maß für Vorhersagen, in Punkte übersetzt. Jede Antwort kostet eine Strafe von 0 bis 1: bei einer Schätzung das Quadrat davon, wie weit sie danebenlag (10 Punkte daneben kosten 0,01, 30 Punkte 0,09), bei einer Auswahl 0, wenn sie stimmt, und 1, wenn nicht – eine Auswahl zählt als 100 % sicher. Der Wert ist 100 × (1 − die durchschnittliche Strafe) über deine letzten 50 Antworten: 100 ist perfekt.",
+    "explainOff": "Der durchschnittliche Abstand deiner Schätzungen von den exakten Chancen, in Prozentpunkten, über deine letzten 50 Antworten.",
+    "explainRight": "Wie viele deiner Auswahlen unter deinen letzten 50 Antworten richtig waren.",
+    "penalty": "Durchschnittliche Strafe",
+    "answers": "Antworten"
   }
 }

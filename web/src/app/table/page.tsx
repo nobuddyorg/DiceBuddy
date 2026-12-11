@@ -11,12 +11,13 @@ import { primaryButton, secondaryButton } from '@/components/ui/classes';
 import { InfoButton } from '@/components/ui/Info';
 import { OddsExplanation } from '@/components/roll/explanations';
 import { FeatureGate } from '@/components/settings/Features';
+import { TurnClockStrip } from '@/components/timer/TurnClockStrip';
 import { Switch } from '@/components/ui/Switch';
-import { diceCount } from '@/engine/dice';
+import { diceCount, poolModifier } from '@/engine/dice';
 import { formatPool } from '@/engine/notation';
 import { useShakeToRoll } from '@/feedback/useRollFeedback';
 import { useI18n } from '@/i18n/useI18n';
-import { formatNumber, formatPercent } from '@/lib/format';
+import { formatModifierTerm, formatNumber, formatPercent } from '@/lib/format';
 import { useWakeLock } from '@/lib/useWakeLock';
 import { useAppState } from '@/state/AppState';
 import { cachedRollOdds, diceGroups, showGrouped } from '@/state/rolls';
@@ -72,11 +73,13 @@ function TableResult({ roll }: { roll: RollRecord }) {
           {[
             formatPool(roll.pool),
             // A big or mixed roll by its subtotals per kind of die; its single faces are on the Roll page.
-            showGrouped(roll.pool)
+            (showGrouped(roll.pool)
               ? groups
                   .map((group) => formatNumber(group.subtotal ?? 0, locale))
                   .join(' + ')
-              : `[${roll.dice.map((d) => String(d.face)).join(', ')}]`,
+              : `[${roll.dice.map((d) => String(d.face)).join(', ')}]`) +
+              // The modifier after the dice: "[6, 7] + 1".
+              formatModifierTerm(poolModifier(roll.pool), locale),
           ].join(' · ')}
         </div>
       </div>
@@ -207,6 +210,8 @@ function TableMode() {
         <Link href="/" className={secondaryButton} data-testid="table-exit">
           {t('table.exit')}
         </Link>
+        {/* The turn clock of the evening, on the same device in the middle of the table. */}
+        {app.settings.features.turnTimer && <TurnClockStrip />}
       </div>
       <div className="flex flex-1 items-center justify-center">
         {last ? (

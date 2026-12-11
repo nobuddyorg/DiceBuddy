@@ -110,6 +110,7 @@ export const ROUTES = [
   'privacy/',
   'table/',
   'share/',
+  'timer/',
 ] as const;
 
 export { FEATURES, type Feature };

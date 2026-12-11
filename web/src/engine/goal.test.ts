@@ -38,6 +38,28 @@ describe('fewest dice', () => {
     });
   });
 
+  it('adds a modifier once to every count of dice', () => {
+    // d6+2 for 20 or more: the dice need 18, which 7d6 makes with 93.9 % (6d6 with 79.4 %).
+    const result = fewestDice(
+      d6,
+      { comparison: 'atLeast', value: 20 },
+      0.9,
+      MAX_DICE,
+      2,
+    );
+    const without = fewestDice(d6, { comparison: 'atLeast', value: 18 }, 0.9);
+    expect(result).toEqual(without);
+    expect(result).toMatchObject({ found: true, dice: 7 });
+    // At most 3 with d6-2: one die shows 5 or less, five chances in six.
+    expect(
+      fewestDice(d6, { comparison: 'atMost', value: 3 }, 0.8, MAX_DICE, -2),
+    ).toMatchObject({
+      found: true,
+      dice: 1,
+      probability: expect.closeTo(5 / 6, 12) as number,
+    });
+  });
+
   it('finds the counts for other goals', () => {
     const dice = (value: number, target: number) => {
       const result = fewestDice(d6, { comparison: 'atLeast', value }, target);

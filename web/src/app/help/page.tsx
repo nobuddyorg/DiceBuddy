@@ -14,6 +14,7 @@ const SECTIONS = [
   'dice',
   'learn',
   'table',
+  'timer',
   'share',
   'power',
   'links',

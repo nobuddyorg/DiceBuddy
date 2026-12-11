@@ -241,6 +241,27 @@ describe('withDefaults and the look', () => {
   });
 });
 
+describe('withDefaults and the quiz', () => {
+  const answer = { seed: 7, kind: 'total', answer: 0.4, time: 1 } as const;
+
+  it('starts with no answers, and settings from before the quiz get none', () => {
+    expect(DEFAULT_SETTINGS.quiz).toEqual({ answers: [] });
+    expect(withDefaults({ sound: false }).quiz).toEqual({ answers: [] });
+    expect(withDefaults(undefined).quiz).toEqual({ answers: [] });
+  });
+
+  it('keeps the answers stored and drops what this version cannot read', () => {
+    expect(
+      withDefaults({
+        quiz: { answers: [answer, { ...answer, kind: 'riddle' }] } as never,
+      }).quiz,
+    ).toEqual({ answers: [answer] });
+    expect(withDefaults({ quiz: 'lots' as never }).quiz).toEqual({
+      answers: [],
+    });
+  });
+});
+
 describe('lacksFeatures', () => {
   it('is true for settings stored before the switches, and for none at all', () => {
     expect(lacksFeatures(undefined)).toBe(true);
