@@ -46,3 +46,20 @@ test('the law of large numbers runs from a seed', async ({ page }) => {
   });
   await expect(page.getByTestId('simulated-label')).toBeVisible();
 });
+
+test('the law of large numbers runs through when two points are a rounding step apart', async ({
+  page,
+}) => {
+  // Seed 549615 makes the first two deviations differ in the last bit only; the chart's ticks once looped forever on it.
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await enableFeature(page, 'learn');
+  await page.goto('learn/#lln');
+  await page.getByTestId('lln-limit').selectOption('100');
+  await page.getByTestId('lln-seed').fill('549615');
+  await page.getByTestId('lln-start').click();
+  await expect(page.getByTestId('lln-results')).toContainText('100 of 100', {
+    timeout: 15_000,
+  });
+  expect(errors).toEqual([]);
+});
