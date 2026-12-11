@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { RareCelebration } from '@/components/fx/RareCelebration';
 import { CopyLinkButton } from '@/components/palette/CopyLinkButton';
 import { usePageShortcut } from '@/components/palette/PowerTools';
+import { CollectionPick } from '@/components/roll/CollectionPick';
 import { FallacyHint } from '@/components/roll/FallacyHint';
 import { GameMasterButton } from '@/components/roll/GameMaster';
 import { ManualEntry } from '@/components/roll/ManualEntry';
@@ -16,6 +17,7 @@ import { RandomSourceExplanation } from '@/components/roll/explanations';
 import { SaveSetHint } from '@/components/roll/SaveSetHint';
 import { PlayerTurn } from '@/components/session/PlayerTurn';
 import { Icon } from '@/components/shell/Icon';
+import { SmartDicePanel } from '@/components/smartdice/SmartDice';
 import { Card } from '@/components/ui/Card';
 import { SkeletonCard } from '@/components/ui/Skeleton';
 import { primaryButton, secondaryButton } from '@/components/ui/classes';
@@ -132,6 +134,14 @@ export default function RollPage() {
       <div className="space-y-2">
         {manual && roller.parsed.ok && canRoll ? (
           <Card title={t('manual.title')}>
+            {features.diceWorkshop && (
+              <CollectionPick
+                notation={app.settings.lastPool}
+                onPick={(notation) =>
+                  app.updateSettings({ lastPool: notation })
+                }
+              />
+            )}
             <ManualEntry
               key={app.settings.lastPool}
               pool={roller.parsed.pool}
@@ -180,6 +190,8 @@ export default function RollPage() {
         )}
       </div>
 
+      {features.smartDice && <SmartDicePanel />}
+
       <div
         aria-live="polite"
         className="sr-only"
@@ -217,7 +229,11 @@ export default function RollPage() {
               data-figure
             >
               {last.source === 'manual'
-                ? t('roll.sourceManual')
+                ? t(
+                    last.via === 'bluetooth'
+                      ? 'roll.sourceBluetooth'
+                      : 'roll.sourceManual',
+                  )
                 : t('roll.source', { source: app.random.name })}
               <InfoButton title={t('roll.sourceTitle')}>
                 <RandomSourceExplanation sourceName={app.random.name} />

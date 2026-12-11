@@ -35,7 +35,20 @@ const version2: Migration = {
   upgradeExport: (data) => ({ ...data, skins: [] }),
 };
 
-export const MIGRATIONS: readonly Migration[] = [version1, version2];
+/**
+ * The dice collection: sets that group named dice, and photos of either. Named dice keep their records; the fields
+ * they gain (material, origin, set) are optional. An export from before it gets an empty list of sets.
+ */
+const version3: Migration = {
+  version: 3,
+  upgrade(database) {
+    database.createObjectStore('sets', { keyPath: 'id' });
+    database.createObjectStore('photos', { keyPath: 'id' });
+  },
+  upgradeExport: (data) => ({ ...data, sets: [] }),
+};
+
+export const MIGRATIONS: readonly Migration[] = [version1, version2, version3];
 
 export function latestVersion(migrations: readonly Migration[]): number {
   return migrations[migrations.length - 1].version;
@@ -82,10 +95,16 @@ export function upgradeExport(
     'dice',
     'players',
     'skins',
+    'sets',
   ]) {
     if (!Array.isArray(data[list])) throw new ImportError('malformed');
   }
   if (typeof data.settings !== 'object' || data.settings === null)
     throw new ImportError('malformed');
+  // Photos are optional in an export; anything but a list of them is left out.
+  if (!Array.isArray(data.photos)) {
+    data = { ...data };
+    delete data.photos;
+  }
   return data as unknown as ExportData;
 }

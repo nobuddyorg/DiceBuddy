@@ -10,6 +10,7 @@ import {
   DICE_TABLES,
   FEATURES,
   MAX_SHEET_POOLS,
+  type DiceSetRecord,
   type Feature,
   type Features,
   type GameMasterSetup,
@@ -26,13 +27,14 @@ import {
 export interface DataInUse {
   readonly pools: readonly SavedPoolRecord[];
   readonly dice: readonly NamedDieRecord[];
+  readonly sets: readonly DiceSetRecord[];
   readonly players: readonly PlayerRecord[];
   readonly sessions: readonly SessionRecord[];
   readonly rolls: readonly RollRecord[];
 }
 
 /**
- * The extras the data shows in use: favourites saved, named dice or a test bench, players, hidden or real-dice rolls.
+ * The extras the data shows in use: favourites saved, named dice, sets or a test bench, players, hidden or real-dice rolls.
  * Settings stored before the switches existed get these switched on, so nothing someone made disappears from view.
  */
 export function featuresInUse(data: DataInUse): Partial<Features> {
@@ -46,7 +48,8 @@ export function featuresInUse(data: DataInUse): Partial<Features> {
   );
   const inUse: Partial<Record<Feature, boolean>> = {
     favourites: data.pools.length > 0,
-    diceWorkshop: data.dice.length > 0 || bench.size > 0,
+    diceWorkshop:
+      data.dice.length > 0 || data.sets.length > 0 || bench.size > 0,
     players: data.players.length > 0,
     hiddenRolls: played.some((roll) => roll.hidden),
     manualEntry: played.some((roll) => roll.source === 'manual'),
@@ -117,6 +120,7 @@ export function withDefaults(
       settings.diceTable,
       DEFAULT_SETTINGS.diceTable,
     ),
+    smartDiceLinks: stringRecord(settings.smartDiceLinks),
     gameMaster: normalizeGameMaster(settings.gameMaster),
     // Added later: anything but a list keeps the default; entries that are no text are dropped, the list capped.
     sheetPools: Array.isArray(settings.sheetPools)
@@ -178,6 +182,15 @@ export function normalizeGameMaster(value: unknown): GameMasterSetup {
       }),
     ),
   };
+}
+
+/** A map of text to text; anything else in it (or no map at all) is dropped. */
+function stringRecord(value: unknown): Readonly<Record<string, string>> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value))
+    return {};
+  return Object.fromEntries(
+    Object.entries(value).filter(([, entry]) => typeof entry === 'string'),
+  );
 }
 
 function oneOf<T extends string>(
