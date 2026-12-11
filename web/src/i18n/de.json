@@ -110,6 +110,7 @@
     "rareLow": "Selten! So niedrig oder niedriger kommt etwa 1 von {n} Würfen.",
     "source": "Zufallsquelle: {source}",
     "sourceManual": "Von Hand eingetragen",
+    "sourceCamera": "Mit der Kamera gelesen",
     "sourceBluetooth": "Von einem smarten Würfel",
     "sourceTitle": "Woher kommen die Zahlen?",
     "groups": "Würfel nach Art",
@@ -202,6 +203,30 @@
     "die": "Würfel {number} ({die})",
     "save": "Wurf speichern"
   },
+  "camera": {
+    "title": "Würfel mit der Kamera lesen",
+    "benchTitle": "Mit der Kamera lesen",
+    "intro": "Richte die Kamera auf deine gewürfelten Würfel: normale d6 mit Augen, mit etwas Abstand auf einer einfarbigen Fläche, die sich von ihnen abhebt. Das Bild wird auf diesem Gerät gelesen und nicht gespeichert.",
+    "start": "Kamera starten",
+    "read": "Würfel lesen",
+    "retry": "Nochmal lesen",
+    "stop": "Kamera aus",
+    "saveRoll": "Wurf speichern",
+    "saveBench": "Ergebnisse eintragen",
+    "found": "Gelesen: {values}. Tipp einen Würfel an, um ihn zu ändern.",
+    "none": "Keine Würfel gefunden. Leg sie mit Abstand auf eine einfarbige, kontrastreiche Fläche und versuch es nochmal.",
+    "unsure": "Gestrichelt umrandete Würfel waren schwer zu lesen: Schau sie dir nochmal an.",
+    "die": "Würfel {number}: {value}. Antippen zum Ändern.",
+    "dieUnknown": "Würfel {number}: nicht gelesen. Antippen zum Setzen.",
+    "problem": {
+      "denied": "Der Kamerazugriff wurde verweigert. Erlaube die Kamera für diese Seite in den Browser-Einstellungen und versuch es dann nochmal.",
+      "noCamera": "Auf diesem Gerät wurde keine Kamera gefunden.",
+      "busy": "Die Kamera wird gerade von einer anderen App benutzt. Schließ sie und versuch es nochmal.",
+      "unsupported": "Dieser Browser kann die Kamera hier nicht nutzen.",
+      "insecure": "Die Kamera braucht eine sichere Seite (https).",
+      "failed": "Die Kamera ist nicht angesprungen. Versuch es nochmal."
+    }
+  },
   "smart": {
     "title": "Smarte Würfel",
     "intro": "Verbinde smarte Bluetooth-Würfel: Jeder Wurf landet als echter Wurf in deiner Runde, mit seinen Chancen.",
@@ -238,6 +263,7 @@
     "digital": "digital",
     "manual": "von Hand",
     "shared": "geteilt",
+    "camera": "Kamera",
     "bluetooth": "smarter Würfel"
   },
   "players": {
@@ -703,6 +729,10 @@
       "label": "Echte Würfel",
       "help": "Würfle mit deinen eigenen Würfeln und trag ein, was sie zeigen – mit denselben Chancen und Statistiken."
     },
+    "cameraReader": {
+      "label": "Würfel per Kamera",
+      "help": "Lies echte d6 mit deiner Kamera. Alles passiert auf diesem Gerät: Nichts wird hochgeladen oder gespeichert."
+    },
     "smartDice": {
       "label": "Smarte Würfel",
       "help": "Verbinde smarte Bluetooth-Würfel (Pixels): Ihre Würfe kommen von selbst an, als echte Würfe."
@@ -1014,6 +1044,10 @@
     "stun": {
       "title": "STUN-Server",
       "text": "Um einen Weg zwischen den Geräten zu finden, kann ein öffentlicher STUN-Server von Google nach deiner öffentlichen IP-Adresse gefragt werden. Er sieht keine Würfe oder Namen. Schalte ihn in den Einstellungen ab; dann können sich nur Geräte im selben Netz verbinden."
+    },
+    "camera": {
+      "title": "Kamera",
+      "text": "Der Kamera-Würfelleser schaut sich das Bild nur auf diesem Gerät an. Es wird weder hochgeladen noch gespeichert, und die Kamera geht aus, wenn du sie stoppst oder die Seite verlässt."
     },
     "bluetooth": {
       "title": "Smarte Würfel",

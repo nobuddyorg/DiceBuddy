@@ -42,6 +42,8 @@ export const LOGIC_INCLUDE = [
   'src/effects/**/*.ts',
   // Smart dice: the vendors' protocols and what a value means for a die of the app.
   'src/smartdice/{pixels,dice}.ts',
+  // The camera reader: the picture's primitives, its regions, and the dice and pips found in them.
+  'src/camera/{image,components,detect,roll}.ts',
 ];
 
 export const LOGIC_EXCLUDE = ['src/**/use*.ts', '**/*.d.ts'];

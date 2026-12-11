@@ -110,6 +110,7 @@
     "rareLow": "Rare! A result this low or lower comes up about 1 in {n} rolls.",
     "source": "Random source: {source}",
     "sourceManual": "Entered by hand",
+    "sourceCamera": "Read with the camera",
     "sourceBluetooth": "From a smart die",
     "sourceTitle": "Where do the numbers come from?",
     "groups": "Dice by kind",
@@ -202,6 +203,30 @@
     "die": "Die {number} ({die})",
     "save": "Save roll"
   },
+  "camera": {
+    "title": "Read dice with the camera",
+    "benchTitle": "Read with the camera",
+    "intro": "Point the camera at your rolled dice: standard d6 with pips, lying apart on a plain surface that contrasts with them. The picture is read on this device and not stored.",
+    "start": "Start camera",
+    "read": "Read the dice",
+    "retry": "Read again",
+    "stop": "Stop camera",
+    "saveRoll": "Save roll",
+    "saveBench": "Add the results",
+    "found": "Read: {values}. Tap a die to change it.",
+    "none": "No dice found. Lay them apart on a plain, contrasting surface and try again.",
+    "unsure": "Dice with a dashed outline were hard to read: check them.",
+    "die": "Die {number}: {value}. Tap to change.",
+    "dieUnknown": "Die {number}: not read. Tap to set it.",
+    "problem": {
+      "denied": "Camera access was refused. Allow the camera for this site in your browser's settings, then try again.",
+      "noCamera": "No camera found on this device.",
+      "busy": "The camera is in use by another app. Close it and try again.",
+      "unsupported": "This browser can't use the camera here.",
+      "insecure": "The camera needs a secure page (https).",
+      "failed": "The camera didn't start. Try again."
+    }
+  },
   "smart": {
     "title": "Smart dice",
     "intro": "Connect Bluetooth smart dice: every roll lands in your session as a real-dice roll, with its odds.",
@@ -238,6 +263,7 @@
     "digital": "digital",
     "manual": "by hand",
     "shared": "shared",
+    "camera": "camera",
     "bluetooth": "smart die"
   },
   "players": {
@@ -703,6 +729,10 @@
       "label": "Real dice",
       "help": "Roll your own dice and enter what they show, with the same odds and statistics."
     },
+    "cameraReader": {
+      "label": "Camera dice reader",
+      "help": "Read real d6 dice with your camera. It all happens on this device: nothing is uploaded or stored."
+    },
     "smartDice": {
       "label": "Smart dice",
       "help": "Connect Bluetooth smart dice (Pixels): their rolls arrive by themselves, as real-dice rolls."
@@ -1014,6 +1044,10 @@
     "stun": {
       "title": "STUN server",
       "text": "To find a path between devices, a public STUN server by Google may be asked for your public IP address. It sees no rolls or names. Turn it off in Settings; then only devices on the same network can connect."
+    },
+    "camera": {
+      "title": "Camera",
+      "text": "The camera dice reader looks at the picture on this device only. It is not uploaded or stored, and the camera turns off when you stop it or leave the page."
     },
     "bluetooth": {
       "title": "Smart dice",

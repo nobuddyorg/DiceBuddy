@@ -29,6 +29,8 @@ const chromiumLaunch = {
 
 export default defineConfig({
   testDir: './e2e',
+  // Every test opens its own browser context, so tests of one file may run side by side, and CI's parts split by test, not by file.
+  fullyParallel: true,
   // No retries locally, they hide flakes; remotely one distinguishes a broken deploy from a dropped connection.
   retries: isRemote ? 2 : 0,
   forbidOnly: !!process.env.CI,
