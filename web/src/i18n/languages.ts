@@ -1,5 +1,6 @@
 import de from './de.json';
 import en from './en.json';
+import italian from './it.json';
 import type { TranslationTree } from './translate';
 
 /** One language the app speaks: its code, its name in itself, and every string of the app in it. */
@@ -29,6 +30,7 @@ export interface LanguageEntry {
 export const LANGUAGE_REGISTRY = [
   { code: 'en', name: 'English', dictionary: en },
   { code: 'de', name: 'Deutsch', dictionary: de },
+  { code: 'it', name: 'Italiano', dictionary: italian },
 ] as const satisfies readonly LanguageEntry[];
 
 export type Language = (typeof LANGUAGE_REGISTRY)[number]['code'];
