@@ -34,21 +34,22 @@ export function otsu(histogram: readonly number[]): number {
   });
   let lowCount = 0;
   let lowSum = 0;
-  let best = -1;
-  let threshold = 0;
-  for (let level = 0; level < histogram.length; level++) {
-    lowCount += histogram[level];
-    lowSum += level * histogram[level];
+  let best = 0;
+  // Where no split parts the histogram (a single level, or none): that level, or −1.
+  let threshold = histogram.findIndex((count) => count > 0);
+  histogram.forEach((count, level) => {
+    lowCount += count;
+    lowSum += level * count;
     const highCount = total - lowCount;
-    if (lowCount === 0 || highCount === 0) continue;
+    // A split with nothing on one side divides 0 by 0: NaN, which never beats the best.
     const difference = lowSum / lowCount - (sum - lowSum) / highCount;
     const between = lowCount * highCount * difference * difference;
     if (between > best) {
       best = between;
       threshold = level;
     }
-  }
-  return best < 0 ? histogram.findIndex((count) => count > 0) : threshold;
+  });
+  return threshold;
 }
 
 /** A histogram of values rounded to whole levels from 0 to `levels − 1`; larger ones count as the top level. */
@@ -71,6 +72,7 @@ export function solve(
   for (let column = 0; column < n; column++) {
     let pivot = column;
     for (let row = column + 1; row < n; row++)
+      // Stryker disable next-line EqualityOperator: between two pivots of the same size either is as good
       if (Math.abs(rows[row][column]) > Math.abs(rows[pivot][column]))
         pivot = row;
     if (Math.abs(rows[pivot][column]) < 1e-12) return undefined;
@@ -81,11 +83,13 @@ export function solve(
         rows[row][k] -= factor * rows[column][k];
     }
   }
-  const solution = new Array<number>(n).fill(0);
+  // Back from the last row: each unknown from those after it, which are already in the solution.
+  const solution: number[] = [];
   for (let row = n - 1; row >= 0; row--) {
     let value = rows[row][n];
-    for (let k = row + 1; k < n; k++) value -= rows[row][k] * solution[k];
-    solution[row] = value / rows[row][row];
+    for (let k = row + 1; k < n; k++)
+      value -= rows[row][k] * solution[k - row - 1];
+    solution.unshift(value / rows[row][row]);
   }
   return solution;
 }

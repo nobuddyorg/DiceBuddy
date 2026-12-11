@@ -40,8 +40,8 @@ export function label(
   const labels = new Int32Array(width * height);
   const regions: Region[] = [];
   const stack: number[] = [];
-  for (let start = 0; start < mask.length; start++) {
-    if (!mask[start] || labels[start]) continue;
+  for (const [start, set] of mask.entries()) {
+    if (!set || labels[start]) continue;
     const id = regions.length + 1;
     let area = 0;
     let minX = width;
@@ -70,9 +70,13 @@ export function label(
       sumYY += y * y;
       sumXY += x * y;
       for (const [dx, dy] of NEIGHBOURS) {
+        // Stryker disable next-line ArithmeticOperator: the neighbours lie all round, so x − dx visits the same eight
         const nx = x + dx;
+        // Stryker disable next-line ArithmeticOperator: as above, y − dy visits the same eight
         const ny = y + dy;
-        if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+        // Off the left or right edge the index would wrap into the row before or after. Above the first row or below the
+        // last it falls outside the arrays, which read as not set.
+        if (nx < 0 || nx >= width) continue;
         const next = ny * width + nx;
         if (mask[next] && !labels[next]) {
           labels[next] = id;
@@ -139,32 +143,39 @@ export function depthInside(
   height: number,
 ): Uint16Array {
   const depth = new Uint16Array(width * height);
-  const big = width + height;
-  for (let y = 0; y < height; y++)
-    for (let x = 0; x < width; x++) {
+  // Down the image: a set pixel on the frame is 1 deep, one further in a step deeper than the least of its neighbours
+  // above and to the left.
+  mask.forEach((set, i) => {
+    if (!set) return;
+    const x = i % width;
+    const y = (i - x) / width;
+    depth[i] =
+      x === 0 || y === 0 || x === width - 1 || y === height - 1
+        ? 1
+        : 1 +
+          Math.min(
+            depth[i - width - 1],
+            depth[i - width],
+            depth[i - width + 1],
+            depth[i - 1],
+          );
+  });
+  // Up it again, for the neighbours below and to the right. Only the pixels off the frame can change, and only to
+  // less: a pass over a frame pixel (1 deep, or 0 when not set) leaves it as it is.
+  // Stryker disable next-line EqualityOperator: as said, a pass over the frame's top row changes nothing
+  for (let y = height - 2; y > 0; y--)
+    // Stryker disable next-line EqualityOperator,ArithmeticOperator: nor one over its left or right column
+    for (let x = width - 2; x > 0; x--) {
       const i = y * width + x;
-      if (!mask[i]) continue;
-      const up = y > 0 ? depth[i - width] : 0;
-      const left = x > 0 ? depth[i - 1] : 0;
-      const upLeft = x > 0 && y > 0 ? depth[i - width - 1] : 0;
-      const upRight = x < width - 1 && y > 0 ? depth[i - width + 1] : 0;
-      depth[i] = Math.min(big, up + 1, left + 1, upLeft + 1, upRight + 1);
-    }
-  for (let y = height - 1; y >= 0; y--)
-    for (let x = width - 1; x >= 0; x--) {
-      const i = y * width + x;
-      if (!mask[i]) continue;
-      const down = y < height - 1 ? depth[i + width] : 0;
-      const right = x < width - 1 ? depth[i + 1] : 0;
-      const downRight =
-        x < width - 1 && y < height - 1 ? depth[i + width + 1] : 0;
-      const downLeft = x > 0 && y < height - 1 ? depth[i + width - 1] : 0;
       depth[i] = Math.min(
         depth[i],
-        down + 1,
-        right + 1,
-        downRight + 1,
-        downLeft + 1,
+        1 +
+          Math.min(
+            depth[i + 1],
+            depth[i + width - 1],
+            depth[i + width],
+            depth[i + width + 1],
+          ),
       );
     }
   return depth;
@@ -180,6 +191,7 @@ export function fillHoles(
   height: number,
 ): Uint8Array {
   const outside = new Uint8Array(width * height);
+  // Stryker disable next-line ArrayDeclaration: a stray first entry is taken last, as no index, and reaches nothing
   const stack: number[] = [];
   const reach = (index: number) => {
     if (!mask[index] && !outside[index]) {
@@ -198,8 +210,10 @@ export function fillHoles(
   while (stack.length > 0) {
     const index = stack.pop() as number;
     const x = index % width;
+    // Stryker disable next-line EqualityOperator: from the left column the step wraps to the right one, on the frame
     if (x > 0) reach(index - 1);
     if (x < width - 1) reach(index + 1);
+    // Stryker disable next-line EqualityOperator: from the first pixel of the second row up is the first, on the frame
     if (index >= width) reach(index - width);
     if (index < (height - 1) * width) reach(index + width);
   }

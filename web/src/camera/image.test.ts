@@ -46,6 +46,21 @@ describe('otsu', () => {
     expect(otsu(counts)).toBe(5);
   });
 
+  it('takes the split with the most variance between the classes, not the most even one or the widest apart', () => {
+    // Splitting 0 and 1 from 10 parts the classes further apart than 0 from 1 and 10, at the same sizes.
+    const counts = new Array<number>(11).fill(0);
+    counts[0] = 50;
+    counts[1] = 50;
+    counts[10] = 50;
+    expect(otsu(counts)).toBe(1);
+    // The lone 10 at 0 stand apart from the 60 at 8 and 9; splitting those two would leave 0 and 8 together.
+    const lone = new Array<number>(10).fill(0);
+    lone[0] = 10;
+    lone[8] = 30;
+    lone[9] = 30;
+    expect(otsu(lone)).toBe(0);
+  });
+
   it('gives the only level of a histogram with one, and −1 for an empty one', () => {
     expect(otsu([0, 0, 4, 0])).toBe(2);
     expect(otsu([0, 0, 0])).toBe(-1);
@@ -84,6 +99,11 @@ describe('solve', () => {
     ) as number[];
     expect(solution[0]).toBeCloseTo(1, 9);
     expect(solution[1]).toBeCloseTo(1, 9);
+  });
+
+  it('solves on a pivot as small as 1e-12, and gives up below it', () => {
+    expect(solve([[1e-12]], [1])).toEqual([1e12]);
+    expect(solve([[9e-13]], [1])).toBeUndefined();
   });
 
   it('has no answer for a singular system', () => {

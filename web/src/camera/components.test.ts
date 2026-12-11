@@ -66,6 +66,9 @@ describe('label', () => {
     expect(label(m.data, 3, 2).regions).toHaveLength(2);
     const left = mask(['#..', '..#']);
     expect(label(left.data, 3, 2).regions).toHaveLength(2);
+    // Met first, a pixel at the left edge would wrap to the end of its own row.
+    const row = mask(['...', '#.#', '...']);
+    expect(label(row.data, 3, 3).regions).toHaveLength(2);
   });
 });
 
@@ -131,6 +134,69 @@ describe('depthInside', () => {
   });
 });
 
+describe('depthInside, diagonally', () => {
+  const full = (holes: [number, number][]) =>
+    mask(
+      Array.from({ length: 9 }, (_, y) =>
+        Array.from({ length: 9 }, (_, x) =>
+          holes.some(([hx, hy]) => hx === x && hy === y) ? '.' : '#',
+        ).join(''),
+      ),
+    ).data;
+
+  it('measures from a hole up-left or down-right of a pixel', () => {
+    expect(
+      text(
+        depthInside(
+          full([
+            [2, 2],
+            [6, 6],
+          ]),
+          9,
+          9,
+        ),
+        9,
+      ),
+    ).toEqual([
+      '111111111',
+      '111122221',
+      '110123321',
+      '111123321',
+      '122222221',
+      '123321111',
+      '123321011',
+      '122221111',
+      '111111111',
+    ]);
+  });
+
+  it('measures from a hole up-right or down-left of a pixel', () => {
+    expect(
+      text(
+        depthInside(
+          full([
+            [6, 2],
+            [2, 6],
+          ]),
+          9,
+          9,
+        ),
+        9,
+      ),
+    ).toEqual([
+      '111111111',
+      '122221111',
+      '123321011',
+      '123321111',
+      '122222221',
+      '111123321',
+      '110123321',
+      '111122221',
+      '111111111',
+    ]);
+  });
+});
+
 describe('fillHoles', () => {
   it('fills what the outside cannot reach, and nothing it can', () => {
     const m = mask(['#####.', '#...#.', '#.#.#.', '#...#.', '###.#.']);
@@ -148,6 +214,31 @@ describe('fillHoles', () => {
       '01110',
       '01110',
       '00000',
+    ]);
+  });
+
+  it('lets the outside in through a gap in the top row, and along channels across and down', () => {
+    const top = mask(['##.##', '#####', '#####']);
+    expect(text(fillHoles(top.data, 5, 3), 5)).toEqual([
+      '11011',
+      '11111',
+      '11111',
+    ]);
+    const across = mask(['######', '######', '....##', '######', '######']);
+    expect(text(fillHoles(across.data, 6, 5), 6)).toEqual([
+      '111111',
+      '111111',
+      '000011',
+      '111111',
+      '111111',
+    ]);
+    const down = mask(['##.##', '##.##', '##.##', '#####', '#####']);
+    expect(text(fillHoles(down.data, 5, 5), 5)).toEqual([
+      '11011',
+      '11011',
+      '11011',
+      '11111',
+      '11111',
     ]);
   });
 

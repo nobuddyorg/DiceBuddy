@@ -4,6 +4,7 @@ import {
   label,
   shape,
   type Region,
+  type Shape,
 } from './components';
 import {
   colourAt,
@@ -89,26 +90,32 @@ const CENTRE = 0.12;
 export function detectDice(image: RgbaImage): DetectedDie[] {
   const { width, height } = image;
   const table = tableColour(image);
-  const distance = new Float32Array(width * height);
-  for (let i = 0; i < width * height; i++) {
-    const x = i % width;
-    distance[i] = colourDistance(colourAt(image, i), table(x, (i - x) / width));
-  }
+  const distance = new Float32Array(width * height).map((_, i) =>
+    colourDistance(colourAt(image, i), table(i % width, Math.floor(i / width))),
+  );
   const split = Math.max(MIN_DIE_CONTRAST, otsu(histogram(distance)));
-  const mask = new Uint8Array(width * height);
-  for (let i = 0; i < mask.length; i++) mask[i] = distance[i] > split ? 1 : 0;
+  // Stryker disable next-line EqualityOperator: a pixel exactly on the split is as much table as die
+  const mask = Uint8Array.from(distance, (value) => (value > split ? 1 : 0));
   const { labels, regions } = label(mask, width, height);
   return regions
-    .filter(
-      (region) =>
-        region.minX > 0 &&
-        region.minY > 0 &&
-        region.maxX < width - 1 &&
-        region.maxY < height - 1,
-    )
+    .filter((region) => !touchesFrame(region, width, height))
     .map((region) => readDie(image, labels, region))
     .filter((die): die is DetectedDie => die !== undefined)
     .sort((a, b) => a.x - b.x);
+}
+
+/** Whether a region reaches the edge of the picture: a die the frame cuts off cannot be read. */
+export function touchesFrame(
+  region: Region,
+  width: number,
+  height: number,
+): boolean {
+  return (
+    region.minX === 0 ||
+    region.minY === 0 ||
+    region.maxX === width - 1 ||
+    region.maxY === height - 1
+  );
 }
 
 /**
@@ -120,6 +127,9 @@ export function tableColour(
 ): (x: number, y: number) => Colour {
   const { width, height } = image;
   const step = Math.max(1, Math.floor(Math.min(width, height) / FIT_SAMPLES));
+  // From −1 to 1 across the picture, so the solver works with numbers near 1. Fitted and read alike, any such scale
+  // gives the same surface.
+  // Stryker disable next-line ArithmeticOperator: as said, any other linear scale fits the same surface
   const scale = (value: number, size: number) => (2 * value) / size - 1;
   const xs: number[] = [];
   const ys: number[] = [];
@@ -140,6 +150,7 @@ export function tableColour(
     0,
     0,
   ]);
+  // Stryker disable next-line EqualityOperator: a fourth fit, to the samples the third called table, moves it by a fraction of a level
   for (let round = 0; round < FIT_ROUNDS; round++) {
     const fitted = [0, 1, 2].map((channel) =>
       fitQuadratic(
@@ -148,8 +159,9 @@ export function tableColour(
         inliers.map((i) => colours[i][channel]),
       ),
     );
-    // Too few table samples left to fit (a tiny picture): keep the last fit.
-    if (fitted.some((surface) => surface === undefined)) break;
+    // Too few table samples left to fit (a tiny picture): keep the last fit. The channels share their samples, so
+    // either all fit or none does.
+    if (fitted[0] === undefined) break;
     surfaces = fitted as number[][];
     const distances = colours.map((colour, i) =>
       colourDistance(colour, [
@@ -159,6 +171,7 @@ export function tableColour(
       ]),
     );
     const split = Math.max(MIN_DIE_CONTRAST, otsu(histogram(distances)));
+    // Stryker disable next-line EqualityOperator: a sample exactly on the split is as much table as die
     inliers = inliers.filter((i) => distances[i] <= split);
   }
   return (x, y) => {
@@ -172,7 +185,7 @@ export function tableColour(
   };
 }
 
-/** A region read as a die: undefined when it is no die's shape or size, or shows no pip. */
+/** A region (one off the frame: see touchesFrame) read as a die: undefined when it is no die's shape or size, or shows no pip. */
 export function readDie(
   image: RgbaImage,
   labels: Int32Array,
@@ -181,41 +194,30 @@ export function readDie(
   const { width } = image;
   // The region alone, in its box with a margin of one, its holes (the pips) filled.
   const boxWidth = region.maxX - region.minX + 3;
+  // Stryker disable next-line ArithmeticOperator: a taller box only adds rows below the region, none of them its own
   const boxHeight = region.maxY - region.minY + 3;
   const toImage = (i: number) => {
     const x = i % boxWidth;
     const y = (i - x) / boxWidth;
     return (y + region.minY - 1) * width + x + region.minX - 1;
   };
-  const own = new Uint8Array(boxWidth * boxHeight);
-  for (let i = 0; i < own.length; i++) {
-    const x = i % boxWidth;
-    const y = (i - x) / boxWidth;
-    const inside = x > 0 && y > 0 && x < boxWidth - 1 && y < boxHeight - 1;
-    own[i] = inside && labels[toImage(i)] === region.label ? 1 : 0;
-  }
+  // The margin lies outside the region's box, so none of it is the region's.
+  const own = Uint8Array.from({ length: boxWidth * boxHeight }, (_, i) =>
+    labels[toImage(i)] === region.label ? 1 : 0,
+  );
   const filled = fillHoles(own, boxWidth, boxHeight);
   const body = label(filled, boxWidth, boxHeight).regions[0];
   const side = Math.sqrt(body.area);
-  if (side < MIN_SIDE || body.area > MAX_SHARE * image.width * image.height)
-    return undefined;
   const outline = shape(body);
-  if (
-    outline.elongation > MAX_ELONGATION ||
-    Math.abs(outline.compactness - 1) > MAX_COMPACTNESS_GAP
-  )
+  if (!isDieShape(body.area, image.width * image.height, outline))
     return undefined;
 
-  // The face's colour: the median of the die's own pixels away from its rim.
-  const depth = depthInside(filled, boxWidth, boxHeight);
-  const rim = Math.max(1, Math.round(side * RIM));
-  const faceIndexes: number[] = [];
-  const innerIndexes: number[] = [];
-  for (let i = 0; i < filled.length; i++) {
-    if (depth[i] <= rim) continue;
-    innerIndexes.push(i);
-    if (own[i]) faceIndexes.push(i);
-  }
+  // The face's colour: the median of the die's own pixels away from its rim (its pips, the holes, left out).
+  const innerIndexes = deeperThan(
+    depthInside(filled, boxWidth, boxHeight),
+    rimOf(side),
+  );
+  const faceIndexes = innerIndexes.filter((i) => own[i]);
   const face: Colour = [0, 1, 2].map((channel) =>
     median(faceIndexes.map((i) => image.data[toImage(i) * 4 + channel])),
   ) as unknown as Colour;
@@ -228,6 +230,7 @@ export function readDie(
   const peak = sorted[Math.floor(sorted.length * PEAK)];
   const split = Math.max(MIN_PIP_CONTRAST, peak / 2);
   const pipMask = new Uint8Array(filled.length);
+  // Stryker disable next-line EqualityOperator: a pixel exactly on the split is as much face as pip
   for (const i of innerIndexes) pipMask[i] = fromFace[i] > split ? 1 : 0;
 
   // Each candidate's strength: how far its pixels are from the face on average. A glint of light on the face is a
@@ -235,31 +238,16 @@ export function readDie(
   const found = label(pipMask, boxWidth, boxHeight);
   const strength = new Float64Array(found.regions.length + 1);
   for (const i of innerIndexes) strength[found.labels[i]] += fromFace[i];
-  const shaped = found.regions.filter((pip) => isPip(pip, body.area));
-  const strongest = median(shaped.map((pip) => strength[pip.label] / pip.area));
-  const candidates = shaped.filter(
-    (pip) => strength[pip.label] / pip.area >= GLINT * strongest,
-  );
-  const typical = median(candidates.map((pip) => pip.area));
-  const pips = candidates.filter(
-    (pip) =>
-      pip.area >= PIP_SPREAD[0] * typical &&
-      pip.area <= PIP_SPREAD[1] * typical,
-  );
+  const { pips, typical } = choosePips(found.regions, strength, body.area);
   if (pips.length === 0) return undefined;
 
-  // Two pips that the blur ran together: twice the size and twice as long as wide.
   const count = pips.reduce(
     (sum, pip) =>
-      sum +
-      (pip.area >= MERGED * typical && shape(pip).elongation >= MERGED ? 2 : 1),
+      sum + (runTogether(pip.area, shape(pip).elongation, typical) ? 2 : 1),
     0,
   );
   const centres = pips.map(shape);
-  const hasCentre = centres.some(
-    (pip) =>
-      Math.hypot(pip.cx - outline.cx, pip.cy - outline.cy) < CENTRE * side,
-  );
+  const hasCentre = centres.some((pip) => atCentre(pip, outline, side));
   return {
     x: outline.cx + region.minX - 1,
     y: outline.cy + region.minY - 1,
@@ -280,6 +268,69 @@ export function readDie(
       hasCentre,
     }),
   };
+}
+
+/** Whether a region, of this area in a picture of that many pixels, has a die's size and (from its outline) shape. */
+export function isDieShape(
+  area: number,
+  pictureArea: number,
+  outline: Shape,
+): boolean {
+  return (
+    Math.sqrt(area) >= MIN_SIDE &&
+    area <= MAX_SHARE * pictureArea &&
+    outline.elongation <= MAX_ELONGATION &&
+    Math.abs(outline.compactness - 1) <= MAX_COMPACTNESS_GAP
+  );
+}
+
+/** The width of a die's rim, left out when looking for pips: at least a pixel. */
+export const rimOf = (side: number) => Math.max(1, Math.round(side * RIM));
+
+/** The pixels deeper inside than the rim. */
+export function deeperThan(depth: Uint16Array, rim: number): number[] {
+  return [...depth.keys()].filter((i) => depth[i] > rim);
+}
+
+/**
+ * The pips among the regions found inside a die (`strength` is each one's summed distance from the face, by label):
+ * those shaped like pips, as strong as the strongest (a glint is weaker) and of about the same size. `typical` is
+ * the median pip's area.
+ */
+export function choosePips(
+  regions: readonly Region[],
+  strength: ArrayLike<number>,
+  dieArea: number,
+): { pips: Region[]; typical: number } {
+  const shaped = regions.filter((pip) => isPip(pip, dieArea));
+  const strengthOf = (pip: Region) => strength[pip.label] / pip.area;
+  const strongest = median(shaped.map(strengthOf));
+  const candidates = shaped.filter(
+    (pip) => strengthOf(pip) >= GLINT * strongest,
+  );
+  const typical = median(candidates.map((pip) => pip.area));
+  return {
+    pips: candidates.filter(
+      (pip) =>
+        pip.area >= PIP_SPREAD[0] * typical &&
+        pip.area <= PIP_SPREAD[1] * typical,
+    ),
+    typical,
+  };
+}
+
+/** Whether a pip is two that the blur ran together: much larger than the typical one and much longer than wide. */
+export function runTogether(
+  area: number,
+  elongation: number,
+  typical: number,
+): boolean {
+  return area >= MERGED * typical && elongation >= MERGED;
+}
+
+/** Whether a pip sits at the centre of the die's face, as the middle pip of an odd value does. */
+export function atCentre(pip: Shape, outline: Shape, side: number): boolean {
+  return Math.hypot(pip.cx - outline.cx, pip.cy - outline.cy) < CENTRE * side;
 }
 
 /** Whether a region inside a die is shaped and sized like a pip. */

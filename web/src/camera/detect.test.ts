@@ -3,8 +3,21 @@ import { describe, expect, it } from 'vitest';
 import { HEAVY_TEST_TIMEOUT } from '@/lib/testTimeouts';
 
 import type { Region } from './components';
-import { confidence, detectDice, isPip, MIN_SIDE, tableColour } from './detect';
-import type { Colour, RgbaImage } from './image';
+import {
+  atCentre,
+  choosePips,
+  confidence,
+  deeperThan,
+  detectDice,
+  isDieShape,
+  isPip,
+  MIN_SIDE,
+  rimOf,
+  runTogether,
+  tableColour,
+  touchesFrame,
+} from './detect';
+import { fitQuadratic, surfaceAt, type Colour, type RgbaImage } from './image';
 
 /** Pip centres of each value, in shares of the side from the face's centre. */
 const LAYOUT: Record<number, [number, number][]> = {
@@ -173,19 +186,30 @@ describe('detectDice', { timeout: HEAVY_TEST_TIMEOUT }, () => {
   it('reads dice turned to any angle, under a lamp to one side with dark corners', () => {
     const light = (x: number, y: number) =>
       0.55 + 0.7 * x - 0.6 * ((x - 0.5) ** 2 + (y - 0.5) ** 2);
+    const found = detectDice(
+      paint({
+        width: 300,
+        light,
+        dice: [
+          { x: 60, y: 60, side: 44, value: 4, angle: 0.5 },
+          { x: 150, y: 60, side: 44, value: 6, angle: 0.8 },
+          { x: 240, y: 60, side: 44, value: 3, angle: 1.2 },
+        ],
+      }),
+    );
+    expect(found.map((d) => d.value)).toEqual([4, 6, 3]);
+    // The die itself, not the box around it, which takes in the table at its corners.
+    for (const die of found) expect(Math.abs(die.side - 44)).toBeLessThan(1.5);
+  });
+
+  it('reads big pips that cover most of the face, from the colour of the face between them', () => {
     expect(
       values(
         paint({
-          width: 300,
-          light,
-          dice: [
-            { x: 60, y: 60, side: 44, value: 4, angle: 0.5 },
-            { x: 150, y: 60, side: 44, value: 6, angle: 0.8 },
-            { x: 240, y: 60, side: 44, value: 3, angle: 1.2 },
-          ],
+          dice: [{ x: 100, y: 60, side: 40, value: 4, pipRadius: 0.19 }],
         }),
       ),
-    ).toEqual([4, 6, 3]);
+    ).toEqual([4]);
   });
 
   it('finds nothing on an empty table, or in a picture too small to hold a die', () => {
@@ -265,7 +289,189 @@ describe('detectDice', { timeout: HEAVY_TEST_TIMEOUT }, () => {
   });
 });
 
+describe('touchesFrame', () => {
+  const at = (minX: number, minY: number, maxX: number, maxY: number) => ({
+    ...region(1, 1, 1),
+    minX,
+    minY,
+    maxX,
+    maxY,
+  });
+
+  it('tells a region that reaches any edge of the picture from one inside it', () => {
+    expect(touchesFrame(at(1, 1, 8, 6), 10, 8)).toBe(false);
+    expect(touchesFrame(at(0, 1, 8, 6), 10, 8)).toBe(true);
+    expect(touchesFrame(at(1, 0, 8, 6), 10, 8)).toBe(true);
+    expect(touchesFrame(at(1, 1, 9, 6), 10, 8)).toBe(true);
+    expect(touchesFrame(at(1, 1, 8, 7), 10, 8)).toBe(true);
+  });
+});
+
+describe('isDieShape', () => {
+  const square = { cx: 0, cy: 0, elongation: 1, compactness: 1 };
+
+  it('takes a die from 14 pixels a side up to a quarter of the picture', () => {
+    expect(isDieShape(MIN_SIDE * MIN_SIDE, 10_000, square)).toBe(true);
+    expect(isDieShape(MIN_SIDE * MIN_SIDE - 1, 10_000, square)).toBe(false);
+    expect(isDieShape(2500, 10_000, square)).toBe(true);
+    expect(isDieShape(2501, 10_000, square)).toBe(false);
+  });
+
+  it('takes an outline up to 1.5 times as long as wide, and within a quarter of a square’s compactness', () => {
+    expect(isDieShape(400, 10_000, { ...square, elongation: 1.5 })).toBe(true);
+    expect(isDieShape(400, 10_000, { ...square, elongation: 1.51 })).toBe(
+      false,
+    );
+    expect(isDieShape(400, 10_000, { ...square, compactness: 1.25 })).toBe(
+      true,
+    );
+    expect(isDieShape(400, 10_000, { ...square, compactness: 0.75 })).toBe(
+      true,
+    );
+    expect(isDieShape(400, 10_000, { ...square, compactness: 1.26 })).toBe(
+      false,
+    );
+    expect(isDieShape(400, 10_000, { ...square, compactness: 0.74 })).toBe(
+      false,
+    );
+  });
+});
+
+describe('the rim', () => {
+  it('is 7 % of the side, at least a pixel', () => {
+    expect(rimOf(40)).toBe(3);
+    expect(rimOf(100)).toBe(7);
+    expect(rimOf(5)).toBe(1);
+  });
+
+  it('leaves out the pixels up to its depth', () => {
+    expect(deeperThan(Uint16Array.of(0, 1, 2, 3, 4, 3, 5), 3)).toEqual([4, 6]);
+  });
+});
+
+describe('choosePips', () => {
+  const pip = (label: number, area: number, width: number, height: number) => ({
+    ...region(area, width, height),
+    label,
+  });
+  /** Strengths by label, from each region's strength per pixel. */
+  const strengths = (regions: Region[], perPixel: number[]) => {
+    const strength = new Array<number>(regions.length + 1).fill(0);
+    regions.forEach((r, i) => (strength[r.label] = perPixel[i] * r.area));
+    return strength;
+  };
+
+  it('leaves out glints, weaker than three quarters of the strongest pips, and what is no pip’s shape', () => {
+    const regions = [
+      pip(1, 25, 5, 5),
+      pip(2, 25, 5, 5),
+      pip(3, 25, 5, 5),
+      pip(4, 25, 5, 5),
+      pip(5, 25, 5, 5),
+      // A scratch: as strong, but twenty times as long as wide.
+      pip(6, 20, 20, 1),
+    ];
+    const { pips, typical } = choosePips(
+      regions,
+      strengths(regions, [100, 100, 100, 75, 74, 100]),
+      1600,
+    );
+    expect(pips.map((p) => p.label)).toEqual([1, 2, 3, 4]);
+    expect(typical).toBe(25);
+  });
+
+  it('keeps pips from 0.4 to 2.5 times the typical one in area', () => {
+    const regions = [
+      pip(1, 20, 5, 4),
+      pip(2, 20, 5, 4),
+      pip(3, 20, 5, 4),
+      pip(4, 8, 3, 3),
+      pip(5, 7, 3, 3),
+      pip(6, 50, 8, 7),
+      pip(7, 51, 8, 7),
+    ];
+    const { pips, typical } = choosePips(
+      regions,
+      strengths(regions, [100, 100, 100, 100, 100, 100, 100]),
+      1600,
+    );
+    expect(typical).toBe(20);
+    expect(pips.map((p) => p.label)).toEqual([1, 2, 3, 4, 6]);
+  });
+});
+
+describe('runTogether and atCentre', () => {
+  it('counts a pip as two from 1.6 times the typical area and 1.6 times as long as wide', () => {
+    expect(runTogether(160, 1.6, 100)).toBe(true);
+    expect(runTogether(159, 1.6, 100)).toBe(false);
+    expect(runTogether(160, 1.59, 100)).toBe(false);
+  });
+
+  it('puts a pip at the centre when it is less than 12 % of the side from it', () => {
+    const outline = { cx: 20, cy: 20, elongation: 1, compactness: 1 };
+    const at = (cx: number, cy: number) => ({ ...outline, cx, cy });
+    expect(atCentre(at(21, 20), outline, 50)).toBe(true);
+    expect(atCentre(at(25.9, 20), outline, 50)).toBe(true);
+    expect(atCentre(at(26, 20), outline, 50)).toBe(false);
+    expect(atCentre(at(20, 14), outline, 50)).toBe(false);
+  });
+});
+
 describe('tableColour', () => {
+  it('fits a strip only a few pixels high, sampling every pixel of it', () => {
+    // Grey rising across a strip 360 by 3: sampled only along the long side, every third pixel, it could not be fitted.
+    const width = 360;
+    const height = 3;
+    const data = new Uint8ClampedArray(width * height * 4);
+    for (let i = 0; i < width * height; i++) {
+      const grey = 50 + (i % width) / 4;
+      data.set([grey, grey, grey, 255], i * 4);
+    }
+    const table = tableColour({ width, height, data });
+    expect(Math.abs(table(0, 1)[0] - 50)).toBeLessThan(1);
+    expect(Math.abs(table(359, 1)[0] - 140)).toBeLessThan(1);
+  });
+
+  it('is the median colour, flat, for a picture too small to fit a surface to', () => {
+    const data = Uint8ClampedArray.from([
+      10, 20, 30, 255, 20, 30, 40, 255, 30, 40, 50, 255, 40, 50, 60, 255,
+    ]);
+    const table = tableColour({ width: 2, height: 2, data });
+    expect(table(0, 0)).toEqual([30, 40, 50]);
+    expect(table(1, 1)).toEqual([30, 40, 50]);
+  });
+
+  it('keeps every sample of a table with no dice, its grain included', () => {
+    // A ripple no quadratic follows, 10 levels either way: well within the least contrast of a die.
+    const width = 60;
+    const height = 40;
+    const grey = (x: number, y: number) =>
+      Math.round(100 + 10 * Math.sin(x / 4) + 0.02 * y * y);
+    const data = new Uint8ClampedArray(width * height * 4);
+    const xs: number[] = [];
+    const ys: number[] = [];
+    const values: number[] = [];
+    for (let y = 0; y < height; y++)
+      for (let x = 0; x < width; x++) {
+        const g = grey(x, y);
+        data.set([g, g, g, 255], (y * width + x) * 4);
+        xs.push((2 * x) / width - 1);
+        ys.push((2 * y) / height - 1);
+        values.push(g);
+      }
+    const all = fitQuadratic(xs, ys, values) as number[];
+    const table = tableColour({ width, height, data });
+    for (const [x, y] of [
+      [0, 0],
+      [30, 20],
+      [59, 39],
+    ])
+      expect(table(x, y)[0]).toBeCloseTo(
+        surfaceAt(all, (2 * x) / width - 1, (2 * y) / height - 1),
+        6,
+      );
+  });
+
   it('follows a lighting gradient across the table, not the dice on it', () => {
     const light = (x: number) => 0.6 + 0.8 * x;
     const image = paint({
