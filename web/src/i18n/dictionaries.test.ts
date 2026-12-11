@@ -1,11 +1,18 @@
+import { readdirSync, readFileSync } from 'node:fs';
+
 import { describe, expect, it } from 'vitest';
 
-import de from './de.json';
 import en from './en.json';
+import { baseLanguage, LANGUAGE_REGISTRY } from './languages';
+import { pluralKey, pluralVariants, splitPluralKey } from './plural';
+import type { TranslationTree } from './translate';
 
-type Tree = { [key: string]: string | Tree };
+/**
+ * Every registered dictionary is complete: exactly en.json's strings, each with the same placeholders, and every
+ * counted string in each plural form its language needs. A translator adding a language runs this to see what is left.
+ */
 
-function entries(tree: Tree, prefix = ''): [string, string][] {
+function entries(tree: TranslationTree, prefix = ''): [string, string][] {
   return Object.entries(tree).flatMap(([key, value]) =>
     typeof value === 'string'
       ? [[`${prefix}${key}`, value] as [string, string]]
@@ -16,24 +23,116 @@ function entries(tree: Tree, prefix = ''): [string, string][] {
 const placeholders = (text: string) =>
   [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
-describe('dictionaries', () => {
-  const english = new Map(entries(en));
-  const german = new Map(entries(de));
+const english = new Map(entries(en));
 
-  it('have the same keys in English and German', () => {
-    expect([...german.keys()].sort()).toEqual([...english.keys()].sort());
+/** The counted strings: each key en.json gives a plural variant of (`palette.count` for `palette.count_one`). */
+const counted = new Set(
+  [...english.keys()].flatMap((key) => {
+    const variant = splitPluralKey(key);
+    return variant ? [variant.base] : [];
+  }),
+);
+
+/** The keys a dictionary in `language` must have: en's own strings, each counted one in the language's forms. */
+function expectedKeys(language: string): string[] {
+  const plain = [...english.keys()].filter((key) => !splitPluralKey(key));
+  const forms = [...counted].flatMap((base) =>
+    pluralVariants(language).map((category) => pluralKey(base, category)),
+  );
+  return [...plain, ...forms].sort();
+}
+
+describe('the language registry', () => {
+  it('lists each language once, by its bare code', () => {
+    const codes = LANGUAGE_REGISTRY.map((entry) => entry.code);
+    expect(new Set(codes).size).toBe(codes.length);
+    for (const code of codes)
+      expect({ code, base: baseLanguage(code) }).toEqual({ code, base: code });
   });
 
-  it('use the same placeholders in both languages', () => {
-    for (const [key, text] of english)
+  it('names each language in itself', () => {
+    for (const { code, name } of LANGUAGE_REGISTRY)
       expect({
-        key,
-        placeholders: placeholders(german.get(key) ?? ''),
-      }).toEqual({ key, placeholders: placeholders(text) });
+        code,
+        name: name.toLocaleLowerCase(code),
+      }).toEqual({
+        code,
+        name: new Intl.DisplayNames([code], { type: 'language' })
+          .of(code)!
+          .toLocaleLowerCase(code),
+      });
   });
 
-  it('have no empty texts', () => {
-    for (const [key, text] of [...english, ...german])
-      expect({ key, empty: text.trim() === '' }).toEqual({ key, empty: false });
+  it('holds every dictionary file next to it, and only those', () => {
+    const files = readdirSync(import.meta.dirname)
+      .filter((file) => file.endsWith('.json'))
+      .sort();
+    expect(files).toEqual(
+      LANGUAGE_REGISTRY.map((entry) => `${entry.code}.json`).sort(),
+    );
+    for (const { code, dictionary } of LANGUAGE_REGISTRY)
+      expect(
+        JSON.parse(
+          readFileSync(`${import.meta.dirname}/${code}.json`, 'utf8'),
+        ) as unknown,
+      ).toEqual(dictionary);
+  });
+});
+
+describe('en.json', () => {
+  it('has the base key of every counted string, its "other" form', () => {
+    for (const base of counted)
+      expect({ base, has: english.has(base) }).toEqual({ base, has: true });
+  });
+});
+
+describe.each(LANGUAGE_REGISTRY.map((entry) => [entry.code, entry] as const))(
+  'the %s dictionary',
+  (code, { dictionary }) => {
+    const strings = new Map(entries(dictionary));
+
+    it('has exactly the strings en.json has, each counted one in every plural form of the language', () => {
+      const keys = [...strings.keys()].sort();
+      const expected = expectedKeys(code);
+      expect({
+        missing: expected.filter((key) => !strings.has(key)),
+        extra: keys.filter((key) => !expected.includes(key)),
+      }).toEqual({ missing: [], extra: [] });
+    });
+
+    it('uses the same placeholders as en.json in every string and every plural form', () => {
+      for (const [key, text] of strings) {
+        const source = english.get(splitPluralKey(key)?.base ?? key) ?? '';
+        expect({ key, placeholders: placeholders(text) }).toEqual({
+          key,
+          placeholders: placeholders(source),
+        });
+      }
+    });
+
+    it('has no empty texts', () => {
+      for (const [key, text] of strings)
+        expect({ key, empty: text.trim() === '' }).toEqual({
+          key,
+          empty: false,
+        });
+    });
+  },
+);
+
+describe('the completeness check', () => {
+  it('asks Polish for its few and many forms where English has one', () => {
+    const keys = expectedKeys('pl');
+    expect(keys).toContain('palette.count_one');
+    expect(keys).toContain('palette.count_few');
+    expect(keys).toContain('palette.count_many');
+    expect(keys).toContain('palette.count');
+    expect(keys).not.toContain('palette.count_two');
+  });
+
+  it('asks a language without a singular for none', () => {
+    const keys = expectedKeys('ja');
+    expect(keys).toContain('palette.count');
+    expect(keys.filter((key) => splitPluralKey(key))).toEqual([]);
   });
 });

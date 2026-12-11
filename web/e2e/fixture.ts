@@ -187,6 +187,13 @@ export async function enableFeature(
   }).toPass();
 }
 
+/** Picks a language from the header's language menu, as a person would, and waits until the page speaks it. */
+export async function chooseLanguage(page: Page, code: string): Promise<void> {
+  await page.getByTestId('language-toggle').click();
+  await page.getByTestId(`language-option-${code}`).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', code);
+}
+
 /**
  * Picks a look in Settings → Appearance, as a person would, and waits until it is stored: the next page load must
  * start in it. `scheme` sets the light/dark choice first, for the styles that come in both.

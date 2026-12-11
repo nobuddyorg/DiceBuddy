@@ -13,7 +13,7 @@ import { Card } from '@/components/ui/Card';
 import { Segmented } from '@/components/ui/Segmented';
 import { Switch } from '@/components/ui/Switch';
 import { requestMotionPermission } from '@/feedback/shake';
-import { LANGUAGES, type Language } from '@/i18n/I18nProvider';
+import { LANGUAGES, nativeName, type Language } from '@/i18n/languages';
 import { useI18n } from '@/i18n/useI18n';
 import {
   THEME_PREFERENCES,
@@ -59,7 +59,8 @@ export default function SettingsPage() {
             label={t('settings.language')}
             options={LANGUAGES.map((value) => ({
               value,
-              label: t(`languages.${value}`),
+              label: nativeName(value),
+              lang: value,
             }))}
             value={language}
             onChange={setLanguage}

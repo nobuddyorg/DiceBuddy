@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { interpolate, resolveTranslationKey } from '@/i18n/I18nProvider';
+import { interpolate, resolveTranslationKey } from '@/i18n/translate';
 import de from '@/i18n/de.json';
 import en from '@/i18n/en.json';
 import type { RandomSource } from '@/engine/random';

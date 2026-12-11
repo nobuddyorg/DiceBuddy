@@ -1,12 +1,126 @@
-import { enableFeature, expect, test } from './fixture';
+import { LANGUAGE_REGISTRY } from '../src/i18n/languages';
+import { chooseLanguage, enableFeature, expect, test } from './fixture';
 
 test('switches to German and remembers it', async ({ page }) => {
   await page.goto('./');
-  await page.getByTestId('language-toggle').click();
-  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  await chooseLanguage(page, 'de');
   await expect(page.getByTestId('roll-button')).toHaveText('Würfeln');
   await page.reload();
   await expect(page.getByTestId('roll-button')).toHaveText('Würfeln');
+});
+
+test.describe('the language menu', () => {
+  test('lists every language by its own name and marks the current one', async ({
+    page,
+  }) => {
+    await page.goto('./');
+    const toggle = page.getByTestId('language-toggle');
+    await expect(toggle).toHaveText('EN');
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    const menu = page.getByRole('menu');
+    await expect(menu.getByRole('menuitemradio')).toHaveText(
+      LANGUAGE_REGISTRY.map((entry) => entry.name),
+    );
+    for (const { code } of LANGUAGE_REGISTRY)
+      await expect(page.getByTestId(`language-option-${code}`)).toHaveAttribute(
+        'lang',
+        code,
+      );
+    await expect(
+      menu.getByRole('menuitemradio', { name: 'English' }),
+    ).toHaveAttribute('aria-checked', 'true');
+    await expect(
+      menu.getByRole('menuitemradio', { name: 'Deutsch' }),
+    ).toHaveAttribute('aria-checked', 'false');
+    // A tap elsewhere closes it and changes nothing.
+    await page.mouse.click(5, 300);
+    await expect(menu).toHaveCount(0);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  });
+
+  test('works from the keyboard alone', async ({ page }) => {
+    await page.goto('./');
+    const toggle = page.getByTestId('language-toggle');
+    await toggle.focus();
+    await page.keyboard.press('Enter');
+    // Opens on the current language.
+    await expect(page.getByTestId('language-option-en')).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByTestId('language-option-de')).toBeFocused();
+    await page.keyboard.press('Home');
+    await expect(page.getByTestId('language-option-en')).toBeFocused();
+    await page.keyboard.press('End');
+    await expect(page.getByTestId('language-option-de')).toBeFocused();
+    // Escape closes it and gives focus back to the button.
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await expect(toggle).toBeFocused();
+    // An arrow key opens it too; a letter moves to the language it starts.
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByTestId('language-option-en')).toBeFocused();
+    await page.keyboard.press('d');
+    await expect(page.getByTestId('language-option-de')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    await expect(page.getByRole('menu')).toHaveCount(0);
+    await expect(toggle).toBeFocused();
+    await expect(toggle).toHaveText('DE');
+    await expect(toggle).toHaveAccessibleName(/^Sprache: Deutsch\./);
+    // Space picks as Enter does.
+    await page.keyboard.press('Space');
+    await page.keyboard.press('Home');
+    await expect(page.getByTestId('language-option-en')).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(toggle).toBeFocused();
+    // Tab leaves it, closed.
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('menu')).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('menu')).toHaveCount(0);
+  });
+
+  test('offers every language in Settings too', async ({ page }) => {
+    await page.goto('settings/');
+    const choice = page.getByTestId('settings-language');
+    await expect(choice.getByRole('radio')).toHaveCount(
+      LANGUAGE_REGISTRY.length,
+    );
+    await choice.getByText('Deutsch').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    await expect(page.getByTestId('language-toggle')).toHaveText('DE');
+  });
+});
+
+test.describe('the first visit', () => {
+  // A Swiss browser that asks for a language the app does not have first: the next one it does have wins.
+  test.beforeEach(async ({ context }) => {
+    await context.addInitScript(() => {
+      Object.defineProperty(Navigator.prototype, 'languages', {
+        get: () => ['xx-CH', 'de-CH', 'en-US'],
+      });
+    });
+  });
+
+  test('opens in the first browser language the app has, before and after it loads', async ({
+    context,
+    page,
+  }) => {
+    // Before any of the app's code runs, the head script alone sets it: a page of the context's own, without the
+    // suite's wait for the app, as the app never starts here.
+    const bare = await context.newPage();
+    await bare.route('**/_next/static/**/*.js', (route) => route.abort());
+    await bare.goto('./');
+    await expect(bare.locator('html')).toHaveAttribute('lang', 'de');
+    await expect(bare.getByTestId('roll-button')).toHaveText('Roll');
+    await bare.close();
+    // And the app agrees once it runs.
+    await page.goto('./');
+    await expect(page.getByTestId('roll-button')).toHaveText('Würfeln');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  });
 });
 
 test('switches theme and remembers it', async ({ page }) => {

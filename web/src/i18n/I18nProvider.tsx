@@ -8,16 +8,19 @@ import {
   useSyncExternalStore,
 } from 'react';
 
-import de from './de.json';
-import en from './en.json';
+import type en from './en.json';
+import {
+  browserLocales,
+  DEFAULT_LANGUAGE,
+  dictionaryFor,
+  formattingLocale,
+  LANGUAGE_STORAGE_KEY,
+  pickLanguage,
+  type Language,
+} from './languages';
+import { translate, translateCount, type TranslationValues } from './translate';
 
-const translations = { de, en };
-
-export type Language = 'de' | 'en';
-
-export const LANGUAGES: readonly Language[] = ['en', 'de'];
-
-type TranslationValue = string | { [key: string]: TranslationValue };
+export type { TranslationValues } from './translate';
 
 type FlattenKeys<T, Prefix extends string = ''> = T extends string
   ? Prefix
@@ -28,55 +31,21 @@ type FlattenKeys<T, Prefix extends string = ''> = T extends string
       >;
     }[keyof T & string];
 
+/** Every key of en.json; every registered dictionary holds the same ones (dictionaries.test.ts). */
 export type TranslationKey = FlattenKeys<typeof en>;
-
-/** The string at the dot-separated `key`, or undefined on any miss (unknown segment, or a sub-object). */
-export function resolveTranslationKey(
-  dictionary: TranslationValue,
-  key: string,
-): string | undefined {
-  const value = key
-    .split('.')
-    .reduce<TranslationValue | undefined>(
-      (current, segment) =>
-        typeof current === 'object' &&
-        current !== null &&
-        Object.hasOwn(current, segment)
-          ? current[segment]
-          : undefined,
-      dictionary,
-    );
-  return typeof value === 'string' ? value : undefined;
-}
-
-export type TranslationValues = Record<string, string | number>;
-
-/** `template` with each `{name}` it has a value for filled in; user text lands verbatim, `$` sequences included. */
-export function interpolate(
-  template: string,
-  values: TranslationValues,
-): string {
-  // A replacer function, never a replacement string: "$&" or "$'" in a file name must land as-is.
-  return template.replace(/\{(\w+)\}/g, (placeholder, name: string) =>
-    Object.hasOwn(values, name) ? String(values[name]) : placeholder,
-  );
-}
-
-/** Each number in the format's digit grouping (1.000 in German, 1,000 in English); text as given. */
-export function formatNumbers(
-  values: TranslationValues,
-  numberFormat: Intl.NumberFormat,
-): TranslationValues {
-  return Object.fromEntries(
-    Object.entries(values).map(([name, value]) => [
-      name,
-      typeof value === 'number' ? numberFormat.format(value) : value,
-    ]),
-  );
-}
 
 /** Fills each `{name}` placeholder the template holds from `values`, numbers in the formatting locale. */
 type Translate = (key: TranslationKey, values?: TranslationValues) => string;
+
+/**
+ * The form of `baseKey` that `count` takes in the app language (`_one`, `_few`, … by its plural rule, plural.ts),
+ * `{count}` and any other `values` filled in.
+ */
+export type TranslateCount = (
+  baseKey: TranslationKey,
+  count: number,
+  values?: TranslationValues,
+) => string;
 
 type I18nContextType = {
   language: Language;
@@ -84,41 +53,12 @@ type I18nContextType = {
   locale: string;
   setLanguage: (language: Language) => void;
   t: Translate;
-  /** Picks `${baseKey}_one` by the locale's plural rule (German and English agree on one), else `baseKey`. */
-  tCount: (baseKey: TranslationKey, count: number) => string;
+  tCount: TranslateCount;
 };
 
 export const I18nContext = createContext<I18nContextType | undefined>(
   undefined,
 );
-
-const LANGUAGE_STORAGE_KEY = 'lang';
-const DEFAULT_LANGUAGE: Language = 'en';
-
-function isLanguage(value: string | null): value is Language {
-  return (LANGUAGES as readonly (string | null)[]).includes(value);
-}
-
-/** A stored choice, else the browser's language, else English; `LANG_INIT_SCRIPT` in layout.tsx decides the same way. */
-export function pickLanguage(
-  stored: string | null,
-  browserLocale: string,
-): Language {
-  if (isLanguage(stored)) return stored;
-  const browserLanguage = browserLocale.split('-')[0];
-  return isLanguage(browserLanguage) ? browserLanguage : DEFAULT_LANGUAGE;
-}
-
-/** The first browser locale in `language` (de-CH keeps 1'000), else the bare language. */
-export function formattingLocale(
-  language: Language,
-  browserLocales: readonly string[],
-): string {
-  return (
-    browserLocales.find((locale) => locale.split('-')[0] === language) ??
-    language
-  );
-}
 
 /** The language the page should open in; storage that throws leaves the browser language deciding. */
 function detectLanguage(): Language {
@@ -128,7 +68,7 @@ function detectLanguage(): Language {
   } catch {
     // localStorage can throw (private browsing); the browser language still decides.
   }
-  return pickLanguage(stored, navigator.language);
+  return pickLanguage(stored, browserLocales(navigator));
 }
 
 // localStorage fires `storage` only in other tabs, so a same-tab change needs its own event.
@@ -166,20 +106,28 @@ export const I18nProvider = ({ children }: { children: React.ReactNode }) => {
 
   // Prerendered markup holds no number past 999, so the build machine's navigator cannot cause a hydration mismatch.
   const locale = useMemo(
-    () => formattingLocale(language, navigator.languages),
+    () => formattingLocale(language, browserLocales(navigator)),
     [language],
   );
   // Built once per language: t runs on every render, and building a format costs more than using one.
-  const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
-  const numberFormatRef = useRef(numberFormat);
+  const formats = useMemo(
+    () => ({
+      numbers: new Intl.NumberFormat(locale),
+      plurals: new Intl.PluralRules(language),
+    }),
+    [locale, language],
+  );
+  const formatsRef = useRef(formats);
   // eslint-disable-next-line react-hooks/refs -- written during render, as languageRef, so t formats numbers for this render's language
-  numberFormatRef.current = numberFormat;
+  formatsRef.current = formats;
 
   const t = useCallback(
     (key: TranslationKey, values: TranslationValues = {}) =>
-      interpolate(
-        resolveTranslationKey(translations[languageRef.current], key) ?? key,
-        formatNumbers(values, numberFormatRef.current),
+      translate(
+        dictionaryFor(languageRef.current),
+        key,
+        values,
+        formatsRef.current.numbers,
       ),
     [],
   );
@@ -192,20 +140,18 @@ export const I18nProvider = ({ children }: { children: React.ReactNode }) => {
       ?.setAttribute('content', t('app.description'));
   }, [language, t]);
 
-  const tCount = useCallback((baseKey: TranslationKey, count: number) => {
-    const dictionary = translations[languageRef.current];
-    const category = new Intl.PluralRules(languageRef.current).select(count);
-    const template =
-      (category === 'one'
-        ? resolveTranslationKey(dictionary, `${baseKey}_one`)
-        : undefined) ??
-      resolveTranslationKey(dictionary, baseKey) ??
-      baseKey;
-    return interpolate(
-      template,
-      formatNumbers({ count }, numberFormatRef.current),
-    );
-  }, []);
+  const tCount = useCallback(
+    (baseKey: TranslationKey, count: number, values: TranslationValues = {}) =>
+      translateCount(
+        dictionaryFor(languageRef.current),
+        baseKey,
+        count,
+        values,
+        formatsRef.current.numbers,
+        formatsRef.current.plurals,
+      ),
+    [],
+  );
 
   const value = useMemo(
     () => ({ language, locale, setLanguage: storeLanguage, t, tCount }),

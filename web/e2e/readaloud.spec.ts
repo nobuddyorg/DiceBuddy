@@ -1,7 +1,13 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 
-import { enableFeature, expect, storedRecords, test } from './fixture';
+import {
+  chooseLanguage,
+  enableFeature,
+  expect,
+  storedRecords,
+  test,
+} from './fixture';
 
 interface Spoken {
   text: string;
@@ -243,16 +249,14 @@ test.describe('reading results aloud', () => {
   }) => {
     await stubSpeech(page);
     await switchOn(page);
-    await page.getByTestId('language-toggle').click();
-    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    await chooseLanguage(page, 'de');
     const voice = page.getByTestId('setting-read-aloud-voice');
     // Only the voices on the device that speak the language are offered.
     await expect(voice.locator('option')).toHaveText([
       'Automatisch',
       'Clara (de-DE)',
     ]);
-    await page.getByTestId('language-toggle').click();
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await chooseLanguage(page, 'en');
     await expect(voice.locator('option')).toHaveText([
       'Automatic',
       'Ada (en-GB)',
@@ -279,7 +283,7 @@ test.describe('reading results aloud', () => {
         settings.readAloudRate === 1.5,
     );
 
-    await page.getByTestId('language-toggle').click();
+    await chooseLanguage(page, 'de');
     await page.goto('./');
     await page.getByTestId('pool-builder-input').fill('1d6');
     await page.getByTestId('roll-button').click();

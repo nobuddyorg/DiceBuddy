@@ -31,7 +31,7 @@ A first visit shows the core only: rolling with its odds, the session log and ev
 
 Every figure has an info button with the formula and the inputs it used. Every probability is computed exactly (convolution, Poisson-binomial), never simulated. Every roll uses `crypto.getRandomValues` with rejection sampling, so there is no modulo bias. There are no game mechanics: no advantage, keep/drop, rerolls or exploding dice.
 
-It speaks English and German, has light and dark themes, and works offline once loaded.
+It speaks English and German (picked from the header or Settings, or from the browser's languages on a first visit), has light and dark themes, and works offline once loaded.
 
 ## Privacy
 
@@ -56,6 +56,16 @@ npm run icons      # re-render the icons and preview.png from public/logo.svg
 - `src/engine/` is the maths: pure TypeScript with no React or storage, held to 100 % test coverage.
 - `src/storage/` is IndexedDB behind a small interface, with versioned migrations for the database and for exports.
 - `src/state/`, `src/share/`, `src/components/` and `src/app/` are the app around it.
+- `src/i18n/` holds every string of the app, one dictionary per language (`en.json`, `de.json`), and the registry of languages ([`languages.ts`](web/src/i18n/languages.ts)).
+
+### Adding a language
+
+1. Copy `web/src/i18n/en.json` to `web/src/i18n/<code>.json` (the ISO 639-1 code, e.g. `fr`) and translate every string, keeping each `{placeholder}`.
+2. Counted strings come as `key` and `key_one` in English. Give the forms the language needs by its CLDR plural rules: `key` is "other", and each further category gets a suffix (`_zero`, `_one`, `_two`, `_few`, `_many`). Polish needs `key_one`, `key_few`, `key_many` and `key`; French, Spanish and Italian `key_one`, `key_many` and `key`; Dutch `key_one` and `key`.
+3. Import the file in [`languages.ts`](web/src/i18n/languages.ts) and add one entry: `{ code: 'fr', name: 'Français', dictionary: fr }`, the name written in the language itself.
+4. Run `npx vitest run src/i18n` in `web/`: it lists every missing, extra or mismatched string and plural form.
+
+The pickers, the command palette, the pre-paint script that sets `<html lang>` and the layout tests read the registry; nothing else needs to change. Dictionaries are bundled with the app, never fetched.
 
 CI ([`ci.yml`](.github/workflows/ci.yml)) builds, type-checks, checks formatting, lints, runs the unit tests with coverage, and in four parallel parts the Playwright suite on desktop and phone Chromium: every page through axe in both themes, offline use, and a two-device shared session. [`pages-deploy.yml`](.github/workflows/pages-deploy.yml) deploys to GitHub Pages only a commit on `main` that passed CI, then runs the suite against the live site.
 

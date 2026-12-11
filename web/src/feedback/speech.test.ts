@@ -2,7 +2,11 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import type { RollOdds } from '@/engine/odds';
-import { interpolate, resolveTranslationKey } from '@/i18n/I18nProvider';
+import {
+  interpolate,
+  resolveTranslationKey,
+  translateCount,
+} from '@/i18n/translate';
 import de from '@/i18n/de.json';
 import en from '@/i18n/en.json';
 
@@ -27,6 +31,15 @@ import {
 const words = (dictionary: typeof en, locale: string): Words => ({
   t: (key, values = {}) =>
     interpolate(resolveTranslationKey(dictionary, key) ?? key, values),
+  tCount: (key, count, values = {}) =>
+    translateCount(
+      dictionary,
+      key,
+      count,
+      values,
+      new Intl.NumberFormat(locale),
+      new Intl.PluralRules(locale),
+    ),
   locale,
 });
 const english = words(en, 'en-US');

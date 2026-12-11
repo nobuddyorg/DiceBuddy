@@ -25,7 +25,7 @@ import { useAppState } from '@/state/AppState';
  * already reads each result from it, so its users are told to keep this off rather than hear the result twice.
  */
 export function ReadAloudSettings() {
-  const { t, locale, language } = useI18n();
+  const { t, tCount, locale, language } = useI18n();
   const app = useAppState();
   const settings = app.settings;
   const supported = useClientValue(speechSupported, true);
@@ -41,7 +41,7 @@ export function ReadAloudSettings() {
     say(
       rollPhrase(
         PREVIEW_ROLL,
-        { t, locale },
+        { t, tCount, locale },
         { dice: settings.readAloudDice },
       )!,
       settings,

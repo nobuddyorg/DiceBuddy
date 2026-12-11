@@ -4,6 +4,7 @@ import './globals.css';
 import { PowerTools } from '@/components/palette/PowerTools';
 import { AppShell } from '@/components/shell/AppShell';
 import { I18nProvider } from '@/i18n/I18nProvider';
+import { languageInitScript } from '@/i18n/languages';
 import { appearanceInitScript } from '@/lib/appearance';
 import { AppStateProvider } from '@/state/AppState';
 
@@ -20,8 +21,9 @@ const THEME_COLORS = [
 // (lib/appearance.ts).
 const THEME_INIT_SCRIPT = appearanceInitScript(basePath);
 
-// Same pre-paint trick for `<html lang>`, kept in lockstep with I18nProvider's pickLanguage: stored, browser, else English.
-const LANG_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem('lang');var l=(s==='de'||s==='en')?s:(navigator.language||'').split('-')[0];document.documentElement.lang=(l==='de'||l==='en')?l:'en';}catch(e){}})();`;
+// Same pre-paint trick for `<html lang>`, generated from the language registry and deciding as pickLanguage does
+// (i18n/languages.ts): stored, else the first browser language the app has, else English.
+const LANG_INIT_SCRIPT = languageInitScript();
 
 // The stream overlay is painted on nothing (globals.css `html[data-overlay]`), from the first frame: OBS shows every frame.
 const OVERLAY_INIT_SCRIPT = `if(/\\/overlay\\/?$/.test(location.pathname))document.documentElement.setAttribute('data-overlay','');`;
