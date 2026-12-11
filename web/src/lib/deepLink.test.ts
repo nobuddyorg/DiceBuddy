@@ -262,6 +262,8 @@ describe('odds lab links', () => {
     expect(splitVersus('1{a:b}:1d[x:y]')).toEqual(['1{a:b}', '1d[x:y]']);
     expect(splitVersus('3d6')).toBeUndefined();
     expect(splitVersus(':')).toEqual(['', '']);
+    // A closing bracket with none open counts for nothing.
+    expect(splitVersus('3d6]:2d10')).toEqual(['3d6]', '2d10']);
   });
 
   it('reads repeated tries for Until it works', () => {
@@ -309,6 +311,29 @@ describe('odds lab links', () => {
       die: 'd6',
     });
     expect(parseCalculatorLink('?chance=-5', valid)).toEqual({ dice: [] });
+    // Plain decimals only, with spaces around them allowed.
+    const chance = (text: string) =>
+      parseCalculatorLink(`?chance=${text}`, valid).chance;
+    expect(chance('12.55')).toBe(12.55);
+    expect(chance('%2012%20')).toBe(12);
+    expect(chance('50e-1')).toBeUndefined();
+    expect(chance('0x10')).toBeUndefined();
+  });
+
+  it('leaves out what a link does not give, rather than writing it as undefined', () => {
+    expect(
+      Object.keys(parseCalculatorLink('?tries=1d6', valid)).sort(),
+    ).toEqual(['dice', 'tab']);
+    expect(Object.keys(parseCalculatorLink('?goal=d6', valid)).sort()).toEqual([
+      'dice',
+      'die',
+      'tab',
+    ]);
+    expect(calculatorLinkSearch({ tab: 'until', dice: [] })).toBe('');
+    expect(calculatorLinkSearch({ tab: 'until', dice: ['1d6'] })).toBe(
+      '?tries=1d6',
+    );
+    expect(calculatorLinkSearch({ tab: 'reverse', dice: [] })).toBe('');
   });
 
   it('round-trips both tabs', () => {

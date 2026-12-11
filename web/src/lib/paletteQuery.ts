@@ -171,6 +171,7 @@ export function parseIntent(
   return { kind: 'roll', notation };
 }
 
+// Stryker disable next-line Regex: unanchored, one space matches where several do, and the spaces left on a side are dropped before it is compared.
 const VERSUS = /\s+(?:vs\.?|versus|gegen)\s+/iu;
 
 /**
@@ -191,7 +192,7 @@ export function parseVersus(
     // The whole side, spaces and the German W aside, must be that notation.
     const bare = (text: string) =>
       normalize(text)
-        .replace(/\s+/g, '')
+        .replace(/\s/g, '')
         .replace(/w(?=\d|%|\[)/g, 'd');
     return notation !== undefined && bare(side) === bare(notation)
       ? notation

@@ -178,6 +178,7 @@ function parseQuestion(params: URLSearchParams): Question | undefined {
 /** `text` split at its first `:` outside `[…]` and `{…}`, or undefined without one: `3d6:2d10` → `3d6`, `2d10`. */
 export function splitVersus(text: string): [string, string] | undefined {
   let depth = 0;
+  // Stryker disable next-line EqualityOperator: one step more reads undefined, which is no colon.
   for (let index = 0; index < text.length; index++) {
     const char = text[index];
     if (char === '[' || char === '{') depth++;
@@ -190,15 +191,15 @@ export function splitVersus(text: string): [string, string] | undefined {
 
 /** A whole number from 1 to MAX_LINK_ROLLS, or undefined. */
 function parseRolls(text: string | null): number | undefined {
-  const value = parseInteger(text);
-  return value !== undefined && value >= 1 && value <= MAX_LINK_ROLLS
-    ? value
-    : undefined;
+  // No number reads as 0, which is too few.
+  const value = parseInteger(text) ?? 0;
+  return value >= 1 && value <= MAX_LINK_ROLLS ? value : undefined;
 }
 
 /** A percentage from 0 to 100, decimals allowed (`chance=90`, `chance=12.5`). */
 function parseChance(text: string | null): number | undefined {
-  if (text === null || !/^\s*\d+(?:\.\d+)?\s*$/.test(text)) return undefined;
+  // Stryker disable next-line StringLiteral: a missing chance read as any text that is not a plain decimal fails the pattern the same way.
+  if (!/^\s*\d+(?:\.\d+)?\s*$/.test(text ?? '')) return undefined;
   const value = Number(text);
   return value <= 100 ? value : undefined;
 }

@@ -26,6 +26,7 @@ function cumulative(distribution: Distribution) {
   const p = distribution.probabilities;
   const below = new Float64Array(p.length + 1);
   const above = new Float64Array(p.length + 1);
+  // Stryker disable next-line EqualityOperator: one step more writes past the end of the Float64Array, which ignores it.
   for (let i = 0; i < p.length; i++) below[i + 1] = below[i] + p[i];
   for (let i = p.length - 1; i >= 0; i--) above[i] = above[i + 1] + p[i];
   return {
@@ -38,6 +39,7 @@ function cumulative(distribution: Distribution) {
     /** P(X ≥ x), 0 above the largest value. */
     atLeast(x: number): number {
       const index = x - distribution.min;
+      // Stryker disable next-line EqualityOperator: at the length itself the running sum is 0 as well.
       if (index >= p.length) return 0;
       return above[Math.max(index, 0)];
     },
@@ -66,6 +68,7 @@ export function headToHead(a: Distribution, b: Distribution): HeadToHead {
   let tie = 0;
   let loss = 0;
   a.probabilities.forEach((pa, i) => {
+    // Stryker disable next-line ConditionalExpression: a value that cannot come up adds 0 to each sum; skipping it only saves the work.
     if (pa === 0) return;
     const value = a.min + i;
     win += pa * B.atMost(value - 1);
@@ -140,6 +143,7 @@ export function marginBarsFromSums(
   const atMost = (d: number) => {
     let total = 0;
     for (let i = 0; i < pa.length; i++)
+      // Stryker disable next-line ConditionalExpression: a value of A that cannot come up adds 0; skipping it only saves the work.
       if (pa[i] !== 0) total += pa[i] * B.atLeast(a.min + i - d);
     return total;
   };
@@ -147,6 +151,7 @@ export function marginBarsFromSums(
   const atLeast = (d: number) => {
     let total = 0;
     for (let i = 0; i < pa.length; i++)
+      // Stryker disable next-line ConditionalExpression: a value of A that cannot come up adds 0; skipping it only saves the work.
       if (pa[i] !== 0) total += pa[i] * B.atMost(a.min + i - d);
     return total;
   };
@@ -155,7 +160,12 @@ export function marginBarsFromSums(
     let total = 0;
     for (let i = 0; i < pa.length; i++) {
       const j = a.min + i - d - b.min;
-      if (pa[i] !== 0 && j >= 0 && j < b.probabilities.length)
+      if (
+        // Stryker disable next-line ConditionalExpression: a value of A that cannot come up adds 0; skipping it only saves the work.
+        pa[i] !== 0 &&
+        j >= 0 &&
+        j < b.probabilities.length
+      )
         total += pa[i] * b.probabilities[j];
     }
     return total;
@@ -167,6 +177,7 @@ export function marginBarsFromSums(
   let hi = max;
   while (lo < hi) {
     const mid = Math.floor((lo + hi) / 2);
+    // Stryker disable next-line EqualityOperator: a tail lands exactly on TAIL_PROBABILITY only by chance.
     if (atMost(mid) >= TAIL_PROBABILITY) hi = mid;
     else lo = mid + 1;
   }
@@ -175,6 +186,7 @@ export function marginBarsFromSums(
   hi = max;
   while (lo < hi) {
     const mid = Math.ceil((lo + hi) / 2);
+    // Stryker disable next-line EqualityOperator: a tail lands exactly on TAIL_PROBABILITY only by chance.
     if (atLeast(mid) >= TAIL_PROBABILITY) lo = mid;
     else hi = mid - 1;
   }
@@ -183,7 +195,8 @@ export function marginBarsFromSums(
   const range = (from: number, to: number) =>
     from === to
       ? equal(from)
-      : from === min
+      : // Stryker disable next-line ConditionalExpression: below the smallest margin atMost is exactly 0, so the difference is atMost(to) all the same.
+        from === min
         ? atMost(to)
         : to === max
           ? atLeast(from)
@@ -192,6 +205,7 @@ export function marginBarsFromSums(
     .map((bin) => ({
       bin,
       probability: Math.max(0, range(bin.from, bin.to)),
+      // Stryker disable next-line ConditionalExpression,EqualityOperator: a bar at 0 or below asks for the range from 1 to its end, which is empty, and Math.max makes that 0 too.
       win: bin.to <= 0 ? 0 : Math.max(0, range(Math.max(bin.from, 1), bin.to)),
     }))
     .filter((bar) => (width > 1 && !bar.bin.tail) || bar.probability > 0);

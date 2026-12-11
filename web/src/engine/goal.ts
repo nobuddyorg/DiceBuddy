@@ -18,6 +18,7 @@ export const GOAL_WORK = 50_000_000;
 export function goalCap(die: Die): number {
   const distribution = dieDistribution(die);
   const span = distribution.probabilities.length - 1;
+  // Stryker disable next-line ConditionalExpression: a die of one value divides by 0 below, and the Infinity is capped at MAX_DICE all the same.
   if (span === 0) return MAX_DICE;
   const fit = Math.floor(Math.sqrt((2 * GOAL_WORK) / (span * (span + 1))));
   return Math.max(1, Math.min(MAX_DICE, fit));
@@ -60,6 +61,7 @@ export function fewestDice(
   for (let dice = 1; dice <= cap; dice++) {
     if (dice > 1) total = convolve(total, single);
     const probability = sumProbability(total, condition);
+    // Stryker disable next-line EqualityOperator: a chance lands exactly on the target less the tolerance only by chance.
     if (probability >= target - TOLERANCE)
       return { found: true, dice, probability, fewer: previous, cap };
     if (probability > best) {
@@ -102,6 +104,7 @@ export function reachableTotal(
   let found = { total: distribution.min, probability: 1, next: 0 };
   for (let step = 0; step <= last; step++) {
     const index = direction === 'atLeast' ? last - step : step;
+    // Stryker disable next-line ConditionalExpression: a zero chance leaves the tail as it was, so the loop neither stops there nor keeps what it would set.
     if (p[index] === 0) continue;
     found = {
       total: distribution.min + index,
@@ -109,6 +112,7 @@ export function reachableTotal(
       next: tail,
     };
     tail += p[index];
+    // Stryker disable next-line EqualityOperator: a tail lands exactly on the target less the tolerance only by chance.
     if (tail >= goal) break;
   }
   return found;
