@@ -161,7 +161,10 @@
     "statsRolls": "All digital, manual and shared rolls, without test-bench rolls.",
     "sessionRanking": "Only sessions with at least {min} rolls are ranked; the luck percentile is computed as in the session evaluation.",
     "inPoints": "In points",
-    "inSd": "In standard deviations"
+    "inSd": "In standard deviations",
+    "boardRolls": "Rolls of {pool} that have landed in a bin so far. Each is rolled with the same secure random source as a real roll ({source}); the path through the pegs is only for show, the bin is decided by the roll. Nothing is saved. From 1,000 at once, the balls skip the fall.",
+    "boardDistance": "The total variation distance between the share of rolls in each bin and its exact chance: half the sum of |rolled − exact| over all bins. 0 % means the bars match the line exactly. It shrinks as you drop more rolls, but chance keeps it a little above 0.",
+    "boardLast": "The total of the most recent ball to land, and the bin it landed in."
   },
   "manual": {
     "title": "Enter real dice",
@@ -428,6 +431,7 @@
     "title": "Learn",
     "tabs": "Topic",
     "tab": {
+      "board": "Dice board",
       "bell": "Bell curve",
       "lln": "Law of large numbers"
     },
@@ -471,6 +475,27 @@
     "flat": "One die: every face equally likely – flat.",
     "forming": "A few dice: middle sums have more combinations, a peak forms.",
     "bell": "Many dice: the sum is close to a normal distribution (central limit theorem)."
+  },
+  "board": {
+    "title": "The dice board",
+    "text": "Like a Galton board, except that every ball is a real roll of your dice: it bounces through the pegs and lands in the bin of its total. The line is the exact distribution – the more you drop, the closer the stacks get to it.",
+    "notSaved": "Rolled with your device's secure random generator, not saved",
+    "drop": "Drop",
+    "dropGroup": "Drop rolls",
+    "dropOne": "Drop 1 roll",
+    "dropMany": "Drop {count} rolls",
+    "reducedMotion": "Your device asks for less motion, so the rolls go straight into the bars instead of falling.",
+    "chart": "Dice board for {pool}",
+    "chartDescription": "Each ball is a roll that falls through the pegs into the bin of its total. The bars show how many rolls landed in each bin, the line how many the exact distribution expects there.",
+    "rolled": "Rolled",
+    "exactCurve": "Exact distribution",
+    "empty": "Drop a few rolls",
+    "binned": "{pool} has too many totals for a bin each, so each bin holds a range of totals.",
+    "last": "Last total",
+    "bin": "Bin",
+    "bins": "Bins",
+    "summaryEmpty": "No rolls yet. Drop some to fill the bins.",
+    "summary": "{rolls} rolls of {pool} dropped. Most landed in {bin}: {share} (exact {exact}). Distance from the exact distribution: {distance}."
   },
   "settings": {
     "title": "Settings",
@@ -544,7 +569,7 @@
     },
     "learn": {
       "label": "Learn",
-      "help": "Watch the bell curve and the law of large numbers at work. Adds the Learn tab."
+      "help": "Drop real rolls through the dice board, and watch the bell curve and the law of large numbers at work. Adds the Learn tab."
     },
     "off": {
       "title": "Switched off",
@@ -675,7 +700,7 @@
     },
     "learn": {
       "title": "Learn",
-      "text": "Watch the sum of more and more dice become a bell curve, and see simulated frequencies settle on the exact chances."
+      "text": "Drop real rolls through the dice board and watch them pile up into the exact distribution, watch the sum of more and more dice become a bell curve, and see simulated frequencies settle on the exact chances."
     },
     "table": {
       "title": "Table mode",

@@ -161,7 +161,10 @@
     "statsRolls": "Alle digitalen, manuellen und geteilten Würfe, ohne Prüfstand-Würfe.",
     "sessionRanking": "Nur Runden mit mindestens {min} Würfen kommen in die Wertung; das Glücks-Perzentil wird wie in der Rundenauswertung berechnet.",
     "inPoints": "In Punkten",
-    "inSd": "In Standardabweichungen"
+    "inSd": "In Standardabweichungen",
+    "boardRolls": "Würfe mit {pool}, die bisher in einem Fach gelandet sind. Jeder wird mit derselben sicheren Zufallsquelle gewürfelt wie ein echter Wurf ({source}); der Weg durch die Stifte ist nur Schau, das Fach bestimmt der Wurf. Nichts wird gespeichert. Ab 1.000 auf einmal überspringen die Kugeln den Fall.",
+    "boardDistance": "Die Totalvariationsdistanz zwischen dem Anteil der Würfe in jedem Fach und seiner exakten Chance: die halbe Summe von |gewürfelt − exakt| über alle Fächer. 0 % heißt, die Balken treffen die Linie genau. Sie schrumpft, je mehr du fallen lässt, aber der Zufall hält sie ein wenig über 0.",
+    "boardLast": "Die Summe der zuletzt gelandeten Kugel und das Fach, in dem sie gelandet ist."
   },
   "manual": {
     "title": "Echte Würfel eintragen",
@@ -428,6 +431,7 @@
     "title": "Lernen",
     "tabs": "Thema",
     "tab": {
+      "board": "Würfelbrett",
       "bell": "Glockenkurve",
       "lln": "Gesetz der großen Zahlen"
     },
@@ -471,6 +475,27 @@
     "flat": "Ein Würfel: jede Seite gleich wahrscheinlich – flach.",
     "forming": "Wenige Würfel: Mittlere Summen haben mehr Kombinationen, ein Gipfel entsteht.",
     "bell": "Viele Würfel: Die Summe ist nahe an einer Normalverteilung (zentraler Grenzwertsatz)."
+  },
+  "board": {
+    "title": "Das Würfelbrett",
+    "text": "Wie ein Galtonbrett – nur ist jede Kugel ein echter Wurf deiner Würfel: Sie springt durch die Stifte und landet im Fach ihrer Summe. Die Linie ist die exakte Verteilung – je mehr du fallen lässt, desto näher kommen ihr die Stapel.",
+    "notSaved": "Gewürfelt mit dem sicheren Zufallsgenerator deines Geräts, nicht gespeichert",
+    "drop": "Fallen lassen",
+    "dropGroup": "Würfe fallen lassen",
+    "dropOne": "1 Wurf fallen lassen",
+    "dropMany": "{count} Würfe fallen lassen",
+    "reducedMotion": "Dein Gerät wünscht weniger Bewegung, deshalb landen die Würfe direkt in den Balken, ohne zu fallen.",
+    "chart": "Würfelbrett für {pool}",
+    "chartDescription": "Jede Kugel ist ein Wurf, der durch die Stifte in das Fach seiner Summe fällt. Die Balken zeigen, wie viele Würfe in jedem Fach gelandet sind, die Linie, wie viele die exakte Verteilung dort erwartet.",
+    "rolled": "Gewürfelt",
+    "exactCurve": "Exakte Verteilung",
+    "empty": "Lass ein paar Würfe fallen",
+    "binned": "{pool} hat zu viele Summen für je ein Fach, deshalb fasst jedes Fach einen Bereich von Summen.",
+    "last": "Letzte Summe",
+    "bin": "Fach",
+    "bins": "Fächer",
+    "summaryEmpty": "Noch keine Würfe. Lass ein paar fallen, um die Fächer zu füllen.",
+    "summary": "{rolls} Würfe mit {pool} gefallen. Die meisten landeten in {bin}: {share} (exakt {exact}). Abstand zur exakten Verteilung: {distance}."
   },
   "settings": {
     "title": "Einstellungen",
@@ -544,7 +569,7 @@
     },
     "learn": {
       "label": "Lernen",
-      "help": "Sieh der Glockenkurve und dem Gesetz der großen Zahlen bei der Arbeit zu. Fügt den Tab „Lernen“ hinzu."
+      "help": "Lass echte Würfe durch das Würfelbrett fallen und sieh der Glockenkurve und dem Gesetz der großen Zahlen bei der Arbeit zu. Fügt den Tab „Lernen“ hinzu."
     },
     "off": {
       "title": "Ausgeschaltet",
@@ -675,7 +700,7 @@
     },
     "learn": {
       "title": "Lernen",
-      "text": "Sieh zu, wie die Summe immer mehr Würfel zur Glockenkurve wird und wie sich simulierte Häufigkeiten den exakten Chancen nähern."
+      "text": "Lass echte Würfe durch das Würfelbrett fallen und sieh zu, wie sie sich zur exakten Verteilung stapeln, wie die Summe immer mehr Würfel zur Glockenkurve wird und wie sich simulierte Häufigkeiten den exakten Chancen nähern."
     },
     "table": {
       "title": "Tischmodus",
