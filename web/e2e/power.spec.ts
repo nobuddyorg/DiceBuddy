@@ -321,19 +321,29 @@ test.describe('links', () => {
   }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.goto('./');
+    // A plain-http deploy has no clipboard: the app shows the link to copy by hand instead.
+    const secure = await page.evaluate(() => window.isSecureContext);
+    const expectCopied = async (link: string) => {
+      const toast = page.getByTestId('toast');
+      if (!secure) {
+        await expect(toast).toContainText('Copying was not allowed');
+        await expect(toast).toContainText(link);
+        return;
+      }
+      await expect(toast).toContainText('Link copied');
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+        link,
+      );
+    };
+
     await page.getByTestId('pool-builder-input').fill('4d6+2d10');
     await page.getByTestId('copy-link').click();
-    await expect(page.getByTestId('toast')).toContainText('Link copied');
-    const copied = await page.evaluate(() => navigator.clipboard.readText());
-    expect(copied).toBe(`${baseURL}?dice=4d6%2B2d10`);
+    await expectCopied(`${baseURL}?dice=4d6%2B2d10`);
 
     await page.goto('calculator/');
     await page.getByTestId('sum-value').fill('12');
     await page.getByTestId('copy-link').click();
-    await expect(page.getByTestId('toast')).toContainText('Link copied');
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-      `${baseURL}calculator/?dice=3d6&atLeast=12`,
-    );
+    await expectCopied(`${baseURL}calculator/?dice=3d6&atLeast=12`);
   });
 
   test('the manifest offers shortcuts and a share target', async ({
