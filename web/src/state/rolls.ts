@@ -12,7 +12,7 @@ import {
 import type { ScoredRoll } from '@/engine/luck';
 import { rollOdds, totalOdds, type RollOdds } from '@/engine/odds';
 import { rollTotal, type DieResult } from '@/engine/random';
-import type { RollRecord, RollSource } from '@/storage/schema';
+import type { Cheat, RollRecord, RollSource } from '@/storage/schema';
 
 /** A key that is equal for equal pools: the dice ids, faces and counts, and the modifier (2d6 and 2d6+1 differ). */
 export function poolKey(pool: Pool): string {
@@ -47,6 +47,7 @@ export interface NewRoll {
   readonly hidden: boolean;
   readonly playerId?: string;
   readonly rollNumber?: number;
+  readonly cheat?: Cheat;
 }
 
 /**
@@ -72,14 +73,27 @@ export function rollRecord(roll: NewRoll): RollRecord {
     ...(numeric ? { total: rollTotal(roll.pool, roll.results) } : {}),
     ...(roll.playerId === undefined ? {} : { playerId: roll.playerId }),
     ...(roll.rollNumber === undefined ? {} : { rollNumber: roll.rollNumber }),
+    ...(roll.cheat === undefined ? {} : { cheat: roll.cheat }),
   };
 }
 
-/** The numeric rolls with their distributions: what luck is computed from. Symbol rolls have no total and are left out. */
+/** A roll a game master steered: it says nothing about luck or the dice, so every figure leaves it out. */
+export function isCheated(roll: Pick<RollRecord, 'cheat'>): boolean {
+  return roll.cheat !== undefined;
+}
+
+/** The rolls every figure is computed from: all but the steered ones. */
+export function honestRolls<T extends Pick<RollRecord, 'cheat'>>(
+  rolls: readonly T[],
+): T[] {
+  return rolls.filter((roll) => !isCheated(roll));
+}
+
+/** The numeric rolls with their distributions: what luck is computed from. Symbol and steered rolls are left out. */
 export function scoredRolls(
   rolls: readonly RollRecord[],
 ): (ScoredRoll & { readonly roll: RollRecord })[] {
-  return rolls.flatMap((roll) => {
+  return honestRolls(rolls).flatMap((roll) => {
     const distribution = cachedSumDistribution(roll.pool);
     return distribution !== undefined && roll.total !== undefined
       ? [{ total: roll.total, distribution, roll }]
@@ -87,7 +101,7 @@ export function scoredRolls(
   });
 }
 
-/** Rolls grouped by pool, most used pool first. */
+/** Rolls grouped by pool, most used pool first; steered rolls are left out. */
 export function rollsByPool(
   rolls: readonly RollRecord[],
 ): { key: string; pool: Pool; rolls: RollRecord[] }[] {
@@ -95,7 +109,7 @@ export function rollsByPool(
     string,
     { key: string; pool: Pool; rolls: RollRecord[] }
   >();
-  for (const roll of rolls) {
+  for (const roll of honestRolls(rolls)) {
     const key = poolKey(roll.pool);
     const group = groups.get(key) ?? { key, pool: roll.pool, rolls: [] };
     group.rolls.push(roll);

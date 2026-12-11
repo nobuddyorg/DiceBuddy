@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useId, useRef, useState } from 'react';
 
 import {
@@ -8,6 +9,8 @@ import {
   secondaryButton,
   chipButton,
 } from '@/components/ui/classes';
+import { turnOrder } from '@/components/timer/order';
+import { handOverRoster } from '@/components/timer/useTurnClock';
 import { InfoButton } from '@/components/ui/Info';
 import { Segmented } from '@/components/ui/Segmented';
 import { EFFECTS } from '@/effects/registry';
@@ -18,7 +21,7 @@ import { useClientValue, useMediaQuery } from '@/lib/useClientValue';
 import { useWakeLock } from '@/lib/useWakeLock';
 import { useAppState } from '@/state/AppState';
 
-import { announcement, status } from './announce';
+import { announcement, status, who } from './announce';
 import { ringColour, TEAM_COLOURS, TEAM_LETTERS } from './colours';
 import { EffectCanvas } from './EffectCanvas';
 import { buzz, FIRE, TICK, TICK_EVERY, TOUCH } from './haptics';
@@ -232,6 +235,22 @@ export function Picker() {
   }
   const said = announcement(state, t);
   const tint = EFFECTS[effect].tint;
+  // A start player or a turn order can go straight to the turn timer: the others follow round the table.
+  const router = useRouter();
+  const order = app.settings.features.turnTimer ? turnOrder(state) : undefined;
+  const toTimer = (order: readonly number[]) => {
+    handOverRoster(
+      order.map((index) => {
+        const finger = state.fingers[index];
+        const player = app.players.find((each) => each.name === finger.name);
+        return {
+          name: finger.name ?? who(finger, t),
+          colour: player?.colour ?? ringColour(finger.colour).hex,
+        };
+      }),
+    );
+    router.push('/timer/');
+  };
 
   return (
     <div
@@ -445,6 +464,16 @@ export function Picker() {
             data-testid="pick-players"
           >
             {t('pick.keyboard.players', { count: players.length })}
+          </button>
+        )}
+        {order && (
+          <button
+            type="button"
+            className={primaryButton}
+            onClick={() => toTimer(order)}
+            data-testid="pick-timer"
+          >
+            {t('pick.toTimer')}
           </button>
         )}
       </form>

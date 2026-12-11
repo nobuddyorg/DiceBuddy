@@ -6,6 +6,7 @@ import { DiceSettings } from '@/components/roll3d/DiceSettings';
 import { AppearanceSettings } from '@/components/settings/Appearance';
 import { DataManagement } from '@/components/settings/DataManagement';
 import { FeatureSettings } from '@/components/settings/Features';
+import { ReadAloudSettings } from '@/components/settings/ReadAloudSettings';
 import { SoundSettings } from '@/components/settings/SoundSettings';
 import { Card } from '@/components/ui/Card';
 import { Segmented } from '@/components/ui/Segmented';
@@ -79,6 +80,7 @@ export default function SettingsPage() {
       <FeatureSettings />
       <Card title={t('settings.feedback')}>
         <SoundSettings />
+        <ReadAloudSettings />
         <DiceSettings />
         <Switch
           label={t('settings.shake')}

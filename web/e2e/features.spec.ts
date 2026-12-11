@@ -74,6 +74,7 @@ test.describe('feature switches', () => {
     ['trophies/', 'trophies', 'trophy-moments'],
     ['table/', 'tableMode', 'table-mode'],
     ['pick/', 'startPlayer', 'pick-stage'],
+    ['timer/', 'turnTimer', 'timer-page'],
     ['calculator/sheet/', 'cheatSheets', 'sheet'],
   ] as const) {
     test(`/${route} offers to switch ${feature} on, then shows it`, async ({
