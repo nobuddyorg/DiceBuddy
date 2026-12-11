@@ -1,6 +1,6 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 
 import { BarChart } from '@/components/charts/BarChart';
 import {
@@ -15,18 +15,29 @@ import {
   type GoodnessOfFit,
 } from '@/engine/chiSquare';
 import { standardDie, type Die } from '@/engine/dice';
+import { DEFAULT_TOLERANCE, sequentialTest } from '@/engine/sequential';
 import { useI18n } from '@/i18n/useI18n';
+import { newId } from '@/lib/id';
 import { formatNumber, formatPercent } from '@/lib/format';
 import { namedDie, useAppState } from '@/state/AppState';
-import { dieOutcomes } from '@/state/evaluation';
+import { entryCounts, labEntries, type LabEntry } from '@/state/fairness';
 import { useAllRolls } from '@/state/useAllRolls';
 import type { RollRecord, SessionRecord } from '@/storage/schema';
 
 import { Card } from '../ui/Card';
-import { chipButton, dangerButton, input, label } from '../ui/classes';
+import { dangerButton, input, label } from '../ui/classes';
 import { Figure, Formula, Inputs } from '../ui/Info';
+import { Segmented } from '../ui/Segmented';
+import { DieNet } from './DieNet';
+import { EntryPad } from './EntryPad';
+import { FaceIntervals } from './FaceIntervals';
+import { LiveVerdict, verdictSentence } from './LiveVerdict';
+import { OverTime } from './OverTime';
+import { ReportCard } from './ReportCard';
 
 const BENCH_SIDES = [4, 6, 8, 10, 12, 20];
+const VIEWS = ['intervals', 'net', 'time'] as const;
+type View = (typeof VIEWS)[number];
 
 /** The face counts a fairness test runs on: for a named die every manual result anywhere, for a standard die its bench run. */
 export function benchCounts(
@@ -34,37 +45,32 @@ export function benchCounts(
   rolls: readonly RollRecord[],
   sessions: readonly SessionRecord[],
 ): number[] {
-  const named = die.name !== undefined;
-  const bench = sessions.find(
-    (s) => s.kind === 'bench' && s.benchDieId === die.id,
-  );
-  const relevant = named
-    ? rolls
-    : rolls.filter((roll) => roll.sessionId === bench?.id);
-  const counts = new Array<number>(die.faces.length).fill(0);
-  for (const { outcome } of dieOutcomes(relevant, die.id, 'manual'))
-    counts[outcome.faceIndex]++;
-  return counts;
+  return entryCounts(labEntries(die, rolls, sessions), die.faces.length);
 }
 
-/** Is my die loaded? Tap results, see how many rolls a reliable answer needs, and the chi-square verdict. */
+/**
+ * The fairness lab: pick a die, enter what it rolls, and watch a sequential test that may be read after every roll –
+ * keep rolling, looks fair or likely biased – with the faces' intervals, the die unfolded, its behaviour over time, a
+ * report card, and the classic fixed-size chi-square test alongside.
+ */
 export function TestBench() {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const app = useAppState();
-  const { rolls } = useAllRolls();
   const selectId = useId();
   const [choice, setChoice] = useState('d6');
   const named = app.namedDice.find((die) => die.id === choice);
   const die: Die = named
     ? namedDie(named)
     : standardDie(Number(choice.slice(1)) || 6);
-  const counts = benchCounts(die, rolls, app.sessions);
-  const fit = goodnessOfFit(counts);
-  const needed = requiredRolls(die.faces.length);
-  const result = verdict(fit);
 
   return (
     <div className="space-y-4" data-testid="test-bench">
+      <div>
+        <h2 className="text-lg font-semibold tracking-tight">
+          {t('lab.heading')}
+        </h2>
+        <p className="text-sm text-muted-foreground">{t('lab.intro')}</p>
+      </div>
       <Card title={t('bench.pick')} headingLevel={3}>
         <label htmlFor={selectId} className={label}>
           {t('bench.die')}
@@ -87,10 +93,192 @@ export function TestBench() {
             </option>
           ))}
         </select>
+        {app.namedDice.length > 0 && (
+          <div
+            className="mt-3 flex flex-wrap gap-2"
+            role="group"
+            aria-label={t('lab.myDice')}
+          >
+            {app.namedDice.map((d) => (
+              <button
+                key={d.id}
+                type="button"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-control-border bg-card px-3 text-sm font-semibold transition-colors hover:bg-muted aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background"
+                aria-pressed={choice === d.id}
+                onClick={() => setChoice(d.id)}
+              >
+                <span
+                  className="inline-block h-3.5 w-3.5 rounded-full border border-control-border"
+                  style={{ background: d.colour }}
+                  aria-hidden="true"
+                />
+                {d.name}
+              </button>
+            ))}
+          </div>
+        )}
         <p className="mt-2 text-sm text-muted-foreground">
           {named ? t('bench.namedKeeps') : t('bench.standardRun')}
         </p>
       </Card>
+      <Lab
+        key={die.id}
+        die={die}
+        colour={named?.colour}
+        named={named !== undefined}
+      />
+    </div>
+  );
+}
+
+function Lab({
+  die,
+  colour,
+  named,
+}: {
+  die: Die;
+  colour: string | undefined;
+  named: boolean;
+}) {
+  const { t, locale } = useI18n();
+  const app = useAppState();
+  const { rolls } = useAllRolls();
+  const [tolerance, setTolerance] = useState<number>(DEFAULT_TOLERANCE);
+  const [rapid, setRapid] = useState(false);
+  const [view, setView] = useState<View>('intervals');
+  // Entries show at once; the stored list catches up a moment later. Undone ones vanish at once too.
+  const [pending, setPending] = useState<readonly LabEntry[]>([]);
+  const [removed, setRemoved] = useState<ReadonlySet<string>>(new Set());
+  const inflight = useRef(new Map<string, Promise<unknown>>());
+  const stored = useMemo(
+    () => labEntries(die, rolls, app.sessions),
+    // die is fixed for this component (keyed by its id).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [rolls, app.sessions],
+  );
+  const entries = useMemo(() => {
+    const ids = new Set(stored.map((entry) => entry.rollId));
+    return [
+      ...stored,
+      ...pending.filter((entry) => !ids.has(entry.rollId)),
+    ].filter((entry) => !removed.has(entry.rollId));
+  }, [stored, pending, removed]);
+  const sequence = useMemo(
+    () => entries.map((entry) => entry.faceIndex),
+    [entries],
+  );
+  const report = useMemo(
+    () => sequentialTest(sequence, die.faces.length, { tolerance }),
+    [sequence, die.faces.length, tolerance],
+  );
+  const last = entries.at(-1);
+
+  const enter = (faceIndex: number) => {
+    const id = newId();
+    const storedIds = new Set(stored.map((entry) => entry.rollId));
+    setPending((list) => [
+      ...list.filter((entry) => !storedIds.has(entry.rollId)),
+      { rollId: id, sessionId: '', time: Date.now(), faceIndex, bench: true },
+    ]);
+    const write = app.addBenchRoll(die, faceIndex, { id });
+    inflight.current.set(id, write);
+    void write
+      .finally(() => inflight.current.delete(id))
+      .catch(() => undefined);
+  };
+  const undo = () => {
+    if (!last?.bench) return;
+    const id = last.rollId;
+    setRemoved((set) => new Set([...set, id]));
+    const write = inflight.current.get(id) ?? Promise.resolve();
+    void write.then(() => app.deleteRoll(id)).catch(() => undefined);
+  };
+
+  const counts = report.counts;
+  const fit = goodnessOfFit(counts);
+  const needed = requiredRolls(die.faces.length);
+  const result = verdict(fit);
+
+  return (
+    <>
+      <Card title={t('bench.tap')} headingLevel={3} testId="lab-entry">
+        <EntryPad
+          faces={die.faces}
+          counts={counts}
+          recent={sequence.slice(-8)}
+          canUndo={last?.bench === true}
+          onEnter={enter}
+          onUndo={undo}
+          rapid={rapid}
+          onRapid={setRapid}
+          status={
+            <LiveVerdict
+              faces={die.faces}
+              report={report}
+              tolerance={tolerance}
+              onTolerance={setTolerance}
+              compact
+            />
+          }
+        />
+        {!named && fit.rolls > 0 && (
+          <button
+            type="button"
+            className={`${dangerButton} mt-3`}
+            onClick={() => {
+              setPending([]);
+              void app.resetBench(die.id);
+            }}
+            data-testid="bench-reset"
+          >
+            {t('bench.reset')}
+          </button>
+        )}
+      </Card>
+
+      <LiveVerdict
+        faces={die.faces}
+        report={report}
+        tolerance={tolerance}
+        onTolerance={setTolerance}
+      />
+
+      <Card title={t('lab.views.title')} headingLevel={3} testId="lab-views">
+        <div className="space-y-4">
+          <Segmented
+            label={t('lab.views.title')}
+            options={VIEWS.map((value) => ({
+              value,
+              label: t(`lab.views.${value}`),
+            }))}
+            value={view}
+            onChange={setView}
+            testId="lab-view"
+          />
+          <div key={view} className="fade-up">
+            {view === 'intervals' ? (
+              <FaceIntervals faces={die.faces} report={report} />
+            ) : view === 'net' ? (
+              <DieNet faces={die.faces} report={report} />
+            ) : (
+              <OverTime faces={die.faces} sequence={sequence} report={report} />
+            )}
+          </div>
+        </div>
+      </Card>
+
+      <ReportCard
+        die={die}
+        colour={colour}
+        report={report}
+        entries={entries}
+        sentence={verdictSentence(report, die.faces, t, locale)}
+      />
+
+      <div className="pt-2">
+        <h3 className="text-base font-semibold">{t('lab.classic.title')}</h3>
+        <p className="text-sm text-muted-foreground">{t('lab.classic.help')}</p>
+      </div>
 
       <Card title={t('bench.plan')} headingLevel={3}>
         <Figure
@@ -142,36 +330,6 @@ export function TestBench() {
         </div>
       </Card>
 
-      <Card title={t('bench.tap')} headingLevel={3}>
-        <div
-          className="grid grid-cols-4 gap-2 sm:grid-cols-6"
-          role="group"
-          aria-label={t('bench.tap')}
-        >
-          {die.faces.map((face, index) => (
-            <button
-              key={index}
-              type="button"
-              className={`${chipButton} min-h-14 text-lg`}
-              onClick={() => void app.addBenchRoll(die, index)}
-              data-testid={`bench-face-${String(face)}`}
-            >
-              {String(face)}
-            </button>
-          ))}
-        </div>
-        {!named && fit.rolls > 0 && (
-          <button
-            type="button"
-            className={`${dangerButton} mt-3`}
-            onClick={() => void app.resetBench(die.id)}
-            data-testid="bench-reset"
-          >
-            {t('bench.reset')}
-          </button>
-        )}
-      </Card>
-
       <Card title={t('bench.result')} headingLevel={3} testId="bench-result">
         <Verdict die={die} fit={fit} result={result} />
         {fit.rolls > 0 && (
@@ -192,9 +350,12 @@ export function TestBench() {
             />
           </div>
         )}
+        <p className="mt-3 text-xs text-muted-foreground">
+          {t('lab.classic.peeking')}
+        </p>
       </Card>
-      <CompareDice rolls={rolls} />
-    </div>
+      {rapid && <div className="h-[26rem]" aria-hidden="true" />}
+    </>
   );
 }
 
@@ -274,57 +435,5 @@ function Verdict({
         </div>
       )}
     </div>
-  );
-}
-
-function CompareDice({ rolls }: { rolls: readonly RollRecord[] }) {
-  const { t, locale } = useI18n();
-  const app = useAppState();
-  const rows = app.namedDice
-    .map((record) => {
-      const die = namedDie(record);
-      const fit = goodnessOfFit(benchCounts(die, rolls, app.sessions));
-      return { record, fit, result: verdict(fit) };
-    })
-    .filter((row) => row.fit.rolls > 0);
-  if (rows.length < 2) return null;
-  const tested = rows.filter((row) => row.result.kind !== 'notEnough');
-  const fairest =
-    tested.length > 0
-      ? tested.reduce((a, b) => (b.fit.pValue > a.fit.pValue ? b : a))
-      : undefined;
-  return (
-    <Card title={t('bench.compare')} headingLevel={3} testId="bench-compare">
-      <table className="w-full text-sm tabular">
-        <thead>
-          <tr className="text-left">
-            <th scope="col">{t('bench.die')}</th>
-            <th scope="col">n</th>
-            <th scope="col">p</th>
-            <th scope="col">{t('bench.verdict')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.record.id} className="border-t border-border">
-              <th scope="row" className="py-1 text-left">
-                {row.record.name}
-                {row === fairest && (
-                  <span className="ml-1 rounded bg-accent px-1 text-xs text-accent-foreground">
-                    {t('bench.fairest')}
-                  </span>
-                )}
-              </th>
-              <td>{row.fit.rolls}</td>
-              <td>{formatNumber(row.fit.pValue, locale, 3)}</td>
-              <td>{t(`bench.short.${row.result.kind}`)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <p className="mt-2 text-xs text-muted-foreground">
-        {t('bench.compareNote')}
-      </p>
-    </Card>
   );
 }
