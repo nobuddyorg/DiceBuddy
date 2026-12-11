@@ -157,14 +157,16 @@ function TiltSetting() {
   const supported = useClientValue(tiltSupported, false);
   const [denied, setDenied] = useState(false);
   if (!supported) return null;
-  const change = async (on: boolean) => {
-    setDenied(false);
+  const apply = (on: boolean, allowed: boolean) => {
+    setDenied(!allowed);
+    if (allowed) app.updateSettings({ trayTilt: on });
+  };
+  const change = (on: boolean) => {
+    if (!on) return apply(false, true);
     // Asked from the tap itself: iOS allows the question only there.
-    if (on && !(await requestTilt())) {
-      setDenied(true);
-      return;
-    }
-    app.updateSettings({ trayTilt: on });
+    const allowed = requestTilt();
+    if (typeof allowed === 'boolean') apply(true, allowed);
+    else void allowed.then((answer) => apply(true, answer));
   };
   return (
     <div>
@@ -172,7 +174,7 @@ function TiltSetting() {
         label={t('clips.tilt')}
         description={t('clips.tiltHelp')}
         checked={app.settings.trayTilt}
-        onChange={(on) => void change(on)}
+        onChange={change}
         testId="setting-tray-tilt"
       />
       <p role="status" className="text-sm text-danger empty:hidden">

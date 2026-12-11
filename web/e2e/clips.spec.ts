@@ -3,7 +3,13 @@ import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 
-import { enableFeature, expect, storedRecords, test } from './fixture';
+import {
+  enableFeature,
+  expect,
+  storedRecords,
+  test,
+  whenReady,
+} from './fixture';
 
 // Clips record the 3D dice, which fly only when motion is welcome (playwright.config.ts reduces it for the rest).
 test.use({ reducedMotion: 'no-preference' });
@@ -155,10 +161,12 @@ test.describe('roll clips', () => {
   }) => {
     await enableFeature(page, 'rollClips');
     await page.goto('settings/');
+    await whenReady(page);
     test.skip(!(await hasWebGL(page)), 'This browser has no WebGL 2.');
     const tilt = page.getByTestId('setting-tray-tilt');
     await expect(tilt).not.toBeChecked();
-    await tilt.check();
+    // As in enableFeature: a tap that lands while the settings are still settling is tried again.
+    await expect(() => tilt.check({ timeout: 2_000 })).toPass();
     await expect
       .poll(async () => {
         const [record] = await storedRecords<{

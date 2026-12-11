@@ -28,15 +28,15 @@ export function tiltSupported(): boolean {
 /**
  * Asks for the motion sensors where the browser wants that (iOS); call it from a tap. True when the tilt may be read.
  */
-export async function requestTilt(): Promise<boolean> {
+export function requestTilt(): boolean | Promise<boolean> {
   const request = permissionRequest();
+  // Nothing to ask: answered at once, so a switch flips with the tap itself.
   if (!request) return tiltSupported();
-  try {
-    return (await request()) === 'granted';
-  } catch {
+  return request().then(
+    (answer) => answer === 'granted',
     // Not from a tap, or refused outright.
-    return false;
-  }
+    () => false,
+  );
 }
 
 /**
