@@ -4,9 +4,9 @@ import { useEffect, useMemo, useSyncExternalStore } from 'react';
 
 import {
   APPEARANCE_STORAGE_KEY,
-  fixedScheme,
+  lookFixedScheme,
+  lookScheme,
   parseAppearance,
-  schemeFor,
   type Appearance,
 } from './appearance';
 
@@ -102,7 +102,8 @@ function readSystemPrefersDark(): boolean {
 
 /**
  * The stored preference, the system scheme and a setter; the resolved theme lands on `<html data-theme>`.
- * A palette made for one scheme (Midnight is dark, Porcelain light) keeps it, whatever the preference.
+ * A palette made for one scheme (Midnight is dark, Porcelain light) keeps it, whatever the preference, unless a world
+ * skin is on: skins come in both.
  */
 export function useTheme() {
   // Read as an external store, not copied into state, so two mounted controls can never disagree.
@@ -125,10 +126,8 @@ export function useTheme() {
   const appearance = useMemo(() => parseAppearance(mirrored), [mirrored]);
   const palette = appearance.palette;
 
-  const resolved = schemeFor(
-    palette,
-    resolveTheme(preference, systemPrefersDark),
-  );
+  const chosen = resolveTheme(preference, systemPrefersDark);
+  const resolved = lookScheme(appearance, chosen);
 
   // The head script set the attribute before the first paint; while the static HTML hydrates, the stores read their
   // server values, so writing then could flash the wrong scheme for a frame.
@@ -157,12 +156,16 @@ export function useTheme() {
   return {
     preference,
     resolved,
+    /** The scheme the visitor's choice comes to before a palette fixes it: what a skin is shown in. */
+    chosen,
     setThemePreference,
     /** The theme on screen, as the head script left it or the settings last set it. */
     palette,
     /** The scheme the palette is fixed to, when it is: the light/dark choice then waits for another palette. */
-    fixed: fixedScheme(palette),
+    fixed: lookFixedScheme(appearance),
     /** Whether the grain is on, from the same copy. */
     grain: appearance.grain,
+    /** The world skin on screen, or none, from the same copy. */
+    skin: appearance.skin,
   };
 }

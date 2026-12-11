@@ -10,6 +10,7 @@ import { useI18n } from '@/i18n/useI18n';
 import { useClientValue } from '@/lib/useClientValue';
 import { useReducedMotion } from '@/lib/useMotion';
 import { useTheme } from '@/lib/useTheme';
+import { skinFeedback } from '@/lib/worldSkins';
 import { useAppState } from '@/state/AppState';
 import { DICE_SKINS, DICE_TABLES, type DiceSkin } from '@/storage/schema';
 
@@ -60,7 +61,10 @@ function Swatch({ skin, theme }: { skin: DiceSkin; theme: Look['theme'] }) {
   );
 }
 
-/** The 3D dice settings: on or off, the skin, the surface and a live preview of both. */
+/**
+ * The 3D dice settings: on or off, the skin, the surface and a live preview of both. While a world skin is on, its own
+ * dice and table are thrown and previewed; the visitor's choices wait, untouched, for the skin to go.
+ */
 export function DiceSettings() {
   const { t } = useI18n();
   const app = useAppState();
@@ -68,11 +72,9 @@ export function DiceSettings() {
   const reducedMotion = useReducedMotion();
   const { resolved } = useTheme();
   const supported = useClientValue(() => diceContext() !== null, true);
-  const look: Look = {
-    skin: settings.diceSkin,
-    table: settings.diceTable,
-    theme: resolved,
-  };
+  const world = settings.appearance.skin;
+  const { diceSkin, diceTable } = skinFeedback(settings);
+  const look: Look = { skin: diceSkin, table: diceTable, theme: resolved };
 
   return (
     <>
@@ -92,55 +94,69 @@ export function DiceSettings() {
       {/* The look only matters where dice are thrown: not under reduced motion, nor without WebGL. */}
       {settings.dice3d && supported && !reducedMotion && (
         <div className="space-y-3 pb-3" data-testid="dice3d-options">
-          <fieldset>
-            <legend className="mb-1.5 text-sm font-semibold">
-              {t('settings.diceSkin')}
-            </legend>
-            <div
-              className="grid grid-cols-2 gap-1.5 sm:grid-cols-3"
-              data-testid="setting-dice-skin"
+          {world !== 'none' && (
+            <p
+              className="text-sm text-muted-foreground"
+              data-testid="dice-set-by-skin"
             >
-              {DICE_SKINS.map((skin) => (
-                <label
-                  key={skin}
-                  className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg border border-border px-2.5 py-1.5 text-sm font-semibold transition-colors hover:border-control-border has-[:checked]:border-accent has-[:checked]:bg-accent/10 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
-                >
-                  <input
-                    type="radio"
-                    className="sr-only"
-                    name="dice-skin"
-                    value={skin}
-                    checked={settings.diceSkin === skin}
-                    onChange={() => app.updateSettings({ diceSkin: skin })}
-                  />
-                  <Swatch skin={skin} theme={resolved} />
-                  <span className="min-w-0">
-                    <span className="block">{t(`diceSkin.${skin}`)}</span>
-                    {skin === 'auto' && (
-                      <span className="block text-xs font-normal text-muted-foreground">
-                        {t('diceSkin.autoHelp')}
-                      </span>
-                    )}
-                  </span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <div>
-            <p className="mb-1.5 text-sm font-semibold" aria-hidden="true">
-              {t('settings.diceTable')}
+              {t('settings.skinSetsDice', {
+                skin: t(`skins.${world}.name`),
+              })}
             </p>
-            <Segmented
-              label={t('settings.diceTable')}
-              options={DICE_TABLES.map((value) => ({
-                value,
-                label: t(`diceTable.${value}`),
-              }))}
-              value={settings.diceTable}
-              onChange={(diceTable) => app.updateSettings({ diceTable })}
-              testId="setting-dice-table"
-            />
-          </div>
+          )}
+          {world === 'none' && (
+            <fieldset>
+              <legend className="mb-1.5 text-sm font-semibold">
+                {t('settings.diceSkin')}
+              </legend>
+              <div
+                className="grid grid-cols-2 gap-1.5 sm:grid-cols-3"
+                data-testid="setting-dice-skin"
+              >
+                {DICE_SKINS.map((skin) => (
+                  <label
+                    key={skin}
+                    className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg border border-border px-2.5 py-1.5 text-sm font-semibold transition-colors hover:border-control-border has-[:checked]:border-accent has-[:checked]:bg-accent/10 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
+                  >
+                    <input
+                      type="radio"
+                      className="sr-only"
+                      name="dice-skin"
+                      value={skin}
+                      checked={settings.diceSkin === skin}
+                      onChange={() => app.updateSettings({ diceSkin: skin })}
+                    />
+                    <Swatch skin={skin} theme={resolved} />
+                    <span className="min-w-0">
+                      <span className="block">{t(`diceSkin.${skin}`)}</span>
+                      {skin === 'auto' && (
+                        <span className="block text-xs font-normal text-muted-foreground">
+                          {t('diceSkin.autoHelp')}
+                        </span>
+                      )}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
+          {world === 'none' && (
+            <div>
+              <p className="mb-1.5 text-sm font-semibold" aria-hidden="true">
+                {t('settings.diceTable')}
+              </p>
+              <Segmented
+                label={t('settings.diceTable')}
+                options={DICE_TABLES.map((value) => ({
+                  value,
+                  label: t(`diceTable.${value}`),
+                }))}
+                value={settings.diceTable}
+                onChange={(diceTable) => app.updateSettings({ diceTable })}
+                testId="setting-dice-table"
+              />
+            </div>
+          )}
           <DicePreview look={look} />
         </div>
       )}

@@ -552,7 +552,9 @@
       "glass": "Glass",
       "metal": "Metal dice",
       "stone": "Stone",
-      "silent": "Silent"
+      "silent": "Silent",
+      "bone": "Dragon bone",
+      "abyss": "Abyss"
     },
     "soundPackHelp": {
       "classic": "The original clatter.",
@@ -561,7 +563,9 @@
       "glass": "Glass on glass, bright and ringing.",
       "metal": "Heavy metal dice that ring on.",
       "stone": "Stone on stone, heavy and dull.",
-      "silent": "No roll sound."
+      "silent": "No roll sound.",
+      "bone": "Bone dice clacking on a hoard, dry and hollow.",
+      "abyss": "Something sinking into deep water, with a low echo."
     },
     "soundPreview": "Preview",
     "soundVolume": "Volume",
@@ -603,7 +607,9 @@
     "readAloudNoVoice": "This device has no voice of its own for English, so nothing is read. Voices that read on a server are not used: the result would leave the device.",
     "readAloudRate": "Speed",
     "readAloudRateValue": "{rate}×",
-    "readAloudPreview": "Listen"
+    "readAloudPreview": "Listen",
+    "skinSetsDice": "The {skin} skin brings its own dice and table; yours come back when the skin is off.",
+    "skinSetsSound": "The {skin} skin brings its own sound; yours comes back when the skin is off."
   },
   "appearance": {
     "style": "Style",
@@ -645,7 +651,10 @@
       "amber": "Amber",
       "rose": "Rose",
       "ink": "Ink"
-    }
+    },
+    "skins": "Skins",
+    "skinsHelp": "A whole table world: colours, type, ornaments, dice, sound and the start player effect. With None, everything stays as set above.",
+    "skinOn": "While the {skin} skin is on, it sets colours and type; your style and accent come back with None."
   },
   "features": {
     "title": "Features",
@@ -725,6 +734,10 @@
     "gameMaster": {
       "label": "Game master",
       "help": "Quiet tools behind a small button on the Roll page: fudge a hidden roll before you reveal it, set the next result and limit the range – and load named dice in the workshop. Steered rolls look like any other roll and stay out of your statistics."
+    },
+    "streamOverlay": {
+      "label": "Stream overlay",
+      "help": "A transparent page for OBS that shows each roll with its odds, its luck and a highlight for a rare one. Rolls reach it inside this browser only; set it up in Settings."
     }
   },
   "data": {
@@ -936,6 +949,10 @@
     "timer": {
       "title": "Turn timer",
       "text": "A chess clock for game night: one big tap passes the turn, and the round counts on after the last player. Set a time per turn for a gentle warning when a fifth is left. Undo takes a mistaken tap back. Start it from the start player picker to keep the order you drew; it keeps running in table mode and after a reload."
+    },
+    "overlay": {
+      "title": "Stream overlay",
+      "text": "For streamed games: switch on the stream overlay, pick a layout in Settings and add the address shown there to OBS as a browser source. Each roll appears on the stream with its chance, its luck and a highlight when it is rare; a hidden roll only once you uncover it. The rolls travel inside the browser (a BroadcastChannel), never over the internet, so roll in the same browser – in OBS, in a custom browser dock."
     }
   },
   "privacy": {
@@ -1695,5 +1712,53 @@
       "limited": "limited"
     },
     "markerLabel": "Steered by the game master: {how}"
+  },
+  "overlay": {
+    "title": "Stream overlay",
+    "intro": "Add the address below to OBS as a browser source. Every roll you make here appears on it; a hidden roll only once you uncover it. Rolls go to the overlay within this browser only, never over the internet.",
+    "layout": "Layout",
+    "layouts": {
+      "lower-third": "Lower third",
+      "corner": "Corner badge",
+      "centre": "Big in the middle"
+    },
+    "placeholder": "Show hidden rolls as a placeholder",
+    "placeholderHelp": "Off: the overlay stays empty until a hidden roll is uncovered. On: it shows “Hidden roll” in the meantime. The result is never sent before you uncover it.",
+    "url": "Address for OBS",
+    "copy": "Copy address",
+    "open": "Open overlay",
+    "obs": "In OBS, open DiceBuddy as a custom browser dock (Docks → Custom Browser Docks) and roll there: the dock and the browser source share OBS's browser, so the rolls reach the overlay. The address carries your current look; copy it again after changing it.",
+    "byPlayer": "{player} · {notation}",
+    "hidden": "Hidden roll",
+    "chance": "Chance {chance}",
+    "luck": "Luckier than {percent} of rolls",
+    "rareHigh": "Rare! This or more: 1 in {n}",
+    "rareLow": "Rare! This or less: 1 in {n}"
+  },
+  "skins": {
+    "none": {
+      "name": "None",
+      "description": "DiceBuddy's own look."
+    },
+    "dwarf": {
+      "name": "Dwarf",
+      "description": "Hewn stone, runes and forge glow. Runestone dice, a stone clatter, sparks from the forge."
+    },
+    "elven": {
+      "name": "Elven",
+      "description": "Leaf filigree in moonlight. Moonstone dice, glassy chimes, falling leaves."
+    },
+    "dragon": {
+      "name": "Dragon",
+      "description": "Scales and embers. Dragon-scale dice, a bone clatter, a burst of dragonfire."
+    },
+    "cosmic-horror": {
+      "name": "Cosmic horror",
+      "description": "Deep-sea greens, tentacles and something that moves. Abyssal dice, sounds from the deep, a rift opening."
+    },
+    "western": {
+      "name": "Western",
+      "description": "Wood, leather and wanted-poster type. Oak dice on planks, a puff of gunsmoke."
+    }
   }
 }

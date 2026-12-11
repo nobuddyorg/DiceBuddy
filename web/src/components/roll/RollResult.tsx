@@ -181,7 +181,7 @@ export function RollResult({
           <p className="flex flex-col items-center">
             <span className="eyebrow">{t('roll.total')}</span>
             <span
-              className="text-7xl leading-none font-semibold tracking-tighter tabular"
+              className="numeral text-7xl leading-none font-semibold tracking-tighter tabular"
               data-testid="roll-total"
             >
               {formatNumber(odds.total.value, locale)}

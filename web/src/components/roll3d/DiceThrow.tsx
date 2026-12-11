@@ -8,11 +8,12 @@ import { prefersReducedMotion } from '@/feedback/sound';
 import { impactFeedback, rollFeedback } from '@/feedback/useRollFeedback';
 import { useI18n } from '@/i18n/useI18n';
 import { useAppState } from '@/state/AppState';
+import { skinFeedback } from '@/lib/worldSkins';
 import { rollCue } from '@/state/useRoller';
 import type { RollRecord, Settings } from '@/storage/schema';
 
 import { planThrow, type ThrowPlan } from './plan';
-import { prepareLook } from './skins';
+import { prepareLook, skinLook } from './skins';
 import type { Look } from './stage';
 import { diceContext } from './support';
 
@@ -29,12 +30,19 @@ export function loadStage() {
   return stageModule;
 }
 
-/** The stage, with the look's skin and surface at hand (a registered one may come in its own chunk). */
+/**
+ * The stage, with the look's skin and surface at hand (a registered one may come in its own chunk) and the font its
+ * labels are set in: a world skin's dice use its numeral font, painted once into a texture, so it has to be there first.
+ */
 export async function stageFor(look: Look) {
   const [stage] = await Promise.all([
     loadStage(),
     prepareLook(look.skin, look.table),
   ]);
+  const { fontFamily, fontWeight } = skinLook(look.skin, look.theme).label;
+  await document.fonts
+    ?.load(`${fontWeight} 32px ${fontFamily}`)
+    .catch(() => undefined);
   return stage;
 }
 
@@ -43,12 +51,10 @@ function currentTheme(): Look['theme'] {
   return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
 }
 
+/** The dice's look: the visitor's skin and table, or the world skin's while one is on. */
 export function lookOf(settings: Settings): Look {
-  return {
-    skin: settings.diceSkin,
-    table: settings.diceTable,
-    theme: currentTheme(),
-  };
+  const { diceSkin, diceTable } = skinFeedback(settings);
+  return { skin: diceSkin, table: diceTable, theme: currentTheme() };
 }
 
 /** Whether motion is held back: by the system, or by Settings → Appearance → Reduce animations. */

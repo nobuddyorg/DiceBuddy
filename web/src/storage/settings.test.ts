@@ -251,6 +251,7 @@ describe('withDefaults and the look', () => {
       accent: 'indigo',
       grain: false,
       reduceMotion: false,
+      skin: 'none',
     });
     expect(withDefaults({ sound: false }).appearance).toEqual(
       DEFAULT_SETTINGS.appearance,
@@ -267,7 +268,24 @@ describe('withDefaults and the look', () => {
       accent: 'indigo',
       grain: true,
       reduceMotion: false,
+      skin: 'none',
     });
+  });
+
+  it('keeps a stored world skin, and reads one this version does not know as none', () => {
+    expect(
+      withDefaults({
+        appearance: { palette: 'mono', skin: 'western' } as never,
+      }).appearance,
+    ).toEqual({
+      ...DEFAULT_SETTINGS.appearance,
+      palette: 'mono',
+      skin: 'western',
+    });
+    for (const skin of ['steampunk', 'Dwarf', 3, null])
+      expect(
+        withDefaults({ appearance: { skin } as never }).appearance.skin,
+      ).toBe('none');
   });
 
   it('falls back on a palette or accent this version does not know', () => {

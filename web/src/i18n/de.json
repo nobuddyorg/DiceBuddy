@@ -552,7 +552,9 @@
       "glass": "Glas",
       "metal": "Metallwürfel",
       "stone": "Stein",
-      "silent": "Stumm"
+      "silent": "Stumm",
+      "bone": "Drachenknochen",
+      "abyss": "Abgrund"
     },
     "soundPackHelp": {
       "classic": "Das ursprüngliche Klappern.",
@@ -561,7 +563,9 @@
       "glass": "Glas auf Glas, hell und klingend.",
       "metal": "Schwere Metallwürfel, die nachklingen.",
       "stone": "Stein auf Stein, schwer und dumpf.",
-      "silent": "Kein Würfelgeräusch."
+      "silent": "Kein Würfelgeräusch.",
+      "bone": "Knochenwürfel, die auf einen Hort klacken, trocken und hohl.",
+      "abyss": "Etwas sinkt in tiefes Wasser, mit dumpfem Nachhall."
     },
     "soundPreview": "Probehören",
     "soundVolume": "Lautstärke",
@@ -603,7 +607,9 @@
     "readAloudNoVoice": "Dieses Gerät hat keine eigene deutsche Stimme, daher wird nichts vorgelesen. Stimmen, die auf einem Server sprechen, werden nicht genutzt: Das Ergebnis würde das Gerät verlassen.",
     "readAloudRate": "Tempo",
     "readAloudRateValue": "{rate}×",
-    "readAloudPreview": "Anhören"
+    "readAloudPreview": "Anhören",
+    "skinSetsDice": "Der Skin {skin} bringt eigene Würfel und einen eigenen Tisch mit; deine kommen zurück, wenn der Skin aus ist.",
+    "skinSetsSound": "Der Skin {skin} bringt seinen eigenen Klang mit; deiner kommt zurück, wenn der Skin aus ist."
   },
   "appearance": {
     "style": "Stil",
@@ -645,7 +651,10 @@
       "amber": "Bernstein",
       "rose": "Rosé",
       "ink": "Tinte"
-    }
+    },
+    "skins": "Skins",
+    "skinsHelp": "Eine ganze Spielwelt: Farben, Schrift, Verzierungen, Würfel, Klang und der Effekt beim Startspieler. Mit „Keiner“ bleibt alles so, wie du es oben eingestellt hast.",
+    "skinOn": "Solange der Skin {skin} an ist, bestimmt er Farben und Schrift; dein Stil und deine Akzentfarbe kommen mit „Keiner“ zurück."
   },
   "features": {
     "title": "Funktionen",
@@ -725,6 +734,10 @@
     "gameMaster": {
       "label": "Spielleitung",
       "help": "Unauffällige Werkzeuge hinter einem kleinen Knopf auf der Würfelseite: einen verdeckten Wurf vor dem Aufdecken ändern, das nächste Ergebnis festlegen und den Bereich begrenzen – und benannte Würfel in der Werkstatt zinken. Gelenkte Würfe sehen aus wie alle anderen und bleiben aus deiner Statistik raus."
+    },
+    "streamOverlay": {
+      "label": "Stream-Overlay",
+      "help": "Eine transparente Seite für OBS, die jeden Wurf mit seiner Wahrscheinlichkeit, seinem Glück und einem Hinweis bei seltenen Würfen zeigt. Würfe erreichen sie nur innerhalb dieses Browsers; eingerichtet wird sie in den Einstellungen."
     }
   },
   "data": {
@@ -936,6 +949,10 @@
     "timer": {
       "title": "Zug-Timer",
       "text": "Eine Schachuhr für den Spieleabend: Ein großes Tippen gibt den Zug weiter, nach der letzten Person zählt die Runde weiter. Mit einer Zeit pro Zug kommt eine sanfte Warnung, wenn noch ein Fünftel übrig ist. Rückgängig nimmt ein versehentliches Tippen zurück. Starte ihn aus „Wer fängt an?“, um die ausgeloste Reihenfolge zu behalten; er läuft auch im Tischmodus und nach dem Neuladen weiter."
+    },
+    "overlay": {
+      "title": "Stream-Overlay",
+      "text": "Für gestreamte Spiele: Schalte das Stream-Overlay ein, wähle in den Einstellungen eine Anordnung und füge die dort gezeigte Adresse in OBS als Browserquelle hinzu. Jeder Wurf erscheint im Stream mit seiner Chance, seinem Glück und einem Hinweis, wenn er selten ist; ein verdeckter erst, wenn du ihn aufdeckst. Die Würfe gehen innerhalb des Browsers weiter (über einen BroadcastChannel), nie übers Internet – würfle also im selben Browser, in OBS in einem benutzerdefinierten Browser-Dock."
     }
   },
   "privacy": {
@@ -1695,5 +1712,53 @@
       "limited": "begrenzt"
     },
     "markerLabel": "Von der Spielleitung gelenkt: {how}"
+  },
+  "overlay": {
+    "title": "Stream-Overlay",
+    "intro": "Füge die Adresse unten in OBS als Browserquelle hinzu. Jeder Wurf von hier erscheint dort; ein verdeckter erst, wenn du ihn aufdeckst. Die Würfe gehen nur innerhalb dieses Browsers ans Overlay, nie übers Internet.",
+    "layout": "Anordnung",
+    "layouts": {
+      "lower-third": "Bauchbinde",
+      "corner": "Ecke",
+      "centre": "Groß in der Mitte"
+    },
+    "placeholder": "Verdeckte Würfe als Platzhalter zeigen",
+    "placeholderHelp": "Aus: Das Overlay bleibt leer, bis ein verdeckter Wurf aufgedeckt ist. An: Es zeigt so lange „Verdeckter Wurf“. Das Ergebnis wird nie gesendet, bevor du es aufdeckst.",
+    "url": "Adresse für OBS",
+    "copy": "Adresse kopieren",
+    "open": "Overlay öffnen",
+    "obs": "Öffne DiceBuddy in OBS als benutzerdefiniertes Browser-Dock (Docks → Benutzerdefinierte Browser-Docks) und würfle dort: Dock und Browserquelle teilen sich den Browser von OBS, so erreichen die Würfe das Overlay. Die Adresse enthält dein aktuelles Aussehen; kopiere sie nach einer Änderung neu.",
+    "byPlayer": "{player} · {notation}",
+    "hidden": "Verdeckter Wurf",
+    "chance": "Chance {chance}",
+    "luck": "Mehr Glück als {percent} der Würfe",
+    "rareHigh": "Selten! So viel oder mehr: 1 von {n}",
+    "rareLow": "Selten! So wenig oder weniger: 1 von {n}"
+  },
+  "skins": {
+    "none": {
+      "name": "Keiner",
+      "description": "Der eigene Look von DiceBuddy."
+    },
+    "dwarf": {
+      "name": "Zwerge",
+      "description": "Behauener Stein, Runen und Essenglut. Runensteinwürfel, Steinklang, Funken aus der Esse."
+    },
+    "elven": {
+      "name": "Elfen",
+      "description": "Blattfiligran im Mondlicht. Mondsteinwürfel, gläserner Klang, fallende Blätter."
+    },
+    "dragon": {
+      "name": "Drache",
+      "description": "Schuppen und Glut. Drachenschuppenwürfel, Knochenklappern, ein Stoß Drachenfeuer."
+    },
+    "cosmic-horror": {
+      "name": "Kosmischer Horror",
+      "description": "Tiefseegrün, Tentakel und etwas, das sich regt. Abgrundwürfel, Klang aus der Tiefe, ein Riss, der sich auftut."
+    },
+    "western": {
+      "name": "Western",
+      "description": "Holz, Leder und Steckbrief-Schrift. Eichenwürfel auf Dielen, eine Wolke Pulverdampf."
+    }
   }
 }
