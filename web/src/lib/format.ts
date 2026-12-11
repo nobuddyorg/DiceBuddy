@@ -28,6 +28,7 @@ export function formatNumber(
 
 /** An expected count: one decimal (3.4), but a small one keeps its first digit (0.02) instead of reading as 0. */
 export function formatExpectedCount(value: number, locale: string): string {
+  // Stryker disable next-line ConditionalExpression,EqualityOperator: an expected count is never negative, and 0 reads "0" either way.
   if (value > 0 && value < 0.05)
     return new Intl.NumberFormat(locale, {
       maximumSignificantDigits: 1,

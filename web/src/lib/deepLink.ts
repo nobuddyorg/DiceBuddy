@@ -26,7 +26,7 @@ export interface CalculatorLink {
   readonly question?: Question;
 }
 
-/** Each run of whitespace outside `[…]` and `{…}` (custom faces and named dice keep theirs) turned into `+`. */
+/** Each run of whitespace outside `[…]` and `{…}` (custom faces and named dice keep theirs) turned into `+`; `text` is trimmed. */
 function plusOutsideBrackets(text: string): string {
   let depth = 0;
   let out = '';
@@ -37,7 +37,7 @@ function plusOutsideBrackets(text: string): string {
       continue;
     }
     if (pendingSpace) {
-      out += out === '' || out.endsWith('+') || char === '+' ? '' : '+';
+      out += out.endsWith('+') || char === '+' ? '' : '+';
       pendingSpace = false;
     }
     if (char === '[' || char === '{') depth++;
@@ -67,7 +67,7 @@ const POOL_IN_TEXT = new RegExp(
 
 /** A pool as found in text, compact and with the German `W` as the `d` the engine reads; faces and names left alone. */
 function compactNotation(match: string): string {
-  return match.replace(/\[[^\]]*\]|\{[^}]*\}|\s+|[wW](?=\d|%|\[)/g, (whole) =>
+  return match.replace(/\[[^\]]*\]|\{[^}]*\}|\s|[wW](?=\d|%|\[)/g, (whole) =>
     whole.startsWith('[') || whole.startsWith('{')
       ? whole
       : /\s/.test(whole)
@@ -125,6 +125,7 @@ export function conditionParam(condition: FaceCondition): string {
 }
 
 function parseInteger(text: string | null): number | undefined {
+  // Stryker disable next-line ConditionalExpression: RegExp.test(null) reads "null", which is no integer either; the check is for the types.
   if (text === null || !/^\s*-?\d+\s*$/.test(text)) return undefined;
   const value = Number(text);
   return Number.isSafeInteger(value) ? value : undefined;
@@ -132,6 +133,7 @@ function parseInteger(text: string | null): number | undefined {
 
 export function parseCondition(text: string): FaceCondition | undefined {
   const colon = text.indexOf(':');
+  // Stryker disable next-line EqualityOperator: a colon first leaves an empty kind, which is none of the kinds either.
   if (colon < 0) return undefined;
   const kind = text.slice(0, colon);
   const rest = text.slice(colon + 1);
@@ -161,10 +163,11 @@ export function parseCalculatorLink(
     if (value !== undefined)
       return { dice, question: { kind: 'sum', comparison, value } };
   }
-  const count = parseInteger(params.get('count'));
+  // No count reads as −1, which is no count of dice.
+  const count = parseInteger(params.get('count')) ?? -1;
   const showing = params.get('showing');
   const condition = showing === null ? undefined : parseCondition(showing);
-  if (count !== undefined && count >= 0 && condition !== undefined)
+  if (count >= 0 && condition !== undefined)
     return {
       dice,
       question: { kind: 'count', atLeast: count, condition },

@@ -132,6 +132,7 @@ export function isTypingTarget(target: FocusTarget | undefined): boolean {
   if (target.isContentEditable) return true;
   if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
   if (tag === 'INPUT')
+    // Stryker disable next-line StringLiteral: an input without a type is a text field; no name in the set is '' either.
     return !NON_TEXT_INPUTS.has((target.type ?? 'text').toLowerCase());
   return target.role === 'combobox' || target.role === 'textbox';
 }
@@ -155,6 +156,7 @@ export function isInteractiveTarget(target: FocusTarget | undefined): boolean {
   if (['BUTTON', 'SUMMARY', 'INPUT', 'SELECT', 'TEXTAREA'].includes(tag))
     return true;
   if (tag === 'A' && target.href) return true;
+  // Stryker disable next-line StringLiteral: no role is no interactive role, whatever stands in for it.
   return INTERACTIVE_ROLES.has(target.role ?? '');
 }
 

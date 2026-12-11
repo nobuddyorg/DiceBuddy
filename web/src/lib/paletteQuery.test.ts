@@ -175,3 +175,94 @@ describe('cheapToPreview', () => {
     ).toBe(true);
   });
 });
+
+describe('scores, exactly', () => {
+  it('scores a whole match by its length, a word start and how early it is', () => {
+    // 100 + 4 per letter + 40 at a word start + 20 at the very start − ½ per character before it.
+    expect(fuzzyScore('roll', 'Roll')).toBe(176);
+    expect(fuzzyScore('dice', 'Roll dice')).toBe(153.5);
+    expect(fuzzyScore('ice', 'Roll dice')).toBe(109);
+    // From the 30th character on, a later match costs no more.
+    expect(fuzzyScore('x', `${'a'.repeat(40)} x`)).toBe(129);
+  });
+
+  it('scores scattered letters by consecutive runs, word starts and gaps', () => {
+    // n (word start 8) s (word start 8, gap 3) e (next 5) s (next 5), +1 each, −0.2 per skipped character.
+    expect(fuzzyScore('nses', 'New session')).toBeCloseTo(29.4, 10);
+    // d after a gap of 3, z after a gap of 1: no runs, no word starts.
+    expect(fuzzyScore('dz', 'abcdxz')).toBeCloseTo(1.2, 10);
+  });
+
+  it('takes the best of label and keywords, a keyword at 90 %', () => {
+    expect(itemScore({ label: 'Roll' }, 'here')).toBeUndefined();
+    // The label scores 166, the keyword 188 · 0.9.
+    expect(
+      itemScore({ label: 'New session', keywords: ['session'] }, 'session'),
+    ).toBeCloseTo(169.2, 10);
+  });
+
+  it('keeps the given order among equally good matches', () => {
+    const items = ['a x', 'b x', 'c x', 'd x'].map((label) => ({ label }));
+    expect(rank(items, 'x').map((item) => item.label)).toEqual([
+      'a x',
+      'b x',
+      'c x',
+      'd x',
+    ]);
+  });
+});
+
+describe('parseIntent, as people type', () => {
+  const chance = (comparison: string, value: number) => ({
+    kind: 'chance',
+    notation: '3d6',
+    comparison,
+    value,
+  });
+
+  it('reads comparisons written without spaces and with numbers of two digits', () => {
+    expect(parseIntent('3d6 >=15', valid)).toEqual(chance('atLeast', 15));
+    expect(parseIntent('3d6 <=12', valid)).toEqual(chance('atMost', 12));
+    expect(parseIntent('3d6>15', valid)).toEqual(chance('atLeast', 16));
+    expect(parseIntent('3d6<12', valid)).toEqual(chance('atMost', 11));
+    expect(parseIntent('3d6 min12', valid)).toEqual(chance('atLeast', 12));
+    expect(parseIntent('3d6 max12', valid)).toEqual(chance('atMost', 12));
+    expect(parseIntent('3d6 12or less', valid)).toEqual(chance('atMost', 12));
+    expect(parseIntent('3d6 over12', valid)).toEqual(chance('atLeast', 13));
+    expect(parseIntent('3d6 under12', valid)).toEqual(chance('atMost', 11));
+    expect(parseIntent('3d6 =12', valid)).toEqual(chance('exactly', 12));
+    expect(parseIntent('15 chance 3d6', valid)).toEqual(chance('exactly', 15));
+  });
+
+  it('rolls when the number is too big or nothing asks for a chance', () => {
+    const roll = { kind: 'roll', notation: '3d6' };
+    expect(parseIntent('3d6 >= 99999999999999999999', valid)).toEqual(roll);
+    expect(parseIntent('3d6 for 12 goblins', valid)).toEqual(roll);
+  });
+
+  it('takes the notation out as typed, so its digits are not the number asked about', () => {
+    const roll = { kind: 'roll', notation: '3d6' };
+    expect(parseIntent('odds 3W6', valid)).toEqual(roll);
+    expect(parseIntent('odds 3 W6', valid)).toEqual(roll);
+    // A w is a d only where the notation has its d; other numbers before it stay.
+    expect(parseIntent('chance wd6 3d6', valid)).toEqual(chance('exactly', 6));
+    expect(parseIntent('chance 3, 3d6', valid)).toEqual(chance('exactly', 3));
+    // The text around it keeps its spaces: "chance of 5", not "chanceof 5"; 5, not −5.
+    expect(parseIntent('chance 3d6of 5', valid)).toEqual(chance('exactly', 5));
+    expect(parseIntent('chance -3d6 5', valid)).toEqual(chance('exactly', 5));
+  });
+});
+
+describe('cheapToPreview, at its edges', () => {
+  it('counts the range of each die, up to and including the limit', () => {
+    const big = { entries: [{ die: standardDie(1000), count: 6 }] };
+    expect(cheapToPreview(big)).toBe(true);
+    expect(cheapToPreview(big, 5994)).toBe(true);
+    expect(cheapToPreview(big, 5993)).toBe(false);
+  });
+
+  it('lets a die with symbols through, as its sum is never worked out', () => {
+    const mixed = { entries: [{ die: customDie([1, 10000, '★']), count: 1 }] };
+    expect(cheapToPreview(mixed)).toBe(true);
+  });
+});

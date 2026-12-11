@@ -263,3 +263,71 @@ describe('appUrl', () => {
     );
   });
 });
+
+describe('deep links, in detail', () => {
+  /** A check that takes exactly these notations, to see which text reaches it. */
+  const only =
+    (...accepted: string[]) =>
+    (text: string) =>
+      accepted.includes(text);
+
+  it('repairs a space next to a + that did arrive without doubling it', () => {
+    const check = only('2d6+1d8');
+    expect(notationFromParam('2d6 1d8', check)).toBe('2d6+1d8');
+    expect(notationFromParam('2d6+ 1d8', check)).toBe('2d6+1d8');
+    expect(notationFromParam('2d6 +1d8', check)).toBe('2d6+1d8');
+  });
+
+  it('keeps the spaces in a named die and counts brackets only once opened', () => {
+    expect(notationFromParam('1{Red d20} 2d6', only('1{Red d20}+2d6'))).toBe(
+      '1{Red d20}+2d6',
+    );
+    expect(notationFromParam('2d6] 1d8', only('2d6]+1d8'))).toBe('2d6]+1d8');
+  });
+
+  it('finds a named die in text with the spaces of its name', () => {
+    expect(extractNotation('cast 1{Red d20} now', only('1{Red d20}'))).toBe(
+      '1{Red d20}',
+    );
+  });
+
+  it('searches a shared title too', () => {
+    expect(parseRollLink('?title=Fireball%208d6', valid)).toEqual({
+      dice: '8d6',
+      roll: false,
+    });
+  });
+
+  it('reads a condition only with its colon', () => {
+    expect(parseCondition('symbolX')).toBeUndefined();
+    expect(parseCondition('equals6')).toBeUndefined();
+  });
+
+  it('skips empty pools and asks about at least 0 dice, but not without a count', () => {
+    expect(parseCalculatorLink('?dice=&dice=%20&dice=2d6', valid).dice).toEqual(
+      ['2d6'],
+    );
+    expect(
+      parseCalculatorLink('?dice=2d6&count=0&showing=equals:6', valid).question,
+    ).toEqual({
+      kind: 'count',
+      atLeast: 0,
+      condition: { kind: 'equals', value: 6 },
+    });
+    expect(
+      parseCalculatorLink('?dice=2d6&showing=equals:6', valid).question,
+    ).toBeUndefined();
+  });
+
+  it('writes at most three pools into a link', () => {
+    expect(calculatorLinkSearch({ dice: ['1d4', '1d6', '1d8', '1d10'] })).toBe(
+      '?dice=1d4&dice=1d6&dice=1d8',
+    );
+  });
+
+  it('drops every trailing slash of the base path', () => {
+    expect(appUrl('https://example.org', '/DiceBuddy//', '/')).toBe(
+      'https://example.org/DiceBuddy/',
+    );
+  });
+});
