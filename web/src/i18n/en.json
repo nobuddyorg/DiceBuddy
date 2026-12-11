@@ -525,6 +525,10 @@
       "label": "Shared sessions",
       "help": "Roll together on several devices, provably fair and without a server."
     },
+    "startPlayer": {
+      "label": "Start player picker",
+      "help": "Everyone puts a finger on the screen and the app picks who starts, a turn order or teams – with a firing effect to match the theme."
+    },
     "diceWorkshop": {
       "label": "Dice workshop",
       "help": "Name your real dice, follow their luck and test them for fairness. Adds the Dice tab."
@@ -572,6 +576,67 @@
     "fullscreen": "Full screen",
     "exitFullscreen": "Leave full screen",
     "exit": "Exit"
+  },
+  "pick": {
+    "title": "Who starts?",
+    "open": "Who starts?",
+    "exit": "Back",
+    "mode": "What to pick",
+    "modes": {
+      "start": "Start player",
+      "order": "Turn order",
+      "teams": "Teams"
+    },
+    "teamCount": "Teams",
+    "howTo": "Everyone puts a finger on the screen and keeps still. With a mouse: click to place a finger, click it again to take it away.",
+    "status": {
+      "place": "Everyone: one finger on the screen",
+      "more": "Waiting for more fingers …",
+      "still": "{count} fingers – keep still …",
+      "countdown": "Get ready …",
+      "order": "The turn order: follow the numbers.",
+      "teams": "The teams: same letter, same team."
+    },
+    "liftToRestart": "Lift all fingers, then touch again for a new round.",
+    "again": "Touch the screen for a new round.",
+    "who": {
+      "colour": "Player in {colour}",
+      "named": "{name} ({colour})"
+    },
+    "announce": {
+      "start": "{who} starts.",
+      "order": "Turn order: {list}.",
+      "place": "{place}. {who}",
+      "teams": "Teams: {list}.",
+      "team": "Team {team} ({colour}): {members}"
+    },
+    "badge": {
+      "starts": "Starts!"
+    },
+    "colour": {
+      "red": "red",
+      "blue": "blue",
+      "yellow": "yellow",
+      "green": "green",
+      "pink": "pink",
+      "orange": "orange",
+      "turquoise": "turquoise",
+      "violet": "violet",
+      "white": "white",
+      "brown": "brown"
+    },
+    "keyboard": {
+      "title": "Pick without touching",
+      "count": "Number of players",
+      "pick": "Pick from {count} players",
+      "players": "Pick from the session's {count} players"
+    },
+    "fair": {
+      "title": "How is it decided?",
+      "text": "Every finger has the same chance. The pick is drawn with your device's secure random generator, and draws that would favour some fingers are thrown away (rejection sampling): with three fingers, each one starts with a chance of exactly one in three.",
+      "order": "A turn order is a shuffle in which every order is equally likely. Teams are dealt from such a shuffle in turn, so they differ in size by at most one.",
+      "source": "Random source: {source}"
+    }
   },
   "fair": {
     "title": "Fair rolls",

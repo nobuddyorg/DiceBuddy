@@ -81,6 +81,7 @@ export const FEATURES = [
   'sessionCard',
   'stats',
   'share',
+  'startPlayer',
   'diceWorkshop',
   'learn',
 ] as const;
@@ -96,6 +97,7 @@ export const DEFAULT_FEATURES: Features = {
   sessionCard: false,
   stats: false,
   share: false,
+  startPlayer: false,
   diceWorkshop: false,
   learn: false,
 };

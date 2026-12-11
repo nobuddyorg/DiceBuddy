@@ -18,9 +18,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useServiceWorker();
   useFocusOnNavigation(pathname);
   const { ready, settings } = useAppState();
-  // Table mode has no bar; switched off, its page is an ordinary one that offers to switch it on.
+  // Table mode and the start player picker have no bar; switched off, their pages are ordinary ones that offer to switch them on.
   const tableMode =
-    pathname.startsWith('/table') && (!ready || settings.features.tableMode);
+    (pathname.startsWith('/table') &&
+      (!ready || settings.features.tableMode)) ||
+    (pathname.startsWith('/pick') && (!ready || settings.features.startPlayer));
 
   return (
     <div className="flex min-h-dvh flex-col">
