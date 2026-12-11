@@ -193,4 +193,21 @@ describe('skinFeedback', () => {
     });
     expect(skinned.soundPack).toBe('felt');
   });
+
+  it("lets the skin's dice land on the bare background when its table is switched off", () => {
+    const bare = {
+      ...settings,
+      skinTable: false,
+      appearance: { ...settings.appearance, skin: 'western' },
+    } as const;
+    expect(skinFeedback(bare)).toEqual({
+      soundPack: 'wood',
+      diceSkin: 'oak',
+      diceTable: 'none',
+    });
+    // With no skin on, the visitor's own surface stays whatever the switch says.
+    expect(skinFeedback({ ...settings, skinTable: false }).diceTable).toBe(
+      'slate',
+    );
+  });
 });

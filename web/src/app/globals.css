@@ -616,9 +616,14 @@
   display: none;
 }
 
+/*
+ * A snapshot has no backdrop to blur, so the frosted bars would turn see-through for the transition and the page's
+ * text would show sharp under them. Under the snapshot lies the page's own colour instead, as the blur nearly gives.
+ */
 ::view-transition-new(site-header),
 ::view-transition-new(site-nav) {
   animation: none;
+  background-color: var(--background);
 }
 
 ::view-transition-old(.nav-forward) {

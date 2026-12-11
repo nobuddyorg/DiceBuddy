@@ -187,15 +187,20 @@ function TableMode() {
         .catch(() => undefined);
   };
 
+  // While the dice are out, the table steps aside: the skin's backdrop shows, dimmed by the veil, behind the dice.
+  const backdrop = dice.shown;
+  const aside = `transition-opacity duration-150 ease-out ${backdrop ? 'opacity-0' : ''}`;
+
   return (
     <div
-      className="flex min-h-dvh flex-col bg-background p-4"
+      className={`flex min-h-dvh flex-col p-4 transition-colors duration-150 ease-out ${backdrop ? 'bg-transparent' : 'bg-background'}`}
       data-testid="table-mode"
+      data-backdrop={backdrop || undefined}
     >
       <h1 className="sr-only">{t('table.title')}</h1>
       {/* The upside-down copy: whoever sits across the table reads the same result. */}
       <div
-        className="flex flex-1 rotate-180 items-center justify-center"
+        className={`flex flex-1 rotate-180 items-center justify-center ${aside}`}
         aria-hidden="true"
         // The copy for the far side of the table: seen, never focused or read out twice.
         inert
@@ -207,7 +212,9 @@ function TableMode() {
           </div>
         )}
       </div>
-      <div className="flex flex-wrap items-center justify-center gap-2 border-y border-border py-3">
+      <div
+        className={`flex flex-wrap items-center justify-center gap-2 border-y border-border py-3 ${aside}`}
+      >
         <button
           type="button"
           className={`${primaryButton} min-h-14 px-8 text-xl`}
@@ -252,7 +259,7 @@ function TableMode() {
         {/* The turn clock of the evening, on the same device in the middle of the table. */}
         {app.settings.features.turnTimer && <TurnClockStrip />}
       </div>
-      <div className="flex flex-1 items-center justify-center">
+      <div className={`flex flex-1 items-center justify-center ${aside}`}>
         {last ? (
           <div className={dice.resultClass}>
             <TableResult roll={last} />

@@ -659,7 +659,9 @@
     "skinSetsDice": "The {skin} skin brings its own dice and table; yours come back when the skin is off.",
     "skinSetsSound": "The {skin} skin brings its own sound; yours comes back when the skin is off.",
     "diceUntilTap": "Keep the dice until I tap",
-    "diceUntilTapHelp": "The thrown dice stay on screen until you tap or press a key. Otherwise they give way to the numbers after a moment."
+    "diceUntilTapHelp": "The thrown dice stay on screen until you tap or press a key. Otherwise they give way to the numbers after a moment.",
+    "skinTable": "Skin table",
+    "skinTableHelp": "Throw the dice on the skin's own table. Off, they land on the bare background and cast only shadows."
   },
   "appearance": {
     "style": "Style",

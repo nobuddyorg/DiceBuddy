@@ -659,7 +659,9 @@
     "skinSetsDice": "Le skin {skin} apporte ses propres dés et sa table ; les tiens reviennent quand le skin est désactivé.",
     "skinSetsSound": "Le skin {skin} apporte son propre son ; le tien revient quand le skin est désactivé.",
     "diceUntilTap": "Garder les dés jusqu’à un appui",
-    "diceUntilTapHelp": "Les dés lancés restent à l’écran jusqu’à ce que tu appuies sur l’écran ou une touche. Sinon, ils laissent place aux nombres après un instant."
+    "diceUntilTapHelp": "Les dés lancés restent à l’écran jusqu’à ce que tu appuies sur l’écran ou une touche. Sinon, ils laissent place aux nombres après un instant.",
+    "skinTable": "Table du skin",
+    "skinTableHelp": "Les dés tombent sur la table propre au skin. Désactivée, ils tombent sur le fond nu et ne projettent que leurs ombres."
   },
   "appearance": {
     "style": "Style",
