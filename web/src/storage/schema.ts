@@ -1,4 +1,5 @@
 import type { Face, Pool } from '@/engine/dice';
+import { DEFAULT_APPEARANCE, type Appearance } from '@/lib/appearance';
 
 /** The version of the stored data and of the export format; every change comes with a migration (migrations.ts). */
 export const SCHEMA_VERSION = 1;
@@ -111,6 +112,8 @@ export interface Settings {
   readonly currentSessionId?: string;
   /** Which extras are switched on; settings stored before there were switches have none (see settings.ts). */
   readonly features: Features;
+  /** The look: palette, accent, grain and motion (Settings → Appearance); see lib/appearance.ts. */
+  readonly appearance: Appearance;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -121,6 +124,7 @@ export const DEFAULT_SETTINGS: Settings = {
   stun: true,
   lastPool: '2d6',
   features: DEFAULT_FEATURES,
+  appearance: DEFAULT_APPEARANCE,
 };
 
 /** The complete data, as exported and imported; the field names are the stores'. */

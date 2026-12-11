@@ -22,13 +22,18 @@ export function Header() {
         ? 'sun'
         : 'moon';
   const iconButton =
-    'inline-flex h-11 min-w-11 items-center justify-center rounded-lg px-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground';
+    'press inline-flex h-11 min-w-11 items-center justify-center rounded-lg px-2 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground';
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+    <header
+      className="glass sticky top-0 z-40 border-b border-border pt-[env(safe-area-inset-top)]"
+      // Named, so a page transition slides the page underneath and the header stays put (globals.css).
+      style={{ viewTransitionName: 'site-header' }}
+    >
       <div className="mx-auto flex max-w-3xl items-center gap-1 px-3 py-1">
         <Link
           href="/"
+          transitionTypes={['page-fade']}
           className="mr-auto flex items-center gap-2.5 rounded-lg py-1 pr-2 font-semibold"
           data-testid="home-link"
         >
@@ -58,6 +63,7 @@ export function Header() {
         </button>
         <Link
           href="/help/"
+          transitionTypes={['page-fade']}
           className={iconButton}
           aria-label={t('nav.help')}
           data-testid="help-link"
@@ -66,6 +72,7 @@ export function Header() {
         </Link>
         <Link
           href="/settings/"
+          transitionTypes={['page-fade']}
           className={iconButton}
           aria-label={t('nav.settings')}
           data-testid="settings-link"

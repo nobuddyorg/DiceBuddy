@@ -4,6 +4,7 @@ import Link from 'next/link';
 
 import { Card } from '@/components/ui/Card';
 import { primaryButton, secondaryButton } from '@/components/ui/classes';
+import { SkeletonPage } from '@/components/ui/Skeleton';
 import { Switch } from '@/components/ui/Switch';
 import { useI18n } from '@/i18n/useI18n';
 import { useAppState } from '@/state/AppState';
@@ -69,8 +70,8 @@ export function FeatureGate({
   children: React.ReactNode;
 }) {
   const app = useAppState();
-  // Until the saved settings are in, nothing: neither a page that may be off nor a notice for one that may be on.
-  if (!app.ready) return null;
+  // Until the saved settings are in, placeholders: neither a page that may be off nor a notice for one that may be on.
+  if (!app.ready) return <SkeletonPage />;
   if (app.settings.features[feature]) return children;
   return <FeatureOff feature={feature} />;
 }

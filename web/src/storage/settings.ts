@@ -1,3 +1,5 @@
+import { normalizeAppearance } from '@/lib/appearance';
+
 import {
   DEFAULT_FEATURES,
   DEFAULT_SETTINGS,
@@ -44,7 +46,10 @@ export function featuresInUse(data: DataInUse): Partial<Features> {
   return Object.fromEntries(Object.entries(inUse).filter(([, on]) => on));
 }
 
-/** Stored settings completed with the defaults, key by key, the features included; features this version does not know are dropped. */
+/**
+ * Stored settings completed with the defaults, key by key, the features and the look included; features this version
+ * does not know are dropped, and a palette or accent it does not know falls back to the default.
+ */
 export function withDefaults(
   stored: Partial<Settings> | undefined,
   inUse: Partial<Features> = {},
@@ -64,7 +69,12 @@ export function withDefaults(
       ];
     }),
   ) as Features;
-  return { ...DEFAULT_SETTINGS, ...stored, features };
+  return {
+    ...DEFAULT_SETTINGS,
+    ...stored,
+    features,
+    appearance: normalizeAppearance(stored?.appearance),
+  };
 }
 
 /** Whether stored settings come from before the feature switches, so the switches are worked out from the data. */
