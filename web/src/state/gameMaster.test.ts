@@ -373,3 +373,68 @@ describe('fudgedRoll', () => {
     expect('total' in fudged).toBe(false);
   });
 });
+
+describe('pools with a flat modifier', () => {
+  const twoD6Plus1: Pool = { entries: [{ die: d6, count: 2 }], modifier: 1 };
+  const d6Plus10: Pool = { entries: [{ die: d6, count: 1 }], modifier: 10 };
+  const none = new Map<string, number[]>();
+
+  it('keep a queue of their own: 2d6+1 is not 2d6', () => {
+    const setup = enqueue(empty, twoD6Plus1, [5, 5]);
+    expect(steeringFor(setup, twoD6)).toBeUndefined();
+    expect(Object.keys(setup.pools)).toEqual(['2×d6+1']);
+    // Forced faces are the dice alone; the modifier is added to the total as for any roll.
+    const roll = gameMasterRoll(twoD6Plus1, setup, none, seededSource(1));
+    expect(roll.results.map((r) => r.face)).toEqual([6, 6]);
+    expect(roll.cheat).toBe('forced');
+  });
+
+  it('bound the total the table sees, modifier included', () => {
+    expect(limitProblem(d6Plus10, { min: 17 }, none)).toBe('impossible');
+    expect(limitProblem(d6Plus10, { min: 16 }, none)).toBeUndefined();
+    expect(limitProblem(d6Plus10, { max: 10 }, none)).toBe('impossible');
+    const setup = setLimit(empty, d6Plus10, { min: 15 });
+    const source = seededSource(85);
+    const faces = new Set<number>();
+    for (let i = 0; i < 200; i++) {
+      const roll = gameMasterRoll(d6Plus10, setup, none, source);
+      expect(roll.cheat).toBe('limited');
+      faces.add(roll.results[0].face as number);
+    }
+    expect([...faces].sort()).toEqual([5, 6]);
+  });
+
+  it('pick faces for a total that includes the modifier', () => {
+    expect(facesForTotal(twoD6Plus1, 13, seededSource(1))).toEqual([5, 5]);
+    expect(facesForTotal(twoD6Plus1, 3, seededSource(1))).toEqual([0, 0]);
+    expect(facesForTotal(twoD6Plus1, 14, seededSource(1))).toBeUndefined();
+    expect(facesForTotal(twoD6Plus1, 2, seededSource(1))).toBeUndefined();
+  });
+
+  it('roll loaded dice by their weights, with the limit on the shown total', () => {
+    const loaded = new Map([['d6', [0, 0, 0, 0, 0, 1]]]);
+    const d6Plus2: Pool = { entries: [{ die: d6, count: 1 }], modifier: 2 };
+    expect(
+      gameMasterRoll(d6Plus2, empty, loaded, seededSource(1)).results[0].face,
+    ).toBe(6);
+    expect(limitProblem(d6Plus2, { max: 8 }, loaded)).toBeUndefined();
+    expect(limitProblem(d6Plus2, { max: 7 }, loaded)).toBe('impossible');
+  });
+
+  it('give a fudged roll the total with the modifier', () => {
+    const roll: RollRecord = {
+      id: 'r',
+      sessionId: 's',
+      time: 1,
+      pool: twoD6Plus1,
+      dice: [
+        { dieId: 'd6', faceIndex: 0, face: 1 },
+        { dieId: 'd6', faceIndex: 0, face: 1 },
+      ],
+      total: 3,
+      source: 'digital',
+      hidden: true,
+    };
+    expect(fudgedRoll(roll, [5, 4]).total).toBe(12);
+  });
+});

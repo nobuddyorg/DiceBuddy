@@ -211,6 +211,58 @@ test.describe('game master', () => {
     expect((await rolls(page)).at(-1)?.cheat).toBeUndefined();
   });
 
+  test('with a flat modifier, limits and fudged totals are the totals the table sees', async ({
+    page,
+  }) => {
+    await enableFeature(page, ['gameMaster', 'hiddenRolls']);
+    await page.goto('./');
+    await page.getByTestId('pool-builder-input').fill('1d6+10');
+    await openPanel(page);
+    await page.getByTestId('gm-limit-min').fill('17');
+    await page.getByTestId('gm-limit-apply').click();
+    await expect(page.getByTestId('gm-limit-problem')).toHaveText(
+      'Nothing can be rolled within this limit.',
+    );
+    await page.getByTestId('gm-limit-min').fill('15');
+    await page.getByTestId('gm-limit-apply').click();
+    await expect(page.getByTestId('gm-panel')).not.toBeVisible();
+    for (let i = 0; i < 20; i++) await rollAndWait(page);
+    const limited = await rolls(page);
+    expect(new Set(limited.map((roll) => roll.total))).toEqual(
+      new Set([15, 16]),
+    );
+    expect(
+      limited.every(
+        (roll) => roll.total === (roll.dice[0].face as number) + 10,
+      ),
+    ).toBe(true);
+    await expect(page.getByTestId('roll-total')).toHaveText(/^1[56]$/);
+
+    // Fudged to 13 on 2d6+1, the faces make 12 and the total shows 13.
+    await page.getByTestId('pool-builder-input').fill('2d6+1');
+    await page.getByTestId('hidden-switch').check();
+    await rollAndWait(page);
+    await openPanel(page);
+    await page.getByTestId('gm-fudge-total').fill('14');
+    await page.getByTestId('gm-fudge-pick').click();
+    await expect(page.getByTestId('gm-fudge').getByRole('alert')).toHaveText(
+      'No faces of these dice make 14.',
+    );
+    await page.getByTestId('gm-fudge-total').fill('13');
+    await page.getByTestId('gm-fudge-pick').click();
+    await expect(page.getByTestId('gm-fudge-die-0')).toHaveValue('5');
+    await expect(page.getByTestId('gm-fudge-die-1')).toHaveValue('5');
+    await page.getByTestId('gm-fudge-save').click();
+    await page.getByTestId('hidden-result').click();
+    await expect(page.getByTestId('roll-total')).toHaveText('13');
+    await expect
+      .poll(async () => (await rolls(page)).at(-1)?.cheat)
+      .toBe('fudge');
+    const fudged = (await rolls(page)).at(-1);
+    expect(fudged?.total).toBe(13);
+    expect(fudged?.dice.map((die) => die.face)).toEqual([6, 6]);
+  });
+
   test('a loaded die shows its true odds in the workshop and rolls by them', async ({
     page,
   }) => {
@@ -298,7 +350,7 @@ test.describe('game master', () => {
     ]);
     const text = await readFile((await csv.path()) as string, 'utf8');
     expect(text.split('\r\n')[0]).toContain(',cheat,original_face');
-    expect(text.split('\r\n')[1]).toMatch(/,4,4,digital,false,forced,$/);
+    expect(text.split('\r\n')[1]).toMatch(/,4,0,4,digital,false,forced,$/);
   });
 });
 

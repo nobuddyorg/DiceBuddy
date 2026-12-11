@@ -342,12 +342,13 @@ describe('steeredRoll', () => {
         fc.array(steeredDie, { minLength: 1, maxLength: 4 }),
         fc.option(fc.integer({ min: -6, max: 24 }), { nil: undefined }),
         fc.option(fc.integer({ min: -6, max: 24 }), { nil: undefined }),
+        fc.integer({ min: -5, max: 5 }),
         fc.integer(),
-        (dice, min, max, seed) => {
-          const limit = { min, max };
+        (dice, min, max, modifier, seed) => {
+          const limit = { min, max, modifier };
           const result = steeredRoll(dice, limit, seededSource(seed));
           const possible = enumerate(dice).some((row) =>
-            within(row.total, limit),
+            within(row.total + modifier, limit),
           );
           expect(result.ok).toBe(possible);
           expect(limitedTotal(dice, limit) !== undefined).toBe(possible);
@@ -359,7 +360,7 @@ describe('steeredRoll', () => {
             (sum, r) => sum + (r.face as number),
             0,
           );
-          expect(within(total, limit)).toBe(true);
+          expect(within(total + modifier, limit)).toBe(true);
         },
       ),
       { seed: 74, numRuns: 300 },
@@ -396,5 +397,90 @@ describe('steeredRoll', () => {
       ),
       { seed: 72, numRuns: 200 },
     );
+  });
+
+  describe('with a flat modifier', () => {
+    it('bounds the total the table sees, faces plus modifier', () => {
+      const dice = [fair(d6)];
+      // 1d6+10: totals 11 to 16; at least 12 leaves 12 to 16, a fifth each.
+      const total = limitedTotal(dice, { min: 12, modifier: 10 });
+      expect(total?.min).toBe(11);
+      expect(total?.probabilities).toEqual([0, 0.2, 0.2, 0.2, 0.2, 0.2]);
+      expect(limitedTotal(dice, { min: 17, modifier: 10 })).toBeUndefined();
+      expect(limitedTotal(dice, { max: 10, modifier: 10 })).toBeUndefined();
+      expect(
+        steeredRoll(
+          [fair(d6), fair(d6)],
+          { min: 14, modifier: 2 },
+          seededSource(3),
+        ),
+      ).toEqual({
+        ok: true,
+        results: [
+          { die: d6, faceIndex: 5, face: 6 },
+          { die: d6, faceIndex: 5, face: 6 },
+        ],
+      });
+      expect(
+        steeredRoll(
+          [fair(d6), fair(d6)],
+          { min: 15, modifier: 2 },
+          seededSource(3),
+        ),
+      ).toEqual({ ok: false, problem: 'impossible' });
+      // A negative modifier moves the other way: 2d6-3 makes -1 only with two 1s.
+      expect(
+        steeredRoll(
+          [fair(d6), fair(d6)],
+          { max: -1, modifier: -3 },
+          seededSource(3),
+        ),
+      ).toEqual({
+        ok: true,
+        results: [
+          { die: d6, faceIndex: 0, face: 1 },
+          { die: d6, faceIndex: 0, face: 1 },
+        ],
+      });
+    });
+
+    it('draws exactly the faces of the same limit on the dice alone, shifted (property)', () => {
+      fc.assert(
+        fc.property(
+          fc.array(fc.integer({ min: 2, max: 8 }), {
+            minLength: 1,
+            maxLength: 3,
+          }),
+          fc.integer({ min: -10, max: 10 }),
+          fc.integer({ min: 1, max: 20 }),
+          fc.integer({ min: 0, max: 6 }),
+          fc.integer(),
+          (sides, modifier, low, span, seed) => {
+            const dice = sides.map((n) => fair(standardDie(n)));
+            const shifted = steeredRoll(
+              dice,
+              { min: low + modifier, max: low + span + modifier, modifier },
+              seededSource(seed),
+            );
+            const plain = steeredRoll(
+              dice,
+              { min: low, max: low + span },
+              seededSource(seed),
+            );
+            expect(shifted).toEqual(plain);
+            const total = limitedTotal(dice, {
+              min: low + modifier,
+              max: low + span + modifier,
+              modifier,
+            });
+            const base = limitedTotal(dice, { min: low, max: low + span });
+            expect(total && { ...total, min: total.min - modifier }).toEqual(
+              base,
+            );
+          },
+        ),
+        { seed: 85, numRuns: 200 },
+      );
+    });
   });
 });

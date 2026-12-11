@@ -205,8 +205,13 @@ export function RollResult({
           />
           <RareCallout
             odds={odds.total}
+            // A steered roll is no trophy: with the game master extra on no result links to the cabinet, so the
+            // link missing under a steered rare roll gives nothing away.
             trophy={
-              app.settings.features.trophies ? rollMoment(roll)?.id : undefined
+              app.settings.features.trophies &&
+              !app.settings.features.gameMaster
+                ? rollMoment(roll)?.id
+                : undefined
             }
           />
         </>

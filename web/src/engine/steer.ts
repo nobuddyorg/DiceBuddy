@@ -106,10 +106,12 @@ export interface SteeredDie {
   readonly weights: readonly number[];
 }
 
-/** Bounds on a roll's total, either or both. */
+/** Bounds on a roll's total, either or both; the total is the faces' sum plus the pool's flat modifier, if any. */
 export interface TotalLimit {
   readonly min?: number;
   readonly max?: number;
+  /** Added to the faces' sum (2d6+1): the bounds are on the total the table sees. */
+  readonly modifier?: number;
 }
 
 /**
@@ -148,11 +150,12 @@ export function affordable(dice: readonly SteeredDie[]): boolean {
 }
 
 /**
- * The distributions of the sum of each tail of the pool: `suffixes[k]` is the sum of dice k to the end, and the last
- * one is the empty sum, 0 for certain. `suffixes[0]` is the whole pool's total.
+ * The distributions of the sum of each tail of the pool plus the modifier: `suffixes[k]` is dice k to the end plus the
+ * modifier, and the last one is the modifier alone, for certain. `suffixes[0]` is the whole pool's total. A modifier
+ * shifts every sum by the same amount, so the chances stay exactly those of the dice.
  */
-function suffixSums(dice: readonly SteeredDie[]): Distribution[] {
-  const suffixes: Distribution[] = [{ min: 0, probabilities: [1] }];
+function suffixSums(dice: readonly SteeredDie[], modifier = 0): Distribution[] {
+  const suffixes: Distribution[] = [{ min: modifier, probabilities: [1] }];
   for (let index = dice.length - 1; index >= 0; index--) {
     const { die, weights } = dice[index];
     suffixes.unshift(
@@ -167,15 +170,15 @@ function chanceOf(distribution: Distribution, value: number): number {
 }
 
 /**
- * The exact distribution of the total once the limit applies: the weighted pool's total, cut to the bounds and scaled
- * back up to sum to 1; undefined when no total within the bounds can come up.
+ * The exact distribution of the total once the limit applies: the weighted pool's total, its modifier included, cut to
+ * the bounds and scaled back up to sum to 1; undefined when no total within the bounds can come up.
  */
 export function limitedTotal(
   dice: readonly SteeredDie[],
   limit: TotalLimit,
 ): Distribution | undefined {
   if (!rollable(dice)) return undefined;
-  const total = suffixSums(dice)[0];
+  const total = suffixSums(dice, limit.modifier)[0];
   return restrict(total, limit);
 }
 
@@ -219,7 +222,7 @@ export function steeredRoll(
       ),
     };
   if (!affordable(dice)) return { ok: false, problem: 'tooLarge' };
-  const suffixes = suffixSums(dice);
+  const suffixes = suffixSums(dice, limit.modifier);
   const total = restrict(suffixes[0], limit);
   if (total === undefined) return { ok: false, problem: 'impossible' };
   let remaining = total.min + drawByMass(source, total.probabilities);

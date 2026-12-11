@@ -1,7 +1,18 @@
 // The game master's tools (issue #74): forced results, range limits, loaded dice and fudging a hidden roll. The
 // sampling itself is in engine/steer.ts; this is what the Roll page sets up and the roller applies.
-import { expandPool, isNumericPool, type Die, type Pool } from '@/engine/dice';
-import { rollPool, type DieResult, type RandomSource } from '@/engine/random';
+import {
+  expandPool,
+  isNumericPool,
+  poolModifier,
+  type Die,
+  type Pool,
+} from '@/engine/dice';
+import {
+  rollPool,
+  rollTotal,
+  type DieResult,
+  type RandomSource,
+} from '@/engine/random';
 import {
   affordable,
   isUniform,
@@ -126,11 +137,14 @@ export function steeredDice(
   });
 }
 
-/** The bounds on the total, for a numeric pool with any set; symbol pools have no total to bound. */
+/**
+ * The bounds on the total, for a numeric pool with any set; symbol pools have no total to bound. They bound the total
+ * the table sees, the pool's modifier included: "never below 5" on 1d6+2 allows faces 3 to 6.
+ */
 function totalLimit(pool: Pool, limit: PoolLimit): TotalLimit | undefined {
   return isNumericPool(pool) &&
     (limit.min !== undefined || limit.max !== undefined)
-    ? { min: limit.min, max: limit.max }
+    ? { min: limit.min, max: limit.max, modifier: poolModifier(pool) }
     : undefined;
 }
 
@@ -212,7 +226,10 @@ export function gameMasterRoll(
   return { results: rollPool(pool, source), setup };
 }
 
-/** Faces of the pool that make the total, picked as a fair roll that landed there would; undefined when none can. */
+/**
+ * Faces of the pool that make the total, the pool's modifier included, picked as a fair roll that landed there would;
+ * undefined when none can.
+ */
 export function facesForTotal(
   pool: Pool,
   total: number,
@@ -220,7 +237,7 @@ export function facesForTotal(
 ): number[] | undefined {
   const steered = steeredRoll(
     steeredDice(pool, new Map()),
-    { min: total, max: total },
+    { min: total, max: total, modifier: poolModifier(pool) },
     source,
   );
   return steered.ok
@@ -228,7 +245,10 @@ export function facesForTotal(
     : undefined;
 }
 
-/** The roll as fudged: the chosen faces, its total, the flag, and the faces it really showed (kept from a first fudge). */
+/**
+ * The roll as fudged: the chosen faces, its total (the pool's modifier included, as for any roll), the flag, and the
+ * faces it really showed (kept from a first fudge).
+ */
 export function fudgedRoll(
   roll: RollRecord,
   faceIndices: readonly number[],
@@ -251,10 +271,7 @@ export function fudgedRoll(
     ...(roll.total === undefined
       ? {}
       : {
-          total: outcomes.reduce(
-            (sum, outcome) => sum + (outcome.face as number),
-            0,
-          ),
+          total: rollTotal(roll.pool, outcomes),
         }),
     cheat: 'fudge',
     fudgedFrom: roll.fudgedFrom ?? roll.dice,
