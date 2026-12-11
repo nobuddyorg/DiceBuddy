@@ -12,7 +12,7 @@ import {
 import type { ScoredRoll } from '@/engine/luck';
 import { rollOdds, totalOdds, type RollOdds } from '@/engine/odds';
 import { rollTotal, type DieResult } from '@/engine/random';
-import type { RollRecord, RollSource } from '@/storage/schema';
+import type { RollInput, RollRecord, RollSource } from '@/storage/schema';
 
 /** A key that is equal for equal pools: the dice ids, faces and counts, and the modifier (2d6 and 2d6+1 differ). */
 export function poolKey(pool: Pool): string {
@@ -44,6 +44,7 @@ export interface NewRoll {
   readonly pool: Pool;
   readonly results: readonly DieResult[];
   readonly source: RollSource;
+  readonly via?: RollInput;
   readonly hidden: boolean;
   readonly playerId?: string;
   readonly rollNumber?: number;
@@ -68,11 +69,19 @@ export function rollRecord(roll: NewRoll): RollRecord {
       face: result.face,
     })),
     source: roll.source,
+    ...(roll.via === undefined ? {} : { via: roll.via }),
     hidden: roll.hidden,
     ...(numeric ? { total: rollTotal(roll.pool, roll.results) } : {}),
     ...(roll.playerId === undefined ? {} : { playerId: roll.playerId }),
     ...(roll.rollNumber === undefined ? {} : { rollNumber: roll.rollNumber }),
   };
+}
+
+/** Where a roll came from, as the log says it: a camera-read roll is a manual one that names the camera as its origin. */
+export function rollOrigin(
+  roll: Pick<RollRecord, 'source' | 'via'>,
+): RollSource | RollInput {
+  return roll.via ?? roll.source;
 }
 
 /** The numeric rolls with their distributions: what luck is computed from. Symbol rolls have no total and are left out. */

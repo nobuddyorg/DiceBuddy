@@ -154,6 +154,22 @@ describe('roll records', () => {
     expect(scored.distribution.min).toBe(3);
   });
 
+  it('keeps where a physical roll came from, and names it as its origin', async () => {
+    const { rollRecord, rollOrigin } = await freshRolls();
+    const d6 = standardDie(6);
+    const record = rollRecord({
+      ...base,
+      source: 'manual',
+      via: 'camera',
+      pool: pool(6),
+      results: [{ die: d6, faceIndex: 4, face: 5 }],
+    });
+    expect(record).toMatchObject({ source: 'manual', via: 'camera' });
+    expect(rollOrigin(record)).toBe('camera');
+    expect(rollOrigin({ source: 'manual' })).toBe('manual');
+    expect(rollOrigin({ source: 'shared' })).toBe('shared');
+  });
+
   it('scores only numeric pools that carry a total', async () => {
     const { scoredRolls } = await freshRolls();
     const record = (changes: Partial<RollRecord>): RollRecord => ({

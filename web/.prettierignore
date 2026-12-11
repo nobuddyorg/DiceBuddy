@@ -9,3 +9,5 @@ playwright-report
 next-env.d.ts
 # Generated from src/lib/themes.ts (see src/lib/themeCss.test.ts).
 src/app/themes/tokens.css
+# Written by scripts/make-dice-images.mjs.
+src/camera/testset

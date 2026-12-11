@@ -8,6 +8,12 @@ export const SCHEMA_VERSION = 1;
 
 export type RollSource = 'digital' | 'manual' | 'shared';
 
+/**
+ * How a roll of physical dice (source 'manual') reached the app when nobody tapped it in: read by the camera. Such a
+ * roll is a manual one in every statistic and fairness test; this only says where it came from.
+ */
+export type RollInput = 'camera';
+
 /** One die of a roll: the face it showed and the definition of the die it came from. */
 export interface DieOutcome {
   readonly dieId: string;
@@ -30,6 +36,8 @@ export interface RollRecord {
    */
   readonly total?: number;
   readonly source: RollSource;
+  /** Set for a physical roll that came from a device; absent for those entered by hand (and in data written before). */
+  readonly via?: RollInput;
   readonly hidden: boolean;
   /** The roll's number in a provably fair shared session. */
   readonly rollNumber?: number;
@@ -93,6 +101,7 @@ export const FEATURES = [
   'oddsLab',
   'cheatSheets',
   'trophies',
+  'cameraReader',
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 export type Features = Readonly<Record<Feature, boolean>>;
@@ -112,6 +121,7 @@ export const DEFAULT_FEATURES: Features = {
   oddsLab: false,
   cheatSheets: false,
   trophies: false,
+  cameraReader: false,
 };
 
 /** The looks of the 3D dice; 'auto' follows the theme (ivory on light, graphite on dark). */

@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { useState } from 'react';
 
+import { cameraRoll } from '@/camera/roll';
+import { CameraReader } from '@/components/camera/CameraReader';
 import { RareCelebration } from '@/components/fx/RareCelebration';
 import { CopyLinkButton } from '@/components/palette/CopyLinkButton';
 import { usePageShortcut } from '@/components/palette/PowerTools';
@@ -158,6 +160,24 @@ export default function RollPage() {
         )}
       </div>
 
+      {features.cameraReader && (
+        <Card title={t('camera.title')} testId="camera-card">
+          <CameraReader
+            saveLabel={t('camera.saveRoll')}
+            onSave={(values) =>
+              void app
+                .addRoll({
+                  ...cameraRoll(values),
+                  source: 'manual',
+                  via: 'camera',
+                  hidden,
+                })
+                .then((record) => setMessage(announcement(record, t, locale)))
+            }
+          />
+        </Card>
+      )}
+
       <div
         aria-live="polite"
         className="sr-only"
@@ -195,7 +215,11 @@ export default function RollPage() {
               data-figure
             >
               {last.source === 'manual'
-                ? t('roll.sourceManual')
+                ? t(
+                    last.via === 'camera'
+                      ? 'roll.sourceCamera'
+                      : 'roll.sourceManual',
+                  )
                 : t('roll.source', { source: app.random.name })}
               <InfoButton title={t('roll.sourceTitle')}>
                 <RandomSourceExplanation sourceName={app.random.name} />
