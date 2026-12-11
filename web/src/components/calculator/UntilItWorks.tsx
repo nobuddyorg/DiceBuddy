@@ -4,7 +4,11 @@ import { useId, useState } from 'react';
 
 import { formatPool } from '@/engine/notation';
 import { attemptsFor, expectedAttempts, successWithin } from '@/engine/until';
+import { CopyLinkButton } from '@/components/palette/CopyLinkButton';
+import { calculatorUrl, copyLink } from '@/components/palette/links';
+import { usePageShortcut } from '@/components/palette/PowerTools';
 import { useI18n } from '@/i18n/useI18n';
+import type { CalculatorLink } from '@/lib/deepLink';
 import { formatNumber, formatPercent } from '@/lib/format';
 import { useAppState } from '@/state/AppState';
 import { answer, type Question } from '@/state/calculator';
@@ -14,20 +18,35 @@ import { Card } from '../ui/Card';
 import { input } from '../ui/classes';
 import { Figure, Formula, Inputs } from '../ui/Info';
 import { QuestionEditor, useQuestionText } from './QuestionEditor';
+import { SeveralHits } from './SeveralHits';
 
 /** Repeated attempts: how many rolls until the first success, and the chance within a number of rolls. */
-export function UntilItWorks() {
+export function UntilItWorks({ initial }: { initial?: CalculatorLink } = {}) {
   const { t, locale } = useI18n();
   const app = useAppState();
+  const lab = app.settings.features.oddsLab;
   const questionText = useQuestionText();
   const attemptsId = useId();
-  const [notation, setNotation] = useState('1d6');
-  const [question, setQuestion] = useState<Question>({
-    kind: 'sum',
-    comparison: 'exactly',
-    value: 6,
-  });
-  const [attempts, setAttempts] = useState(5);
+  const [notation, setNotation] = useState(initial?.dice[0] ?? '1d6');
+  const [question, setQuestion] = useState<Question>(
+    () =>
+      initial?.question ?? {
+        kind: 'sum',
+        comparison: 'exactly',
+        value: 6,
+      },
+  );
+  const [attempts, setAttempts] = useState(initial?.rolls ?? 5);
+  const [hits, setHits] = useState(initial?.hits ?? 2);
+  const link: CalculatorLink = {
+    tab: 'until',
+    dice: [notation],
+    question,
+    rolls: attempts,
+    ...(lab ? { hits } : {}),
+  };
+  // L copies a link to this question, as the button does.
+  usePageShortcut('copyLink', () => void copyLink(calculatorUrl(link), t));
   const parsed = app.parse(notation);
   const reply =
     parsed.ok && parsed.pool.entries.length > 0
@@ -47,7 +66,11 @@ export function UntilItWorks() {
 
   return (
     <div className="space-y-4" data-testid="until">
-      <Card title={t('until.setup')} headingLevel={3}>
+      <Card
+        title={t('until.setup')}
+        headingLevel={3}
+        actions={<CopyLinkButton calculator={link} />}
+      >
         <div className="space-y-4">
           <PoolBuilder
             notation={notation}
@@ -159,6 +182,15 @@ export function UntilItWorks() {
             </div>
           </div>
         </Card>
+      )}
+      {lab && p !== undefined && (
+        <SeveralHits
+          p={p}
+          rolls={attempts}
+          hits={hits}
+          onHits={setHits}
+          inputs={inputs}
+        />
       )}
     </div>
   );

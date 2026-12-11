@@ -164,7 +164,18 @@
     "inSd": "In standard deviations",
     "boardRolls": "Rolls of {pool} that have landed in a bin so far. Each is rolled with the same secure random source as a real roll ({source}); the path through the pegs is only for show, the bin is decided by the roll. Nothing is saved. From 1,000 at once, the balls skip the fall.",
     "boardDistance": "The total variation distance between the share of rolls in each bin and its exact chance: half the sum of |rolled − exact| over all bins. 0 % means the bars match the line exactly. It shrinks as you drop more rolls, but chance keeps it a little above 0.",
-    "boardLast": "The total of the most recent ball to land, and the bin it landed in."
+    "boardLast": "The total of the most recent ball to land, and the bin it landed in.",
+    "versusWin": "Every total a of the first pool is paired with the chance that the second stays below it, and these are added up over all totals: counted exactly, not simulated.",
+    "versusTie": "The chance that both pools show the same total: for every total, the chance of it in one pool times the chance in the other.",
+    "versusLoss": "Every total a of the first pool is paired with the chance that the second goes above it.",
+    "versusMargin": "The expected margin is the difference of the two expected values. As the pools are rolled independently, its spread is the square root of the sum of their variances.",
+    "fewest": "Starting with one die, one more is added at a time and the chance of the condition is counted exactly, until it reaches the target chance. More dice are not always better (“at most”, negative faces), so the first count that works is the answer.",
+    "reach": "The chances of the totals are added up from the far end inwards until they reach the target chance; the total where that happens is the answer. One step further, the chance falls below the target.",
+    "triesAtLeast": "Each roll hits with chance p, independently of the others, so the number of hits K in n rolls is binomial. The chances from k hits up are added.",
+    "triesExactly": "The binomial chance of exactly k hits in n rolls.",
+    "triesHits": "On average, n · p of the n rolls are hits.",
+    "triesRolls": "On average, the k-th hit comes after k / p rolls.",
+    "triesFor": "The fewest rolls n for which at least k hits have the target chance. The k-th hit lands on roll n with the negative binomial chance; these are added up roll by roll."
   },
   "manual": {
     "title": "Enter real dice",
@@ -605,7 +616,11 @@
       "enable": "Switch on",
       "settings": "All features"
     },
-    "shareOff": "Shared sessions are switched off, so the Session page does not link here. Hosting and joining work all the same."
+    "shareOff": "Shared sessions are switched off, so the Session page does not link here. Hosting and joining work all the same.",
+    "oddsLab": {
+      "label": "Odds lab",
+      "help": "More exact maths in the Calculator: two pools head to head with the margin, the fewest dice for a goal, the total a pool reaches with a chance, and several hits over many rolls."
+    }
   },
   "data": {
     "export": "Export",
@@ -781,7 +796,7 @@
     },
     "calculator": {
       "title": "Calculator",
-      "text": "Ask for the chance of a sum or of a number of dice showing a face, compare pools, find out how many tries it takes, or which dice give a chance you want."
+      "text": "Ask for the chance of a sum or of a number of dice showing a face, compare pools, find out how many tries it takes, or which dice give a chance you want. With the odds lab switched on, two pools also go head to head (who wins, by how much), Which dice? finds the fewest dice of one kind and the total a pool reaches, and Until it works adds several hits in a number of rolls."
     },
     "dice": {
       "title": "Named dice and test bench",
@@ -805,7 +820,7 @@
     },
     "links": {
       "title": "Links and the home screen",
-      "text": "A link can carry dice: …/?dice=2d6%2B1d8 puts them in, &roll=1 rolls them as well. …/calculator/?dice=3d6&atLeast=15 opens the calculator with the question asked. “Copy link” makes such a link for the dice or question in front of you.\nInstalled on the home screen, a long press on the icon offers Roll, Calculator, Session and New session, and text with dice in it can be shared straight to DiceBuddy."
+      "text": "A link can carry dice: …/?dice=2d6%2B1d8 puts them in, &roll=1 rolls them as well. …/calculator/?dice=3d6&atLeast=15 opens the calculator with the question asked. “Copy link” makes such a link for the dice or question in front of you. With the odds lab, …/calculator/?vs=3d6:2d10 puts two pools head to head, ?tries=1d20&atLeast=20&n=10&k=2 asks for 2 hits in 10 rolls, and ?goal=d6&atLeast=20&chance=90 or ?reach=3d6&chance=90 opens Which dice?\nInstalled on the home screen, a long press on the icon offers Roll, Calculator, Session and New session, and text with dice in it can be shared straight to DiceBuddy."
     },
     "offline": {
       "title": "Offline and installing",
@@ -1094,7 +1109,9 @@
     "turnOn": "Switch on: {setting}",
     "turnOff": "Switch off: {setting}",
     "on": "on",
-    "off": "off"
+    "off": "off",
+    "versus": "Head to head: {a} against {b}",
+    "versusHint": "{win} to {loss}"
   },
   "shortcuts": {
     "title": "Keyboard shortcuts",
@@ -1155,5 +1172,58 @@
     "oneIn": "exactly this: 1 in {n}",
     "faces": "The dice",
     "more": "+{count} more"
+  },
+  "oddsLab": {
+    "badge": "Odds lab",
+    "linkOff": "This link uses the odds lab, which is switched off. Switch it on to see all of it.",
+    "versus": {
+      "title": "Head to head",
+      "pair": "Which pools",
+      "pairOption": "{a} vs {b}",
+      "matchup": "{a} against {b}, each rolled once, totals compared.",
+      "win": "{pool} wins",
+      "tie": "Tie",
+      "margin": "Expected margin",
+      "marginTitle": "Expected margin of {a} over {b}",
+      "spread": "Spread of the margin",
+      "chart": "Distribution of the margin {a} − {b}",
+      "chartDescription": "How far {a} ends up ahead (positive) or behind (negative). Hatched bars are wins for {a}; a range that holds 0 is hatched as far as its wins go.",
+      "symbols": "Head to head compares totals, and a pool with symbol dice has none."
+    },
+    "fewest": {
+      "title": "Fewest dice of one kind",
+      "die": "Die",
+      "dieHelp": "Any single die: d6, d[0,1,2] or a named die like 1{Red d20}.",
+      "oneDie": "Enter a single die, like d6 or d[1,1,2].",
+      "symbols": "This die has symbols, so its dice have no sum.",
+      "needed": "Dice needed",
+      "chance": "Chance with {pool}",
+      "fewer": "With {pool}",
+      "none": "Not with {cap} or fewer",
+      "best": "Best chance, with {pool}",
+      "cap": "1 to {cap} dice of this kind are checked exactly; wide dice get fewer, so the answer comes at once.",
+      "for": "{condition} with at least {target}"
+    },
+    "reach": {
+      "title": "Reachable total",
+      "atLeast": "With {chance} you reach at least",
+      "atMost": "With {chance} you stay at or below",
+      "exactly": "Pick “at least” or “at most” above to find the total a pool reaches with the target chance.",
+      "chance": "Chance of {condition}",
+      "next": "Chance one step further",
+      "infoTitle": "Reachable total of {pool}"
+    },
+    "tries": {
+      "title": "Several hits in {n} rolls",
+      "hits": "Hits wanted",
+      "atLeast": "At least {k} hits",
+      "exactly": "Exactly {k} hits",
+      "expectedHits": "Hits on average",
+      "expectedRolls": "Rolls on average for {k} hits",
+      "forChance": "Rolls for {k} hits with {chance}",
+      "more": "over {max}",
+      "chart": "Hits in {n} rolls",
+      "chartDescription": "How many of the rolls are hits. Hatched bars have at least the hits you want."
+    }
   }
 }

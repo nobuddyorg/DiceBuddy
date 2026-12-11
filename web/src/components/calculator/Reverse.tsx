@@ -8,23 +8,48 @@ import {
   REVERSE_MAX_DICE,
   type SumComparison,
 } from '@/engine/reverse';
+import { CopyLinkButton } from '@/components/palette/CopyLinkButton';
+import { calculatorUrl, copyLink } from '@/components/palette/links';
+import { usePageShortcut } from '@/components/palette/PowerTools';
 import { useI18n } from '@/i18n/useI18n';
+import type { CalculatorLink } from '@/lib/deepLink';
 import { formatPercent } from '@/lib/format';
+import { useAppState } from '@/state/AppState';
 
 import { Card } from '../ui/Card';
 import { input } from '../ui/classes';
 import { Figure, Formula, Inputs } from '../ui/Info';
 import { Segmented } from '../ui/Segmented';
+import { FewestDice, ReachableTotal } from './GoalTools';
 
-/** Works backwards: which standard dice give a condition about the target chance. */
-export function Reverse() {
+/**
+ * Works backwards: which standard dice give a condition about the target chance. With the odds lab, also the fewest
+ * dice of one kind for it, and the total a pool reaches with the target chance.
+ */
+export function Reverse({ initial }: { initial?: CalculatorLink } = {}) {
   const { t, locale } = useI18n();
+  const app = useAppState();
+  const lab = app.settings.features.oddsLab;
   const valueId = useId();
   const targetId = useId();
-  const [comparison, setComparison] = useState<SumComparison>('atLeast');
-  const [value, setValue] = useState(15);
-  const [target, setTarget] = useState(50);
+  const sum = initial?.question?.kind === 'sum' ? initial.question : undefined;
+  const [comparison, setComparison] = useState<SumComparison>(
+    sum?.comparison ?? 'atLeast',
+  );
+  const [value, setValue] = useState(sum?.value ?? 15);
+  const [target, setTarget] = useState(initial?.chance ?? 50);
+  const [dieText, setDieText] = useState(initial?.die ?? 'd6');
+  const [reach, setReach] = useState(initial?.dice[0] ?? '3d6');
   const condition = useMemo(() => ({ comparison, value }), [comparison, value]);
+  const link: CalculatorLink = {
+    tab: 'reverse',
+    dice: lab ? [reach] : [],
+    question: { kind: 'sum', comparison, value },
+    chance: target,
+    ...(lab ? { die: dieText } : {}),
+  };
+  // L copies a link to this search, as the button does.
+  usePageShortcut('copyLink', () => void copyLink(calculatorUrl(link), t));
   const results = useMemo(
     () => closestPools(condition, target / 100),
     [condition, target],
@@ -33,7 +58,11 @@ export function Reverse() {
 
   return (
     <div className="space-y-4" data-testid="reverse">
-      <Card title={t('reverse.setup')} headingLevel={3}>
+      <Card
+        title={t('reverse.setup')}
+        headingLevel={3}
+        actions={<CopyLinkButton calculator={link} />}
+      >
         <div className="flex flex-wrap items-end gap-3">
           <Segmented
             label={t('calculator.comparison')}
@@ -43,6 +72,7 @@ export function Reverse() {
             }))}
             value={comparison}
             onChange={setComparison}
+            testId="reverse-comparison"
           />
           <label htmlFor={valueId} className="text-sm font-semibold">
             {t('calculator.value')}
@@ -135,6 +165,23 @@ export function Reverse() {
           ))}
         </ol>
       </Card>
+      {lab && (
+        <>
+          <FewestDice
+            dieText={dieText}
+            onDieText={setDieText}
+            condition={condition}
+            conditionText={conditionText}
+            target={target / 100}
+          />
+          <ReachableTotal
+            notation={reach}
+            onNotation={setReach}
+            comparison={comparison}
+            target={target / 100}
+          />
+        </>
+      )}
     </div>
   );
 }
