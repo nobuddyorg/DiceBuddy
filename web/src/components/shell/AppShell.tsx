@@ -41,7 +41,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <Ambient />
       <a
         href="#main-content"
-        className="sr-only z-50 rounded-lg bg-accent px-4 py-2 font-semibold text-accent-foreground focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+        className="sr-only z-50 rounded-lg print:hidden bg-accent px-4 py-2 font-semibold text-accent-foreground focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
       >
         {t('shell.skipLink')}
       </a>
@@ -54,7 +54,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         className={
           tableMode
             ? 'flex-1'
-            : 'mx-auto w-full max-w-3xl flex-1 px-4 pb-28 pt-5'
+            : 'mx-auto w-full max-w-3xl flex-1 px-4 pb-28 pt-5 print:max-w-none print:p-0'
         }
       >
         <StorageBanner />
@@ -63,7 +63,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {!tableMode && (
         <nav
           aria-label={t('nav.label')}
-          className="glass fixed inset-x-0 bottom-0 z-40 border-t border-border pb-[env(safe-area-inset-bottom)] shadow-[inset_0_1px_0_var(--highlight)]"
+          className="glass fixed inset-x-0 bottom-0 z-40 border-t print:hidden border-border pb-[env(safe-area-inset-bottom)] shadow-[inset_0_1px_0_var(--highlight)]"
           // Named, so a page transition slides the page underneath and the bar stays put (globals.css).
           style={{ viewTransitionName: 'site-nav' }}
           // The current area's pill springs open when a move lands on it, not on every page load (globals.css).

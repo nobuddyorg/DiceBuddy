@@ -7,6 +7,7 @@ import {
   DEFAULT_FEATURES,
   DEFAULT_SETTINGS,
   FEATURES,
+  MAX_SHEET_POOLS,
   type RollRecord,
   type SessionRecord,
 } from './schema';
@@ -165,6 +166,37 @@ describe('withDefaults', () => {
   });
 });
 
+describe('withDefaults and the cheat sheet', () => {
+  it('starts the sheet with 2d6 and keeps a stored list', () => {
+    expect(DEFAULT_SETTINGS.sheetPools).toEqual(['2d6']);
+    expect(withDefaults({}).sheetPools).toEqual(['2d6']);
+    expect(withDefaults({ sheetPools: ['3d6', '1d20'] }).sheetPools).toEqual([
+      '3d6',
+      '1d20',
+    ]);
+    expect(withDefaults({ sheetPools: [] }).sheetPools).toEqual([]);
+  });
+
+  it('drops what is no text, caps the list and treats anything else as missing', () => {
+    expect(
+      withDefaults({ sheetPools: ['3d6', 4, null, '1d4'] as never }).sheetPools,
+    ).toEqual(['3d6', '1d4']);
+    const many = Array.from(
+      { length: MAX_SHEET_POOLS + 3 },
+      (_, i) => `${i + 1}d6`,
+    );
+    expect(withDefaults({ sheetPools: many }).sheetPools).toEqual(
+      many.slice(0, MAX_SHEET_POOLS),
+    );
+    expect(withDefaults({ sheetPools: '3d6' as never }).sheetPools).toEqual([
+      '2d6',
+    ]);
+    expect(
+      withDefaults({ sheetPools: { 0: '3d6' } as never }).sheetPools,
+    ).toEqual(['2d6']);
+  });
+});
+
 describe('withDefaults and the look', () => {
   it('starts in Graphite with the indigo accent, no grain and the system motion', () => {
     expect(DEFAULT_SETTINGS.appearance).toEqual({
@@ -205,6 +237,27 @@ describe('withDefaults and the look', () => {
     expect(withDefaults({ appearance: null as never }).appearance).toEqual(
       DEFAULT_SETTINGS.appearance,
     );
+  });
+});
+
+describe('withDefaults and the quiz', () => {
+  const answer = { seed: 7, kind: 'total', answer: 0.4, time: 1 } as const;
+
+  it('starts with no answers, and settings from before the quiz get none', () => {
+    expect(DEFAULT_SETTINGS.quiz).toEqual({ answers: [] });
+    expect(withDefaults({ sound: false }).quiz).toEqual({ answers: [] });
+    expect(withDefaults(undefined).quiz).toEqual({ answers: [] });
+  });
+
+  it('keeps the answers stored and drops what this version cannot read', () => {
+    expect(
+      withDefaults({
+        quiz: { answers: [answer, { ...answer, kind: 'riddle' }] } as never,
+      }).quiz,
+    ).toEqual({ answers: [answer] });
+    expect(withDefaults({ quiz: 'lots' as never }).quiz).toEqual({
+      answers: [],
+    });
   });
 });
 

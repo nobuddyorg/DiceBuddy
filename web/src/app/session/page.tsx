@@ -84,6 +84,15 @@ export default function SessionPage() {
           {t('stats.open')}
         </Link>
       )}
+      {features.trophies && (
+        <Link
+          href="/trophies/"
+          className={`${secondaryButton} w-full`}
+          data-testid="trophies-link"
+        >
+          {t('trophies.open')}
+        </Link>
+      )}
       {features.share && (
         <Link
           href="/share/"

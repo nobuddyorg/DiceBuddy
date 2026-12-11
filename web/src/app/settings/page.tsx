@@ -93,15 +93,18 @@ export default function SettingsPage() {
           </p>
         )}
       </Card>
-      <Card title={t('settings.hints')}>
-        <Switch
-          label={t('settings.fallacy')}
-          description={t('settings.fallacyHelp')}
-          checked={settings.fallacyHint}
-          onChange={(fallacyHint) => app.updateSettings({ fallacyHint })}
-          testId="setting-fallacy"
-        />
-      </Card>
+      {/* The odds quiz links here (#hints). */}
+      <div id="hints" className="scroll-mt-20">
+        <Card title={t('settings.hints')}>
+          <Switch
+            label={t('settings.fallacy')}
+            description={t('settings.fallacyHelp')}
+            checked={settings.fallacyHint}
+            onChange={(fallacyHint) => app.updateSettings({ fallacyHint })}
+            testId="setting-fallacy"
+          />
+        </Card>
+      </div>
       {/* Only matters for shared sessions, so only there with them. */}
       {settings.features.share && (
         <Card title={t('settings.sharing')}>
