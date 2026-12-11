@@ -169,13 +169,39 @@ test.describe('rare rolls', () => {
     }) => {
       await lowRolls(page);
       await page.goto('./');
+      // Notes whether the celebration ever shows while 3D dice are still in the air, where it would play unseen.
+      await page.evaluate(() => {
+        const marks = window as unknown as { celebratedMidThrow?: boolean };
+        marks.celebratedMidThrow = false;
+        new MutationObserver(() => {
+          if (
+            document.querySelector('[data-testid="rare-celebration"]') &&
+            document.querySelector(
+              '[data-testid="dice-3d"][data-state="throwing"]',
+            )
+          )
+            marks.celebratedMidThrow = true;
+        }).observe(document.body, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ['data-state'],
+        });
+      });
       await page.getByTestId('roll-button').click();
-      // With motion on, the 3D dice land first (a few seconds on a software renderer), then the roll is called out.
+      // With motion on, the 3D dice land first (a few seconds on a software renderer), then the roll is celebrated.
       await expect(page.getByTestId('rare-callout')).toBeVisible({
         timeout: 15_000,
       });
       const celebration = page.getByTestId('rare-celebration');
-      await expect(celebration).toBeAttached();
+      await expect(celebration).toBeAttached({ timeout: 15_000 });
+      expect(
+        await page.evaluate(
+          () =>
+            (window as unknown as { celebratedMidThrow?: boolean })
+              .celebratedMidThrow,
+        ),
+      ).toBe(false);
       await expect(celebration).toHaveAttribute('aria-hidden', 'true');
       await expect(celebration).not.toBeAttached({ timeout: 4_000 });
     });
