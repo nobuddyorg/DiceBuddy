@@ -366,7 +366,8 @@
     "tabs": "Würfelbereich",
     "tab": {
       "set": "Meine Würfel",
-      "bench": "Prüfstand"
+      "bench": "Prüfstand",
+      "compare": "Vergleich"
     },
     "none": "Noch keine benannten Würfel. Gib einem Würfel einen Namen, um sein Glück zu verfolgen und ihn zu testen.",
     "add": "Würfel benennen",
@@ -708,6 +709,14 @@
       "title": "Geteilte Runden",
       "text": "Verbinde Geräte durch Scannen von Codes. Der Host würfelt für alle mit einem Festlegen-und-Aufdecken-Verfahren, sodass Gäste am Ende prüfen können, dass kein Wurf verändert wurde."
     },
+    "power": {
+      "title": "Profi-Werkzeuge",
+      "text": "Strg+K (⌘K auf dem Mac) oder die Suchtaste öffnet die Befehlspalette: Sie findet jede Seite, Einstellung, Sitzung und jeden Favoriten, würfelt eingetippte Würfel (3W6+1W8) und beantwortet Fragen wie 3W6 >= 15 oder „mindestens 15 mit 3W6“ sofort.\nQ oder langes Drücken auf „Würfeln“ unten öffnet einen Schnellwurf auf jeder Seite: Summe, Wahrscheinlichkeiten und Kurve, ohne die Seite zu verlassen.\nAus Versehen einen Wurf, eine Sitzung oder einen Favoriten gelöscht? Der Hinweis unten macht es rückgängig, Strg+Z ebenso."
+    },
+    "links": {
+      "title": "Links und Startbildschirm",
+      "text": "Ein Link kann Würfel mitbringen: …/?dice=2d6%2B1d8 legt sie hinein, &roll=1 würfelt sie auch gleich. …/calculator/?dice=3d6&atLeast=15 öffnet den Rechner mit der Frage. „Link kopieren“ erstellt so einen Link für die Würfel oder die Frage, die du gerade vor dir hast.\nAuf dem Startbildschirm installiert, bietet langes Drücken aufs Symbol Würfeln, Rechner, Sitzung und Neue Sitzung, und Text mit Würfeln lässt sich direkt an DiceBuddy teilen."
+    },
     "offline": {
       "title": "Offline und installieren",
       "text": "Nach dem ersten Besuch funktioniert DiceBuddy ohne Netz. Leg es auf den Startbildschirm, um es wie eine App zu nutzen."
@@ -740,5 +749,321 @@
       "title": "STUN-Server",
       "text": "Um einen Weg zwischen den Geräten zu finden, kann ein öffentlicher STUN-Server von Google nach deiner öffentlichen IP-Adresse gefragt werden. Er sieht keine Würfe oder Namen. Schalte ihn in den Einstellungen ab; dann können sich nur Geräte im selben Netz verbinden."
     }
+  },
+  "lab": {
+    "heading": "Fairness-Labor",
+    "intro": "Würfle mit deinem echten Würfel und gib ein, was er zeigt. Der Live-Test darf nach jedem Wurf angesehen werden: Er sagt, wann du aufhören kannst, und behauptet nicht mehr, als die Daten hergeben.",
+    "title": "Live-Test",
+    "myDice": "Meine Würfel",
+    "rollsSoFar": "{rolls} Würfe",
+    "verdict": {
+      "keepRolling": "Weiterwürfeln",
+      "looksFair": "Wirkt fair",
+      "biased": "Wahrscheinlich gezinkt",
+      "slightlyBiased": "Unfair, aber nur leicht"
+    },
+    "short": {
+      "keepRolling": "weiterwürfeln",
+      "looksFair": "wirkt fair",
+      "biased": "wahrscheinlich gezinkt",
+      "slightlyBiased": "leicht unfair"
+    },
+    "sentence": {
+      "start": "Gib die ersten Würfe ein. Du kannst aufhören, sobald der Test ein Urteil fällt.",
+      "keepRolling": "Noch kein Urteil: Die Evidenz gegen einen fairen Würfel steht bei {evidence}; für „gezinkt“ braucht es {needed} : 1.",
+      "looksFair": "Kein Hinweis auf Unfairness: Die Chance jeder Seite liegt innerhalb von ±{tolerance} um fair (95 % Konfidenz, höchstens ±{bound}). Ein Beweis für einen perfekten Würfel ist das nicht.",
+      "biased": "Die Evidenz gegen einen fairen Würfel hat {evidence} erreicht (über 20 : 1 bei Wurf {roll}). Ein fairer Würfel kommt in weniger als einem von 20 Tests so weit, egal wie lange man würfelt.",
+      "slightlyBiased": "Der Würfel weicht messbar ab (Evidenz {evidence}, über 20 : 1 bei Wurf {roll}), aber jede Seite bleibt innerhalb von ±{tolerance} um fair.",
+      "often": "Kommt zu oft: {faces}.",
+      "rarely": "Kommt zu selten: {faces}."
+    },
+    "and": "und",
+    "compact": "{rolls} Würfe · Evidenz {evidence} von {needed} : 1",
+    "gauge": {
+      "fair": "Spricht für fair",
+      "biased": "Gezinkt ab {odds} : 1"
+    },
+    "evidence": "Evidenz",
+    "pValue": "Jederzeit-p-Wert",
+    "pValueInfo": "Der p-Wert, der gültig bleibt, egal wie oft du hinsiehst: eins durch die bisher höchste Evidenz. Er sinkt nur. Unter 0,05 gilt der Würfel als gezinkt.",
+    "peak": "Höchste Evidenz",
+    "peakAt": "Erreicht bei Wurf",
+    "bias": "Größte Abweichung",
+    "biasValue": "{lower} – {upper}",
+    "biasBound": "≤ {upper}",
+    "biasInfo": "Wie weit die Chance der schlechtesten Seite von fair entfernt sein kann, relativ dazu, mit 95 % Konfidenz für alle Seiten zugleich: vom kleinsten Wert, den die Intervalle zulassen, bis zum größten. Ein fairer Würfel hat 0 %.",
+    "observed": "Beobachtet",
+    "lowerBound": "Mindestens",
+    "upperBound": "Höchstens",
+    "outlook": "Noch zu würfeln",
+    "outlookToFair": "bis „wirkt fair“, wenn er so fair ist, wie er wirkt",
+    "outlookToBiased": "bis „wahrscheinlich gezinkt“, wenn die Abweichung echt ist",
+    "outlookDone": "Urteil gefallen",
+    "outlookLong": "Sehr lange",
+    "outlookFair": "Bis „wirkt fair“",
+    "outlookBiased": "Bis „wahrscheinlich gezinkt“",
+    "outlookInfo": "Typische Zahl weiterer Würfe, berechnet aus den bisherigen Zählungen – zuvor Richtung fair geschrumpft um das, was der Zufall allein erklärt (kleine Stichproben wirken unfairer, als sie sind). Das sind Schätzungen für einen typischen Verlauf, keine Versprechen: Echte Verläufe streuen darum.",
+    "toleranceLabel": "Fair heißt: jede Seite innerhalb von",
+    "toleranceNote": "Das darfst du jederzeit ändern: Alle drei werden an denselben Intervallen abgelesen, die für jede Toleranz zugleich gelten.",
+    "method": {
+      "title": "So funktioniert der Live-Test",
+      "why": "Ein klassischer Test (Chi-Quadrat) gilt nur, wenn man einmal hinsieht, bei einer vorab festgelegten Zahl von Würfen. Wer nach jedem Wurf nachsieht und beim ersten „signifikanten“ Ergebnis aufhört, hat weit mehr als 5 % Fehlalarme. Dieser Test ist zum Zusehen gebaut: Er bleibt gültig, egal wie oft du hinsiehst und wann du aufhörst.",
+      "how": "Für jede Seite führt er einen Wettstand gegen „diese Seite kommt mit 1 zu k“: ein Beta-Binomial-Mischungs-Likelihood-Quotient, mit einer Priori, die auf fair zentriert ist und vier Würfen jeder Seite entspricht. Die Evidenz ist der Mittelwert über die Seiten – eine zu schwere oder zu leichte Seite treibt sie nach oben.",
+      "stop": "Bei einem fairen Würfel bleibt die Evidenz im Mittel bei 1, egal was vorher kam; deshalb erreicht sie {odds} : 1 überhaupt nur mit höchstens 1 zu 20 (Villes Ungleichung). Dann gilt der Würfel als gezinkt.",
+      "fair": "„Wirkt fair“ ist der umgekehrte Weg: Dieselben Wettstände, umgekehrt, ergeben für die Chance jeder Seite ein Intervall, das zu jeder Zeit für alle Seiten zusammen mit 95 % gilt. Liegen alle innerhalb der Toleranz, ist eine Abweichung dieser Größe ausgeschlossen.",
+      "references": "Methode nach:"
+    },
+    "rapid": "Schnellmodus",
+    "rapidHelp": "Dockt die Seiten über deinem Daumen an, hält die Tastatur darauf und tickt und vibriert bei jeder Eingabe (wie bei Ton und Vibration eingestellt).",
+    "rapidDocked": "Die Seiten sind unten am Bildschirm angedockt. Tasten: die Beschriftung der Seiten; Rücktaste macht rückgängig.",
+    "keys": "Tippe die Beschriftung einer Seite, um sie einzugeben, Enter, um eine angefangene zu bestätigen, Rücktaste, um die letzte Eingabe zurückzunehmen.",
+    "enterFace": "{face}, {count}-mal eingegeben",
+    "undo": "Rückgängig",
+    "recent": "Zuletzt:",
+    "noEntries": "Noch keine Eingaben",
+    "views": {
+      "title": "Abweichung der Seiten",
+      "intervals": "Intervalle",
+      "net": "Würfelnetz",
+      "time": "Im Verlauf"
+    },
+    "face": "Seite",
+    "share": "Anteil",
+    "relative": "Abweichung",
+    "roll": "Wurf",
+    "legend": {
+      "rarely": "zu selten",
+      "fair": "wie erwartet",
+      "often": "zu oft"
+    },
+    "intervals": {
+      "title": "Chance jeder Seite mit Intervall",
+      "description": "Für jede Seite der Anteil der Würfe als Punkt und das Intervall, in dem ihre wahre Chance liegt, gegen die faire Chance und das Toleranzband.",
+      "kindLabel": "Intervall",
+      "kind": {
+        "anytime": "Jederzeit (Urteil)",
+        "wilson": "Wilson (ein Blick)"
+      },
+      "legend": "Gestrichelte Linie: die faire Chance. Schattiertes Band: innerhalb von ±{tolerance} um fair. Eine Seite, deren Intervall die gestrichelte Linie verfehlt, wird markiert.",
+      "info": "Punkt: der Anteil der Würfe mit dieser Seite. Balken: der Bereich, in dem ihre wahre Chance liegt.",
+      "infoKind": {
+        "anytime": "Jederzeit-Intervalle gelten für alle Seiten zugleich und bei jeder Zahl von Würfen, mit 95 %: Auf ihnen beruht das Urteil. Sie sind breiter als die klassischen – der Preis dafür, ständig hinsehen zu dürfen.",
+        "wilson": "Wilson-Intervalle sind das klassische 95-%-Intervall für eine Seite bei einem festen Blick. Schmaler, aber nicht zum Live-Zusehen und nicht für alle Seiten zugleich: Bei 20 Seiten verfehlt im Schnitt eine allein durch Zufall."
+      },
+      "detail": "{face}: {count} Würfe, {share} – die Chance liegt zwischen {lower} und {upper}."
+    },
+    "net": {
+      "title": "Der Würfel aufgeklappt",
+      "descriptionCube": "Die sechs Seiten des Würfels flach ausgelegt, gegenüberliegende Seiten einander gegenüber, jede eingefärbt danach, wie weit sie von fair abweicht.",
+      "descriptionRing": "Jede Seite als Segment eines Rings, das im Verhältnis zu ihrem Anteil nach außen reicht: Der gestrichelte Kreis ist fair. Eingefärbt danach, wie weit jede Seite von fair abweicht.",
+      "info": "Die Farbe zeigt, wie viele Standardabweichungen die Zählung einer Seite von dem entfernt ist, was ein fairer Würfel liefert: blass liegt im Rahmen des Zufalls, volle Farbe bei drei oder mehr. Markierte Seiten bekommen einen dunklen Rand. Gegenüberliegende Seiten liegen einander gegenüber, so zeigt sich eine beschwerte Seite als schwere Seite gegenüber einer leichten.",
+      "detail": "{face}: {count} Würfe, {relative} gegenüber fair ({z} σ)."
+    },
+    "funnel": {
+      "title": "Anteil jeder Seite im Verlauf",
+      "description": "Der laufende Anteil jeder Seite nach jedem Wurf, im Trichter, in dem eine faire Seite bleibt; eine Seite hervorgehoben.",
+      "highlight": "Seite hervorheben",
+      "band": "Wo eine faire Seite bleibt (95 %, alle Seiten, jederzeit)",
+      "shareOf": "Anteil von {face}",
+      "others": "Andere Seiten",
+      "lower": "Trichter von",
+      "upper": "Trichter bis",
+      "info": "Anfangs schwanken die Anteile stark und beruhigen sich mit jedem Wurf. Der Trichter ist der Bereich, in dem der Anteil einer fairen Seite bei jeder Zahl von Würfen zugleich bleibt (95 % für alle Seiten zusammen). Verlässt eine Linie den Trichter, ist das dasselbe wie eine markierte Seite: Der Würfel gilt als gezinkt."
+    },
+    "trail": {
+      "title": "Evidenz nach jedem Wurf",
+      "description": "Die Evidenz gegen einen fairen Würfel nach jedem Wurf, logarithmisch, mit der Schwelle, ab der der Würfel als gezinkt gilt.",
+      "evidence": "Evidenz",
+      "threshold": "Schwelle {odds} : 1",
+      "info": "Bei einem fairen Würfel pendelt die Evidenz um 1 und sinkt eher; bei einem gezinkten steigt sie, grob exponentiell. Die Schwelle ein einziges Mal zu überschreiten genügt – deshalb darf man zusehen."
+    },
+    "drift": {
+      "title": "Drift: wie ungleich die letzten Würfe sind",
+      "description": "Wie ungleich jeder Abschnitt von {window} Würfen ist, in Standardeinheiten, gegen das Band, in dem ein fairer Würfel meist bleibt.",
+      "series": "Letzte {window} Würfe",
+      "band1": "±1 (fair, meistens)",
+      "band2": "±2 (fair, fast immer)",
+      "info": "Sucht nach einem Würfel, der sich während des Tests verändert – Abnutzung, eine abgestoßene Kante oder ein Wurf, der sich erst einspielt. Jeder Punkt bewertet ein gleitendes Fenster von Würfen; ein fairer Würfel bleibt meist innerhalb von ±2. Es werden viele Punkte verglichen, ein einzelner Ausreißer ab und zu ist also zu erwarten.",
+      "notYet": "Die Drift erscheint ab {window} Würfen.",
+      "window": "Fenster",
+      "points": "Fenster gesamt",
+      "outside": "Außerhalb ±2",
+      "summary": "{outside} von {total} Fenstern außerhalb von ±2 – bei einem fairen Würfel etwa 1 von 20, und benachbarte Fenster teilen Würfe, deshalb kommen sie in Serien."
+    },
+    "split": {
+      "label": "Erste Hälfte gegen zweite Hälfte",
+      "info": "Vergleicht die Seiten der ersten Hälfte der Würfe mit der zweiten (Chi-Quadrat-Homogenitätstest; die Teilung ist fest und nicht so gewählt, dass sie dramatisch aussieht). Ein kleines p deutet darauf hin, dass sich der Würfel verändert hat. Das ist eine Kennzahl für einen einzigen Blick: Sie ist nicht jederzeit-gültig, ein kleiner Wert nach vielen Blicken bedeutet also weniger.",
+      "early": "Erste Hälfte",
+      "late": "Zweite Hälfte"
+    },
+    "card": {
+      "title": "Prüfbericht und Daten",
+      "help": "Ein Bild vom Test dieses Würfels zum Teilen: Name, Urteil, Kennzahlen und jede Seite mit ihrem Intervall. Es wird auf diesem Gerät erstellt.",
+      "create": "Prüfbericht erstellen",
+      "share": "Teilen oder speichern",
+      "ready": "Prüfbericht fertig.",
+      "heading": "DiceBuddy Fairness-Prüfbericht",
+      "bound": "Größte Abweichung",
+      "chart": "Anteil jeder Seite mit ihrem jederzeit gültigen 95-%-Intervall",
+      "footer": "Jederzeit gültiger sequenzieller Test (Beta-Binomial-Mischung, α = {alpha}); fair heißt jede Seite innerhalb von ±{tolerance}. Auf diesem Gerät erstellt.",
+      "alt": "Fairness-Prüfbericht von {name}: {verdict}"
+    },
+    "export": {
+      "title": "Rohdaten exportieren",
+      "help": "CSV: eine Zeile pro Wurf, für eine Tabellenkalkulation. JSON: der Würfel mit seinen Würfen und Sitzungen als DiceBuddy-Export – Einstellungen → Import holt ihn zurück, auf diesem oder einem anderen Gerät.",
+      "csv": "Eingaben (CSV)",
+      "json": "Testdaten (JSON)",
+      "done": "Exportiert."
+    },
+    "import": {
+      "title": "Ergebnisse aus einer Liste hinzufügen",
+      "placeholder": "6 2 4 4 1 … oder eine CSV mit einer Spalte face",
+      "add": "Ergebnisse hinzufügen",
+      "file": "CSV-Datei wählen",
+      "note": "Nimmt den CSV-Export des Labors oder jede Liste von Seiten. Die Ergebnisse werden in ihrer Reihenfolge nach den vorhandenen angefügt.",
+      "done": "{count} Ergebnisse hinzugefügt.",
+      "error": {
+        "empty": "Keine Ergebnisse gefunden.",
+        "unknownFace": "„{value}“ ist keine Seite dieses Würfels.",
+        "ambiguous": "Dieser Würfel hat zwei Seiten mit „{value}“: Nimm eine CSV mit einer Spalte face_index."
+      }
+    },
+    "classic": {
+      "title": "Klassischer Test (feste Zahl von Würfen)",
+      "help": "Der Chi-Quadrat-Test legt die Zahl der Würfe vorab fest und wird einmal gelesen, am Ende. Zum Vergleich gezeigt.",
+      "peeking": "Lies diesen Test einmal, wenn die geplanten Würfe vorliegen. Nach jedem Wurf angesehen, liegen die Fehlalarme deutlich über 5 % – dafür ist der Live-Test oben gemacht."
+    }
+  },
+  "compare": {
+    "title": "Würfel vergleichen",
+    "help": "Welcher deiner Würfel ist der fairste, welcher der glücklichste? Jede Rangfolge kommt mit Intervallen; ein Spitzenreiter wird nur genannt, wenn die Daten es hergeben.",
+    "empty": "Gib für mindestens zwei benannte Würfel Ergebnisse ein (Prüfstand oder manuelle Eingabe), um sie zu vergleichen.",
+    "pick": "Zu vergleichende Würfel",
+    "pickTwo": "Wähle mindestens zwei Würfel.",
+    "place": "Platz",
+    "estimate": "Schätzung",
+    "interval": "95-%-Intervall",
+    "contender": "Könnte Erster sein",
+    "bonferroni": "{count} Würfel werden zugleich verglichen, deshalb wird jedes Intervall mit {alpha} statt 5 % gezeichnet (Bonferroni): Zusammen gelten sie weiter mit 95 %.",
+    "fairest": {
+      "title": "Am fairsten",
+      "description": "Die größte Abweichung einer Seite je Würfel mit Intervall; kleiner ist fairer.",
+      "info": "Die größte Abweichung je Würfel: wie weit seine schlechteste Seite von fair entfernt ist, relativ dazu, mit einem Jederzeit-Intervall. Sortiert nach dem beobachteten Wert; eindeutig der fairste ist ein Würfel nur, wenn sein Intervall ganz unter allen anderen liegt.",
+      "clear": "{name} ist der fairste dieser Würfel, mit 95 % Konfidenz.",
+      "unclear": "Noch nicht zu sagen: {name} liegt vorn, aber {others} könnte noch fairer sein. Mehr Würfe trennen sie.",
+      "chart": "Größte Abweichung je Würfel, mit Intervall"
+    },
+    "luckiest": {
+      "title": "Am glücklichsten",
+      "description": "Das durchschnittliche Glück je Würfel in Standardabweichungen mit Intervall; höher ist glücklicher.",
+      "info": "Glück ist die durchschnittliche Seite in Standardabweichungen des Würfels: 0 ist der Schnitt eines fairen Würfels, +0,2 ein Fünftel einer Standardabweichung darüber. Das Intervall ist jederzeit gültig (eine Normal-Mischungs-Schranke), du darfst also so oft nachsehen, wie du willst.",
+      "clear": "{name} ist der glücklichste dieser Würfel, mit 95 % Konfidenz.",
+      "unclear": "Noch nicht zu sagen: {name} liegt vorn, aber {others} könnte noch glücklicher sein. Mehr Würfe trennen sie.",
+      "chart": "Mittleres Glück je Würfel in Standardabweichungen, mit Intervall"
+    }
+  },
+  "palette": {
+    "open": "Suche und Befehle",
+    "openHint": "Suchen oder würfeln…",
+    "title": "Befehlspalette",
+    "input": "Befehle, Seiten und Einstellungen suchen oder Würfel eingeben",
+    "placeholder": "Suchen oder Würfel eingeben: 3W6+1W8, 3W6 >= 15 …",
+    "help": "Mit den Pfeiltasten durch die Treffer, Enter wählt aus, Escape schließt. Würfelnotation wird gewürfelt, eine Frage wie 3W6 >= 15 bekommt ihre Wahrscheinlichkeit.",
+    "results": "Treffer",
+    "count": "{count} Treffer",
+    "count_one": "{count} Treffer",
+    "none": "Nichts gefunden. Versuch Würfel wie 2W6+1W8 oder eine Frage wie 3W6 >= 15.",
+    "navigate": "bewegen",
+    "select": "auswählen",
+    "group": {
+      "dice": "Deine Würfel",
+      "actions": "Aktionen",
+      "favourites": "Favoriten",
+      "namedDice": "Benannte Würfel",
+      "sessions": "Sitzungen",
+      "pages": "Gehe zu",
+      "settings": "Einstellungen"
+    },
+    "chance": "Wahrscheinlichkeit für {question} mit {notation}",
+    "average": "Ø {mean}",
+    "rollNotation": "{notation} würfeln",
+    "quickRollNotation": "{notation} gleich hier würfeln",
+    "calculateNotation": "{notation} im Rechner öffnen",
+    "copyNotation": "Link zu {notation} kopieren",
+    "quickRoll": "Schnellwurf",
+    "removeLastRoll": "Letzten Wurf entfernen",
+    "copyLink": "Link zu den aktuellen Würfeln kopieren",
+    "exportJson": "Alle Daten exportieren (JSON)",
+    "exportCsv": "Alle Daten exportieren (CSV)",
+    "rollFavourite": "Favorit „{name}“ würfeln",
+    "openSession": "Sitzung „{name}“ öffnen",
+    "switchSession": "Zur Sitzung „{name}“ wechseln",
+    "current": "aktuell",
+    "theme": "Design: {theme}",
+    "language": "Sprache: {language}",
+    "turnOn": "Einschalten: {setting}",
+    "turnOff": "Ausschalten: {setting}",
+    "on": "an",
+    "off": "aus"
+  },
+  "shortcuts": {
+    "title": "Tastenkürzel",
+    "intro": "Einzelne Tasten wirken, solange du nicht in einem Feld tippst. Auf dem Mac steht ⌘ statt Strg.",
+    "space": "Leertaste",
+    "ctrl": "Strg",
+    "or": "oder",
+    "to": "bis",
+    "needs": "Mit dem Extra „{feature}“",
+    "group": {
+      "general": "Allgemein",
+      "navigation": "Navigation",
+      "rolling": "Würfeln",
+      "session": "Sitzung"
+    },
+    "palette": "Befehlspalette öffnen",
+    "help": "Diese Tastenkürzel zeigen",
+    "undo": "gerade Gelöschtes wiederherstellen",
+    "settings": "Einstellungen öffnen",
+    "area": "Zu einem Bereich der unteren Leiste",
+    "tableMode": "Tischmodus öffnen",
+    "roll": "Würfeln (auf der Seite Würfeln und im Tischmodus)",
+    "quickRoll": "Schnellwurf, von jeder Seite aus",
+    "focusDice": "Ins Würfelfeld springen",
+    "toggleHidden": "Verdeckter Wurf an oder aus",
+    "toggleManual": "Echte Würfel an oder aus",
+    "copyLink": "Link zu den Würfeln kopieren",
+    "newSession": "Neue Sitzung beginnen",
+    "removeLastRoll": "Letzten Wurf entfernen",
+    "hiddenOn": "Verdeckter Wurf an.",
+    "hiddenOff": "Verdeckter Wurf aus.",
+    "manualOn": "Echte Würfel an.",
+    "manualOff": "Echte Würfel aus."
+  },
+  "undo": {
+    "action": "Rückgängig",
+    "dismiss": "Schließen",
+    "rollRemoved": "Wurf entfernt.",
+    "sessionDeleted": "Sitzung „{name}“ gelöscht.",
+    "favouriteDeleted": "Favorit „{name}“ gelöscht.",
+    "sessionStarted": "Neue Sitzung „{name}“ begonnen.",
+    "noRoll": "Es gibt keinen Wurf zum Entfernen."
+  },
+  "link": {
+    "copy": "Link kopieren",
+    "copied": "Link kopiert.",
+    "copyFailed": "Kopieren wurde nicht erlaubt. Der Link: {url}",
+    "sharedIn": "Würfel aus dem geteilten Text: {notation}"
+  },
+  "quickRoll": {
+    "title": "Schnellwurf",
+    "choices": "Was gewürfelt wird",
+    "current": "Aktuelle Würfel",
+    "again": "Nochmal",
+    "saved": "Gespeichert in „{session}“.",
+    "savedNew": "Gespeichert in einer neuen Sitzung.",
+    "openLog": "Protokoll öffnen",
+    "oneIn": "genau das: 1 zu {n}",
+    "faces": "Die Würfel",
+    "more": "+{count} weitere"
   }
 }

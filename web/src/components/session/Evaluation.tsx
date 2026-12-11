@@ -30,6 +30,7 @@ import { useI18n } from '@/i18n/useI18n';
 import {
   formatBin,
   formatBinTick,
+  formatExpectedCount,
   formatNumber,
   formatPercent,
   formatSigned,
@@ -263,7 +264,7 @@ function Notable() {
               value={t('notable.frequencyValue', {
                 value: formatBin(extreme[kind].bin, locale),
                 count: extreme[kind].count,
-                expected: formatNumber(extreme[kind].expected, locale, 1),
+                expected: formatExpectedCount(extreme[kind].expected, locale),
               })}
               infoTitle={t(
                 perValue ? `notable.${kind}` : `notable.${kind}Range`,

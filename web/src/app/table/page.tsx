@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 
 import { useClientValue } from '@/lib/useClientValue';
 
+import { usePageShortcut } from '@/components/palette/PowerTools';
 import { announcement } from '@/components/roll/RollResult';
 import { primaryButton, secondaryButton } from '@/components/ui/classes';
 import { InfoButton } from '@/components/ui/Info';
@@ -137,6 +138,13 @@ function TableMode() {
     if (record) setMessage(announcement(record, t, locale));
   };
   useShakeToRoll(app.settings.shake && canRoll, () => void roll());
+  // Space, Enter or R rolls here too, H covers the next roll (lib/shortcuts.ts).
+  usePageShortcut('roll', () => void roll(), canRoll);
+  usePageShortcut(
+    'toggleHidden',
+    () => setHidden(!hidden),
+    app.settings.features.hiddenRolls,
+  );
 
   useEffect(() => {
     const update = () => setFullscreen(document.fullscreenElement !== null);
