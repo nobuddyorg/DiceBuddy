@@ -1,4 +1,9 @@
-import type { Pool, PoolEntry } from '@/engine/dice';
+import {
+  formatModifier,
+  poolModifier,
+  type Pool,
+  type PoolEntry,
+} from '@/engine/dice';
 import {
   probabilityAtLeast,
   sumDistribution,
@@ -6,14 +11,15 @@ import {
 } from '@/engine/distribution';
 import type { ScoredRoll } from '@/engine/luck';
 import { rollOdds, totalOdds, type RollOdds } from '@/engine/odds';
-import type { DieResult } from '@/engine/random';
-import type { RollRecord, RollSource } from '@/storage/schema';
+import { rollTotal, type DieResult } from '@/engine/random';
+import type { Cheat, RollRecord, RollSource } from '@/storage/schema';
 
-/** A key that is equal for equal pools: the dice ids, faces and counts. */
+/** A key that is equal for equal pools: the dice ids, faces and counts, and the modifier (2d6 and 2d6+1 differ). */
 export function poolKey(pool: Pool): string {
-  return pool.entries
-    .map((entry) => `${entry.count}×${entry.die.id}`)
-    .join('+');
+  return (
+    pool.entries.map((entry) => `${entry.count}×${entry.die.id}`).join('+') +
+    formatModifier(poolModifier(pool))
+  );
 }
 
 const cache = new Map<string, Distribution | 'symbols'>();
@@ -41,9 +47,13 @@ export interface NewRoll {
   readonly hidden: boolean;
   readonly playerId?: string;
   readonly rollNumber?: number;
+  readonly cheat?: Cheat;
 }
 
-/** The stored form of a roll: every die's face with the id of the die it came from, and the total for numeric pools. */
+/**
+ * The stored form of a roll: every die's face with the id of the die it came from, and the total for numeric pools,
+ * the pool's modifier included (the faces alone are in `dice`). The modifier itself is stored with the pool.
+ */
 export function rollRecord(roll: NewRoll): RollRecord {
   const numeric = roll.results.every(
     (result) => typeof result.face === 'number',
@@ -60,24 +70,30 @@ export function rollRecord(roll: NewRoll): RollRecord {
     })),
     source: roll.source,
     hidden: roll.hidden,
-    ...(numeric
-      ? {
-          total: roll.results.reduce(
-            (sum, result) => sum + (result.face as number),
-            0,
-          ),
-        }
-      : {}),
+    ...(numeric ? { total: rollTotal(roll.pool, roll.results) } : {}),
     ...(roll.playerId === undefined ? {} : { playerId: roll.playerId }),
     ...(roll.rollNumber === undefined ? {} : { rollNumber: roll.rollNumber }),
+    ...(roll.cheat === undefined ? {} : { cheat: roll.cheat }),
   };
 }
 
-/** The numeric rolls with their distributions: what luck is computed from. Symbol rolls have no total and are left out. */
+/** A roll a game master steered: it says nothing about luck or the dice, so every figure leaves it out. */
+export function isCheated(roll: Pick<RollRecord, 'cheat'>): boolean {
+  return roll.cheat !== undefined;
+}
+
+/** The rolls every figure is computed from: all but the steered ones. */
+export function honestRolls<T extends Pick<RollRecord, 'cheat'>>(
+  rolls: readonly T[],
+): T[] {
+  return rolls.filter((roll) => !isCheated(roll));
+}
+
+/** The numeric rolls with their distributions: what luck is computed from. Symbol and steered rolls are left out. */
 export function scoredRolls(
   rolls: readonly RollRecord[],
 ): (ScoredRoll & { readonly roll: RollRecord })[] {
-  return rolls.flatMap((roll) => {
+  return honestRolls(rolls).flatMap((roll) => {
     const distribution = cachedSumDistribution(roll.pool);
     return distribution !== undefined && roll.total !== undefined
       ? [{ total: roll.total, distribution, roll }]
@@ -85,7 +101,7 @@ export function scoredRolls(
   });
 }
 
-/** Rolls grouped by pool, most used pool first. */
+/** Rolls grouped by pool, most used pool first; steered rolls are left out. */
 export function rollsByPool(
   rolls: readonly RollRecord[],
 ): { key: string; pool: Pool; rolls: RollRecord[] }[] {
@@ -93,7 +109,7 @@ export function rollsByPool(
     string,
     { key: string; pool: Pool; rolls: RollRecord[] }
   >();
-  for (const roll of rolls) {
+  for (const roll of honestRolls(rolls)) {
     const key = poolKey(roll.pool);
     const group = groups.get(key) ?? { key, pool: roll.pool, rolls: [] };
     group.rolls.push(roll);
@@ -112,8 +128,10 @@ export function cachedRollOdds(
       roll.pool,
       roll.dice.map((die) => die.face),
     );
-  const total = roll.dice.reduce((sum, die) => sum + (die.face as number), 0);
-  return { kind: 'sum', total: totalOdds(distribution, total) };
+  return {
+    kind: 'sum',
+    total: totalOdds(distribution, rollTotal(roll.pool, roll.dice)),
+  };
 }
 
 /** One kind of die of a roll: its pool entry, what each of its dice showed and, for a numeric die, their sum. */
@@ -162,10 +180,11 @@ export function showGrouped(pool: Pool): boolean {
   );
 }
 
-/** A set worth offering to save as a favourite: more than one kind of die, or more than five dice. */
+/** A set worth offering to save as a favourite: more than one kind of die, more than five dice, or a modifier. */
 export function worthSaving(pool: Pool): boolean {
   return (
     pool.entries.length > 1 ||
-    pool.entries.reduce((sum, entry) => sum + entry.count, 0) > 5
+    pool.entries.reduce((sum, entry) => sum + entry.count, 0) > 5 ||
+    poolModifier(pool) !== 0
   );
 }

@@ -5,9 +5,12 @@ import { useId, useState } from 'react';
 import {
   customDie,
   diceCount,
+  formatModifier,
   MAX_DICE,
   normalizePool,
+  poolModifier,
   standardDie,
+  withModifier,
   type Die,
   type Pool,
 } from '@/engine/dice';
@@ -36,8 +39,9 @@ export function useNotationMessage() {
     });
 }
 
+/** The pool with more dice; its modifier stays. */
 function addDie(pool: Pool, die: Die, count = 1): Pool {
-  return normalizePool({ entries: [...pool.entries, { die, count }] });
+  return normalizePool({ ...pool, entries: [...pool.entries, { die, count }] });
 }
 
 /** Puts a pool together: editable notation, tap-to-add buttons, custom dice, named dice and favourites. */
@@ -176,6 +180,7 @@ export function PoolBuilder({
                 onClick={() =>
                   setPool(
                     normalizePool({
+                      ...pool,
                       entries: pool.entries.map((e) =>
                         e === entry ? { ...e, count: e.count - 1 } : e,
                       ),
@@ -187,6 +192,26 @@ export function PoolBuilder({
               </button>
             </li>
           ))}
+          {poolModifier(pool) !== 0 && (
+            <li
+              className="flex items-center gap-1 rounded-lg border border-border bg-muted pl-3"
+              data-testid={`${testId}-modifier`}
+            >
+              <span className="font-mono text-sm font-semibold">
+                {formatModifier(poolModifier(pool))}
+              </span>
+              <button
+                type="button"
+                className={`${quietButton} min-w-11 px-2`}
+                aria-label={t('builder.removeModifier', {
+                  modifier: formatModifier(poolModifier(pool)),
+                })}
+                onClick={() => setPool(withModifier(pool, 0))}
+              >
+                −
+              </button>
+            </li>
+          )}
           <li>
             <button
               type="button"

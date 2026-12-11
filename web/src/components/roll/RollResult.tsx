@@ -2,10 +2,12 @@
 
 import Link from 'next/link';
 
+import { poolModifier } from '@/engine/dice';
 import { dieNotation } from '@/engine/notation';
 import { oneIn, rarity, type TotalOdds } from '@/engine/odds';
 import { useI18n } from '@/i18n/useI18n';
-import { formatNumber, formatPercent } from '@/lib/format';
+import { totalOf } from '@/engine/random';
+import { formatModifierTerm, formatNumber, formatPercent } from '@/lib/format';
 import { useAppState } from '@/state/AppState';
 import {
   cachedRollOdds,
@@ -134,6 +136,7 @@ export function RollResult({
     Array.from({ length: entry.count }, () => entry.die),
   );
   const odds = cachedRollOdds(roll);
+  const modifier = poolModifier(roll.pool);
   const colourOf = (dieId: string) =>
     app.namedDice.find((die) => die.id === dieId)?.colour;
 
@@ -183,6 +186,17 @@ export function RollResult({
             >
               {formatNumber(odds.total.value, locale)}
             </span>
+            {modifier !== 0 && (
+              // The dice and the flat number apart: "= 13 + 1" under 14.
+              <span
+                className="mt-1 text-lg text-muted-foreground tabular"
+                data-testid="roll-breakdown"
+              >
+                {'= '}
+                {formatNumber(totalOf(roll.dice), locale)}
+                {formatModifierTerm(modifier, locale)}
+              </span>
+            )}
           </p>
           <OddsFigures
             roll={roll}
@@ -191,8 +205,13 @@ export function RollResult({
           />
           <RareCallout
             odds={odds.total}
+            // A steered roll is no trophy: with the game master extra on no result links to the cabinet, so the
+            // link missing under a steered rare roll gives nothing away.
             trophy={
-              app.settings.features.trophies ? rollMoment(roll)?.id : undefined
+              app.settings.features.trophies &&
+              !app.settings.features.gameMaster
+                ? rollMoment(roll)?.id
+                : undefined
             }
           />
         </>
@@ -293,7 +312,10 @@ export function announcement(
   locale: string,
 ): string {
   if (roll.hidden) return t('roll.hiddenAnnouncement');
-  const faces = roll.dice.map((die) => String(die.face)).join(', ');
+  // "6, 7 + 1": the modifier after the faces, so the total adds up when read out.
+  const faces =
+    roll.dice.map((die) => String(die.face)).join(', ') +
+    formatModifierTerm(poolModifier(roll.pool), locale);
   const odds = cachedRollOdds(roll);
   if (odds.kind === 'sum') {
     return t('roll.announcement', {

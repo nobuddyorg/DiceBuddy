@@ -56,6 +56,10 @@ describe('pool keys', () => {
         ],
       }),
     ).toBe('2×d6+1×d8');
+    // A modifier makes another pool: 2d6+1 is not grouped or cached with 2d6.
+    expect(poolKey({ ...pool(6, 2), modifier: 1 })).toBe('2×d6+1');
+    expect(poolKey({ ...pool(6, 2), modifier: -3 })).toBe('2×d6-3');
+    expect(poolKey(pool(6, 2))).toBe('2×d6');
   });
 });
 
@@ -129,6 +133,27 @@ describe('roll records', () => {
     });
   });
 
+  it('counts the modifier into the total, and keeps the faces as they fell', async () => {
+    const { rollRecord, scoredRolls } = await freshRolls();
+    const d10 = standardDie(10);
+    const plusOne: Pool = { ...pool(10, 2), modifier: 1 };
+    const record = rollRecord({
+      ...base,
+      pool: plusOne,
+      results: [
+        { die: d10, faceIndex: 5, face: 6 },
+        { die: d10, faceIndex: 6, face: 7 },
+      ],
+    });
+    expect(record.total).toBe(14);
+    expect(record.pool).toEqual(plusOne);
+    expect(record.dice.map((die) => die.face)).toEqual([6, 7]);
+    // Luck reads the total against the shifted distribution: the middle of 3..21 is 12.
+    const [scored] = scoredRolls([record]);
+    expect(scored.total).toBe(14);
+    expect(scored.distribution.min).toBe(3);
+  });
+
   it('scores only numeric pools that carry a total', async () => {
     const { scoredRolls } = await freshRolls();
     const record = (changes: Partial<RollRecord>): RollRecord => ({
@@ -161,6 +186,43 @@ describe('roll records', () => {
       record('f', 8),
     ]);
     expect(groups.map((group) => group.key)).toEqual(['1×d6', '1×d8', '1×d20']);
+  });
+
+  it('carries a game master’s flag into the record', async () => {
+    const { rollRecord } = await freshRolls();
+    const d6 = standardDie(6);
+    const record = rollRecord({
+      ...base,
+      pool: pool(6),
+      results: [{ die: d6, faceIndex: 5, face: 6 }],
+      cheat: 'forced',
+    });
+    expect(record.cheat).toBe('forced');
+  });
+
+  it('leaves steered rolls out of luck and the groups by pool', async () => {
+    const { honestRolls, isCheated, rollsByPool, scoredRolls } =
+      await freshRolls();
+    const record = (id: string, cheat?: RollRecord['cheat']): RollRecord => ({
+      ...base,
+      id,
+      pool: pool(6),
+      dice: [{ dieId: 'd6', faceIndex: 5, face: 6 }],
+      total: 6,
+      ...(cheat ? { cheat } : {}),
+    });
+    const rolls = [
+      record('a'),
+      record('b', 'fudge'),
+      record('c', 'forced'),
+      record('d', 'loaded'),
+      record('e', 'limited'),
+    ];
+    expect(rolls.map(isCheated)).toEqual([false, true, true, true, true]);
+    expect(honestRolls(rolls).map((r) => r.id)).toEqual(['a']);
+    expect(scoredRolls(rolls).map((s) => s.roll.id)).toEqual(['a']);
+    expect(rollsByPool(rolls)[0].rolls.map((r) => r.id)).toEqual(['a']);
+    expect(rollsByPool(rolls.slice(1))).toEqual([]);
   });
 });
 
@@ -270,6 +332,11 @@ describe('cached roll odds', () => {
     const star = customDie(['★', '☐']);
     const symbols = record({ entries: [{ die: star, count: 2 }] }, ['★', '★']);
     expect(cachedRollOdds(symbols)).toEqual(rollOdds(symbols.pool, ['★', '★']));
+    const modified = record({ ...pool(10, 2), modifier: -2 }, [6, 7]);
+    expect(cachedRollOdds(modified)).toEqual(rollOdds(modified.pool, [6, 7]));
+    expect(cachedRollOdds(modified)).toMatchObject({
+      total: { value: 11 },
+    });
   });
 });
 
@@ -291,6 +358,8 @@ describe('the hint to save a set', () => {
       }),
     ).toBe(true);
     expect(worthSaving({ entries: [] })).toBe(false);
+    expect(worthSaving({ ...pool(10, 2), modifier: 1 })).toBe(true);
+    expect(worthSaving({ ...pool(10, 2), modifier: 0 })).toBe(false);
   });
 });
 

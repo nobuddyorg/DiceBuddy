@@ -9,7 +9,7 @@ import {
 } from '@/engine/luck';
 import type { PlayerRecord, RollRecord } from '@/storage/schema';
 
-import { scoredRolls } from './rolls';
+import { honestRolls, scoredRolls } from './rolls';
 
 export interface PlayerLuck {
   readonly player: PlayerRecord;
@@ -71,13 +71,13 @@ export function curves(
   };
 }
 
-/** Every face a named (or any) die showed, as single-die rolls: what per-die luck and fairness are computed from. */
+/** Every face a named (or any) die showed, as single-die rolls: what per-die luck and fairness are computed from; steered rolls are left out. */
 export function dieOutcomes(
   rolls: readonly RollRecord[],
   dieId: string,
   source?: RollRecord['source'],
 ) {
-  return rolls.flatMap((roll) => {
+  return honestRolls(rolls).flatMap((roll) => {
     if (source !== undefined && roll.source !== source) return [];
     const dice = roll.pool.entries.flatMap((entry) =>
       Array.from({ length: entry.count }, () => entry.die),

@@ -76,8 +76,10 @@ export function notationFromParam(value: string, valid: NotationCheck): string {
 
 // One term as people write it in a message: 3d6, d%, 2d[1,2,3], 1{Red d20}, and the German W for Würfel (3W6).
 const TERM = String.raw`(?:\d+ ?)?(?:[dDwW](?:\d+|%|\[[^\]\n]*\])|\{[^}\n]+\})`;
+// A flat modifier after the dice (2d10+1, 1d20 - 2): a number that is not the count of more dice.
+const MODIFIER = String.raw`\d+(?!\s*[\d%dDwW\[{])`;
 const POOL_IN_TEXT = new RegExp(
-  String.raw`(?<![\p{L}\p{N}])${TERM}(?:\s*\+\s*${TERM})*`,
+  String.raw`(?<![\p{L}\p{N}])${TERM}(?:\s*(?:\+\s*(?:${TERM}|${MODIFIER})|-\s*${MODIFIER}))*`,
   'gu',
 );
 
