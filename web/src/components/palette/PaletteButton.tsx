@@ -18,7 +18,7 @@ export function PaletteButton() {
       aria-label={t('palette.open')}
       aria-haspopup="dialog"
       aria-keyshortcuts={apple ? 'Meta+K' : 'Control+K'}
-      className="mr-1 inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-lg px-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:h-9 sm:min-w-52 sm:justify-start sm:border sm:border-border sm:bg-card sm:pr-1.5 sm:pl-2.5 sm:font-normal"
+      className="mr-1 inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-lg px-2 text-sm font-semibold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:h-9 sm:min-w-52 sm:justify-start sm:border sm:border-border sm:bg-card sm:pr-1.5 sm:pl-2.5 sm:font-normal"
       data-testid="palette-button"
     >
       <PowerIcon name="search" className="h-5 w-5 sm:h-4 sm:w-4" />
