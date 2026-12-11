@@ -93,7 +93,7 @@ export function useCalculatorLink(
     );
     const link =
       pendingCalculatorLink ??
-      (fromAddress.dice.length > 0 || fromAddress.question
+      (fromAddress.dice.length > 0 || fromAddress.question || fromAddress.tab
         ? fromAddress
         : undefined);
     pendingCalculatorLink = undefined;

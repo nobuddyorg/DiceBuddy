@@ -10,6 +10,7 @@ import {
   itemScore,
   normalize,
   parseIntent,
+  parseVersus,
   rank,
 } from './paletteQuery';
 
@@ -264,5 +265,27 @@ describe('cheapToPreview, at its edges', () => {
   it('lets a die with symbols through, as its sum is never worked out', () => {
     const mixed = { entries: [{ die: customDie([1, 10000, '★']), count: 1 }] };
     expect(cheapToPreview(mixed)).toBe(true);
+  });
+});
+
+describe('parseVersus', () => {
+  it('reads two pools head to head in English and German', () => {
+    expect(parseVersus('3d6 vs 2d10', valid)).toEqual(['3d6', '2d10']);
+    expect(parseVersus('3d6 vs. 2d10', valid)).toEqual(['3d6', '2d10']);
+    expect(parseVersus('2d6 + 1d8 VERSUS 1d20', valid)).toEqual([
+      '2d6+1d8',
+      '1d20',
+    ]);
+    expect(parseVersus('3W6 gegen 2W10', valid)).toEqual(['3d6', '2d10']);
+    expect(parseVersus('2d[1, 2] vs 1d4', valid)).toEqual(['2d[1, 2]', '1d4']);
+  });
+
+  it('wants dice and nothing else on each side', () => {
+    expect(parseVersus('3d6 vs 2d10 >= 15', valid)).toBeUndefined();
+    expect(parseVersus('roll 3d6 vs 2d10', valid)).toBeUndefined();
+    expect(parseVersus('3d6 vs', valid)).toBeUndefined();
+    expect(parseVersus('3d6 2d10', valid)).toBeUndefined();
+    expect(parseVersus('3d6vs2d10', valid)).toBeUndefined();
+    expect(parseVersus('0d6 vs 1d6', valid)).toBeUndefined();
   });
 });
