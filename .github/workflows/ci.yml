@@ -42,16 +42,18 @@ jobs:
       - name: Unit tests with coverage
         run: npx vitest run --coverage
 
-  # The Playwright suite in three parallel parts: run as one, its 700+ tests on two projects outgrew the 30-minute limit.
+  # The Playwright suite in four parallel parts: run as one, its 700+ tests on two projects outgrew the 30-minute limit.
+  # playwright.config.ts runs fully parallel, so the parts split by test and come out the same size, about 175 tests each.
   # Each part builds the static export it serves; the run passes only when every part does.
   e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # A part takes about ten minutes; one stuck test fails it here rather than at the half hour.
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
-    name: e2e (${{ matrix.shard }}/3)
+        shard: [1, 2, 3, 4]
+    name: e2e (${{ matrix.shard }}/4)
     defaults:
       run:
         working-directory: ./web
@@ -70,7 +72,7 @@ jobs:
 
       # Desktop and phone: every page, axe on both themes, offline, a two-device shared session.
       - name: End-to-end tests
-        run: npm run e2e -- --project=chromium --project=mobile --shard=${{ matrix.shard }}/3
+        run: npm run e2e -- --project=chromium --project=mobile --shard=${{ matrix.shard }}/4
 
       - name: Keep the report from a failed run
         if: failure()
