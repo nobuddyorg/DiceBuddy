@@ -641,3 +641,33 @@
   animation-duration: 0s !important;
   animation-delay: 0s !important;
 }
+
+/*
+ * Printing – the cheat sheet (Calculator → Cheat sheet) and any other page: black on white whatever the theme. The
+ * shell is hidden where it is drawn (print:hidden); no paper size is set, so the margins fit the A4 or Letter the
+ * print dialog picks.
+ */
+@page {
+  margin: 12mm;
+}
+
+@media print {
+  /* The colours are Mono's light ones (themes/tokens.css, printRule in lib/themeCss.ts); no theme's pattern either. */
+  :root {
+    --pattern: none !important;
+  }
+
+  /* A pool – heading, chart and table – stays on one page; the pages break between pools. */
+  .sheet-pool {
+    break-inside: avoid;
+  }
+
+  /* A pool too long for a page still breaks between rows, never through one, and repeats its column heads. */
+  .sheet-table tr {
+    break-inside: avoid;
+  }
+
+  .sheet {
+    font-size: 10pt;
+  }
+}

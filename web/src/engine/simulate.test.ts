@@ -9,6 +9,29 @@ const pool = { entries: [{ die: standardDie(6), count: 2 }] };
 const distribution = numericSumDistribution(pool);
 
 describe('simulation', () => {
+  it('tallies the totals with the modifier, in the shifted distribution', () => {
+    const plusThree = { ...pool, modifier: 3 };
+    const shifted = numericSumDistribution(plusThree);
+    const tally = simulate(
+      emptyTally(shifted),
+      plusThree,
+      shifted,
+      seededSource(5),
+      200,
+    );
+    // Every simulated total lands in a bin: none falls outside 5..15.
+    expect(tally.counts.reduce((x, y) => x + y, 0)).toBe(200);
+    expect(tally).toEqual(
+      simulate(
+        emptyTally(distribution),
+        pool,
+        distribution,
+        seededSource(5),
+        200,
+      ),
+    );
+  });
+
   it('tallies simulated totals and replays from a seed', () => {
     const a = simulate(
       emptyTally(distribution),

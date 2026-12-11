@@ -54,6 +54,7 @@
     "custom": "Custom die…",
     "inPool": "Dice in the pool",
     "removeDie": "Remove one {die}",
+    "removeModifier": "Remove the {modifier}",
     "clear": "Clear",
     "diceCount": "{count} dice",
     "customTitle": "Custom die",
@@ -82,7 +83,10 @@
     "tooManyFaces": "A custom die can have at most 100 faces.",
     "fraction": "Numbers on faces must be whole numbers (position {position}).",
     "unknownDie": "There is no die called “{text}”.",
-    "jailedDie": "“{text}” is in dice jail. Release it on the Dice page first."
+    "jailedDie": "“{text}” is in dice jail. Release it on the Dice page first.",
+    "modifier": "A number added to the dice can be at most 1000, up or down.",
+    "subtractDice": "Dice can only be added: only a number can be taken away (position {position}).",
+    "modifierSymbols": "Dice with symbols have no total, so no number can be added to them (position {position})."
   },
   "roll": {
     "title": "Roll",
@@ -121,6 +125,7 @@
   "explain": {
     "odds": "The chance is counted exactly over all combinations of the dice, not simulated. It describes {what} before the roll.",
     "convolution": "Each die is a list of equally likely faces. Combining dice (convolution) adds every pair of outcomes and multiplies their chances.",
+    "modifier": "The {modifier} is added to every total: it moves the totals, and their chances stay those of the dice.",
     "pool": "Pool",
     "value": "Value",
     "result": "Result",
@@ -175,7 +180,18 @@
     "triesExactly": "The binomial chance of exactly k hits in n rolls.",
     "triesHits": "On average, n · p of the n rolls are hits.",
     "triesRolls": "On average, the k-th hit comes after k / p rolls.",
-    "triesFor": "The fewest rolls n for which at least k hits have the target chance. The k-th hit lands on roll n with the negative binomial chance; these are added up roll by roll."
+    "triesFor": "The fewest rolls n for which at least k hits have the target chance. The k-th hit lands on roll n with the negative binomial chance; these are added up roll by roll.",
+    "sheet": "Each row adds up the chances of the totals it covers: exactly that total, that total or more, that total or less. They come from the exact distribution of the sum, not from a simulation.",
+    "fingerprint": {
+      "mean": "The expected value: each total times its chance, summed up. Over many rolls, the average lands here.",
+      "sd": "How far a total typically lies from the mean: the square root of the average squared distance. About two thirds of the rolls of a big pool land within one standard deviation of the mean.",
+      "skewness": "Which way the distribution leans. 0 is symmetric, like any number of the same standard die; positive means a longer tail towards high totals, negative towards low ones.",
+      "kurtosis": "How heavy the tails are compared with a bell curve, which has 0. Negative means fewer extreme totals than a bell curve (a single die is flat: −1.2 for a d6); positive means more.",
+      "entropy": "How hard the total is to guess, in bits: a coin flip is 1 bit, a d20 about 4.32. The more totals with similar chances, the higher it is.",
+      "mode": "The total with the largest chance. Several totals can tie: on a single die every face is the most likely.",
+      "median": "The value that half of all rolls reach or stay below.",
+      "percentile": "The p-th percentile is the smallest total that a share p of all rolls stays at or below: at 5 % only one roll in twenty is lower, at 95 % one in twenty is higher."
+    }
   },
   "manual": {
     "title": "Enter real dice",
@@ -444,7 +460,8 @@
     "tab": {
       "board": "Dice board",
       "bell": "Bell curve",
-      "lln": "Law of large numbers"
+      "lln": "Law of large numbers",
+      "quiz": "Odds quiz"
     },
     "setup": "Simulation",
     "simulated": "Simulated rolls, not saved",
@@ -662,7 +679,7 @@
     },
     "learn": {
       "label": "Learn",
-      "help": "Drop real rolls through the dice board, and watch the bell curve and the law of large numbers at work. Adds the Learn tab."
+      "help": "Drop real rolls through the dice board, watch the bell curve and the law of large numbers at work, and train your sense of odds in a quiz. Adds the Learn tab."
     },
     "off": {
       "title": "Switched off",
@@ -673,7 +690,15 @@
     "shareOff": "Shared sessions are switched off, so the Session page does not link here. Hosting and joining work all the same.",
     "oddsLab": {
       "label": "Odds lab",
-      "help": "More exact maths in the Calculator: two pools head to head with the margin, the fewest dice for a goal, the total a pool reaches with a chance, and several hits over many rolls."
+      "help": "More exact maths in the Calculator: two pools head to head with the margin, the fewest dice for a goal, the total a pool reaches with a chance, several hits over many rolls, and each pool's fingerprint: skewness, kurtosis, entropy and percentiles."
+    },
+    "cheatSheets": {
+      "label": "Cheat sheets",
+      "help": "Print the odds of your pools, or save them as a PDF: exactly, at least and at most for every total, with a small chart. Adds a button to the Calculator."
+    },
+    "trophies": {
+      "label": "Trophy cabinet",
+      "help": "Your rarest moments, found in your rolls with their exact odds – rare totals, streaks, a session far above expectation – each with a card to share."
     }
   },
   "data": {
@@ -864,11 +889,11 @@
     },
     "notation": {
       "title": "Dice notation",
-      "text": "2d6+1d8 – two six-sided and one eight-sided die\nd% – a d100\n3d[1,1,2] – three dice with the faces 1, 1, 2\nd[★,☐] – a die with symbols\n2{Red d20} – two of your named dice"
+      "text": "2d6+1d8 – two six-sided and one eight-sided die\n2d10+1 – two ten-sided dice plus 1 (1d20-2: minus 2)\nd% – a d100\n3d[1,1,2] – three dice with the faces 1, 1, 2\nd[★,☐] – a die with symbols\n2{Red d20} – two of your named dice"
     },
     "session": {
       "title": "Sessions and luck",
-      "text": "Rolls are collected in sessions. The evaluation compares what you rolled with what was expected, measures luck per player and finds streaks and droughts. Long-term statistics cover all sessions."
+      "text": "Rolls are collected in sessions. The evaluation compares what you rolled with what was expected, measures luck per player and finds streaks and droughts. Long-term statistics cover all sessions. The trophy cabinet collects your rarest moments with their exact odds."
     },
     "calculator": {
       "title": "Calculator",
@@ -1322,6 +1347,200 @@
       "more": "over {max}",
       "chart": "Hits in {n} rolls",
       "chartDescription": "How many of the rolls are hits. Hatched bars have at least the hits you want."
+    },
+    "fingerprint": {
+      "title": "Pool fingerprint",
+      "intro": "The shape of each pool's total in a few exact figures: where it centres, how far it spreads, which way it leans and how hard it is to guess. Tap the i for the formula.",
+      "skipped": "Pools with symbol dice have no total and are left out.",
+      "symbols": "The fingerprint describes totals, and a pool with symbol dice has none.",
+      "shape": "Shape figures of each pool",
+      "figure": "Figure",
+      "mean": "Mean",
+      "sd": "Standard deviation",
+      "skewness": "Skewness",
+      "kurtosis": "Excess kurtosis",
+      "entropy": "Entropy",
+      "mode": "Most likely",
+      "median": "Median",
+      "bits": "{value} bits",
+      "percentiles": "Percentiles",
+      "percentile": "Percentile",
+      "chart": "Distributions laid over each other",
+      "chartDescription": "The chance of each total, one line per pool.",
+      "chartRanges": "The chance of each total, one line per pool. The totals are taken in ranges, each point the average chance of a total in its range; the far ends, together under 0.01 %, are left out.",
+      "total": "Total"
     }
+  },
+  "sheet": {
+    "title": "Cheat sheet",
+    "open": "Cheat sheet",
+    "intro": "A printed page with the odds of the pools you play with, for the table without a phone.",
+    "choose": "Pools on the sheet",
+    "pool": "Pool to add",
+    "add": "Add to the sheet",
+    "full": "The sheet is full: {max} pools at most.",
+    "favourites": "Favourites",
+    "allFavourites": "Add all favourites",
+    "onSheet": "Pools on the sheet",
+    "up": "Move {pool} up",
+    "remove": "Remove {pool} from the sheet",
+    "print": "Print or save as PDF",
+    "back": "Back to the Calculator",
+    "printHelp": "Saving as a PDF goes through your browser's print dialog: pick “Save as PDF” as the printer. The sheet is made on this device and nothing is sent anywhere. It fits A4 and Letter and prints in black and white.",
+    "heading": "Odds cheat sheet",
+    "empty": "No pools on the sheet yet. Add one above.",
+    "footer": "Exact chances of the sum, counted from every way the dice can land; rounded to one decimal.",
+    "symbols": "These dice have symbols, so there is no sum to list.",
+    "invalid": "This is no pool DiceBuddy can read any more, perhaps a named die that is gone.",
+    "summary": "Totals {min} to {max}, mean {mean}",
+    "mean": "Mean",
+    "infoTitle": "The odds of {pool}",
+    "tableCaption": "Chances of each total of {pool}",
+    "total": "Total",
+    "exactly": "Exactly",
+    "atLeast": "At least",
+    "atMost": "At most",
+    "chart": "Distribution of the sum of {pool}",
+    "chartDescription": "The chance of each total.",
+    "ranged": "A wide pool is listed in ranges of totals: “exactly” is the chance of the range, “at least” counts from its first total, “at most” up to its last."
+  },
+  "trophies": {
+    "title": "Trophy cabinet",
+    "open": "Trophy cabinet",
+    "intro": "Your rarest moments, found in your stored rolls with their exact odds. Worked out on this device every time: delete a roll and its moment goes with it.",
+    "rulesTitle": "What lands in the cabinet",
+    "rules": "A total that comes up 1 in 100 rolls or less often, every die on its highest or lowest face (three dice or more), five or more rolls in a row above or below their average, and a session whose dice added up far above what was expected – each only when its chance is 1 in 100 or less.",
+    "rulesCounted": "The rolls of your sessions count, shared ones too. Test bench rolls are about the die, not about luck. Hidden rolls stay secret: they never become a moment, add nothing to a session's sum, and a streak stops at one.",
+    "empty": "No rare moments yet. A total that comes up only 1 in 100 rolls lands here by itself.",
+    "moments": "Moments",
+    "showAll": "Show all {count}",
+    "tier": "1 in {n}+",
+    "odds": "1 in {n}",
+    "kind": {
+      "rareTotal": "Rare total",
+      "allMax": "All maximums",
+      "allMin": "All minimums",
+      "streakHigh": "Streak above the average",
+      "streakLow": "Streak below the average",
+      "session": "Session far above expectation"
+    },
+    "describe": {
+      "rareTotalHigh": "{total} on {pool}: this high or higher",
+      "rareTotalLow": "{total} on {pool}: this low or lower",
+      "allMax": "{total} on {pool}: all {dice} dice on their highest face",
+      "allMin": "{total} on {pool}: all {dice} dice on their lowest face",
+      "streakHigh": "{length} rolls in a row above their average, among {rolls}",
+      "streakLow": "{length} rolls in a row below their average, among {rolls}",
+      "session": "{sum} from {rolls} rolls, {expected} expected"
+    },
+    "exact": "Exact chance",
+    "pools": "Dice",
+    "player": "Player",
+    "session": "Session",
+    "when": "When",
+    "share": "Share card",
+    "shareLabel": "Share card: {what}",
+    "milestones": "Milestones",
+    "milestone": {
+      "rolls": "{count} rolls",
+      "sessions": "{count} sessions",
+      "fairDie": "{die} looks fair after {results} results"
+    },
+    "inCabinet": "In your trophy cabinet",
+    "allMoments": "All your rare moments",
+    "explain": {
+      "rareTotal": "The rarer tail of the total: how often a total at least this extreme comes up, the same figure as the “Rare!” callout and the rarest roll.",
+      "allSame": "The most extreme total needs every die on its most extreme face, so its chance is the dice's chances multiplied.",
+      "streak": "How likely a run this long was anywhere among the session's rolls, not only where it happened: the run could have started at any roll, and each roll has its own chance of landing above (or below) its average. Worked out exactly, roll by roll, keeping track of how long the current run is. Not simply pᵏ, which would ignore the many places a run can start.",
+      "session": "How likely these rolls, with these dice, add up to this much or more: the exact distribution of the sum of every die rolled in the session.",
+      "run": "Run",
+      "rolls": "Rolls",
+      "sum": "Sum",
+      "expected": "Expected"
+    }
+  },
+  "quiz": {
+    "title": "Odds quiz",
+    "intro": "Guess the odds, then see the exact answer. Five questions a day, the same for everyone and worked out on this device – or practise as long as you like.",
+    "mode": "Mode",
+    "daily": "Today's five",
+    "practice": "Practice",
+    "progress": "Question {number} of {count}",
+    "event": {
+      "exactly": "exactly {value} on {pool}",
+      "atLeast": "{value} or more on {pool}"
+    },
+    "question": {
+      "compare": "Which is likelier: {a} or {b}?",
+      "total": "What is the chance of {event}?",
+      "hits1": "What is the chance of rolling a {face} at least once in {rolls} rolls of a d{sides}?",
+      "hits2": "What is the chance of rolling a {face} at least twice in {rolls} rolls of a d{sides}?",
+      "fallacy": "A d{sides} hasn't shown a {face} for {missing} rolls. On the next roll, its chance of a {face} is …"
+    },
+    "choice": {
+      "a": "{event}",
+      "b": "{event}",
+      "equal": "Equally likely",
+      "higher": "higher – it's due",
+      "same": "the same as always",
+      "lower": "lower – it's gone cold"
+    },
+    "choices": "Your answer",
+    "estimate": "Your estimate",
+    "check": "Check",
+    "next": "Next question",
+    "exact": "Exact answer",
+    "oneIn": "about 1 in {n}",
+    "right": "Right!",
+    "wrong": "Not quite.",
+    "spotOn": "You said {estimate}: spot on.",
+    "off": "You said {estimate}: {points} percentage points off.",
+    "answer": {
+      "a": "{event} is likelier: {chanceA} against {chanceB}.",
+      "b": "{event} is likelier: {chanceB} against {chanceA}.",
+      "equal": "Both are exactly as likely: {chanceA}.",
+      "same": "Exactly the same as always: {chance}."
+    },
+    "explain": {
+      "total": "Every way the dice can fall is counted, and each combination of faces is equally likely. Totals in the middle can be made in more ways than those at the edges, so with more dice the totals bunch up into a bell. The chart shows every total's exact chance; the highlighted ones add up to the answer.",
+      "compare": "Both chances are counted exactly, combination by combination. More dice spread the totals over a wider range, so any single total gets rarer, while the middle of the range stays the likeliest.",
+      "hits": "Each roll shows a {face} with a chance of 1 in {sides}, whatever the others did. The number of {face}s in {rolls} rolls follows a binomial distribution: the chart shows each count's chance, and the answer is the highlighted ones added up. For “at least once” there is a shortcut, 1 − (1 − 1/{sides})^{rolls}. Adding the chances up instead ({rolls} × 1/{sides}) overshoots.",
+      "fallacy": "Dice have no memory: after a long wait a {face} is exactly as likely as ever, 1 in {sides}. A drought feels as if it has to end soon – that feeling is the gambler's fallacy. Over many rolls each face does come up about equally often, but through sheer numbers, not by catching up."
+    },
+    "learnBell": "See the bell curve take shape",
+    "learnLln": "Watch the law of large numbers",
+    "fallacyHint": "Turn on gambler's fallacy hints while rolling",
+    "chart": {
+      "total": "Chance of each total of {pool}",
+      "totalDescription": "Bars: the exact chance of each total. Highlighted: the totals the question asks about.",
+      "hits": "Chance of each number of {face}s in {rolls} rolls",
+      "hitsDescription": "Bars: the exact chance of each count. Highlighted: the counts the question asks about.",
+      "compare": "The two chances side by side",
+      "compareDescription": "The exact chance of each of the two totals. Highlighted: the likelier one.",
+      "fallacy": "Chance of each face on the next roll",
+      "fallacyDescription": "Every face of a fair die is equally likely on every roll, however long one has been missing.",
+      "chance": "Chance",
+      "count": "{count} ×"
+    },
+    "dayDone": "Today's five are done. A new set comes tomorrow.",
+    "dayScore": "Today's score",
+    "dayAnswers": "Today's answers",
+    "resultRight": "right",
+    "resultWrong": "wrong",
+    "resultOff": "{points} points off",
+    "calibration": "Your calibration",
+    "calibrationEmpty": "Answer a few questions to see how well your sense of odds matches the exact figures.",
+    "score": "Calibration score",
+    "scoreValue": "{score} of 100",
+    "estimatesOff": "Estimates off by",
+    "points": "{points} points on average",
+    "choicesRight": "Picks right",
+    "ofCount": "{right} of {count}",
+    "basedOn": "From your last {count} answers. Kept on this device with your settings, so an export takes them along.",
+    "explainScore": "The Brier score, the usual measure for forecasts, turned into points. Each answer costs a penalty from 0 to 1: for an estimate the square of how far off it was (10 points off costs 0.01, 30 points off 0.09), for a pick 0 when right and 1 when wrong, as a pick counts as 100 % sure. The score is 100 × (1 − the average penalty) over your last 50 answers: 100 is perfect.",
+    "explainOff": "The average distance between your estimates and the exact chances, in percentage points, over your last 50 answers.",
+    "explainRight": "How many of your picks among your last 50 answers were right.",
+    "penalty": "Average penalty",
+    "answers": "Answers"
   }
 }
