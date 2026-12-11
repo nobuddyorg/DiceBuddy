@@ -632,6 +632,10 @@
       "label": "Table mode",
       "help": "A big result for the middle of the table, readable from both sides."
     },
+    "rollClips": {
+      "label": "Roll clips",
+      "help": "Record a 3D roll as a short video with its result and odds, to share or save. Adds “Record the next roll” to the Roll page."
+    },
     "players": {
       "label": "Players and turns",
       "help": "Add players to a session: each roll counts for whoever's turn it is, and the evaluation compares their luck."
@@ -1292,6 +1296,38 @@
       "more": "over {max}",
       "chart": "Hits in {n} rolls",
       "chartDescription": "How many of the rolls are hits. Hatched bars have at least the hits you want."
+    }
+  },
+  "clips": {
+    "title": "Roll clip",
+    "help": "Records the 3D dice of your next roll as a short video, ending on the result and its odds. Made on this device; nothing is uploaded.",
+    "arm": "Record the next roll",
+    "armed": "The next roll is recorded.",
+    "cancel": "Cancel",
+    "recording": "Recording…",
+    "recordingHelp": "Recording the dice, then the result.",
+    "ready": "Your clip is ready.",
+    "preview": "The roll clip",
+    "captions": "Result",
+    "share": "Share",
+    "save": "Save",
+    "again": "Record another",
+    "discard": "Discard",
+    "shared": "Shared.",
+    "saved": "Saved as a video.",
+    "failed": "The clip could not be recorded. Try again with the next roll.",
+    "unsupported": "This browser can't record video, so there are no clips here.",
+    "no3d": "Clips record the 3D dice, which are switched off: switch them on in Settings under Feedback.",
+    "reduced": "Clips record the 3D dice, which stay still while animations are reduced – in Settings under Appearance or by your system.",
+    "tilt": "Tilt the tray",
+    "tiltHelp": "Hold your phone at an angle and the table leans with it before each throw.",
+    "tiltDenied": "Motion sensors weren't allowed, so the tray stays level.",
+    "card": {
+      "hidden": "Rolled hidden – the result stays a secret.",
+      "exactly": "Exactly this: {chance}",
+      "atLeast": "This or more: {chance}",
+      "rareHigh": "Rare! About 1 in {n} this high",
+      "rareLow": "Rare! About 1 in {n} this low"
     }
   }
 }

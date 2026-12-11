@@ -17,7 +17,13 @@ export const FEATURE_GROUPS: readonly {
 }[] = [
   {
     group: 'rolling',
-    features: ['favourites', 'hiddenRolls', 'manualEntry', 'tableMode'],
+    features: [
+      'favourites',
+      'hiddenRolls',
+      'manualEntry',
+      'tableMode',
+      'rollClips',
+    ],
   },
   {
     group: 'sessions',

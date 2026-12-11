@@ -34,8 +34,16 @@ export type AudioContextLike = Pick<
   | 'createDynamicsCompressor'
 > & {
   createStereoPanner?: BaseAudioContext['createStereoPanner'];
+  /** Only an AudioContext has it (an offline one does not): a roll clip records the sound through it. */
+  createMediaStreamDestination?: AudioContext['createMediaStreamDestination'];
   resume?: () => Promise<void>;
 };
+
+/** A copy of what the engine plays, as a stream (a roll clip's sound track); `stop` ends the copy. */
+export interface SoundCapture {
+  readonly stream: MediaStream;
+  stop(): void;
+}
 
 /** Where the engine lives: injected, so it runs in tests and the WAV renderer as it does in the page. */
 export interface SoundEnvironment {
@@ -80,6 +88,7 @@ const clamp = (value: number, low: number, high: number) =>
 export function createSoundEngine(environment: SoundEnvironment) {
   let context: AudioContextLike | undefined;
   let bus: GainNode | undefined;
+  let limiter: DynamicsCompressorNode | undefined;
   let config: SoundConfig = {
     enabled: true,
     pack: DEFAULT_SOUND_PACK,
@@ -103,7 +112,7 @@ export function createSoundEngine(environment: SoundEnvironment) {
       if (!environment.gestureActive()) return undefined;
       context = environment.createContext();
       if (!context) return undefined;
-      const limiter = context.createDynamicsCompressor();
+      limiter = context.createDynamicsCompressor();
       // A limiter, not a compressor: it only catches the peaks of many dice landing at once.
       limiter.threshold.value = -6;
       limiter.knee.value = 0;
@@ -268,6 +277,21 @@ export function createSoundEngine(environment: SoundEnvironment) {
       return () => output.disconnect();
     },
 
+    /**
+     * Everything played from now on, copied into a stream as well as to the speakers, for a roll clip's sound track.
+     * Undefined while sound is off, before the first gesture, or where the browser cannot make a stream of it.
+     */
+    capture(): SoundCapture | undefined {
+      if (!config.enabled) return undefined;
+      const audio = ready();
+      if (!audio?.createMediaStreamDestination) return undefined;
+      // The limiter is made with the context: where there is one, there is the other.
+      const output = limiter!;
+      const tap = audio.createMediaStreamDestination();
+      output.connect(tap);
+      return { stream: tap.stream, stop: () => output.disconnect(tap) };
+    },
+
     /** The clatter of `dice` dice in the configured pack (or `pack`); returns the plan, for haptics and cues. */
     playRoll(dice: number, pack?: SoundPackId): RollPlan {
       const chosen = soundPack(pack ?? config.pack);
@@ -351,6 +375,11 @@ export function soundEngine(): SoundEngine {
 /** The roll sound of `dice` dice in the configured pack: kept for callers from before the packs. */
 export function playRollSound(dice: number): RollPlan {
   return soundEngine().playRoll(dice);
+}
+
+/** A copy of the sound to record; see the engine's `capture`. */
+export function captureSound(): SoundCapture | undefined {
+  return soundEngine().capture();
 }
 
 /** One impact; see the engine's `playImpact`. */

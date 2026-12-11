@@ -9,7 +9,9 @@ import { usePageShortcut } from '@/components/palette/PowerTools';
 import { FallacyHint } from '@/components/roll/FallacyHint';
 import { ManualEntry } from '@/components/roll/ManualEntry';
 import { PoolBuilder } from '@/components/roll/PoolBuilder';
-import { useDiceThrow } from '@/components/roll3d/DiceThrow';
+import { canThrow, useDiceThrow } from '@/components/roll3d/DiceThrow';
+import { useRollClip } from '@/components/roll3d/RollClip';
+import { useTrayTilt } from '@/components/roll3d/useTrayTilt';
 import { announcement, RollResult } from '@/components/roll/RollResult';
 import { RandomSourceExplanation } from '@/components/roll/explanations';
 import { SaveSetHint } from '@/components/roll/SaveSetHint';
@@ -42,15 +44,23 @@ export default function RollPage() {
   const canRoll = roller.parsed.ok && diceCount(roller.parsed.pool) > 0;
 
   // The 3D dice show the roll after it is decided; when they are thrown they also bring the clatter, as they land.
-  const dice = useDiceThrow();
+  // Roll clips: a clip of the next throw when armed, the tray tilted as the phone is held when switched on.
+  const clips = useRollClip();
+  const tilt = useTrayTilt(
+    features.rollClips && app.settings.trayTilt && canThrow(app.settings),
+  );
+  const dice = useDiceThrow(tilt);
   const roll = async () => {
     const thrown = roller.parsed.ok && dice.willThrow(roller.parsed.pool);
     const record = await roller.roll(hidden, { feedback: !thrown });
     if (record) {
       setMessage(announcement(record, t, locale));
-      // Should the throw not start after all, the roll still gets its clatter.
-      if (thrown && !dice.start(record))
+      const clip = thrown ? clips.begin(record) : undefined;
+      // Should the throw not start after all, the roll still gets its clatter (and there is nothing to record).
+      if (thrown && !dice.start(record, clip)) {
+        clip?.cancel();
         rollFeedback(app.settings, diceCount(record.pool), rollCue(record));
+      }
     }
   };
   useShakeToRoll(app.settings.shake && !manual && canRoll, () => void roll());
@@ -97,6 +107,8 @@ export default function RollPage() {
       </Card>
 
       {features.players && <PlayerTurn />}
+
+      {clips.panel}
 
       <div className="space-y-2">
         {manual && roller.parsed.ok && canRoll ? (

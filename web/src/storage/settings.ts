@@ -85,6 +85,7 @@ export function withDefaults(
       ? settings.soundPack
       : DEFAULT_SETTINGS.soundPack,
     soundVolume:
+      // Stryker disable next-line ConditionalExpression: Number.isFinite already rejects anything but a number; the typeof narrows the type.
       typeof settings.soundVolume === 'number' &&
       Number.isFinite(settings.soundVolume)
         ? Math.min(1, Math.max(0, settings.soundVolume))
@@ -104,6 +105,10 @@ export function withDefaults(
       settings.diceTable,
       DEFAULT_SETTINGS.diceTable,
     ),
+    trayTilt:
+      typeof settings.trayTilt === 'boolean'
+        ? settings.trayTilt
+        : DEFAULT_SETTINGS.trayTilt,
   };
 }
 

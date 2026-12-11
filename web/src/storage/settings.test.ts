@@ -303,3 +303,18 @@ describe('the 3D dice settings', () => {
     ).toMatchObject({ dice3d: true, diceSkin: 'auto', diceTable: 'mat' });
   });
 });
+
+describe('tilt the tray', () => {
+  it('starts off, and settings stored before it existed get it off', () => {
+    expect(DEFAULT_SETTINGS.trayTilt).toBe(false);
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { trayTilt, ...stored } = DEFAULT_SETTINGS;
+    expect(withDefaults(stored).trayTilt).toBe(false);
+  });
+
+  it('keeps a stored choice and drops one that is not a switch', () => {
+    expect(withDefaults({ trayTilt: true }).trayTilt).toBe(true);
+    expect(withDefaults({ trayTilt: false }).trayTilt).toBe(false);
+    expect(withDefaults({ trayTilt: 'yes' } as never).trayTilt).toBe(false);
+  });
+});

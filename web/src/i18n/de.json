@@ -632,6 +632,10 @@
       "label": "Tischmodus",
       "help": "Ein großes Ergebnis für die Tischmitte, von beiden Seiten lesbar."
     },
+    "rollClips": {
+      "label": "Wurf-Clips",
+      "help": "Nimm einen 3D-Wurf als kurzes Video mit Ergebnis und Chance auf, zum Teilen oder Speichern. Ergänzt „Nächsten Wurf aufnehmen“ auf der Würfeln-Seite."
+    },
     "players": {
       "label": "Spielende und Reihenfolge",
       "help": "Füge einer Runde Spielende hinzu: Jeder Wurf zählt für die Person, die dran ist, und die Auswertung vergleicht ihr Glück."
@@ -1292,6 +1296,38 @@
       "more": "über {max}",
       "chart": "Treffer in {n} Würfen",
       "chartDescription": "Wie viele der Würfe Treffer sind. Schraffierte Balken haben mindestens so viele Treffer, wie du willst."
+    }
+  },
+  "clips": {
+    "title": "Wurf-Clip",
+    "help": "Nimmt die 3D-Würfel deines nächsten Wurfs als kurzes Video auf, am Ende mit dem Ergebnis und seiner Chance. Entsteht auf diesem Gerät; nichts wird hochgeladen.",
+    "arm": "Nächsten Wurf aufnehmen",
+    "armed": "Der nächste Wurf wird aufgenommen.",
+    "cancel": "Abbrechen",
+    "recording": "Nimmt auf…",
+    "recordingHelp": "Erst die Würfel, dann das Ergebnis.",
+    "ready": "Dein Clip ist fertig.",
+    "preview": "Der Wurf-Clip",
+    "captions": "Ergebnis",
+    "share": "Teilen",
+    "save": "Speichern",
+    "again": "Noch einen aufnehmen",
+    "discard": "Verwerfen",
+    "shared": "Geteilt.",
+    "saved": "Als Video gespeichert.",
+    "failed": "Der Clip ließ sich nicht aufnehmen. Versuch es beim nächsten Wurf noch mal.",
+    "unsupported": "Dieser Browser kann keine Videos aufnehmen, daher gibt es hier keine Clips.",
+    "no3d": "Clips zeigen die 3D-Würfel, und die sind aus: Schalte sie in den Einstellungen unter Rückmeldung ein.",
+    "reduced": "Clips zeigen die 3D-Würfel, und die bleiben still, solange Animationen reduziert sind – in den Einstellungen unter Darstellung oder durch dein System.",
+    "tilt": "Tisch neigen",
+    "tiltHelp": "Halt dein Handy schräg, und der Tisch neigt sich vor jedem Wurf mit.",
+    "tiltDenied": "Die Bewegungssensoren wurden nicht erlaubt, daher bleibt der Tisch gerade.",
+    "card": {
+      "hidden": "Verdeckt gewürfelt – das Ergebnis bleibt geheim.",
+      "exactly": "Genau das: {chance}",
+      "atLeast": "Das oder mehr: {chance}",
+      "rareHigh": "Selten! Etwa 1 von {n} so hoch",
+      "rareLow": "Selten! Etwa 1 von {n} so niedrig"
     }
   }
 }
