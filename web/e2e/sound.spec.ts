@@ -112,6 +112,11 @@ async function stubAudio(page: Page) {
 const soundLog = (page: Page) =>
   page.evaluate(() => (window as unknown as { __sound: SoundLog }).__sound);
 
+/** Whether the roll just made came out rare: then the celebration buzzes too (components/fx/RareCelebration.tsx). */
+async function rare(page: Page): Promise<boolean> {
+  return (await page.getByTestId('rare-callout').count()) > 0;
+}
+
 test.describe('sound and haptics', () => {
   test.beforeEach(async ({ page }) => {
     await stubAudio(page);
@@ -211,7 +216,8 @@ test.describe('sound and haptics', () => {
       await expect(page.getByTestId('roll-total')).toBeVisible();
       const log = await soundLog(page);
       expect(log.starts.length).toBeGreaterThan(3);
-      expect(log.vibrations).toHaveLength(1);
+      // A rare total also gets the celebration's own buzz, after the taps.
+      expect(log.vibrations).toHaveLength((await rare(page)) ? 2 : 1);
       const [pattern] = log.vibrations;
       expect(pattern.length % 2).toBe(1);
       expect(pattern.every((ms) => ms > 0)).toBe(true);
@@ -235,9 +241,10 @@ test.describe('sound and haptics', () => {
       await expect
         .poll(async () => (await soundLog(page)).starts.length)
         .toBeGreaterThan(2);
+      const celebrated = await rare(page);
       await expect
         .poll(async () => (await soundLog(page)).vibrations.length)
-        .toBe(1);
+        .toBe(celebrated ? 2 : 1);
     });
   });
 
