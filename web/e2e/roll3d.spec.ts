@@ -253,8 +253,10 @@ test.describe('3D dice under reduced motion', () => {
     await page.goto('settings/');
     await expect(page.getByTestId('setting-dice3d')).toBeChecked();
     await expect(
-      page.getByText('Off while your system asks for reduced motion.'),
-    ).toBeVisible();
+      page.getByTestId('setting-dice3d'),
+    ).toHaveAccessibleDescription(
+      'Off while your system asks for reduced motion.',
+    );
     await expect(page.getByTestId('dice3d-options')).toHaveCount(0);
   });
 });
