@@ -23,6 +23,7 @@ export const FEATURE_GROUPS: readonly {
       'manualEntry',
       'smartDice',
       'tableMode',
+      'streamOverlay',
       'gameMaster',
     ],
   },

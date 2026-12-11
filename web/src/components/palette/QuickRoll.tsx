@@ -234,7 +234,7 @@ function QuickResult({ record }: { record: RollRecord }) {
           </p>
           {odds.kind === 'sum' ? (
             <p
-              className="origin-left text-6xl leading-none font-black tracking-tight tabular transition-[scale,opacity] duration-300 ease-out starting:scale-75 starting:opacity-0 motion-reduce:transition-none"
+              className="numeral origin-left text-6xl leading-none font-black tracking-tight tabular transition-[scale,opacity] duration-300 ease-out starting:scale-75 starting:opacity-0 motion-reduce:transition-none"
               data-testid="quick-roll-total"
             >
               {odds.total.value}
