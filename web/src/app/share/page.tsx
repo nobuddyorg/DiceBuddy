@@ -112,12 +112,15 @@ export default function SharePage() {
   const guard = (action: () => Promise<void>) =>
     void action().then(
       () => setError(''),
-      (problem: unknown) =>
-        setError(
-          problem instanceof SignalError
-            ? t(`share.codeError.${problem.reason}`)
-            : t('share.connectError'),
-        ),
+      (problem: unknown) => {
+        if (problem instanceof SignalError) {
+          setError(t(`share.codeError.${problem.reason}`));
+          return;
+        }
+        // The message stays general; the browser's own reason goes to its console, where it can be looked up.
+        console.error('Shared session connection failed:', problem);
+        setError(t('share.connectError'));
+      },
     );
 
   return (
