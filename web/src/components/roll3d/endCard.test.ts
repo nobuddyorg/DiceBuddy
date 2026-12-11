@@ -27,12 +27,20 @@ const translator =
     interpolate(resolveTranslationKey(dictionary, key) ?? key, values);
 const t = translator(en);
 
-function roll(die: Die, faces: Face[], hidden = false): RollRecord {
+function roll(
+  die: Die,
+  faces: Face[],
+  hidden = false,
+  modifier?: number,
+): RollRecord {
   return rollRecord({
     id: 'r',
     sessionId: 's',
     time: 1,
-    pool: { entries: [{ die, count: faces.length }] },
+    pool: {
+      entries: [{ die, count: faces.length }],
+      ...(modifier === undefined ? {} : { modifier }),
+    },
     results: faces.map((face) => ({
       die,
       faceIndex: die.faces.indexOf(face),
@@ -86,6 +94,22 @@ describe('the end card text', () => {
       'accent: Selten! Etwa 1 von 1.000 so hoch',
       'brand: DiceBuddy',
     ]);
+  });
+
+  it('adds a flat modifier after the faces, so the total adds up', () => {
+    expect(
+      texts(endCardLines(roll(standardDie(20), [17], false, 3), t, 'en')).slice(
+        0,
+        3,
+      ),
+    ).toEqual(['eyebrow: 1d20+3', 'headline: 20', 'body: 17 + 3']);
+    expect(
+      endCardLines(roll(standardDie(6), [3, 4], false, -1), t, 'en')[2].text,
+    ).toBe('3 + 4 − 1');
+    const many = Array.from({ length: MAX_LISTED_FACES + 1 }, () => 2);
+    expect(
+      endCardLines(roll(standardDie(4), many, false, 2), t, 'en')[2].text,
+    ).toMatch(/^Exactly this/);
   });
 
   it('lists the faces only for a handful of dice', () => {

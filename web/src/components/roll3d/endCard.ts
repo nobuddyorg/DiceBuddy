@@ -1,9 +1,10 @@
 // The end card of a roll clip: what it says and where each line goes. Pure; recorder.ts paints it in the theme.
 
+import { poolModifier } from '@/engine/dice';
 import { formatPool } from '@/engine/notation';
 import { oneIn, rarity } from '@/engine/odds';
 import type { TranslationKey, TranslationValues } from '@/i18n/I18nProvider';
-import { formatNumber, formatPercent } from '@/lib/format';
+import { formatModifierTerm, formatNumber, formatPercent } from '@/lib/format';
 import { cachedRollOdds } from '@/state/rolls';
 import type { RollRecord } from '@/storage/schema';
 
@@ -70,12 +71,19 @@ export function endCardLines(
   const faces = roll.dice.map((die) =>
     formatNumber(die.face as number, locale),
   );
+  // "17 + 3": a modifier after the faces, so the total adds up; on its own die too.
+  const modifier = poolModifier(roll.pool);
   const rare = rarity(total);
   return [
     eyebrow,
     { text: formatNumber(total.value, locale), role: 'headline' },
-    ...(faces.length > 1 && faces.length <= MAX_LISTED_FACES
-      ? [{ text: faces.join(' + '), role: 'body' } as const]
+    ...((faces.length > 1 || modifier !== 0) && faces.length <= MAX_LISTED_FACES
+      ? [
+          {
+            text: faces.join(' + ') + formatModifierTerm(modifier, locale),
+            role: 'body',
+          } as const,
+        ]
       : []),
     {
       text: t('clips.card.exactly', {
