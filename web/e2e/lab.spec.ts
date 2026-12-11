@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 
-import { enableFeature, expect, test } from './fixture';
+import { enableFeature, expect, storedRecords, test } from './fixture';
 
 const verdict = (page: Page) =>
   page.getByTestId('lab-verdict').locator('[data-verdict]').first();
@@ -27,6 +27,14 @@ async function nameDie(page: Page, name: string) {
   await expect(
     page.getByTestId('named-die').filter({ hasText: name }),
   ).toBeVisible();
+  // The die shows before it is saved: wait for the database, or the next page load can cut the save short.
+  await expect
+    .poll(async () =>
+      (await storedRecords<{ name: string }>(page, 'dice')).some(
+        (die) => die.name === name,
+      ),
+    )
+    .toBe(true);
 }
 
 test('rapid entry of a loaded die reaches “likely biased”, and undo takes entries back', async ({
@@ -60,7 +68,11 @@ test('rapid entry of a loaded die reaches “likely biased”, and undo takes en
   await page.getByTestId('bench-face-6').focus();
   await page.keyboard.press('Backspace');
   await expect(page.getByTestId('lab-count-5')).toHaveText('23');
-  // Stored: after a reload the record is the same.
+  // Stored: after a reload the record is the same. The undo is saved in the background, so wait for the database
+  // first, or the reload can cut the save short.
+  await expect
+    .poll(async () => (await storedRecords(page, 'rolls')).length)
+    .toBe(23);
   await page.reload();
   await page.getByTestId('lab-count-5').waitFor();
   await expect(page.getByTestId('lab-count-5')).toHaveText('23');

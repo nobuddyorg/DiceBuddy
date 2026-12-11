@@ -63,32 +63,42 @@ export const ROUTES = [
 
 export { FEATURES, type Feature };
 
-/** The extras' switches as the app's database holds them now (the app has opened it already). */
-async function storedFeatures(page: Page): Promise<Record<string, boolean>> {
+/**
+ * Every record of one of the app's database stores as it holds them now (the app has opened the database already).
+ * The app saves in the background: tests that leave or reload a page wait for their data here first.
+ */
+export async function storedRecords<T = Record<string, unknown>>(
+  page: Page,
+  store: string,
+): Promise<T[]> {
   return page.evaluate(
-    () =>
-      new Promise<Record<string, boolean>>((resolve) => {
+    (name) =>
+      new Promise<T[]>((resolve) => {
         const open = indexedDB.open('dicebuddy');
-        open.onerror = () => resolve({});
+        open.onerror = () => resolve([]);
         open.onsuccess = () => {
           const database = open.result;
-          const read = database
-            .transaction('settings')
-            .objectStore('settings')
-            .get('settings');
+          const read = database.transaction(name).objectStore(name).getAll();
           read.onerror = () => {
             database.close();
-            resolve({});
+            resolve([]);
           };
           read.onsuccess = () => {
             database.close();
-            const record = read.result as
-              { value?: { features?: Record<string, boolean> } } | undefined;
-            resolve(record?.value?.features ?? {});
+            resolve(read.result as T[]);
           };
         };
       }),
+    store,
   );
+}
+
+/** The extras' switches as the app's database holds them now. */
+async function storedFeatures(page: Page): Promise<Record<string, boolean>> {
+  const [record] = await storedRecords<{
+    value?: { features?: Record<string, boolean> };
+  }>(page, 'settings');
+  return record?.value?.features ?? {};
 }
 
 /**
