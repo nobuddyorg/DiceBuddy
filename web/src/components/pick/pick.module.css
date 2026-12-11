@@ -1,0 +1,222 @@
+/* The finger rings of the start player picker. Colours come in as --ring; the phase from the stage's data-phase. */
+
+.stage {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  overscroll-behavior: none;
+}
+
+.finger {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.body {
+  position: absolute;
+  left: -3.5rem;
+  top: -3.5rem;
+  width: 7rem;
+  height: 7rem;
+  transition:
+    transform 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 500ms ease;
+}
+
+.halo {
+  position: absolute;
+  inset: -1.25rem;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--ring) 45%, transparent) 0%,
+    color-mix(in srgb, var(--ring) 16%, transparent) 45%,
+    transparent 70%
+  );
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 0.375rem solid var(--ring);
+  box-shadow:
+    0 0 1.25rem color-mix(in srgb, var(--ring) 70%, transparent),
+    inset 0 0 1rem color-mix(in srgb, var(--ring) 45%, transparent);
+  animation: breathe 1.4s ease-in-out infinite;
+}
+
+.charge {
+  position: absolute;
+  inset: -0.875rem;
+  overflow: visible;
+  transform: rotate(-90deg);
+  opacity: 0;
+}
+
+.charge circle {
+  fill: none;
+  stroke: var(--ring);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+
+.badge {
+  position: absolute;
+  left: 50%;
+  /* Above the ring (3.5rem), clear of the finger on it. */
+  bottom: 4.5rem;
+  transform: translateX(-50%);
+  min-width: 2.75rem;
+  padding: 0.125rem 0.625rem;
+  border-radius: 9999px;
+  background: var(--ring);
+  color: #09090b;
+  font-weight: 800;
+  font-size: 1.375rem;
+  line-height: 1.6;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 0 1.5rem color-mix(in srgb, var(--ring) 60%, transparent);
+}
+
+.name {
+  position: absolute;
+  left: 50%;
+  top: 4.25rem;
+  transform: translateX(-50%);
+  color: #fafafa;
+  font-weight: 700;
+  white-space: nowrap;
+  text-shadow: 0 1px 0.5rem #000;
+}
+
+/* A placed ring (a click, the keyboard) has no finger on it: its badge sits in the middle. */
+.finger[data-virtual='true'] .badge {
+  bottom: auto;
+  top: 0;
+  transform: translate(-50%, -50%);
+}
+
+/* Settling: the rings calm down. */
+[data-phase='settling'] .halo,
+[data-phase='settling'] .ring {
+  animation-duration: 1s;
+}
+
+/* Countdown: the rings tighten and charge up, pulsing on the haptic ticks. */
+[data-phase='countdown'] .body {
+  transform: scale(0.78);
+  transition-duration: 2500ms;
+  transition-timing-function: cubic-bezier(0.5, 0, 0.75, 0);
+}
+[data-phase='countdown'] .halo,
+[data-phase='countdown'] .ring {
+  animation-duration: 0.5s;
+}
+[data-phase='countdown'] .charge {
+  opacity: 1;
+}
+[data-phase='countdown'] .charge circle {
+  animation: charge 2500ms linear forwards;
+}
+
+/* The result: the winner flares up, the others step back. */
+.finger[data-winner='true'] .body {
+  transform: scale(1.35);
+  transition-duration: 350ms;
+}
+.finger[data-winner='true'] .ring {
+  border-width: 0.5rem;
+  /* A tight shadow only: the wide glow is the halo's, a gradient, which no layer boundary can cut off square. */
+  box-shadow:
+    0 0 1rem var(--ring),
+    inset 0 0 1.5rem var(--ring);
+  animation: breathe 0.9s ease-in-out infinite;
+}
+.finger[data-winner='true']:not([data-virtual='true']) .badge {
+  bottom: 5.75rem;
+}
+.finger[data-winner='true'] .name {
+  top: 5.5rem;
+}
+.finger[data-winner='true'] .halo {
+  inset: -3.5rem;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--ring) 70%, transparent) 0%,
+    color-mix(in srgb, var(--ring) 30%, transparent) 40%,
+    transparent 70%
+  );
+  animation: pulse 0.9s ease-in-out infinite;
+}
+.finger[data-out='true'] .body {
+  opacity: 0.16;
+  transform: scale(0.7);
+}
+.finger[data-out='true'] .halo,
+.finger[data-out='true'] .ring {
+  animation: none;
+}
+.finger[data-rest='true'] .body {
+  opacity: 0.75;
+  transform: scale(0.9);
+}
+.finger[data-lifted='true'] .halo {
+  animation: none;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(0.92);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+}
+
+@keyframes charge {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Reduced motion: no pulsing, no tightening, no flying – the winner is simply marked, clearly. */
+@media (prefers-reduced-motion: reduce) {
+  .body,
+  .halo,
+  .ring,
+  .charge circle {
+    animation: none !important;
+    transition: none !important;
+  }
+  [data-phase='countdown'] .body {
+    transform: none;
+  }
+  [data-phase='countdown'] .charge circle {
+    stroke-dashoffset: 0;
+  }
+  .finger[data-winner='true'] .ring {
+    outline: 0.25rem solid #fafafa;
+    outline-offset: 0.375rem;
+  }
+}

@@ -416,6 +416,14 @@ export function useCommands(query: string, close: () => void): Command[] {
     'tableMode',
   );
   page('share', '/share/', t('share.title'), 'globe', ['share.title'], 'share');
+  page(
+    'pick',
+    '/pick/',
+    t('pick.title'),
+    'session',
+    ['pick.title', 'features.startPlayer.label'],
+    'startPlayer',
+  );
   page('settings', '/settings/', t('nav.settings'), 'settings', [
     'nav.settings',
   ]);

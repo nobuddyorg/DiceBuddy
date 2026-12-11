@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useId, useState } from 'react';
 
 import { useI18n } from '@/i18n/useI18n';
@@ -69,6 +70,15 @@ export function PlayersPanel() {
           {t('players.add')}
         </button>
       </form>
+      {app.settings.features.startPlayer && app.players.length > 1 && (
+        <Link
+          href="/pick/"
+          className={secondaryButton}
+          data-testid="players-pick-link"
+        >
+          {t('pick.open')}
+        </Link>
+      )}
       {app.session && app.players.length > 1 && (
         <Switch
           label={t('players.passAndPlay')}
