@@ -27,7 +27,7 @@ export function Header() {
 
   return (
     <header
-      className="glass sticky top-0 z-40 border-b border-border pt-[env(safe-area-inset-top)]"
+      className="glass sticky top-0 z-40 border-b border-border pt-[env(safe-area-inset-top)] print:hidden"
       // Named, so a page transition slides the page underneath and the header stays put (globals.css).
       style={{ viewTransitionName: 'site-header' }}
     >

@@ -36,6 +36,17 @@ function completion(transaction: IDBTransaction): Promise<void> {
   });
 }
 
+/**
+ * Tells the browser to commit now that every request of the transaction is placed. Left alone, a transaction commits
+ * only once the page has handled the result of each of its requests: a page that goes away first (a reload, a closed
+ * tab, a followed link) takes the transaction with it, uncommitted, and the write is lost. Once commit() is called the
+ * browser finishes the commit on its own, whether the page is still there or not. Without commit() (browsers from
+ * before 2021) the transaction still commits by itself, as before.
+ */
+function commitNow(transaction: IDBTransaction): void {
+  if ('commit' in transaction) transaction.commit();
+}
+
 /** Opens the database and runs every migration above the version it was at. */
 export function openDatabase(
   factory: IDBFactory,
@@ -82,16 +93,19 @@ export function indexedDbBackend(database: IDBDatabase): Backend {
       const transaction = database.transaction(store, 'readwrite');
       const objectStore = transaction.objectStore(store);
       for (const value of values) objectStore.put(value);
+      commitNow(transaction);
       await completion(transaction);
     },
     async delete(store, ...keys) {
       const transaction = database.transaction(store, 'readwrite');
       for (const key of keys) transaction.objectStore(store).delete(key);
+      commitNow(transaction);
       await completion(transaction);
     },
     async clear(...stores) {
       const transaction = database.transaction(stores, 'readwrite');
       for (const store of stores) transaction.objectStore(store).clear();
+      commitNow(transaction);
       await completion(transaction);
     },
     close: () => database.close(),

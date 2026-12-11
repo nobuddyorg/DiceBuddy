@@ -71,8 +71,10 @@ test.describe('feature switches', () => {
     ['dice/', 'diceWorkshop', 'dice-tabs'],
     ['learn/', 'learn', 'learn-tabs'],
     ['stats/', 'stats', 'stats-all-time'],
+    ['trophies/', 'trophies', 'trophy-moments'],
     ['table/', 'tableMode', 'table-mode'],
     ['pick/', 'startPlayer', 'pick-stage'],
+    ['calculator/sheet/', 'cheatSheets', 'sheet'],
   ] as const) {
     test(`/${route} offers to switch ${feature} on, then shows it`, async ({
       page,

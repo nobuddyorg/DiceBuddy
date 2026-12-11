@@ -8,16 +8,12 @@ import { useAppState } from '@/state/AppState';
 import { cardData, type CardData } from '@/state/card';
 
 import { secondaryButton } from '../ui/classes';
-
-const WIDTH = 1080;
-const HEIGHT = 1350;
-
-function cssColour(name: string): string {
-  return (
-    getComputedStyle(document.documentElement).getPropertyValue(name).trim() ||
-    '#888'
-  );
-}
+import {
+  CARD_WIDTH as WIDTH,
+  cardFrame,
+  cssColour,
+  shareCard,
+} from './cardCanvas';
 
 /** Draws the card on a canvas in the current theme's colours. */
 function drawCard(
@@ -25,25 +21,12 @@ function drawCard(
   data: CardData,
   text: { title: string; lines: string[]; curve: string },
 ) {
-  canvas.width = WIDTH;
-  canvas.height = HEIGHT;
-  const context = canvas.getContext('2d');
+  const context = cardFrame(canvas);
   if (!context) return;
-  const background = cssColour('--background');
   const foreground = cssColour('--foreground');
   const muted = cssColour('--muted-foreground');
   const accent = cssColour('--accent');
-  const card = cssColour('--card');
-  context.fillStyle = background;
-  context.fillRect(0, 0, WIDTH, HEIGHT);
-  context.fillStyle = card;
-  context.beginPath();
-  context.roundRect(60, 60, WIDTH - 120, HEIGHT - 120, 48);
-  context.fill();
 
-  context.fillStyle = accent;
-  context.font = 'bold 44px system-ui, sans-serif';
-  context.fillText('DiceBuddy', 120, 160);
   context.fillStyle = foreground;
   context.font = 'bold 64px system-ui, sans-serif';
   context.fillText(text.title.slice(0, 26), 120, 250);
@@ -151,31 +134,9 @@ export function SessionCard() {
       lines,
       curve: t('curve.title'),
     });
-    const blob = await new Promise<Blob | null>((resolve) =>
-      canvas.toBlob(resolve, 'image/png'),
-    );
-    if (!blob) return;
-    const file = new File(
-      [blob],
-      `dicebuddy-${session.name.replace(/[^\p{L}\p{N}]+/gu, '-')}.png`,
-      { type: 'image/png' },
-    );
-    if (navigator.canShare?.({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file], title: session.name });
-        setStatus(t('card.shared'));
-        return;
-      } catch {
-        // Cancelled or refused: fall through to the download.
-      }
-    }
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = file.name;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setStatus(t('card.downloaded'));
+    const shared = await shareCard(canvas, session.name, session.name);
+    if (shared)
+      setStatus(t(shared === 'shared' ? 'card.shared' : 'card.downloaded'));
   };
 
   return (

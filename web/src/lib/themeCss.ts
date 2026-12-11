@@ -7,7 +7,9 @@
 
 import { isSafeValue, isTokenName, resolveTokens } from './themeCheck';
 import {
+  accent as accentById,
   ACCENT_DEFINITIONS,
+  theme as themeById,
   THEMES,
   type AccentDefinition,
   type Scheme,
@@ -71,7 +73,24 @@ export function themeStylesheet(
       `[data-theme='dark'][data-accent='${accent.id}']{${declarations({ ...accent.dark, 'chart-highlight': accent.dark.accent })}}`,
     );
   }
+  rules.push(printRule());
   return rules.join('\n');
+}
+
+/**
+ * What a page is printed in, whatever is on screen: Mono's light scheme with the ink accent, black on white, as a
+ * printer has no dark page to put light text on and most print without background colours (the cheat sheet, issue
+ * #58). Important, so it wins over every theme rule and over a device theme set on the element itself.
+ */
+export function printRule(
+  theme: ThemeDefinition = themeById('mono'),
+  accent: AccentDefinition = accentById('ink'),
+): string {
+  return `@media print{:root{color-scheme:light;${Object.entries(
+    themeProperties(theme, 'light', accent),
+  )
+    .map(([name, value]) => `${name}:${value} !important;`)
+    .join('')}}}`;
 }
 
 /**
