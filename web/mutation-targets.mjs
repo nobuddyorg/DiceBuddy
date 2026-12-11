@@ -30,6 +30,8 @@ export const LOGIC_INCLUDE = [
   'src/components/pick/machine.ts',
   'src/components/pick/announce.ts',
   'src/components/pick/colours.ts',
+  // The stream overlay's message protocol and its address.
+  'src/components/overlay/{protocol,options}.ts',
   'src/effects/**/*.ts',
 ];
 

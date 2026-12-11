@@ -81,6 +81,11 @@
       100% 100lvh;
   }
 
+  /* The stream overlay (/overlay/), an OBS browser source: nothing behind its cards but the stream. */
+  html[data-overlay] {
+    background: transparent;
+  }
+
   body {
     /* Transparent, so the page background and the ambient layer behind the content (Ambient.tsx) show through. */
     background: transparent;

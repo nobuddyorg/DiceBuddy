@@ -11,6 +11,8 @@ import { useReducedMotion } from '@/lib/useMotion';
 import { useServiceWorker } from '@/lib/useServiceWorker';
 import { useAppState } from '@/state/AppState';
 
+import { OverlayBroadcast } from '@/components/overlay/OverlayBroadcast';
+
 import { Ambient } from './Ambient';
 import { Header } from './Header';
 import { Icon } from './Icon';
@@ -18,8 +20,35 @@ import { isInArea, transitionFor, visibleAreas } from './nav';
 import { useAppearance } from './useAppearance';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const { t } = useI18n();
   const pathname = usePathname();
+  // The stream overlay is a browser source in OBS: nothing but its own cards on a transparent page.
+  if (pathname.startsWith('/overlay')) return <BareShell>{children}</BareShell>;
+  return <FullShell pathname={pathname}>{children}</FullShell>;
+}
+
+/** A page alone: no bars, no background, no skip link; the main landmark still says when the saved data is in. */
+function BareShell({ children }: { children: React.ReactNode }) {
+  const { ready } = useAppState();
+  return (
+    // The whole screen, though nothing on it shows: a browser source is sized as a screen.
+    <main
+      id="main-content"
+      className="min-h-dvh"
+      data-app-ready={ready || undefined}
+    >
+      {children}
+    </main>
+  );
+}
+
+function FullShell({
+  pathname,
+  children,
+}: {
+  pathname: string;
+  children: React.ReactNode;
+}) {
+  const { t } = useI18n();
   useServiceWorker();
   useFocusOnNavigation(pathname);
   useAppearance();
@@ -36,6 +65,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
       <Ambient />
+      <OverlayBroadcast />
       <a
         href="#main-content"
         className="sr-only z-50 rounded-lg bg-accent px-4 py-2 font-semibold text-accent-foreground focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
