@@ -1,4 +1,5 @@
 import { isSoundPackId } from '@/feedback/packs';
+import { normalizeRate, normalizeVoice } from '@/feedback/speech';
 import { normalizeAppearance } from '@/lib/appearance';
 import { normalizeQuiz } from '@/state/quiz';
 
@@ -100,6 +101,11 @@ export function withDefaults(
       typeof settings.resultCues === 'boolean'
         ? settings.resultCues
         : DEFAULT_SETTINGS.resultCues,
+    // Added for reading aloud: a switch that is no switch is off, a speed out of reach is kept in it.
+    readAloud: settings.readAloud === true,
+    readAloudDice: settings.readAloudDice === true,
+    readAloudVoice: normalizeVoice(settings.readAloudVoice),
+    readAloudRate: normalizeRate(settings.readAloudRate),
     // A choice this version does not know (written by a newer one, or hand-edited) falls back to the default.
     dice3d:
       typeof settings.dice3d === 'boolean'

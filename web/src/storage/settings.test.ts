@@ -125,6 +125,51 @@ describe('withDefaults, sound settings', () => {
   });
 });
 
+describe('withDefaults, reading aloud', () => {
+  it('is off by default, without the dice, with no chosen voice, at the normal speed', () => {
+    expect(withDefaults({ sound: false })).toMatchObject({
+      readAloud: false,
+      readAloudDice: false,
+      readAloudVoice: '',
+      readAloudRate: 1,
+    });
+  });
+
+  it('keeps what was chosen', () => {
+    expect(
+      withDefaults({
+        readAloud: true,
+        readAloudDice: true,
+        readAloudVoice: 'urn:voice:anna',
+        readAloudRate: 1.4,
+      }),
+    ).toMatchObject({
+      readAloud: true,
+      readAloudDice: true,
+      readAloudVoice: 'urn:voice:anna',
+      readAloudRate: 1.4,
+    });
+  });
+
+  it('reads values of the wrong kind as the defaults and keeps the speed in reach', () => {
+    expect(
+      withDefaults({
+        readAloud: 'yes' as never,
+        readAloudDice: 1 as never,
+        readAloudVoice: 7 as never,
+        readAloudRate: 'fast' as never,
+      }),
+    ).toMatchObject({
+      readAloud: false,
+      readAloudDice: false,
+      readAloudVoice: '',
+      readAloudRate: 1,
+    });
+    expect(withDefaults({ readAloudRate: 9 }).readAloudRate).toBe(2);
+    expect(withDefaults({ readAloudRate: 0 }).readAloudRate).toBe(0.5);
+  });
+});
+
 describe('withDefaults', () => {
   it('gives nothing stored the defaults', () => {
     expect(withDefaults(undefined)).toEqual(DEFAULT_SETTINGS);

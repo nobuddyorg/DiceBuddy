@@ -571,6 +571,17 @@
     "vibrationHelp": "Kurzes Tippen im Takt der springenden Würfel, wo das Gerät es kann.",
     "vibrationReduced": "Aus, solange dein System reduzierte Bewegung wünscht.",
     "vibrationUnsupported": "Dieser Browser kann nicht vibrieren, hier wirkt das also nicht.",
+    "readAloud": "Ergebnisse vorlesen",
+    "readAloudHelp": "Nach jedem Wurf liest eine Stimme auf diesem Gerät die Summe vor und wie wahrscheinlich sie war; nichts verlässt das Gerät. Verdeckte Würfe werden nie vorgelesen. Mit einem Screenreader lass das aus: Er liest jedes Ergebnis schon vor, und beide zusammen würden es doppelt sagen.",
+    "readAloudUnsupported": "Dieser Browser kann keinen Text vorlesen.",
+    "readAloudDice": "Jeden Würfel vorlesen",
+    "readAloudDiceHelp": "Liest auch vor, was jeder Würfel zeigt, bei bis zu {max} Würfeln.",
+    "readAloudVoice": "Stimme",
+    "readAloudVoiceAuto": "Automatisch",
+    "readAloudNoVoice": "Dieses Gerät hat keine eigene deutsche Stimme, daher wird nichts vorgelesen. Stimmen, die auf einem Server sprechen, werden nicht genutzt: Das Ergebnis würde das Gerät verlassen.",
+    "readAloudRate": "Tempo",
+    "readAloudRateValue": "{rate}×",
+    "readAloudPreview": "Anhören",
     "dice3d": "3D-Würfel",
     "dice3dHelp": "Würfe rollen erst als 3D-Würfel über den Bildschirm; das Ergebnis bleiben die Zahlen. Tippen oder eine Taste drücken überspringt.",
     "dice3dReduced": "Aus, solange Animationen reduziert sind – hier unter Darstellung oder durch dein System.",
@@ -1493,6 +1504,17 @@
       "sum": "Summe",
       "expected": "Erwartet"
     }
+  },
+  "speech": {
+    "total": "Summe {total}.",
+    "symbols": "{list}.",
+    "symbol": "{label}: {count}",
+    "dice": "{count} Würfel: {faces}.",
+    "dice_one": "{count} Würfel: {faces}.",
+    "plus": "{faces}, plus {modifier}",
+    "minus": "{faces}, minus {modifier}",
+    "chance": "Chance auf genau das: {percent} Prozent.",
+    "chanceUnder": "Chance auf genau das: unter {percent} Prozent."
   },
   "quiz": {
     "title": "Chancenquiz",
