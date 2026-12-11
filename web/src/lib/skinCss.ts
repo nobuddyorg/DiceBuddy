@@ -130,13 +130,15 @@ function fontsOf(skin: WorldSkin): SkinFont[] {
   return display.file === numeral.file ? [display] : [display, numeral];
 }
 
+/** The @font-face rule of one bundled font, the file under `basePath`. */
+export function fontFaceRule(font: SkinFont, basePath: string): string {
+  return `@font-face{font-family:'${font.family}';src:url('${basePath}${SKIN_FONT_DIRECTORY}${font.file}') format('woff2');font-weight:${font.weight};font-style:${font.style};font-display:swap${font.lining ? ";font-feature-settings:'lnum'" : ''}}`;
+}
+
 /** The @font-face rules of a skin, the files under `basePath`: what goes on the page while the skin is on. */
 export function fontFaceCss(skin: WorldSkin, basePath: string): string {
   return fontsOf(skin)
-    .map(
-      (font) =>
-        `@font-face{font-family:'${font.family}';src:url('${basePath}${SKIN_FONT_DIRECTORY}${font.file}') format('woff2');font-weight:${font.weight};font-style:${font.style};font-display:swap${font.lining ? ";font-feature-settings:'lnum'" : ''}}`,
-    )
+    .map((font) => fontFaceRule(font, basePath))
     .join('\n');
 }
 

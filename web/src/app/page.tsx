@@ -18,6 +18,7 @@ import { RandomSourceExplanation } from '@/components/roll/explanations';
 import { SaveSetHint } from '@/components/roll/SaveSetHint';
 import { PlayerTurn } from '@/components/session/PlayerTurn';
 import { Icon } from '@/components/shell/Icon';
+import { SmartDicePanel } from '@/components/smartdice/SmartDice';
 import { Card } from '@/components/ui/Card';
 import { SkeletonCard } from '@/components/ui/Skeleton';
 import { primaryButton, secondaryButton } from '@/components/ui/classes';
@@ -107,7 +108,8 @@ export default function RollPage() {
         testId="pool-card"
         actions={
           (canRoll || features.gameMaster) && (
-            <div className="flex items-center gap-1">
+            // Wide enough a gap for the link button's pull to the card's edge (-mr-2) not to reach the next button.
+            <div className="flex items-center gap-3">
               {canRoll && <CopyLinkButton dice={app.settings.lastPool} />}
               {features.gameMaster && (
                 <GameMasterButton
@@ -181,6 +183,7 @@ export default function RollPage() {
         )}
       </div>
 
+      {features.smartDice && <SmartDicePanel />}
       {features.cameraReader && (
         <Card title={t('camera.title')} testId="camera-card">
           <CameraReader
@@ -237,9 +240,11 @@ export default function RollPage() {
             >
               {last.source === 'manual'
                 ? t(
-                    last.via === 'camera'
-                      ? 'roll.sourceCamera'
-                      : 'roll.sourceManual',
+                    last.via === 'bluetooth'
+                      ? 'roll.sourceBluetooth'
+                      : last.via === 'camera'
+                        ? 'roll.sourceCamera'
+                        : 'roll.sourceManual',
                   )
                 : t('roll.source', { source: app.random.name })}
               <InfoButton title={t('roll.sourceTitle')}>

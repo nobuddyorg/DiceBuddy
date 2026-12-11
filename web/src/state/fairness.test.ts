@@ -95,6 +95,16 @@ describe('lab entries', () => {
     ]);
   });
 
+  it('take a smart die’s rolls of a named die like ones entered by hand', () => {
+    const smart = {
+      ...roll('r6', 'play', 6, [[red, 2]]),
+      via: 'bluetooth',
+    } as const;
+    expect(
+      labEntries(red, [...rolls, smart], sessions).map((e) => e.rollId),
+    ).toEqual(['r2', 'r1', 'r6']);
+  });
+
   it('take camera-read rolls like ones entered by hand', () => {
     const read = {
       ...roll('r6', 'play', 6, [[red, 2]]),
@@ -150,6 +160,7 @@ describe('per-die export', () => {
       { id: 'ann', sessionId: 'play', name: 'Ann', colour: '#000', order: 1 },
       { id: 'bob', sessionId: 'x', name: 'Bob', colour: '#000', order: 1 },
     ],
+    skins: [],
   };
 
   it('holds the die, its results, their sessions and players – and imports as it is', () => {

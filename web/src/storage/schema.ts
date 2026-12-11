@@ -1,18 +1,20 @@
 import type { Face, Pool } from '@/engine/dice';
 import { DEFAULT_SOUND_PACK, type SoundPackId } from '@/feedback/packs';
 import { DEFAULT_APPEARANCE, type Appearance } from '@/lib/appearance';
+import type { CustomSkin } from '@/lib/customSkin';
 import { DEFAULT_QUIZ, type QuizProgress } from '@/state/quiz';
 
 /** The version of the stored data and of the export format; every change comes with a migration (migrations.ts). */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export type RollSource = 'digital' | 'manual' | 'shared';
 
 /**
- * How a roll of physical dice (source 'manual') reached the app when nobody tapped it in: read by the camera. Such a
- * roll is a manual one in every statistic and fairness test; this only says where it came from.
+ * How a roll of physical dice (source 'manual') reached the app when nobody tapped it in: from a smart die over
+ * Bluetooth, or read by the camera. Such a roll is a manual one in every statistic and fairness test; this only says
+ * where it came from.
  */
-export type RollInput = 'camera';
+export type RollInput = 'bluetooth' | 'camera';
 
 /** One die of a roll: the face it showed and the definition of the die it came from. */
 export interface DieOutcome {
@@ -117,6 +119,7 @@ export const FEATURES = [
   'gameMaster',
   'cheatSheets',
   'trophies',
+  'smartDice',
   'cameraReader',
 ] as const;
 export type Feature = (typeof FEATURES)[number];
@@ -140,6 +143,7 @@ export const DEFAULT_FEATURES: Features = {
   gameMaster: false,
   cheatSheets: false,
   trophies: false,
+  smartDice: false,
   cameraReader: false,
 };
 
@@ -205,6 +209,8 @@ export interface Settings {
   readonly features: Features;
   /** The look: palette, accent, grain and motion (Settings → Appearance); see lib/appearance.ts. */
   readonly appearance: Appearance;
+  /** Smart dice linked to named dice: the browser's device id to the named die's id (smartdice/dice.ts). */
+  readonly smartDiceLinks: Readonly<Record<string, string>>;
   /** Forced results and range limits; they only apply while the game master extra is on. */
   readonly gameMaster: GameMasterSetup;
   /** The pools on the printable cheat sheet (Calculator → Cheat sheet), as notation, in the order they are printed. */
@@ -238,9 +244,23 @@ export const DEFAULT_SETTINGS: Settings = {
   sheetPools: ['2d6'],
   features: DEFAULT_FEATURES,
   appearance: DEFAULT_APPEARANCE,
+  smartDiceLinks: {},
   gameMaster: { pools: {} },
   quiz: DEFAULT_QUIZ,
 };
+
+/** A skin made on the device (lib/customSkin.ts), with the background image picked for it, kept only on this device. */
+export interface SkinRecord extends CustomSkin {
+  readonly createdAt: number;
+  /** Downscaled and compressed on the device (lib/imageFit.ts); never uploaded. */
+  readonly image?: Blob;
+}
+
+/** A skin as an export carries it: the image, if it was asked for, as a data URL. */
+export interface ExportedSkin extends CustomSkin {
+  readonly createdAt: number;
+  readonly image?: string;
+}
 
 /** The complete data, as exported and imported; the field names are the stores'. */
 export interface ExportData {
@@ -253,6 +273,8 @@ export interface ExportData {
   readonly rolls: readonly RollRecord[];
   readonly dice: readonly NamedDieRecord[];
   readonly players: readonly PlayerRecord[];
+  /** Skins made on the device; an export from before them has none. */
+  readonly skins: readonly ExportedSkin[];
 }
 
 export const STORE_NAMES = [
@@ -262,5 +284,6 @@ export const STORE_NAMES = [
   'rolls',
   'dice',
   'players',
+  'skins',
 ] as const;
 export type StoreName = (typeof STORE_NAMES)[number];

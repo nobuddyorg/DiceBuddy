@@ -12,6 +12,7 @@ const SECTIONS = [
   'delete',
   'share',
   'stun',
+  'bluetooth',
   'camera',
 ] as const;
 

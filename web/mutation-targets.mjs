@@ -17,6 +17,8 @@ export const LOGIC_INCLUDE = [
   'src/lib/themeCheck.ts',
   'src/lib/worldSkins.ts',
   'src/lib/skinCss.ts',
+  // A skin of one's own: its recipe and checks, the contrast guard, the file and QR codec, the image's downscale sums.
+  'src/lib/{colourFit,skinColours,customSkin,skinCodec,imageFit}.ts',
   'src/lib/deepLink.ts',
   'src/lib/paletteQuery.ts',
   'src/lib/shortcuts.ts',
@@ -38,6 +40,8 @@ export const LOGIC_INCLUDE = [
   // The game-night turn clock and the order a pick hands to it.
   'src/components/timer/{clock,order}.ts',
   'src/effects/**/*.ts',
+  // Smart dice: the vendors' protocols and what a value means for a die of the app.
+  'src/smartdice/{pixels,dice}.ts',
   // The camera reader: the picture's primitives, its regions, and the dice and pips found in them.
   'src/camera/{image,components,detect,roll}.ts',
 ];

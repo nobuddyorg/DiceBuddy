@@ -28,6 +28,7 @@ import {
   type SavedPoolRecord,
   type SessionRecord,
   type Settings,
+  type SkinRecord,
 } from '@/storage/schema';
 import {
   isQuotaError,
@@ -38,7 +39,10 @@ import {
 
 import { rollRecord, type NewRoll } from './rolls';
 import { useLeaveGuard } from './useLeaveGuard';
+import type { Appearance } from '@/lib/appearance';
+import { toWorldSkin } from '@/lib/customSkin';
 import { newId } from '@/lib/id';
+import { NO_SKIN, setCustomSkins, worldSkin } from '@/lib/worldSkins';
 import { toasts } from '@/lib/toasts';
 
 export const PLAYER_COLOURS = [
@@ -132,6 +136,12 @@ export interface AppState {
 
   /** Bumped on every write, so screens that query the store directly (long-term statistics) know to re-read. */
   readonly revision: number;
+  /** Skins made on the device (Settings → Appearance → Your skins), oldest first, each with its image if it has one. */
+  readonly customSkins: readonly SkinRecord[];
+  /** Stores a new or changed skin of one's own; while it is the one on, the page takes the change at once. */
+  saveSkin(skin: SkinRecord): Promise<void>;
+  /** Deletes a skin of one's own; if it was on, the look goes back to no skin. */
+  deleteSkin(id: string): Promise<void>;
   /** Re-reads everything, after an import or a delete-all. */
   reload(): Promise<void>;
 }
@@ -176,6 +186,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [sessions, setSessions] = useState<SessionRecord[]>([]);
   const [rolls, setRolls] = useState<RollRecord[]>([]);
   const [players, setPlayers] = useState<PlayerRecord[]>([]);
+  const [customSkins, setSkinRecords] = useState<readonly SkinRecord[]>([]);
   const [revision, setRevision] = useState(0);
   const [revealed, setRevealed] = useState<ReadonlySet<string>>(new Set());
   const random = useMemo(() => cryptoSource(), []);
@@ -206,14 +217,24 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     [],
   );
 
+  // The skins made on the device go into the skin registry first, so whatever looks one up by id (the page's look,
+  // the dice, the sound) finds it by the time the state that names it renders.
+  const showSkins = useCallback((list: readonly SkinRecord[]) => {
+    setCustomSkins(list.map(toWorldSkin));
+    setSkinRecords(list);
+  }, []);
+
   const loadAll = useCallback(
     async (opened: Store) => {
-      const [loadedSettings, dice, pools, loadedSessions] = await Promise.all([
-        opened.readSettings(),
-        opened.listDice(),
-        opened.listPools(),
-        opened.listSessions(),
-      ]);
+      const [loadedSettings, dice, pools, loadedSessions, skins] =
+        await Promise.all([
+          opened.readSettings(),
+          opened.listDice(),
+          opened.listPools(),
+          opened.listSessions(),
+          opened.listSkins(),
+        ]);
+      showSkins(skins);
       const playSessions = loadedSessions.filter(
         (session) => session.kind === 'play',
       );
@@ -221,13 +242,21 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         playSessions.find(
           (session) => session.id === loadedSettings.currentSessionId,
         ) ?? playSessions.at(-1);
-      setSettings({ ...loadedSettings, currentSessionId: current?.id });
+      // A skin of one's own that is gone (deleted, or not in a replacing import) leaves the look as it is without one.
+      const appearance: Appearance = worldSkin(loadedSettings.appearance.skin)
+        ? loadedSettings.appearance
+        : { ...loadedSettings.appearance, skin: NO_SKIN };
+      setSettings({
+        ...loadedSettings,
+        appearance,
+        currentSessionId: current?.id,
+      });
       setNamedDice(dice);
       setSavedPools(pools);
       setSessions(loadedSessions);
       await loadSession(opened, current?.id);
     },
-    [loadSession],
+    [loadSession, showSkins],
   );
 
   useEffect(() => {
@@ -594,6 +623,23 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         setSessions((list) => list.filter((s) => s.id !== bench.id));
         await persist((s) => s.deleteSession(bench.id));
       },
+      customSkins,
+      async saveSkin(skin) {
+        showSkins(
+          [...customSkins.filter((other) => other.id !== skin.id), skin].sort(
+            (a, b) => a.createdAt - b.createdAt,
+          ),
+        );
+        await persist((s) => s.saveSkin(skin));
+      },
+      async deleteSkin(id) {
+        if (settings.appearance.skin === id)
+          updateSettings({
+            appearance: { ...settings.appearance, skin: NO_SKIN },
+          });
+        showSkins(customSkins.filter((skin) => skin.id !== id));
+        await persist((s) => s.deleteSkin(id));
+      },
       revision,
       async reload() {
         if (store) await loadAll(store);
@@ -620,6 +666,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     rolls,
     revealed,
     players,
+    customSkins,
+    showSkins,
     revision,
     guard,
     t,
