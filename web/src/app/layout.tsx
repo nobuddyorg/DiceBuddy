@@ -23,6 +23,9 @@ const THEME_INIT_SCRIPT = appearanceInitScript(basePath);
 // Same pre-paint trick for `<html lang>`, kept in lockstep with I18nProvider's pickLanguage: stored, browser, else English.
 const LANG_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem('lang');var l=(s==='de'||s==='en')?s:(navigator.language||'').split('-')[0];document.documentElement.lang=(l==='de'||l==='en')?l:'en';}catch(e){}})();`;
 
+// The stream overlay is painted on nothing (globals.css `html[data-overlay]`), from the first frame: OBS shows every frame.
+const OVERLAY_INIT_SCRIPT = `if(/\\/overlay\\/?$/.test(location.pathname))document.documentElement.setAttribute('data-overlay','');`;
+
 // GitHub Pages sends no headers, so no frame-ancestors; this breaks out of a clickjacking frame instead.
 const FRAMEBUST_SCRIPT = `if(window.top!==window.self){window.top.location=window.self.location;}`;
 
@@ -91,6 +94,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: FRAMEBUST_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: LANG_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: OVERLAY_INIT_SCRIPT }} />
       </head>
       <body className="antialiased">
         <I18nProvider>
