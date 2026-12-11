@@ -78,13 +78,15 @@ export function rankWithUncertainty<T>(
   );
   const leader = sorted[0]?.interval;
   const overlaps = (interval: Interval) =>
+    // Stryker disable next-line ConditionalExpression: with no entries there is none to compare with the leader.
     leader !== undefined &&
     interval.lower <= leader.upper &&
     interval.upper >= leader.lower;
   const ranked = sorted.map((entry, index) => ({
     ...entry,
     place: index + 1,
-    contender: index === 0 || overlaps(entry.interval),
+    // The leader overlaps itself.
+    contender: overlaps(entry.interval),
   }));
   return {
     ranked,

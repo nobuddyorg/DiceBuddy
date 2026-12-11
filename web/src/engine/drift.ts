@@ -56,6 +56,7 @@ export function driftSeries(
   const df = faces - 1;
   sequence.forEach((faceIndex, index) => {
     counts[faceIndex]++;
+    // Stryker disable next-line ConditionalExpression: before the window is full sequence[index − window] is undefined, and counts[undefined] is no face's count.
     if (index >= window) counts[sequence[index - window]]--;
     const end = index + 1;
     if (end >= window && (end - window) % step === 0)
@@ -93,7 +94,8 @@ export function earlyVersusLate(
   const columns = early
     .map((count, index) => [count, late[index]] as const)
     .filter(([a, b]) => a + b > 0);
-  if (half === 0 || columns.length < 2) return undefined;
+  // With no early half there is at most one roll, so at most one column.
+  if (columns.length < 2) return undefined;
   const earlyTotal = half;
   const lateTotal = sequence.length - half;
   const total = sequence.length;

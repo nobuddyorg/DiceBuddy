@@ -461,3 +461,118 @@ describe('the live test', () => {
     expect(report.outlook.toFair).toBeGreaterThan(0);
   });
 });
+
+/** Faces dealt round-robin until each count is used up, so no face runs ahead early. */
+function interleave(counts: readonly number[]): number[] {
+  const left = [...counts];
+  const sequence: number[] = [];
+  while (left.some((count) => count > 0))
+    left.forEach((count, face) => {
+      if (count > 0) {
+        sequence.push(face);
+        left[face]--;
+      }
+    });
+  return sequence;
+}
+
+describe('the live test, in detail', () => {
+  it('keeps the evidence finite for a long one-sided record', () => {
+    expect(Number.isFinite(logEvidence([5000, 0, 0, 0, 0, 0]))).toBe(true);
+  });
+
+  it('closes the fair funnel inside (0, 1) once rolls rule out its edges', () => {
+    const funnel = fairFunnel(600, 6);
+    expect(funnel.lower).toBeGreaterThan(0);
+    expect(funnel.lower).toBeLessThan(1 / 6);
+    expect(funnel.upper).toBeGreaterThan(1 / 6);
+    expect(funnel.upper).toBeLessThan(1);
+  });
+
+  it('fits a tolerance only when every face’s whole interval does', () => {
+    expect(withinTolerance([1000, 1000, 1000, 1000, 1000, 1000], 0.5)).toBe(
+      true,
+    );
+    // Face 0's interval still reaches below 1/12, or above 1/4, while the others fit.
+    expect(withinTolerance([120, 216, 216, 216, 216, 216], 0.5)).toBe(false);
+    expect(withinTolerance([276, 185, 185, 185, 185, 184], 0.5)).toBe(false);
+    // Face 0 is surely outside, below 1/12 or above 1/4, while the others fit.
+    expect(withinTolerance([0, 1200, 1200, 1200, 1200, 1200], 0.5)).toBe(false);
+    expect(withinTolerance([3000, 1000, 1000, 1000, 1000, 1000], 0.5)).toBe(
+      false,
+    );
+  });
+
+  it('gives up past the outlook limit even when it starts close to it', () => {
+    // Typically detected after about 100,700 rolls: just past the limit.
+    expect(
+      rollsToDetect(loadedChances(6, 1.03), LAB_ALPHA, 60_000),
+    ).toBeUndefined();
+  });
+
+  it('shrinks a spread a little above what chance explains', () => {
+    // χ² = 6.4 on 5 degrees of freedom: s = √(1 − 5/6.4).
+    const s = Math.sqrt(1 - 5 / 6.4);
+    expect(shrunkChances([14, 14, 10, 10, 6, 6])[0]).toBeCloseTo(
+      1 / 6 + s * (14 / 60 - 1 / 6),
+      12,
+    );
+  });
+
+  it('names the problem in its errors', () => {
+    expect(() => sequentialTest([], 1)).toThrow(
+      'a test needs at least two faces',
+    );
+    expect(() => sequentialTest([7], 6)).toThrow(
+      'face index 7 is not on the die',
+    );
+  });
+
+  it('records the evidence after each roll, the last one as the current', () => {
+    const report = sequentialTest([0, 1, 2, 0, 0], 6);
+    expect(report.history[0]).toBeCloseTo(logEvidence([1, 0, 0, 0, 0, 0]), 12);
+    expect(report.history[2]).toBeCloseTo(logEvidence([1, 1, 1, 0, 0, 0]), 12);
+    expect(report.logEvidence).toBe(report.history[4]);
+    expect(report.logEvidence).toBeCloseTo(logEvidence([3, 1, 1, 0, 0, 0]), 12);
+    // Face 0 came up 3/5 of the time: 2.6 times more than its 1/6.
+    expect(report.deviation.estimate).toBeCloseTo(2.6, 12);
+    expect(report).not.toHaveProperty('crossedAt');
+    expect(report.outlook.toBiased).toBe(
+      (rollsToDetect(shrunkChances(report.counts), LAB_ALPHA, 6) ?? NaN) - 5,
+    );
+  });
+
+  it('counts the outlook to a certificate from the rolls already made', () => {
+    const even = sequentialTest([0, 1, 2, 3, 4, 5], 6);
+    expect(even.outlook.toFair).toBe(
+      (rollsToCertify(
+        shrunkChances(even.counts),
+        DEFAULT_TOLERANCE,
+        LAB_ALPHA,
+        7,
+      ) ?? NaN) - 6,
+    );
+  });
+
+  it('calls a die biased once the average crosses, before any single face does', () => {
+    const alternating = Array.from({ length: 80 }, (_, index) => index % 2);
+    expect(sequentialTest(alternating, 6).crossedAt).toBe(27);
+    expect(logEvidence([13, 13, 0, 0, 0, 0])).toBeLessThan(
+      Math.log(1 / LAB_ALPHA),
+    );
+    expect(logEvidence([14, 13, 0, 0, 0, 0])).toBeGreaterThanOrEqual(
+      Math.log(1 / LAB_ALPHA),
+    );
+    // Neither face alone is past k/α at roll 27.
+    expect(logMixtureRatio(14, 27, 1 / 6, 6)).toBeLessThan(
+      Math.log(6 / LAB_ALPHA),
+    );
+  });
+
+  it('gives an outlook to bias even when one face looks exactly fair', () => {
+    const report = sequentialTest(interleave([10, 20, 10, 10, 5, 5]), 6);
+    expect(shrunkChances(report.counts)[0]).toBe(1 / 6);
+    expect(report.verdict).toBe('keepRolling');
+    expect(report.outlook.toBiased).toBeGreaterThan(0);
+  });
+});

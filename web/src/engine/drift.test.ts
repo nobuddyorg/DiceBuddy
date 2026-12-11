@@ -136,3 +136,13 @@ describe('drift', () => {
     );
   });
 });
+
+describe('drift, in detail', () => {
+  it('steps a quarter of the window by default', () => {
+    const sequence = Array.from({ length: 60 }, (_, index) => index % 6);
+    expect(driftWindow(6, 60)).toBe(30);
+    expect(driftSeries(sequence, 6).map((point) => point.end)).toEqual([
+      30, 37, 44, 51, 58,
+    ]);
+  });
+});

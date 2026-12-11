@@ -152,3 +152,64 @@ describe('ranking with uncertainty', () => {
     );
   });
 });
+
+describe('luck and ranking, in detail', () => {
+  it('has nothing to say for a die with any symbol face', () => {
+    expect(luckInterval([1, '★', 3], [0, 2])).toBeUndefined();
+  });
+
+  it('follows Robbins’ normal mixture boundary', () => {
+    const faces = [1, 2, 3, 4, 5, 6];
+    const indices = [5, 5, 0, 3, 2, 5, 1, 4];
+    const sd = Math.sqrt(35 / 12);
+    const n = indices.length;
+    // Sub-Gaussian proxy: half the standardised range.
+    const s = 5 / sd / 2;
+    const v = n * s * s;
+    const rho = 100 * s * s;
+    const half =
+      Math.sqrt(
+        2 * (v + rho) * Math.log(Math.sqrt((v + rho) / rho) / LAB_ALPHA),
+      ) / n;
+    const estimate =
+      indices.reduce((total, index) => total + (faces[index] - 3.5) / sd, 0) /
+      n;
+    const interval = luckInterval(faces, indices);
+    expect(interval?.estimate).toBeCloseTo(estimate, 12);
+    expect(interval?.upper).toBeCloseTo(estimate + half, 12);
+    expect(interval?.lower).toBeCloseTo(estimate - half, 12);
+  });
+
+  it('keeps the given order of equal estimates when higher is better', () => {
+    const entries = ['a', 'b'].map((item) => ({
+      item,
+      interval: { estimate: 0, lower: -1, upper: 1 },
+    }));
+    expect(
+      rankWithUncertainty(entries, 'higher').ranked.map((entry) => entry.item),
+    ).toEqual(['a', 'b']);
+  });
+
+  it('counts an interval that only touches the leader’s as a contender', () => {
+    const upper = { estimate: 2, lower: 1, upper: 3 };
+    const lower = { estimate: 0.5, lower: 0, upper: 1 };
+    expect(
+      rankWithUncertainty(
+        [
+          { item: 'upper', interval: upper },
+          { item: 'lower', interval: lower },
+        ],
+        'higher',
+      ).ranked[1].contender,
+    ).toBe(true);
+    expect(
+      rankWithUncertainty(
+        [
+          { item: 'lower', interval: lower },
+          { item: 'upper', interval: upper },
+        ],
+        'lower',
+      ).ranked[1].contender,
+    ).toBe(true);
+  });
+});
