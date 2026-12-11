@@ -369,6 +369,104 @@
 }
 
 /*
+ * Cyberpunk: a neon sign's glow over the top of the page, a scan line sweeping slowly down the screen, and rain falling
+ * through the light. The sign flickers now and then, but gently: its glow dips a little for a tenth of a second, twice
+ * in a nine-second cycle, and never flashes.
+ */
+[data-skin] .neon-sign {
+  top: -18vh;
+  right: -14vw;
+  width: 62vmax;
+  height: 46vmax;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--skin-glow) 26%, transparent),
+    transparent
+  );
+  animation: neon-flicker 9s ease-in-out infinite;
+}
+
+[data-skin] .scan-line {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 14vh;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in oklab, var(--skin-ornament) 6%, transparent) 80%,
+    color-mix(in oklab, var(--skin-ornament) 12%, transparent),
+    transparent
+  );
+  transform: translateY(-20vh);
+  animation: scan-sweep 12s linear infinite;
+}
+
+[data-skin] .raindrop {
+  left: var(--x);
+  top: -14vh;
+  width: 1px;
+  height: 10vh;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in oklab, var(--skin-ornament) 55%, transparent)
+  );
+  opacity: 0;
+  animation: rain-fall var(--s) linear var(--t) infinite;
+}
+
+@keyframes neon-flicker {
+  0%,
+  100% {
+    opacity: 0.9;
+  }
+  30% {
+    opacity: 1;
+  }
+  31% {
+    opacity: 0.7;
+  }
+  33% {
+    opacity: 0.95;
+  }
+  70% {
+    opacity: 0.85;
+  }
+  71% {
+    opacity: 0.72;
+  }
+  73% {
+    opacity: 0.92;
+  }
+}
+
+@keyframes scan-sweep {
+  from {
+    transform: translateY(-20vh);
+  }
+  to {
+    transform: translateY(110vh);
+  }
+}
+
+@keyframes rain-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  10%,
+  85% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift), 125vh, 0);
+  }
+}
+
+/*
  * Turned all the way up (appearance.ts `extreme`; <html data-extreme>, only ever with a skin on). Everything here is
  * drawn with the skin's own tokens, so a skin made on the device goes all the way too; the built-in worlds add their
  * own frame and strike. Text keeps its colours and the surfaces they were checked on: the stronger pattern stays within
@@ -499,6 +597,18 @@
   outline-offset: -8px;
 }
 
+/* Cyberpunk: a thin tube of cyan neon inside the edge, and the pink glow of a sign round the card. */
+[data-skin='cyberpunk'][data-extreme] .card {
+  outline: 1px solid color-mix(in oklab, var(--skin-ornament) 75%, transparent);
+  outline-offset: -6px;
+  box-shadow:
+    inset 0 1px 0 var(--highlight),
+    inset 0 0 0 1px color-mix(in oklab, var(--accent) 30%, transparent),
+    var(--card-shadow),
+    0 0 3px color-mix(in oklab, var(--skin-glow) 45%, transparent),
+    0 0 30px -10px color-mix(in oklab, var(--skin-glow) 70%, transparent);
+}
+
 /* Titles larger, their flourish larger and heavier; a page's own title glows in the dark. */
 [data-skin][data-extreme] h1.text-2xl {
   font-size: clamp(1.875rem, 1.45rem + 1.8vw, 2.625rem);
@@ -593,6 +703,11 @@
     .roll-total.struck {
     animation: quickdraw 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
   }
+
+  [data-skin='cyberpunk'][data-extreme]:not([data-motion='reduce'])
+    .roll-total.struck {
+    animation: glitch-in 520ms cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+  }
 }
 
 @keyframes strike {
@@ -672,6 +787,30 @@
   }
 }
 
+/* The total tears in, split into cyan and pink, and snaps together. */
+@keyframes glitch-in {
+  from {
+    opacity: 0;
+    transform: translateX(-12px) skewX(-16deg);
+    text-shadow:
+      -6px 0 var(--skin-ornament),
+      6px 0 var(--skin-glow);
+  }
+  25% {
+    opacity: 1;
+    transform: translateX(8px) skewX(9deg);
+    text-shadow:
+      5px 0 var(--skin-ornament),
+      -5px 0 var(--skin-glow);
+  }
+  50% {
+    transform: translateX(-3px) skewX(-3deg);
+    text-shadow:
+      -2px 0 var(--skin-ornament),
+      2px 0 var(--skin-glow);
+  }
+}
+
 /* The light behind the page reaches further. */
 [data-skin][data-extreme] .forge-glow {
   bottom: -34vh;
@@ -689,6 +828,11 @@
 
 [data-skin][data-extreme] .dust-beam {
   width: 44vw;
+}
+
+[data-skin][data-extreme] .neon-sign {
+  width: 76vmax;
+  height: 56vmax;
 }
 
 /* Elven, turned up: leaves falling through the moonlight. */
@@ -840,6 +984,21 @@
     opacity: 0;
     transform: translate3d(calc(100vw + 120px), 0, 0) rotate(1080deg);
   }
+}
+
+/* Cyberpunk, turned up: twice the rain, and a cyan sign low on the other side answering the pink one. */
+[data-skin] .neon-sign-cyan {
+  top: auto;
+  right: auto;
+  bottom: -22vh;
+  left: -16vw;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--skin-ornament) 22%, transparent),
+    transparent
+  );
+  animation-duration: 13s;
+  animation-delay: -5s;
 }
 
 /* Less see-through, as the system can ask: no scenery and no vignette, the pattern as it is without going all the way. */

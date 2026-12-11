@@ -602,7 +602,8 @@
       "stone": "Stein",
       "silent": "Stumm",
       "bone": "Drachenknochen",
-      "abyss": "Abgrund"
+      "abyss": "Abgrund",
+      "chrome": "Chrom"
     },
     "soundPackHelp": {
       "classic": "Das ursprüngliche Klappern.",
@@ -613,7 +614,8 @@
       "stone": "Stein auf Stein, schwer und dumpf.",
       "silent": "Kein Würfelgeräusch.",
       "bone": "Knochenwürfel, die auf einen Hort klacken, trocken und hohl.",
-      "abyss": "Etwas sinkt in tiefes Wasser, mit dumpfem Nachhall."
+      "abyss": "Etwas sinkt in tiefes Wasser, mit dumpfem Nachhall.",
+      "chrome": "Chromwürfel klicken auf einer Platine, jeder Aufschlag mit einem kurzen elektronischen Piepen."
     },
     "soundPreview": "Probehören",
     "soundVolume": "Lautstärke",
@@ -1072,13 +1074,15 @@
     "moonstone": "Mondstein",
     "dragonscale": "Drachenschuppe",
     "abyssal": "Abgrund",
-    "oak": "Eiche"
+    "oak": "Eiche",
+    "neon": "Neon-Acryl"
   },
   "diceTable": {
     "none": "Keine",
     "mat": "Matte",
     "slate": "Schiefer",
-    "wood": "Holz"
+    "wood": "Holz",
+    "circuit": "Platine"
   },
   "roll3d": {
     "skip": "Tippen oder Taste drücken zum Überspringen",
@@ -1875,6 +1879,10 @@
     "western": {
       "name": "Western",
       "description": "Holz, Leder und Steckbrief-Schrift. Eichenwürfel auf Dielen, eine Wolke Pulverdampf."
+    },
+    "cyberpunk": {
+      "name": "Cyberpunk",
+      "description": "Neon im Regen, Leiterbahnen und Chrom. Würfel aus Neon-Acryl auf einer Platine, elektronisches Klicken, ein Glitch."
     }
   },
   "skinEditor": {

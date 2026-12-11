@@ -43,6 +43,7 @@ describe('choosing the effect', () => {
     expect(resolveEffect({ skin: 'dragon' })).toBe('dragonfire');
     expect(resolveEffect({ skin: 'cosmic-horror' })).toBe('rift');
     expect(resolveEffect({ skin: 'Western' })).toBe('gunsmoke');
+    expect(resolveEffect({ skin: 'cyberpunk' })).toBe('glitch');
   });
 
   it('lets an explicit effect win over the skin, and the skin over the palette', () => {
@@ -129,6 +130,7 @@ describe('choosing the effect', () => {
       dragonfire: '#b91c1c',
       rift: '#6d28d9',
       gunsmoke: '#92400e',
+      glitch: '#be185d',
     });
   });
 

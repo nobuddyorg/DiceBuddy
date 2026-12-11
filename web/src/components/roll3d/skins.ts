@@ -41,7 +41,14 @@ export interface SkinLook {
 }
 
 /** The motifs textures.ts can paint into a body, each in one colour over the body's. */
-export const MOTIFS = ['veins', 'pearl', 'scales', 'swirl', 'grain'] as const;
+export const MOTIFS = [
+  'veins',
+  'pearl',
+  'scales',
+  'swirl',
+  'grain',
+  'circuit',
+] as const;
 
 export interface Motif {
   readonly kind: (typeof MOTIFS)[number];
@@ -367,6 +374,39 @@ const oak: DiceSkinDefinition = {
   }),
 };
 
+const NEON: SkinLook = {
+  ...base,
+  finish: 'neon',
+  body: '#120d1c',
+  ink: '#ff5cc8',
+  accent: '#7af7ff',
+  roughness: 0.18,
+  inkRoughness: 0.25,
+  clearcoat: 1,
+  clearcoatRoughness: 0.04,
+  motif: { kind: 'circuit', colour: '#1f6f86' },
+  label: {
+    fontFamily: "'Oxanium', Eurostile, 'Arial Narrow', sans-serif",
+    fontWeight: 600,
+  },
+};
+
+/** Cyberpunk: smoked acrylic over circuit traces, the numbers in neon pink. */
+const neon: DiceSkinDefinition = {
+  id: 'neon',
+  look: () => NEON,
+  // Chrome beside the acrylic, its numbers etched in deep violet.
+  tens: () => ({
+    ...NEON,
+    body: '#b9c0cc',
+    ink: '#24082c',
+    accent: '#a3136b',
+    roughness: 0.22,
+    metalness: 1,
+    motif: { kind: 'circuit', colour: '#8b93a3' },
+  }),
+};
+
 /** The world skins' dice, by id. */
 export const WORLD_DICE = [
   'runestone',
@@ -374,6 +414,7 @@ export const WORLD_DICE = [
   'dragonscale',
   'abyssal',
   'oak',
+  'neon',
 ] as const;
 
 for (const definition of [
@@ -388,6 +429,7 @@ for (const definition of [
   dragonscale,
   abyssal,
   oak,
+  neon,
 ])
   registerDiceSkin(definition.id, definition);
 
@@ -489,6 +531,11 @@ const wood: SurfaceDefinition = {
 
 for (const definition of [none, mat, slate, wood])
   registerSurface(definition.id, definition);
+
+// A circuit board for the cyberpunk world: it builds its own mesh with three.js, so it comes in its own chunk.
+registerSurface('circuit', () =>
+  import('./circuitBoard').then((module) => module.circuit),
+);
 
 /** Whether a surface (or a loader for one) is registered under this id. */
 export function hasSurface(id: string): boolean {

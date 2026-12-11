@@ -69,6 +69,7 @@ export const SKIN_MOTIONS = [
   'embers',
   'abyss',
   'dust',
+  'rain',
 ] as const;
 export type SkinMotion = (typeof SKIN_MOTIONS)[number];
 
@@ -150,6 +151,13 @@ export const FONT_FILES = {
     weight: 400,
     style: 'normal',
     fallback: "Rockwell, 'Courier New', Georgia, serif",
+  },
+  oxanium: {
+    family: 'Oxanium',
+    file: 'oxanium-latin-600-normal.woff2',
+    weight: 600,
+    style: 'normal',
+    fallback: "Eurostile, 'Bank Gothic', 'Arial Narrow', sans-serif",
   },
 } as const satisfies Record<string, SkinFont>;
 
@@ -556,6 +564,86 @@ const WESTERN = {
   effect: 'gunsmoke',
 } as const satisfies WorldSkin;
 
+/** Cyberpunk: a megacity at night in the rain, neon pink and cyan over circuit traces; chrome and daylight by day. */
+const CYBERPUNK = {
+  id: 'cyberpunk',
+  schemes: {
+    light: {
+      background: '#efedf5',
+      foreground: '#16121f',
+      card: '#faf9fd',
+      muted: '#e6e2ef',
+      'muted-foreground': '#4f4760',
+      border: '#d8d2e4',
+      'control-border': '#7d7391',
+      danger: '#b0151d',
+      accent: '#a3136b',
+      'accent-hover': '#86105a',
+      'accent-foreground': '#ffffff',
+      'chart-bar': '#8a809c',
+      ornament: '#1f86a0',
+      glow: '#ff3fb4',
+    },
+    dark: {
+      background: '#0a0710',
+      foreground: '#f2eaf7',
+      card: '#140f1d',
+      muted: '#1d1628',
+      'muted-foreground': '#b3a6c4',
+      border: '#2c2240',
+      'control-border': '#7a6a94',
+      danger: '#ff8f8f',
+      accent: '#ff4fbf',
+      'accent-hover': '#ff7dd0',
+      'accent-foreground': '#1a0414',
+      'chart-bar': '#7d6f92',
+      ornament: '#22b8cc',
+      glow: '#ff2fa8',
+    },
+  },
+  font: {
+    display: FONT_FILES.oxanium,
+    numeral: FONT_FILES.oxanium,
+    case: 'uppercase',
+    tracking: '0.05em',
+  },
+  radius: '0.125rem',
+  ambient:
+    'radial-gradient(70% 45% at 100% 0%, color-mix(in oklab, var(--skin-glow) 24%, transparent), transparent 70%), radial-gradient(80% 50% at 0% 110%, color-mix(in oklab, var(--skin-ornament) 20%, transparent), transparent 70%)',
+  pattern: {
+    width: 120,
+    height: 120,
+    opacity: 0.13,
+    markup:
+      "<g fill='none' stroke='currentColor' stroke-width='1.1' stroke-linecap='round' stroke-linejoin='round'><path d='M0 20H34l12 12H76M120 20H104l-8 8v7M24 0v6M24 120V96l10-10V63M60 0v9M60 120v-9M0 76h20l8 8h25M120 76h-12l-6-6V57M94 0v4M94 120v-18l-10-10H73M44 36v4M50 36v4M56 36v4M44 54v4M50 54v4M56 54v4'/><circle cx='79' cy='32' r='3'/><circle cx='96' cy='38' r='3'/><circle cx='34' cy='60' r='3'/><circle cx='60' cy='12' r='3'/><circle cx='60' cy='108' r='3'/><circle cx='56' cy='84' r='3'/><circle cx='102' cy='54' r='3'/><circle cx='70' cy='92' r='3'/><rect x='40' y='40' width='22' height='14' rx='1'/></g><g fill='currentColor'><circle cx='24' cy='8' r='2'/><circle cx='94' cy='6' r='2'/></g>",
+  },
+  ornament: {
+    width: 44,
+    height: 44,
+    opacity: 0.75,
+    markup:
+      "<g fill='none' stroke='currentColor' stroke-linecap='square'><path stroke-width='1.6' d='M3 40V12l9-9h28'/><path stroke-width='1' d='M9 30V15l6-6h15M21 21l4 4h7'/><circle stroke-width='1' cx='34.5' cy='25' r='2.5'/></g><g fill='currentColor'><rect x='36' y='1' width='6' height='4'/><rect x='1' y='36' width='4' height='6'/><circle cx='19' cy='19' r='2'/></g>",
+  },
+  divider: {
+    width: 168,
+    height: 14,
+    opacity: 0.8,
+    markup:
+      "<g fill='none' stroke='currentColor' stroke-width='1.4' stroke-linecap='square'><path d='M0 7H58l5-5h11M168 7H110l-5 5H94'/></g><g fill='currentColor'><path d='M84 1l6 6-6 6-6-6z'/><rect x='66' y='9' width='6' height='2'/><rect x='96' y='3' width='6' height='2'/></g>",
+  },
+  scenery: {
+    width: 480,
+    height: 120,
+    opacity: 1,
+    markup:
+      "<path fill='currentColor' fill-rule='evenodd' d='M0 120V68H30V82H54V36H92V70H118V52H150V16H194V76H218V46H254V64H276V24H318V60H348V40H386V74H408V30H448V62H480V120zM4 74h3v4h-3zM10 82h3v4h-3zM4 98h3v4h-3zM10 98h3v4h-3zM10 106h3v4h-3zM4 114h3v4h-3zM40 96h3v4h-3zM58 42h3v4h-3zM58 58h3v4h-3zM76 58h3v4h-3zM64 66h3v4h-3zM82 106h3v4h-3zM64 114h3v4h-3zM82 114h3v4h-3zM102 84h3v4h-3zM102 100h3v4h-3zM102 108h3v4h-3zM128 66h3v4h-3zM134 66h3v4h-3zM128 82h3v4h-3zM122 90h3v4h-3zM128 98h3v4h-3zM134 98h3v4h-3zM140 98h3v4h-3zM134 106h3v4h-3zM154 38h3v4h-3zM178 46h3v4h-3zM160 54h3v4h-3zM166 54h3v4h-3zM154 62h3v4h-3zM160 62h3v4h-3zM172 62h3v4h-3zM154 70h3v4h-3zM160 86h3v4h-3zM178 86h3v4h-3zM184 94h3v4h-3zM154 102h3v4h-3zM178 102h3v4h-3zM184 102h3v4h-3zM154 110h3v4h-3zM204 90h3v4h-3zM210 106h3v4h-3zM210 114h3v4h-3zM228 76h3v4h-3zM228 84h3v4h-3zM240 84h3v4h-3zM222 92h3v4h-3zM240 92h3v4h-3zM246 92h3v4h-3zM222 100h3v4h-3zM228 100h3v4h-3zM222 108h3v4h-3zM240 108h3v4h-3zM246 108h3v4h-3zM264 70h3v4h-3zM270 78h3v4h-3zM258 86h3v4h-3zM264 86h3v4h-3zM280 30h3v4h-3zM298 30h3v4h-3zM286 38h3v4h-3zM304 38h3v4h-3zM280 46h3v4h-3zM304 46h3v4h-3zM280 54h3v4h-3zM286 54h3v4h-3zM286 62h3v4h-3zM304 62h3v4h-3zM280 86h3v4h-3zM298 94h3v4h-3zM322 82h3v4h-3zM328 82h3v4h-3zM322 98h3v4h-3zM328 98h3v4h-3zM352 46h3v4h-3zM358 46h3v4h-3zM352 54h3v4h-3zM370 62h3v4h-3zM352 78h3v4h-3zM358 78h3v4h-3zM364 86h3v4h-3zM376 86h3v4h-3zM376 94h3v4h-3zM370 102h3v4h-3zM364 110h3v4h-3zM396 104h3v4h-3zM430 36h3v4h-3zM442 36h3v4h-3zM412 52h3v4h-3zM442 52h3v4h-3zM412 60h3v4h-3zM442 60h3v4h-3zM430 68h3v4h-3zM436 68h3v4h-3zM418 84h3v4h-3zM436 84h3v4h-3zM418 92h3v4h-3zM442 92h3v4h-3zM424 100h3v4h-3zM470 68h3v4h-3zM452 76h3v4h-3zM458 76h3v4h-3zM452 84h3v4h-3zM464 84h3v4h-3zM470 84h3v4h-3zM458 108h3v4h-3zM470 108h3v4h-3z'/><path fill='currentColor' d='M171 16V2h2v14zM166 7h12v1.6h-12zM296 24V10h2v14zM72 36V26h2v10zM427 30V16h2v14z'/>",
+  },
+  motion: 'rain',
+  dice: { material: 'neon', table: 'circuit' },
+  sound: 'chrome',
+  effect: 'glitch',
+} as const satisfies WorldSkin;
+
 /** The built-in world skins, in the order the picker shows them. */
 export const WORLD_SKINS = [
   DWARF,
@@ -563,6 +651,7 @@ export const WORLD_SKINS = [
   DRAGON,
   COSMIC_HORROR,
   WESTERN,
+  CYBERPUNK,
 ] as const satisfies readonly WorldSkin[];
 
 export type SkinId = (typeof WORLD_SKINS)[number]['id'];

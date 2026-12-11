@@ -334,6 +334,10 @@ describe('withDefaults and the look', () => {
       palette: 'mono',
       skin: 'western',
     });
+    expect(
+      withDefaults({ appearance: { skin: 'cyberpunk' } as never }).appearance
+        .skin,
+    ).toBe('cyberpunk');
     for (const skin of ['steampunk', 'Dwarf', 3, null])
       expect(
         withDefaults({ appearance: { skin } as never }).appearance.skin,

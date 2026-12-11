@@ -95,6 +95,7 @@ const GOLDEN: Record<
   dragonfire: { frames: 159, calls: 247813, digest: '7272639b2fe660e5' },
   rift: { frames: 143, calls: 437090, digest: 'ef7dab7c7e5531b7' },
   gunsmoke: { frames: 151, calls: 102121, digest: '4736bd90dcfe5e25' },
+  glitch: { frames: 105, calls: 16337, digest: 'c59a14dd4095a8dc' },
 };
 
 /**
@@ -132,6 +133,7 @@ const EVEN: Record<
   dragonfire: { frames: 161, calls: 248012, digest: 'fca86d65b17fb212' },
   rift: { frames: 168, calls: 440617, digest: 'a432e050be1ee46b' },
   gunsmoke: { frames: 142, calls: 99110, digest: '32f44ea527172075' },
+  glitch: { frames: 91, calls: 16220, digest: 'a926f872750d6432' },
 };
 
 const digestOf = (log: string[]) =>

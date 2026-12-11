@@ -66,6 +66,7 @@ export const SOUND_PACK_IDS = [
   'stone',
   'bone',
   'abyss',
+  'chrome',
   'silent',
 ] as const;
 export type SoundPackId = (typeof SOUND_PACK_IDS)[number];
@@ -298,6 +299,35 @@ export const SOUND_PACKS: Readonly<Record<SoundPackId, SoundPack>> = {
     },
     brightness: 1400,
     gain: 0.34,
+  },
+  // Chrome dice on a circuit board, for the cyberpunk world: a crisp tick, then a short electronic blip, its partials
+  // a fifth and an octave over the fundamental, like a synthesiser's rather than a material's.
+  chrome: {
+    id: 'chrome',
+    synth: 'modal',
+    fundamental: 1900,
+    modes: [
+      { ratio: 1, decay: 0.05, gain: 1 },
+      { ratio: 1.5, decay: 0.04, gain: 0.6 },
+      { ratio: 2.01, decay: 0.03, gain: 0.45 },
+      { ratio: 3.97, decay: 0.015, gain: 0.25 },
+    ],
+    spread: 0.06,
+    surface: {
+      filter: 'highpass',
+      frequency: 5200,
+      q: 0.9,
+      decay: 0.002,
+      gain: 0.55,
+    },
+    bounce: {
+      restitution: 0.52,
+      firstGap: 0.09,
+      maxBounces: 5,
+      minVelocity: 0.08,
+    },
+    brightness: 12000,
+    gain: 0.2,
   },
   // Nothing to hear; the bounce model still paces the haptics.
   silent: {

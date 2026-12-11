@@ -343,6 +343,32 @@ function paintMotif(
         }
       }
       break;
+    case 'circuit': {
+      // Traces of a circuit board under the acrylic: straight runs that turn by 45°, each ending in a round pad.
+      const grid = cell / 12;
+      for (let i = 0; i < (size / cell) * 6; i++) {
+        let x = Math.floor((random() * size) / grid) * grid;
+        let y = Math.floor((random() * height) / grid) * grid;
+        let angle = Math.floor(random() * 4) * (Math.PI / 2);
+        context.globalAlpha = 0.45 + random() * 0.4;
+        context.lineWidth = 1 + random() * 1.5;
+        context.lineJoin = 'round';
+        context.beginPath();
+        context.moveTo(x, y);
+        for (let leg = 0; leg < 4; leg++) {
+          const length = grid * (1 + Math.floor(random() * 3));
+          x += Math.round(Math.cos(angle)) * length;
+          y += Math.round(Math.sin(angle)) * length;
+          context.lineTo(x, y);
+          angle += (random() < 0.5 ? 1 : -1) * (Math.PI / 4);
+        }
+        context.stroke();
+        context.beginPath();
+        context.arc(x, y, context.lineWidth + 1.5, 0, Math.PI * 2);
+        context.fill();
+      }
+      break;
+    }
   }
   context.restore();
 }
