@@ -108,10 +108,17 @@ test.describe('odds lab', () => {
     // info button's "i"; each waits until it shows a number.
     const value = (testId: string) =>
       versus.getByTestId(testId).locator('[data-figure-value]');
-    await expect(value('oddslab-versus-win')).toHaveText(/\d/);
-    await expect(value('oddslab-versus-loss')).toHaveText(
-      await value('oddslab-versus-win').innerText(),
-    );
+    // Read together and asked again until both hold a number: the pools are worked out in the background, so a
+    // value read once can catch the moment it is redrawn.
+    await expect
+      .poll(async () => {
+        const [win, loss] = await Promise.all([
+          value('oddslab-versus-win').textContent(),
+          value('oddslab-versus-loss').textContent(),
+        ]);
+        return /\d/.test(win ?? '') && win === loss;
+      })
+      .toBe(true);
     await expect(versus.getByTestId('oddslab-versus-chart')).toBeVisible();
   });
 
