@@ -31,7 +31,8 @@
   },
   "common": {
     "cancel": "Anuluj",
-    "close": "Zamknij"
+    "close": "Zamknij",
+    "labelled": "{label}: {value}"
   },
   "info": {
     "open": "Jak jest liczone „{title}”?"
@@ -1002,7 +1003,7 @@
     },
     "power": {
       "title": "Narzędzia zaawansowane",
-      "text": "Naciśnij Ctrl+K (⌘K na Macu) lub przycisk wyszukiwania, by otworzyć paletę poleceń: znajduje każdą stronę, ustawienie, sesję i ulubiony zestaw, rzuca wpisanymi kośćmi (3d6+1d8) i od razu odpowiada na pytania takie jak 3d6 >= 15 czy „min 15 z 3d6”.\nNaciśnij Q lub przytrzymaj kartę Rzut, by szybko rzucić z dowolnej strony: suma, szanse i krzywa bez przerywania tego, co robisz.\nUsunięty przez pomyłkę rzut, sesja lub ulubiony zestaw? Cofnij to w komunikacie na dole albo skrótem Ctrl+Z."
+      "text": "Naciśnij Ctrl+K (⌘K na Macu) lub przycisk wyszukiwania, by otworzyć paletę poleceń: znajduje każdą stronę, ustawienie, sesję i ulubiony zestaw, rzuca wpisanymi kośćmi (3d6+1d8) i od razu odpowiada na pytania takie jak 3d6 >= 15 czy „co najmniej 15 z 3d6”.\nNaciśnij Q lub przytrzymaj kartę Rzut, by szybko rzucić z dowolnej strony: suma, szanse i krzywa bez przerywania tego, co robisz.\nUsunięty przez pomyłkę rzut, sesja lub ulubiony zestaw? Cofnij to w komunikacie na dole albo skrótem Ctrl+Z."
     },
     "links": {
       "title": "Linki i ekran główny",

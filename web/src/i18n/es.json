@@ -31,7 +31,8 @@
   },
   "common": {
     "cancel": "Cancelar",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "labelled": "{label}: {value}"
   },
   "info": {
     "open": "¿Cómo se calcula «{title}»?"

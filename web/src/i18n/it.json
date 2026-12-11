@@ -31,7 +31,8 @@
   },
   "common": {
     "cancel": "Annulla",
-    "close": "Chiudi"
+    "close": "Chiudi",
+    "labelled": "{label}: {value}"
   },
   "info": {
     "open": "Come si calcola “{title}”?"
@@ -1002,7 +1003,7 @@
     },
     "power": {
       "title": "Strumenti avanzati",
-      "text": "Premi Ctrl+K (⌘K su Mac) o il pulsante di ricerca per la palette dei comandi: trova ogni pagina, impostazione, sessione e preferito, tira i dadi che scrivi (3d6+1d8) e risponde all’istante a domande come 3d6 >= 15 o “min 15 con 3d6”.\nPremi Q, o tieni premuta la scheda Tira, per un tiro rapido da qualsiasi pagina: totale, probabilità e curva, senza lasciare quello che stai facendo.\nHai eliminato per sbaglio un tiro, una sessione o un preferito? Annulla dall’avviso in basso, o con Ctrl+Z."
+      "text": "Premi Ctrl+K (⌘K su Mac) o il pulsante di ricerca per la palette dei comandi: trova ogni pagina, impostazione, sessione e preferito, tira i dadi che scrivi (3d6+1d8) e risponde all’istante a domande come 3d6 >= 15 o “almeno 15 con 3d6”.\nPremi Q, o tieni premuta la scheda Tira, per un tiro rapido da qualsiasi pagina: totale, probabilità e curva, senza lasciare quello che stai facendo.\nHai eliminato per sbaglio un tiro, una sessione o un preferito? Annulla dall’avviso in basso, o con Ctrl+Z."
     },
     "links": {
       "title": "Link e schermata Home",

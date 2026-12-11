@@ -196,8 +196,8 @@ export function parseIntent(
   return { kind: 'roll', notation };
 }
 
-// Stryker disable next-line Regex: unanchored, one space matches where several do, and the spaces left on a side are dropped before it is compared.
 const VERSUS =
+  // Stryker disable next-line Regex: unanchored, one space matches where several do, and the spaces left on a side are dropped before it is compared.
   /\s+(?:vs\.?|versus|gegen|contre|contra|contro|tegen|przeciw|kontra)\s+/iu;
 
 /**

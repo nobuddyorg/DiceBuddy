@@ -31,7 +31,8 @@
   },
   "common": {
     "cancel": "Annuleren",
-    "close": "Sluiten"
+    "close": "Sluiten",
+    "labelled": "{label}: {value}"
   },
   "info": {
     "open": "Hoe wordt ‘{title}’ berekend?"
@@ -1002,7 +1003,7 @@
     },
     "power": {
       "title": "Voor gevorderden",
-      "text": "Druk op Ctrl+K (⌘K op een Mac) of de zoekknop voor het opdrachtenpalet: het vindt elke pagina, instelling, sessie en favoriet, gooit dobbelstenen die je typt (3d6+1d8) en beantwoordt vragen zoals 3d6 >= 15 of ‘15+ met 3d6’ meteen.\nDruk op Q, of houd het tabblad Gooien ingedrukt, voor een snelle worp vanaf elke pagina: totaal, kansen en de curve, zonder weg te gaan bij waar je mee bezig bent.\nPer ongeluk een worp, een sessie of een favoriet verwijderd? Maak het ongedaan via de melding onderaan, of met Ctrl+Z."
+      "text": "Druk op Ctrl+K (⌘K op een Mac) of de zoekknop voor het opdrachtenpalet: het vindt elke pagina, instelling, sessie en favoriet, gooit dobbelstenen die je typt (3d6+1d8) en beantwoordt vragen zoals 3d6 >= 15 of ‘minstens 15 met 3d6’ meteen.\nDruk op Q, of houd het tabblad Gooien ingedrukt, voor een snelle worp vanaf elke pagina: totaal, kansen en de curve, zonder weg te gaan bij waar je mee bezig bent.\nPer ongeluk een worp, een sessie of een favoriet verwijderd? Maak het ongedaan via de melding onderaan, of met Ctrl+Z."
     },
     "links": {
       "title": "Links en het beginscherm",
