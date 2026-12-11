@@ -11,10 +11,12 @@ import { primaryButton, secondaryButton } from '@/components/ui/classes';
 import { InfoButton } from '@/components/ui/Info';
 import { OddsExplanation } from '@/components/roll/explanations';
 import { FeatureGate } from '@/components/settings/Features';
+import { TurnClockStrip } from '@/components/timer/TurnClockStrip';
 import { Switch } from '@/components/ui/Switch';
 import { diceCount, poolModifier } from '@/engine/dice';
 import { formatPool } from '@/engine/notation';
 import { useShakeToRoll } from '@/feedback/useRollFeedback';
+import { useReadAloud } from '@/feedback/useSpeech';
 import { useI18n } from '@/i18n/useI18n';
 import { formatModifierTerm, formatNumber, formatPercent } from '@/lib/format';
 import { useWakeLock } from '@/lib/useWakeLock';
@@ -135,9 +137,13 @@ function TableMode() {
   useWakeLock(true);
   const last = app.lastRoll;
   const canRoll = roller.parsed.ok && diceCount(roller.parsed.pool) > 0;
+  const readAloud = useReadAloud();
   const roll = async () => {
+    readAloud.stop();
     const record = await roller.roll(hidden);
-    if (record) setMessage(announcement(record, t, locale));
+    if (!record) return;
+    setMessage(announcement(record, t, locale));
+    readAloud.speak(record);
   };
   useShakeToRoll(app.settings.shake && canRoll, () => void roll());
   // Space, Enter or R rolls here too, H covers the next roll (lib/shortcuts.ts).
@@ -209,6 +215,8 @@ function TableMode() {
         <Link href="/" className={secondaryButton} data-testid="table-exit">
           {t('table.exit')}
         </Link>
+        {/* The turn clock of the evening, on the same device in the middle of the table. */}
+        {app.settings.features.turnTimer && <TurnClockStrip />}
       </div>
       <div className="flex flex-1 items-center justify-center">
         {last ? (

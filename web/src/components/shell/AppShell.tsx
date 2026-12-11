@@ -56,11 +56,14 @@ function FullShell({
   const { ready, settings } = useAppState();
   // A long press on the Roll tab rolls from wherever one is (the power tools' quick roll).
   const quickRollPress = useQuickRollPress();
-  // Table mode and the start player picker have no bar; switched off, their pages are ordinary ones that offer to switch them on.
+  // Table mode, the start player picker and the turn timer have no bar; switched off, their pages are ordinary ones that
+  // offer to switch them on.
   const tableMode =
     (pathname.startsWith('/table') &&
       (!ready || settings.features.tableMode)) ||
-    (pathname.startsWith('/pick') && (!ready || settings.features.startPlayer));
+    (pathname.startsWith('/pick') &&
+      (!ready || settings.features.startPlayer)) ||
+    (pathname.startsWith('/timer') && (!ready || settings.features.turnTimer));
 
   return (
     <div className="flex min-h-dvh flex-col">

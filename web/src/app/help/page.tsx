@@ -15,6 +15,7 @@ const SECTIONS = [
   'learn',
   'table',
   'overlay',
+  'timer',
   'share',
   'power',
   'links',

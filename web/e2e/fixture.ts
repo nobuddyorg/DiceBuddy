@@ -111,6 +111,7 @@ export const ROUTES = [
   'table/',
   'share/',
   'overlay/',
+  'timer/',
 ] as const;
 
 export { FEATURES, type Feature };

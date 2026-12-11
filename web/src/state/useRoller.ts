@@ -9,6 +9,7 @@ import { rollFeedback, useSoundSettings } from '@/feedback/useRollFeedback';
 import type { RollRecord } from '@/storage/schema';
 
 import { useAppState } from './AppState';
+import { gameMasterRoll, loadedDice } from './gameMaster';
 import { cachedRollOdds } from './rolls';
 
 /** How to work out a roll's result cue, asked only when cues are on; none for a hidden roll, whose sound would give it away. */
@@ -32,7 +33,19 @@ export function useRoller() {
       { feedback = true }: { feedback?: boolean } = {},
     ): Promise<RollRecord | undefined> => {
       if (!parsed.ok || diceCount(parsed.pool) === 0) return undefined;
-      const results = rollPool(parsed.pool, app.random);
+      // The game master's set-up only steers while the extra is on; the roll itself looks the same either way.
+      const steered = app.settings.features.gameMaster
+        ? gameMasterRoll(
+            parsed.pool,
+            app.settings.gameMaster,
+            loadedDice(app.namedDice),
+            app.random,
+          )
+        : undefined;
+      const results = steered?.results ?? rollPool(parsed.pool, app.random);
+      // A forced result is used up.
+      if (steered && steered.setup !== app.settings.gameMaster)
+        app.updateSettings({ gameMaster: steered.setup });
       if (feedback)
         rollFeedback(
           app.settings,
@@ -52,6 +65,7 @@ export function useRoller() {
         results,
         source: 'digital',
         hidden,
+        cheat: steered?.cheat,
       });
       setLatestId(record.id);
       return record;
