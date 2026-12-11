@@ -128,15 +128,27 @@ export function useDiceThrow() {
     [app.namedDice],
   );
 
+  // The roll is decided and on the page before it is saved, while start waits for the save: the numbers are held back
+  // from the press on, so they never show before the dice fly.
+  const hold = useCallback(() => setPhase('throwing'), []);
+  /** No throw after all: lets go of a hold, unless an earlier throw is still in the air. */
+  const release = useCallback(() => {
+    if (active.current === null) setPhase('idle');
+  }, []);
+
   const start = useCallback(
     (record: RollRecord): boolean => {
-      if (!canThrow(settingsRef.current) || record.source === 'manual')
+      const none = () => {
+        release();
         return false;
+      };
+      if (!canThrow(settingsRef.current) || record.source === 'manual')
+        return none();
       // A hidden roll is planned from its pool alone: its values never reach the 3D layer.
       const plan = planThrow(record.pool, record.hidden ? null : record.dice, {
         colourOf,
       });
-      if (!plan) return false;
+      if (!plan) return none();
       active.current = record.id;
       setCurrent({
         key: record.id,
@@ -149,7 +161,7 @@ export function useDiceThrow() {
       setThrown(true);
       return true;
     },
-    [colourOf],
+    [colourOf, release],
   );
 
   const onSettled = useCallback((key: string) => {
@@ -179,6 +191,8 @@ export function useDiceThrow() {
 
   return {
     willThrow,
+    hold,
+    release,
     start,
     overlay,
     hidesResult: phase === 'throwing',

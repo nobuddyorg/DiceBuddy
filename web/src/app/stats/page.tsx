@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 
 import { BarChart } from '@/components/charts/BarChart';
@@ -92,6 +93,15 @@ function Stats() {
                 </>
               }
             />
+            {app.settings.features.trophies && (
+              <Link
+                href={`/trophies/#roll-${figures.rarest.roll.id}`}
+                className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-accent underline"
+                data-testid="stats-trophies-link"
+              >
+                {t('trophies.allMoments')}
+              </Link>
+            )}
           </div>
         )}
       </Card>

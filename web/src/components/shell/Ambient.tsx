@@ -48,7 +48,7 @@ export function Ambient() {
   if (!Layer && !grain) return null;
   return (
     <div
-      className="ambient"
+      className="ambient print:hidden"
       aria-hidden="true"
       data-paused={hidden || undefined}
     >

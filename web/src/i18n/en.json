@@ -175,7 +175,8 @@
     "triesExactly": "The binomial chance of exactly k hits in n rolls.",
     "triesHits": "On average, n · p of the n rolls are hits.",
     "triesRolls": "On average, the k-th hit comes after k / p rolls.",
-    "triesFor": "The fewest rolls n for which at least k hits have the target chance. The k-th hit lands on roll n with the negative binomial chance; these are added up roll by roll."
+    "triesFor": "The fewest rolls n for which at least k hits have the target chance. The k-th hit lands on roll n with the negative binomial chance; these are added up roll by roll.",
+    "sheet": "Each row adds up the chances of the totals it covers: exactly that total, that total or more, that total or less. They come from the exact distribution of the sum, not from a simulation."
   },
   "manual": {
     "title": "Enter real dice",
@@ -679,6 +680,14 @@
     "oddsLab": {
       "label": "Odds lab",
       "help": "More exact maths in the Calculator: two pools head to head with the margin, the fewest dice for a goal, the total a pool reaches with a chance, and several hits over many rolls."
+    },
+    "cheatSheets": {
+      "label": "Cheat sheets",
+      "help": "Print the odds of your pools, or save them as a PDF: exactly, at least and at most for every total, with a small chart. Adds a button to the Calculator."
+    },
+    "trophies": {
+      "label": "Trophy cabinet",
+      "help": "Your rarest moments, found in your rolls with their exact odds – rare totals, streaks, a session far above expectation – each with a card to share."
     }
   },
   "data": {
@@ -851,7 +860,7 @@
     },
     "session": {
       "title": "Sessions and luck",
-      "text": "Rolls are collected in sessions. The evaluation compares what you rolled with what was expected, measures luck per player and finds streaks and droughts. Long-term statistics cover all sessions."
+      "text": "Rolls are collected in sessions. The evaluation compares what you rolled with what was expected, measures luck per player and finds streaks and droughts. Long-term statistics cover all sessions. The trophy cabinet collects your rarest moments with their exact odds."
     },
     "calculator": {
       "title": "Calculator",
@@ -1301,6 +1310,94 @@
       "more": "over {max}",
       "chart": "Hits in {n} rolls",
       "chartDescription": "How many of the rolls are hits. Hatched bars have at least the hits you want."
+    }
+  },
+  "sheet": {
+    "title": "Cheat sheet",
+    "open": "Cheat sheet",
+    "intro": "A printed page with the odds of the pools you play with, for the table without a phone.",
+    "choose": "Pools on the sheet",
+    "pool": "Pool to add",
+    "add": "Add to the sheet",
+    "full": "The sheet is full: {max} pools at most.",
+    "favourites": "Favourites",
+    "allFavourites": "Add all favourites",
+    "onSheet": "Pools on the sheet",
+    "up": "Move {pool} up",
+    "remove": "Remove {pool} from the sheet",
+    "print": "Print or save as PDF",
+    "back": "Back to the Calculator",
+    "printHelp": "Saving as a PDF goes through your browser's print dialog: pick “Save as PDF” as the printer. The sheet is made on this device and nothing is sent anywhere. It fits A4 and Letter and prints in black and white.",
+    "heading": "Odds cheat sheet",
+    "empty": "No pools on the sheet yet. Add one above.",
+    "footer": "Exact chances of the sum, counted from every way the dice can land; rounded to one decimal.",
+    "symbols": "These dice have symbols, so there is no sum to list.",
+    "invalid": "This is no pool DiceBuddy can read any more, perhaps a named die that is gone.",
+    "summary": "Totals {min} to {max}, mean {mean}",
+    "mean": "Mean",
+    "infoTitle": "The odds of {pool}",
+    "tableCaption": "Chances of each total of {pool}",
+    "total": "Total",
+    "exactly": "Exactly",
+    "atLeast": "At least",
+    "atMost": "At most",
+    "chart": "Distribution of the sum of {pool}",
+    "chartDescription": "The chance of each total.",
+    "ranged": "A wide pool is listed in ranges of totals: “exactly” is the chance of the range, “at least” counts from its first total, “at most” up to its last."
+  },
+  "trophies": {
+    "title": "Trophy cabinet",
+    "open": "Trophy cabinet",
+    "intro": "Your rarest moments, found in your stored rolls with their exact odds. Worked out on this device every time: delete a roll and its moment goes with it.",
+    "rulesTitle": "What lands in the cabinet",
+    "rules": "A total that comes up 1 in 100 rolls or less often, every die on its highest or lowest face (three dice or more), five or more rolls in a row above or below their average, and a session whose dice added up far above what was expected – each only when its chance is 1 in 100 or less.",
+    "rulesCounted": "The rolls of your sessions count, shared ones too. Test bench rolls are about the die, not about luck. Hidden rolls stay secret: they never become a moment, add nothing to a session's sum, and a streak stops at one.",
+    "empty": "No rare moments yet. A total that comes up only 1 in 100 rolls lands here by itself.",
+    "moments": "Moments",
+    "showAll": "Show all {count}",
+    "tier": "1 in {n}+",
+    "odds": "1 in {n}",
+    "kind": {
+      "rareTotal": "Rare total",
+      "allMax": "All maximums",
+      "allMin": "All minimums",
+      "streakHigh": "Streak above the average",
+      "streakLow": "Streak below the average",
+      "session": "Session far above expectation"
+    },
+    "describe": {
+      "rareTotalHigh": "{total} on {pool}: this high or higher",
+      "rareTotalLow": "{total} on {pool}: this low or lower",
+      "allMax": "{total} on {pool}: all {dice} dice on their highest face",
+      "allMin": "{total} on {pool}: all {dice} dice on their lowest face",
+      "streakHigh": "{length} rolls in a row above their average, among {rolls}",
+      "streakLow": "{length} rolls in a row below their average, among {rolls}",
+      "session": "{sum} from {rolls} rolls, {expected} expected"
+    },
+    "exact": "Exact chance",
+    "pools": "Dice",
+    "player": "Player",
+    "session": "Session",
+    "when": "When",
+    "share": "Share card",
+    "shareLabel": "Share card: {what}",
+    "milestones": "Milestones",
+    "milestone": {
+      "rolls": "{count} rolls",
+      "sessions": "{count} sessions",
+      "fairDie": "{die} looks fair after {results} results"
+    },
+    "inCabinet": "In your trophy cabinet",
+    "allMoments": "All your rare moments",
+    "explain": {
+      "rareTotal": "The rarer tail of the total: how often a total at least this extreme comes up, the same figure as the “Rare!” callout and the rarest roll.",
+      "allSame": "The most extreme total needs every die on its most extreme face, so its chance is the dice's chances multiplied.",
+      "streak": "How likely a run this long was anywhere among the session's rolls, not only where it happened: the run could have started at any roll, and each roll has its own chance of landing above (or below) its average. Worked out exactly, roll by roll, keeping track of how long the current run is. Not simply pᵏ, which would ignore the many places a run can start.",
+      "session": "How likely these rolls, with these dice, add up to this much or more: the exact distribution of the sum of every die rolled in the session.",
+      "run": "Run",
+      "rolls": "Rolls",
+      "sum": "Sum",
+      "expected": "Expected"
     }
   },
   "skins": {

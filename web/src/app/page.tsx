@@ -26,6 +26,7 @@ import { useI18n } from '@/i18n/useI18n';
 import { toasts } from '@/lib/toasts';
 import { useAppState } from '@/state/AppState';
 import { rollCue, useRoller } from '@/state/useRoller';
+import type { RollRecord } from '@/storage/schema';
 
 export default function RollPage() {
   const { t, locale } = useI18n();
@@ -45,7 +46,14 @@ export default function RollPage() {
   const dice = useDiceThrow();
   const roll = async () => {
     const thrown = roller.parsed.ok && dice.willThrow(roller.parsed.pool);
-    const record = await roller.roll(hidden, { feedback: !thrown });
+    if (thrown) dice.hold();
+    let record: RollRecord | undefined;
+    try {
+      record = await roller.roll(hidden, { feedback: !thrown });
+    } finally {
+      // Nothing rolled, or the roll failed: nothing to throw, and the numbers are not held back.
+      if (!record && thrown) dice.release();
+    }
     if (record) {
       setMessage(announcement(record, t, locale));
       // Should the throw not start after all, the roll still gets its clatter.
