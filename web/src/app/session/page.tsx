@@ -66,6 +66,15 @@ export default function SessionPage() {
           {t('pick.open')}
         </Link>
       )}
+      {features.turnTimer && (
+        <Link
+          href="/timer/"
+          className={`${secondaryButton} w-full`}
+          data-testid="timer-link"
+        >
+          {t('timer.open')}
+        </Link>
+      )}
       {features.stats && (
         <Link
           href="/stats/"

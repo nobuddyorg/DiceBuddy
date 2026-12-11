@@ -11,6 +11,7 @@ import { primaryButton, secondaryButton } from '@/components/ui/classes';
 import { InfoButton } from '@/components/ui/Info';
 import { OddsExplanation } from '@/components/roll/explanations';
 import { FeatureGate } from '@/components/settings/Features';
+import { TurnClockStrip } from '@/components/timer/TurnClockStrip';
 import { Switch } from '@/components/ui/Switch';
 import { diceCount } from '@/engine/dice';
 import { formatPool } from '@/engine/notation';
@@ -207,6 +208,8 @@ function TableMode() {
         <Link href="/" className={secondaryButton} data-testid="table-exit">
           {t('table.exit')}
         </Link>
+        {/* The turn clock of the evening, on the same device in the middle of the table. */}
+        {app.settings.features.turnTimer && <TurnClockStrip />}
       </div>
       <div className="flex flex-1 items-center justify-center">
         {last ? (

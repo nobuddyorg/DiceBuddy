@@ -424,6 +424,14 @@ export function useCommands(query: string, close: () => void): Command[] {
     ['pick.title', 'features.startPlayer.label'],
     'startPlayer',
   );
+  page(
+    'timer',
+    '/timer/',
+    t('timer.title'),
+    'session',
+    ['timer.title', 'features.turnTimer.label'],
+    'turnTimer',
+  );
   page('settings', '/settings/', t('nav.settings'), 'settings', [
     'nav.settings',
   ]);
