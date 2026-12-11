@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
@@ -24,6 +26,19 @@ const peak = (samples: Float32Array) =>
   samples.reduce((max, sample) => Math.max(max, Math.abs(sample)), 0);
 const energy = (samples: Float32Array) =>
   samples.reduce((sum, sample) => sum + sample * sample, 0);
+
+/** Every sample, rounded so the digest does not hang on the last bit. */
+const digest = (samples: Iterable<number>) =>
+  createHash('sha256')
+    .update(Array.from(samples, (x) => x.toPrecision(6)).join(' '))
+    .digest('hex')
+    .slice(0, 16);
+
+/** A fixed burst of noise to filter. */
+const noise = (length: number) => {
+  const random = seeded(7);
+  return Float32Array.from({ length }, () => random() * 2 - 1);
+};
 
 describe('sound packs', () => {
   it('ship wood, felt, glass, metal, stone and silent, with the classic clatter first and the default', () => {
@@ -89,6 +104,46 @@ describe('sound packs', () => {
       expect(ring('felt')).toBeLessThan(ring(other));
   });
 
+  it('colour each surface and bounce each die as tuned', () => {
+    const tuning = Object.fromEntries(
+      SOUND_PACK_IDS.map((id) => {
+        const pack = SOUND_PACKS[id];
+        return [id, [pack.modes.length, pack.surface.filter, pack.bounce]];
+      }),
+    );
+    const bounce = (
+      restitution: number,
+      firstGap: number,
+      maxBounces: number,
+      minVelocity: number,
+    ) => ({ restitution, firstGap, maxBounces, minVelocity });
+    expect(tuning).toEqual({
+      classic: [0, 'bandpass', bounce(0.55, 0.085, 3, 0.2)],
+      wood: [4, 'bandpass', bounce(0.5, 0.1, 5, 0.08)],
+      felt: [3, 'lowpass', bounce(0.32, 0.07, 3, 0.12)],
+      glass: [4, 'highpass', bounce(0.62, 0.11, 6, 0.08)],
+      metal: [4, 'bandpass', bounce(0.42, 0.08, 5, 0.08)],
+      stone: [4, 'bandpass', bounce(0.36, 0.075, 4, 0.1)],
+      // Nothing to hear, but the bounces still pace the haptics.
+      silent: [0, 'bandpass', bounce(0.5, 0.09, 4, 0.1)],
+    });
+    expect(SOUND_PACKS.silent.surface).toEqual({
+      filter: 'bandpass',
+      frequency: 1000,
+      q: 1,
+      decay: 0.01,
+      gain: 0,
+    });
+  });
+
+  it('leave out a mode right at Nyquist, keep one just under it', () => {
+    // Metal's fundamental is 3100 Hz: at 6200 Hz it sits exactly on Nyquist.
+    expect(modalFrequencies(SOUND_PACKS.metal, 1, 6200)).toEqual([]);
+    expect(modalFrequencies(SOUND_PACKS.metal, 1, 6202)).toEqual([
+      { frequency: 3100, decay: 0.3, gain: 1 },
+    ]);
+  });
+
   it('scale the modes with the die pitch, and leave out what would alias', () => {
     const base = modalFrequencies(SOUND_PACKS.metal);
     const high = modalFrequencies(SOUND_PACKS.metal, 1.1);
@@ -144,6 +199,31 @@ describe('renderImpact', () => {
   });
 });
 
+describe('renderImpact, exactly', () => {
+  it('renders every take of every pack as tuned, at the usual rate and at one that drops the highest modes', () => {
+    const rendered = Object.fromEntries(
+      SOUND_PACK_IDS.filter((id) => id !== 'silent').map((id) => {
+        const takes: number[] = [];
+        for (const contact of ['surface', 'die'] as const)
+          for (let variant = 0; variant < VARIANTS; variant++)
+            for (const rate of [RATE, 22050])
+              takes.push(
+                ...renderImpact(SOUND_PACKS[id], contact, variant, rate),
+              );
+        return [id, digest(takes)];
+      }),
+    );
+    expect(rendered).toEqual({
+      classic: '75fb6904fbe6fcdc',
+      felt: 'b71e733d5323f952',
+      glass: '93e290c80c229470',
+      metal: 'ee90dbda9f358d3a',
+      stone: 'd4d7e208e2847cf6',
+      wood: '897ec777bc135db3',
+    });
+  });
+});
+
 describe('renderCue', () => {
   it('is finite and peaks at 1 for every cue', () => {
     for (const cue of ['max', 'min', 'rare'] as const) {
@@ -153,6 +233,40 @@ describe('renderCue', () => {
       // A soft attack: no click at the very start.
       expect(Math.abs(samples[0])).toBeLessThan(0.01);
     }
+  });
+
+  it('renders every cue as tuned, at the usual rate and at one that drops the upper partials', () => {
+    const rendered = Object.fromEntries(
+      (['max', 'min', 'rare'] as const).flatMap((cue) =>
+        [RATE, 8000].map((rate) => [
+          `${cue}:${rate}`,
+          digest(renderCue(cueNotes(cue), rate)),
+        ]),
+      ),
+    );
+    expect(rendered).toEqual({
+      'max:48000': '43a1b80d814fdffc',
+      'max:8000': '505104932a7bdab5',
+      'min:48000': 'ef71182288f89357',
+      'min:8000': '831d59cdd8fc5dc4',
+      'rare:48000': '4a082a57e4766ef9',
+      'rare:8000': 'de835550c197ddb3',
+    });
+  });
+
+  it('lasts 1.2 s past its last note, at any order of the notes', () => {
+    const notes = [
+      { time: 0.3, frequency: 440, gain: 1 },
+      { time: 0, frequency: 660, gain: 1 },
+    ];
+    expect(renderCue(notes, 1000).length).toBe(1500);
+  });
+
+  it('leaves out a partial right at Nyquist', () => {
+    // 1000 Hz at 2000 Hz sampling sits on Nyquist; its overtones lie above it.
+    const samples = renderCue([{ time: 0, frequency: 1000, gain: 1 }], 2000);
+    expect(samples).toHaveLength(2400);
+    expect(peak(samples)).toBe(0);
   });
 });
 
@@ -170,6 +284,34 @@ describe('dsp helpers', () => {
         }
       }),
     );
+  });
+
+  it('seeded draws the mulberry32 sequence', () => {
+    const random = seeded(1);
+    expect([random(), random(), random()]).toEqual([
+      0.6270739405881613, 0.002735721180215478, 0.5274470399599522,
+    ]);
+  });
+
+  it('filters the same noise the same way as before, for each kind', () => {
+    const filtered = Object.fromEntries(
+      (['lowpass', 'bandpass', 'highpass'] as const).map((kind) => [
+        kind,
+        digest(biquad(noise(500), kind, 3000, 2, RATE)),
+      ]),
+    );
+    expect(filtered).toEqual({
+      lowpass: 'ae4fbb38b98ca067',
+      bandpass: '6c4e1a1232394146',
+      highpass: 'cbd29b6b632fa408',
+    });
+  });
+
+  it('caps the filter frequency at 0.45 of the sample rate', () => {
+    for (const kind of ['lowpass', 'bandpass', 'highpass'] as const)
+      expect(biquad(noise(200), kind, 30000, 0.7, RATE)).toEqual(
+        biquad(noise(200), kind, 21600, 0.7, RATE),
+      );
   });
 
   it('a low-pass keeps a low tone and damps a high one', () => {

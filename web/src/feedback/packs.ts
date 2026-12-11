@@ -262,10 +262,8 @@ export const SOUND_PACKS: Readonly<Record<SoundPackId, SoundPack>> = {
 };
 
 export function isSoundPackId(value: unknown): value is SoundPackId {
-  return (
-    typeof value === 'string' &&
-    (SOUND_PACK_IDS as readonly string[]).includes(value)
-  );
+  // includes() matches by identity, so only one of the id strings passes.
+  return (SOUND_PACK_IDS as readonly unknown[]).includes(value);
 }
 
 /** The pack with this id; an unknown id (a pack of a later version, a typo) gets the default. */

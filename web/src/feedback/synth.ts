@@ -52,8 +52,7 @@ export function biquad(
     x2 = 0,
     y1 = 0,
     y2 = 0;
-  for (let i = 0; i < samples.length; i++) {
-    const x = samples[i];
+  for (const [i, x] of samples.entries()) {
     const y = (b0 * x + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2) / a0;
     x2 = x1;
     x1 = x;
@@ -71,8 +70,7 @@ function normalize(
 ): Float32Array<ArrayBuffer> {
   let max = 0;
   for (const sample of samples) max = Math.max(max, Math.abs(sample));
-  if (max > 0)
-    for (let i = 0; i < samples.length; i++) samples[i] *= peak / max;
+  if (max > 0) for (const i of samples.keys()) samples[i] *= peak / max;
   return samples;
 }
 
@@ -110,7 +108,7 @@ function modalImpact(
   const length = Math.max(1, Math.ceil(seconds * sampleRate));
   const noise = new Float32Array(length);
   const noiseGain = pack.surface.gain * (contact === 'die' ? 0.25 : 1);
-  for (let i = 0; i < length; i++)
+  for (const i of noise.keys())
     noise[i] =
       (random() * 2 - 1) * Math.exp(-i / (pack.surface.decay * sampleRate));
   biquad(
@@ -126,18 +124,19 @@ function modalImpact(
     const omega = (2 * Math.PI * mode.frequency) / sampleRate;
     const damping = Math.exp(-1 / (mode.decay * sampleRate));
     let envelope = mode.gain;
-    for (let i = 0; i < length; i++) {
+    for (const i of out.keys()) {
       out[i] += envelope * Math.sin(omega * i);
       envelope *= damping;
     }
   }
   // The last few milliseconds fade out, so a truncated ring does not click.
   const fade = Math.min(length, Math.round(0.005 * sampleRate));
+  // Stryker disable next-line EqualityOperator: one step more scales a sample by fade / fade, which is 1.
   for (let i = 0; i < fade; i++) out[length - 1 - i] *= i / fade;
   return normalize(out);
 }
 
-/** DiceBuddy's first sound: 30 ms of band-passed noise with a cubic fade. */
+/** DiceBuddy's first sound: 30 ms of noise with a cubic fade, through the pack's surface filter (a band-pass). */
 function classicImpact(
   pack: SoundPack,
   contact: Contact,
@@ -147,11 +146,11 @@ function classicImpact(
   const random = seeded(0x51ed270b ^ (variant * 104729));
   const length = Math.max(1, Math.floor(sampleRate * 0.03));
   const samples = new Float32Array(length);
-  for (let i = 0; i < length; i++)
+  for (const i of samples.keys())
     samples[i] = (random() * 2 - 1) * (1 - i / length) ** 3;
   biquad(
     samples,
-    'bandpass',
+    pack.surface.filter,
     pack.surface.frequency * (contact === 'die' ? 1.3 : 1),
     pack.surface.q,
     sampleRate,
@@ -199,16 +198,16 @@ export function renderCue(
   const out = new Float32Array(Math.ceil(seconds * sampleRate));
   const attack = 0.005 * sampleRate;
   for (const note of notes) {
-    const offset = Math.round(note.time * sampleRate);
+    // The note's part of the cue, from its start to the end.
+    const tail = out.subarray(Math.round(note.time * sampleRate));
     for (const partial of CUE_PARTIALS) {
       const frequency = note.frequency * partial.ratio;
       if (frequency >= sampleRate / 2) continue;
       const omega = (2 * Math.PI * frequency) / sampleRate;
       const damping = Math.exp(-1 / (partial.decay * sampleRate));
       let envelope = partial.gain * note.gain;
-      for (let i = 0; offset + i < out.length; i++) {
-        out[offset + i] +=
-          envelope * Math.min(1, i / attack) * Math.sin(omega * i);
+      for (const i of tail.keys()) {
+        tail[i] += envelope * Math.min(1, i / attack) * Math.sin(omega * i);
         envelope *= damping;
       }
     }

@@ -87,11 +87,12 @@ export function createSoundEngine(environment: SoundEnvironment) {
   };
   let active = 0;
   const takes = new Map<string, AudioBuffer | null>();
+  const cues = new Map<ResultCue, AudioBuffer>();
   let listening = false;
 
-  function resume(): void {
-    if (context?.state === 'suspended' && environment.gestureActive())
-      void context.resume?.().catch(() => undefined);
+  function resume(audio: AudioContextLike): void {
+    if (audio.state === 'suspended' && environment.gestureActive())
+      void audio.resume?.().catch(() => undefined);
   }
 
   /** The shared context and its output chain (volume → limiter → speakers), made on first use. */
@@ -113,11 +114,12 @@ export function createSoundEngine(environment: SoundEnvironment) {
       bus.gain.value = config.volume;
       bus.connect(limiter).connect(context.destination);
     }
+    const audio = context;
     if (!listening && environment.onGesture) {
       listening = true;
-      environment.onGesture(resume);
+      environment.onGesture(() => resume(audio));
     }
-    resume();
+    resume(audio);
     // Suspended and no gesture to resume it: sounds scheduled now would all burst out on the next tap.
     return context.state === 'running' || environment.gestureActive()
       ? context
@@ -199,8 +201,8 @@ export function createSoundEngine(environment: SoundEnvironment) {
         ...next,
         volume: clamp(next.volume ?? config.volume, 0, 1),
       };
-      if (bus && context)
-        bus.gain.setTargetAtTime(config.volume, context.currentTime, 0.02);
+      // The bus is made right after the context: where there is one, there is the other.
+      bus?.gain.setTargetAtTime(config.volume, context!.currentTime, 0.02);
     },
 
     get config(): SoundConfig {
@@ -285,15 +287,13 @@ export function createSoundEngine(environment: SoundEnvironment) {
         return false;
       const audio = ready();
       if (!audio || !bus) return false;
-      const key = `cue:${cue}`;
-      let buffer = takes.get(key);
-      if (buffer === undefined) {
+      let buffer = cues.get(cue);
+      if (!buffer) {
         const samples = renderCue(cueNotes(cue), audio.sampleRate);
         buffer = audio.createBuffer(1, samples.length, audio.sampleRate);
         buffer.copyToChannel(samples, 0);
-        takes.set(key, buffer);
+        cues.set(cue, buffer);
       }
-      if (!buffer) return false;
       const source = audio.createBufferSource();
       source.buffer = buffer;
       const gain = audio.createGain();
@@ -318,8 +318,9 @@ export function browserEnvironment(): SoundEnvironment {
       try {
         return new AudioContext({ latencyHint: 'interactive' });
       } catch {
-        return undefined;
+        // No audio device, or the browser will not make a context: no sound.
       }
+      return undefined;
     },
     hidden: () =>
       typeof document !== 'undefined' && document.visibilityState === 'hidden',
