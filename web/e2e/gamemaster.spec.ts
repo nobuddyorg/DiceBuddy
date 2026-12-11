@@ -380,6 +380,11 @@ test('a shared session stays provably fair and shows no marker, whatever the gam
   await whenReady(host);
   await host.getByTestId('pool-builder-input').fill('1d6');
   await setNext(host, [5]);
+  // These contexts' pages navigate without the fixture's wait for background saves: leaving the page while the
+  // settings are still being saved would cut the save short and lose the result. Wait until it is stored.
+  await expect
+    .poll(async () => (await storedSetup(host))?.pools)
+    .toEqual({ '1×d6': { next: [[5]] } });
 
   await host.goto('share/');
   await whenReady(host);
@@ -412,6 +417,8 @@ test('a shared session stays provably fair and shows no marker, whatever the gam
 
   // Neither device's records nor logs carry a marker, and the host's set result still waits for the Roll page.
   for (const page of [host, guest]) {
+    // Stored before leaving the page, for the same reason.
+    await expect.poll(async () => (await rolls(page)).length).toBe(2);
     expect((await rolls(page)).every((roll) => roll.cheat === undefined)).toBe(
       true,
     );
