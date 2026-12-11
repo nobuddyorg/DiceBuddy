@@ -128,6 +128,13 @@ describe('a single roll as a moment', () => {
     expect(rollMoment(roll([d100, d100], [1, 1]))?.kind).toBe('rareTotal');
   });
 
+  it('never makes a moment of a roll the game master steered', () => {
+    for (const cheat of ['fudge', 'forced', 'loaded', 'limited'] as const)
+      expect(
+        rollMoment({ ...roll([d100, d100], [100, 100]), cheat }),
+      ).toBeUndefined();
+  });
+
   it('takes the rarer tail of a total that is not the extreme', () => {
     // 4d6: 23 or more comes up in 5 of 1,296 rolls.
     const moment = rollMoment(roll(many(4, d6), [6, 6, 6, 5]));

@@ -23,6 +23,7 @@ import {
   parseGuestMessage,
   parseHostMessage,
   resolveRoll,
+  sharedRollOf,
   type HostMessage,
   type Participant,
   type SharedRoll,
@@ -177,7 +178,7 @@ export function useSharedSession() {
         time: Date.now(),
       };
       state.log.push(roll);
-      broadcast({ type: 'roll', roll });
+      broadcast({ type: 'roll', roll: sharedRollOf(roll) });
       refresh();
       await saveLocally(roll);
     },
@@ -219,7 +220,7 @@ export function useSharedSession() {
               commitment: state.commitment,
               you: message.id,
               participants: participants(state),
-              rolls: state.log,
+              rolls: state.log.map(sharedRollOf),
             } satisfies HostMessage),
           );
           broadcast({

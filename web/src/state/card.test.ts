@@ -98,3 +98,18 @@ describe('session card details', () => {
     expect(data.band[1]).toBeCloseTo(Math.sqrt(70 / 6), 12);
   });
 });
+
+describe('the session card and steered rolls', () => {
+  it('leaves them out of the count, the luck and the rarest roll', () => {
+    const rolls: RollRecord[] = [
+      roll('r1', [3, 4]),
+      { ...roll('r2', [1, 1]), cheat: 'forced' },
+      { ...roll('r3', [6, 6]), cheat: 'fudge' },
+    ];
+    const data = cardData(rolls, players);
+    expect(data.rolls).toBe(1);
+    expect(data.luck.rolls).toBe(1);
+    expect(data.rarest?.roll.id).toBe('r1');
+    expect(data.curve).toHaveLength(1);
+  });
+});

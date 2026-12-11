@@ -8,12 +8,14 @@ import { Switch } from '@/components/ui/Switch';
 import { useI18n } from '@/i18n/useI18n';
 import {
   ACCENTS,
-  fixedScheme,
+  lookFixedScheme,
+  lookScheme,
   PALETTES,
   schemeFor,
   type Accent,
   type Appearance,
   type Palette,
+  type SkinChoice,
 } from '@/lib/appearance';
 import { reducedMotionNow } from '@/lib/useMotion';
 import {
@@ -22,18 +24,21 @@ import {
   THEME_MEDIA_QUERY,
   useTheme,
 } from '@/lib/useTheme';
+import { NO_SKIN, SKIN_CHOICES, worldSkin } from '@/lib/worldSkins';
 import { useAppState } from '@/state/AppState';
 
 /**
- * Settings → Appearance, below language and light/dark: the style (palette), the accent, grain and motion.
- * Each style is previewed live: the tile carries the same attributes <html> would, so it shows the real tokens.
+ * Settings → Appearance, below language and light/dark: the style (palette), the accent, the world skin, grain and
+ * motion. Each style and skin is previewed live: the tile carries the same attributes <html> would, so it shows the
+ * real tokens.
  */
 export function AppearanceSettings() {
   const { t } = useI18n();
   const app = useAppState();
-  const { resolved } = useTheme();
+  const { resolved, chosen } = useTheme();
   const appearance = app.settings.appearance;
-  const fixed = fixedScheme(appearance.palette);
+  const fixed = lookFixedScheme(appearance);
+  const skin = worldSkin(appearance.skin);
   const change = useLookChange();
 
   return (
@@ -52,6 +57,16 @@ export function AppearanceSettings() {
             />
           ))}
         </div>
+        {skin && (
+          <p
+            className="mt-2 text-sm text-muted-foreground"
+            data-testid="skin-overrides"
+          >
+            {t('appearance.skinOn', {
+              skin: t(`skins.${appearance.skin}.name`),
+            })}
+          </p>
+        )}
         {fixed && (
           <p
             className="mt-2 text-sm text-muted-foreground"
@@ -79,6 +94,30 @@ export function AppearanceSettings() {
               scheme={resolved}
               checked={appearance.accent === accent}
               onChange={(origin) => change({ accent }, origin)}
+            />
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset data-testid="settings-skin">
+        <legend className="eyebrow mb-1">{t('appearance.skins')}</legend>
+        <p className="mb-2.5 text-sm text-muted-foreground">
+          {t('appearance.skinsHelp')}
+        </p>
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+          {SKIN_CHOICES.map((choice) => (
+            <SkinOption
+              key={choice}
+              skin={choice}
+              palette={appearance.palette}
+              accent={appearance.accent}
+              scheme={
+                choice === NO_SKIN
+                  ? schemeFor(appearance.palette, chosen)
+                  : chosen
+              }
+              checked={appearance.skin === choice}
+              onChange={(origin) => change({ skin: choice }, origin)}
             />
           ))}
         </div>
@@ -127,14 +166,14 @@ function useLookChange() {
     const apply = () => {
       flushSync(() => app.updateSettings({ appearance: next }));
       applyAppearance(next);
-      // The palette may fix the scheme; set it now, in the same frame, rather than in an effect later.
+      // The palette (with no skin on) may fix the scheme; set it now, in the same frame, rather than in an effect later.
       const chosen = resolveTheme(
         preference,
         window.matchMedia(THEME_MEDIA_QUERY).matches,
       );
       document.documentElement.setAttribute(
         'data-theme',
-        schemeFor(next.palette, chosen),
+        lookScheme(next, chosen),
       );
       mirrorAppearance(next);
     };
@@ -232,6 +271,82 @@ function PaletteOption({
           </span>
           <span className="block text-xs leading-snug text-muted-foreground">
             {t(`appearance.palettes.${palette}.description`)}
+          </span>
+        </span>
+        {checked && (
+          <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+        )}
+      </span>
+    </label>
+  );
+}
+
+/**
+ * A world skin, previewed with its real tokens in the scheme it would show: its pattern and light, a card with its
+ * ornaments, a heading and a figure in its type (the fallback until its font is loaded, which happens only once the
+ * skin is chosen), and its accent. None previews the style and accent chosen above.
+ */
+function SkinOption({
+  skin,
+  palette,
+  accent,
+  scheme,
+  checked,
+  onChange,
+}: {
+  skin: SkinChoice;
+  palette: Palette;
+  accent: Accent;
+  scheme: 'light' | 'dark';
+  checked: boolean;
+  onChange: (origin: Origin) => void;
+}) {
+  const { t } = useI18n();
+  const look =
+    skin === NO_SKIN
+      ? { 'data-palette': palette, 'data-accent': accent }
+      : { 'data-skin': skin };
+  return (
+    <label
+      className="press group relative block cursor-pointer rounded-xl border border-border p-1.5 hover:border-control-border has-[:checked]:border-accent has-[:checked]:shadow-[0_0_0_1px_var(--accent)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
+      data-testid={`skin-${skin}`}
+    >
+      <input
+        type="radio"
+        className="sr-only"
+        name="skin"
+        value={skin}
+        checked={checked}
+        onChange={(event) => onChange(originOf(event))}
+      />
+      <span
+        aria-hidden="true"
+        className="swatch skin-swatch block h-24 overflow-hidden rounded-lg border border-border p-2"
+        data-theme={scheme}
+        {...look}
+      >
+        <span className="surface flex h-full flex-col justify-between rounded-md p-2">
+          <span className="flex items-center justify-between gap-1.5">
+            <span className="[font-family:var(--font-display,inherit)] text-base leading-none font-semibold text-foreground">
+              Aa
+            </span>
+            <span className="h-1.5 w-8 rounded-full bg-muted-foreground/60" />
+          </span>
+          <span className="flex items-end justify-between">
+            <span className="display-num text-lg leading-none font-semibold text-foreground">
+              17
+            </span>
+            <span className="h-4 w-9 rounded-full bg-accent" />
+          </span>
+        </span>
+      </span>
+      <span className="flex items-start justify-between gap-1 px-1 pt-2 pb-0.5">
+        <span className="min-w-0">
+          <span className="block text-sm font-semibold">
+            {t(`skins.${skin}.name`)}
+          </span>
+          <span className="block text-xs leading-snug text-muted-foreground">
+            {t(`skins.${skin}.description`)}
           </span>
         </span>
         {checked && (

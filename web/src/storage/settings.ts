@@ -1,4 +1,5 @@
 import { isSoundPackId } from '@/feedback/packs';
+import { normalizeRate, normalizeVoice } from '@/feedback/speech';
 import { normalizeAppearance } from '@/lib/appearance';
 import { normalizeQuiz } from '@/state/quiz';
 
@@ -11,7 +12,9 @@ import {
   MAX_SHEET_POOLS,
   type Feature,
   type Features,
+  type GameMasterSetup,
   type NamedDieRecord,
+  type PoolSteering,
   type PlayerRecord,
   type RollRecord,
   type SavedPoolRecord,
@@ -89,7 +92,7 @@ export function withDefaults(
       ? settings.soundPack
       : DEFAULT_SETTINGS.soundPack,
     soundVolume:
-      // Stryker disable next-line ConditionalExpression: Number.isFinite already rejects anything but a number; the typeof narrows the type.
+      // Stryker disable next-line ConditionalExpression: Number.isFinite is false for anything but a number; typeof only narrows the type.
       typeof settings.soundVolume === 'number' &&
       Number.isFinite(settings.soundVolume)
         ? Math.min(1, Math.max(0, settings.soundVolume))
@@ -98,6 +101,11 @@ export function withDefaults(
       typeof settings.resultCues === 'boolean'
         ? settings.resultCues
         : DEFAULT_SETTINGS.resultCues,
+    // Added for reading aloud: a switch that is no switch is off, a speed out of reach is kept in it.
+    readAloud: settings.readAloud === true,
+    readAloudDice: settings.readAloudDice === true,
+    readAloudVoice: normalizeVoice(settings.readAloudVoice),
+    readAloudRate: normalizeRate(settings.readAloudRate),
     // A choice this version does not know (written by a newer one, or hand-edited) falls back to the default.
     dice3d:
       typeof settings.dice3d === 'boolean'
@@ -109,6 +117,7 @@ export function withDefaults(
       settings.diceTable,
       DEFAULT_SETTINGS.diceTable,
     ),
+    gameMaster: normalizeGameMaster(settings.gameMaster),
     // Added later: anything but a list keeps the default; entries that are no text are dropped, the list capped.
     sheetPools: Array.isArray(settings.sheetPools)
       ? settings.sheetPools
@@ -121,6 +130,57 @@ export function withDefaults(
       typeof settings.trayTilt === 'boolean'
         ? settings.trayTilt
         : DEFAULT_SETTINGS.trayTilt,
+  };
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** Face indices: whole numbers from 0. */
+function isIndexList(value: unknown): value is number[] {
+  return (
+    Array.isArray(value) &&
+    value.every((index) => Number.isInteger(index) && index >= 0)
+  );
+}
+
+const optionalInteger = (value: unknown) =>
+  Number.isInteger(value) ? { value: value as number } : undefined;
+
+/** One pool's steering, with whatever does not have the stored shape dropped. */
+function normalizeSteering(value: unknown): PoolSteering | undefined {
+  if (!isRecord(value)) return undefined;
+  const next = Array.isArray(value.next) ? value.next.filter(isIndexList) : [];
+  const allowed: Record<string, number[]> = isRecord(value.allowed)
+    ? Object.fromEntries(
+        Object.entries(value.allowed).filter(
+          (entry): entry is [string, number[]] => isIndexList(entry[1]),
+        ),
+      )
+    : {};
+  const min = optionalInteger(value.min);
+  const max = optionalInteger(value.max);
+  const steering: PoolSteering = {
+    next,
+    ...(Object.keys(allowed).length > 0 ? { allowed } : {}),
+    ...(min ? { min: min.value } : {}),
+    ...(max ? { max: max.value } : {}),
+  };
+  return next.length > 0 || Object.keys(steering).length > 1
+    ? steering
+    : undefined;
+}
+
+/** The game master's set-up as stored, checked entry by entry: something hand-edited or broken is dropped, not trusted. */
+export function normalizeGameMaster(value: unknown): GameMasterSetup {
+  const pools = isRecord(value) && isRecord(value.pools) ? value.pools : {};
+  return {
+    pools: Object.fromEntries(
+      Object.entries(pools).flatMap(([key, steering]) => {
+        const normal = normalizeSteering(steering);
+        return normal ? [[key, normal]] : [];
+      }),
+    ),
   };
 }
 

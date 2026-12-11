@@ -15,6 +15,8 @@ export const LOGIC_INCLUDE = [
   'src/lib/themes.ts',
   'src/lib/themeCss.ts',
   'src/lib/themeCheck.ts',
+  'src/lib/worldSkins.ts',
+  'src/lib/skinCss.ts',
   'src/lib/deepLink.ts',
   'src/lib/paletteQuery.ts',
   'src/lib/shortcuts.ts',
@@ -22,8 +24,9 @@ export const LOGIC_INCLUDE = [
   'src/components/charts/scale.ts',
   'src/components/shell/nav.ts',
   'src/feedback/shake.ts',
-  // The sound: its packs, the plan of a roll's impacts and cues, the synthesis, and the engine's scheduling.
-  'src/feedback/{packs,plan,synth,sound}.ts',
+  // The sound: its packs, the plan of a roll's impacts and cues, the synthesis, and the engine's scheduling; and the
+  // words a roll is read aloud in.
+  'src/feedback/{packs,plan,synth,sound,speech}.ts',
   // The 3D roll's pure parts: shapes, the orientation that shows a face, the plan, the motion, the skins, and the roll
   // clips' format, end card and tilt.
   'src/components/roll3d/{vec,shapes,orientation,plan,motion,mesh,skins,clip,endCard,tilt}.ts',
@@ -31,6 +34,8 @@ export const LOGIC_INCLUDE = [
   'src/components/pick/machine.ts',
   'src/components/pick/announce.ts',
   'src/components/pick/colours.ts',
+  // The stream overlay's message protocol and its address.
+  'src/components/overlay/{protocol,options}.ts',
   // The game-night turn clock and the order a pick hands to it.
   'src/components/timer/{clock,order}.ts',
   'src/effects/**/*.ts',

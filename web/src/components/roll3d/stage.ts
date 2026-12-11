@@ -34,8 +34,6 @@ import {
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-import type { DiceSkin, DiceTable } from '@/storage/schema';
-
 import { roundedMesh } from './mesh';
 import {
   columnsFor,
@@ -69,8 +67,9 @@ import { cameraDirection, type Tilt } from './tilt';
 import type { Vec3 } from './vec';
 
 export interface Look {
-  readonly skin: DiceSkin;
-  readonly table: DiceTable;
+  /** A die material and a table from the registry (skins.ts): the visitor's choice, or a world skin's own. */
+  readonly skin: string;
+  readonly table: string;
   readonly theme: Theme;
   /** How the tray leans for this throw (tilt-the-tray); level when left out. */
   readonly tilt?: Tilt;

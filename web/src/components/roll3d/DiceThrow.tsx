@@ -8,12 +8,13 @@ import { prefersReducedMotion } from '@/feedback/sound';
 import { impactFeedback, rollFeedback } from '@/feedback/useRollFeedback';
 import { useI18n } from '@/i18n/useI18n';
 import { useAppState } from '@/state/AppState';
+import { skinFeedback } from '@/lib/worldSkins';
 import { rollCue } from '@/state/useRoller';
 import type { RollRecord, Settings } from '@/storage/schema';
 
 import { planThrow, type ThrowPlan } from './plan';
 import type { ClipRecording } from './recorder';
-import { prepareLook } from './skins';
+import { prepareLook, skinLook } from './skins';
 import type { Look } from './stage';
 import { diceContext } from './support';
 import type { Tilt } from './tilt';
@@ -31,12 +32,19 @@ export function loadStage() {
   return stageModule;
 }
 
-/** The stage, with the look's skin and surface at hand (a registered one may come in its own chunk). */
+/**
+ * The stage, with the look's skin and surface at hand (a registered one may come in its own chunk) and the font its
+ * labels are set in: a world skin's dice use its numeral font, painted once into a texture, so it has to be there first.
+ */
 export async function stageFor(look: Look) {
   const [stage] = await Promise.all([
     loadStage(),
     prepareLook(look.skin, look.table),
   ]);
+  const { fontFamily, fontWeight } = skinLook(look.skin, look.theme).label;
+  await document.fonts
+    ?.load(`${fontWeight} 32px ${fontFamily}`)
+    .catch(() => undefined);
   return stage;
 }
 
@@ -45,12 +53,10 @@ function currentTheme(): Look['theme'] {
   return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
 }
 
+/** The dice's look: the visitor's skin and table, or the world skin's while one is on. */
 export function lookOf(settings: Settings): Look {
-  return {
-    skin: settings.diceSkin,
-    table: settings.diceTable,
-    theme: currentTheme(),
-  };
+  const { diceSkin, diceTable } = skinFeedback(settings);
+  return { skin: diceSkin, table: diceTable, theme: currentTheme() };
 }
 
 /** Whether motion is held back: by the system, or by Settings → Appearance → Reduce animations. */
@@ -78,8 +84,9 @@ type Phase = 'idle' | 'throwing' | 'fading';
 
 /**
  * The 3D throw on the Roll page. `willThrow(pool)` says before a roll whether its dice will be thrown (the roll then
- * leaves sound and vibration to the landing); `start(record)` throws the decided roll, with a clip recorded of it if
- * one is given, and the tray tilted as `tilt()` says. While `hidesResult`, the result card waits under the dice; it is
+ * leaves sound and vibration to the landing); `start(record, onLanded, clip)` throws the decided roll, with a clip
+ * recorded of it if one is given and the tray tilted as `tilt()` says, and calls `onLanded` once its dice have landed
+ * (or the throw was skipped or could not be drawn). While `hidesResult`, the result card waits under the dice; it is
  * in the page all along, and the live region announces the roll at once.
  */
 export function useDiceThrow(tilt?: () => Tilt | undefined) {
@@ -89,6 +96,8 @@ export function useDiceThrow(tilt?: () => Tilt | undefined) {
   const [phase, setPhase] = useState<Phase>('idle');
   const [thrown, setThrown] = useState(false);
   const active = useRef<string | null>(null);
+  // What to do once the thrown dice have landed (read the result aloud); run once, for the throw still in the air.
+  const landing = useRef<(() => void) | undefined>(undefined);
   const settingsRef = useRef(settings);
   useEffect(() => {
     settingsRef.current = settings;
@@ -141,7 +150,11 @@ export function useDiceThrow(tilt?: () => Tilt | undefined) {
   });
 
   const start = useCallback(
-    (record: RollRecord, clip?: ClipRecording): boolean => {
+    (
+      record: RollRecord,
+      onLanded?: () => void,
+      clip?: ClipRecording,
+    ): boolean => {
       const none = () => {
         release();
         return false;
@@ -154,6 +167,7 @@ export function useDiceThrow(tilt?: () => Tilt | undefined) {
       });
       if (!plan) return none();
       active.current = record.id;
+      landing.current = onLanded;
       setCurrent({
         key: record.id,
         plan,
@@ -170,7 +184,11 @@ export function useDiceThrow(tilt?: () => Tilt | undefined) {
   );
 
   const onSettled = useCallback((key: string) => {
-    if (active.current === key) setPhase('fading');
+    if (active.current !== key) return;
+    setPhase('fading');
+    const landed = landing.current;
+    landing.current = undefined;
+    landed?.();
   }, []);
   const onDone = useCallback((key: string) => {
     if (active.current !== key) return;

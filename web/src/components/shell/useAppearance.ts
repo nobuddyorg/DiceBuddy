@@ -4,13 +4,18 @@ import { useEffect } from 'react';
 
 import {
   appearanceAttributes,
-  backgroundFor,
+  lookBackground,
+  SKIN_FONTS_ID,
   type Appearance,
 } from '@/lib/appearance';
+import { fontFaceCss, fontLoads } from '@/lib/skinCss';
+import { worldSkin } from '@/lib/worldSkins';
 import { mirrorAppearance, useTheme } from '@/lib/useTheme';
 import { useAppState } from '@/state/AppState';
 
-/** Puts an appearance's attributes on <html> (the head script did the same before the first paint). */
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
+
+/** Puts an appearance's attributes on <html> (the head script did the same before the first paint), and its fonts. */
 export function applyAppearance(appearance: Appearance): void {
   const root = document.documentElement;
   for (const [name, value] of Object.entries(
@@ -19,6 +24,30 @@ export function applyAppearance(appearance: Appearance): void {
     if (value === undefined) root.removeAttribute(name);
     else if (root.getAttribute(name) !== value) root.setAttribute(name, value);
   }
+  applySkinFonts(appearance);
+}
+
+/**
+ * The active skin's @font-face rules in a <style> of their own, and nothing for no skin: a font is fetched only for the
+ * world someone chose. The files are asked for at once rather than when text first needs them, so the service worker
+ * has them before the visitor goes offline (public/sw.js keeps them in a cache of their own).
+ */
+function applySkinFonts(appearance: Appearance): void {
+  const skin = worldSkin(appearance.skin);
+  let style = document.getElementById(SKIN_FONTS_ID);
+  if (!skin) {
+    style?.remove();
+    return;
+  }
+  const css = fontFaceCss(skin, basePath);
+  if (!style) {
+    style = document.createElement('style');
+    style.id = SKIN_FONTS_ID;
+    document.head.append(style);
+  }
+  if (style.textContent !== css) style.textContent = css;
+  for (const font of fontLoads(skin))
+    void document.fonts?.load(font).catch(() => undefined);
 }
 
 /**
@@ -40,10 +69,10 @@ export function useAppearance(): void {
 
   useEffect(() => {
     if (!ready) return;
-    const colour = backgroundFor(appearance.palette, resolved);
+    const colour = lookBackground(appearance, resolved);
     for (const meta of document.querySelectorAll<HTMLMetaElement>(
       'meta[name="theme-color"]',
     ))
       meta.content = colour;
-  }, [ready, appearance.palette, resolved]);
+  }, [ready, appearance, resolved]);
 }

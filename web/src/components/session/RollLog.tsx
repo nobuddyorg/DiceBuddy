@@ -61,6 +61,17 @@ export function RollLog() {
                 {player && <span>{player.name}</span>}
                 <span>{t(`source.${roll.source}`)}</span>
                 {roll.hidden && <span>{t('roll.hiddenBadge')}</span>}
+                {/* Only the game master's own view marks a steered roll, and quietly. */}
+                {roll.cheat && app.settings.features.gameMaster && (
+                  <span data-testid="cheat-marker">
+                    <span aria-hidden="true">◦</span>
+                    <span className="sr-only">
+                      {t('gm.markerLabel', {
+                        how: t(`gm.marker.${roll.cheat}`),
+                      })}
+                    </span>
+                  </span>
+                )}
               </div>
             </div>
             <button

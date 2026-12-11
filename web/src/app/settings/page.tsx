@@ -2,10 +2,12 @@
 
 import { useState } from 'react';
 
+import { OverlaySettings } from '@/components/overlay/OverlaySettings';
 import { DiceSettings } from '@/components/roll3d/DiceSettings';
 import { AppearanceSettings } from '@/components/settings/Appearance';
 import { DataManagement } from '@/components/settings/DataManagement';
 import { FeatureSettings } from '@/components/settings/Features';
+import { ReadAloudSettings } from '@/components/settings/ReadAloudSettings';
 import { SoundSettings } from '@/components/settings/SoundSettings';
 import { Card } from '@/components/ui/Card';
 import { Segmented } from '@/components/ui/Segmented';
@@ -79,6 +81,7 @@ export default function SettingsPage() {
       <FeatureSettings />
       <Card title={t('settings.feedback')}>
         <SoundSettings />
+        <ReadAloudSettings />
         <DiceSettings />
         <Switch
           label={t('settings.shake')}
@@ -93,6 +96,7 @@ export default function SettingsPage() {
           </p>
         )}
       </Card>
+      {settings.features.streamOverlay && <OverlaySettings />}
       {/* The odds quiz links here (#hints). */}
       <div id="hints" className="scroll-mt-20">
         <Card title={t('settings.hints')}>
