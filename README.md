@@ -20,14 +20,14 @@ Roll dice and see the odds 🎲
 
 A dice roller that tells you how likely every result was. Roll `2d6+1d8`, and next to the total you see the exact chance of rolling exactly that, at least that and at most that. Behind it sits a small statistics lab:
 
-- **Roll** – standard dice (d2 to d1000, `d%`), custom dice (`3d[1,1,2]`, `d[★,☐]`), named dice of your own (`2{Red d20}`), hidden rolls, real dice entered by hand, Bluetooth smart dice (Pixels), shake to roll, table mode.
+- **Roll** – standard dice (d2 to d1000, `d%`), custom dice (`3d[1,1,2]`, `d[★,☐]`), named dice of your own (`2{Red d20}`), hidden rolls, real dice entered by hand or read with the camera, Bluetooth smart dice (Pixels), shake to roll, table mode.
 - **Session** – a roll log, players and pass-and-play, rolled vs. expected, a luck meter, a luck curve with chance bands, streaks and droughts, a shareable session card, long-term statistics across sessions.
 - **Calculator** – the chance of a sum or of "at least k dice showing x", pools compared side by side, "until it works" (how many tries), and the reverse: which dice give the chance you want. With the odds lab switched on: two pools head to head (who wins, ties, the margin and its distribution), the fewest dice of one kind for a goal, the total a pool reaches with a chance, and k hits in n rolls with the rolls needed for 50/90/99 %.
 - **Dice** – your collection: named dice and sets with a photo (shrunk on the device), material, colour and origin, each with its own luck and fairness record (your luckiest die, your most tested set); dice jail; and a test bench: a chi-square test that says up front how many rolls it needs to catch a loaded die.
 - **Learn** – the bell curve forming as dice are added, and the law of large numbers from a seeded simulation.
 - **Shared session** – devices connect directly by scanning codes; the host rolls for everyone with a commit-reveal scheme, and every guest verifies every roll at the end.
 
-A first visit shows the core only: rolling with its odds, the session log and evaluation, and the calculator. The extras – favourites, hidden rolls, real dice, smart dice, table mode, players, the session card, long-term statistics, shared sessions, the dice workshop, Learn and the odds lab – are switched on one by one in Settings → Features.
+A first visit shows the core only: rolling with its odds, the session log and evaluation, and the calculator. The extras – favourites, hidden rolls, real dice, the camera dice reader, smart dice, table mode, players, the session card, long-term statistics, shared sessions, the dice workshop, Learn and the odds lab – are switched on one by one in Settings → Features.
 
 Every figure has an info button with the formula and the inputs it used. Every probability is computed exactly (convolution, Poisson-binomial), never simulated. Every roll uses `crypto.getRandomValues` with rejection sampling, so there is no modulo bias. There are no game mechanics: no advantage, keep/drop, rerolls or exploding dice.
 
