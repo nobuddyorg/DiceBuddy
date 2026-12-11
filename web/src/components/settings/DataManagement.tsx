@@ -20,14 +20,16 @@ export function DataManagement() {
   const [mode, setMode] = useState<'merge' | 'replace'>('merge');
   const [status, setStatus] = useState('');
   const [confirming, setConfirming] = useState(false);
+  const [images, setImages] = useState(true);
   // Photos of the dice collection make the file much larger, so they go along only when asked.
   const [withPhotos, setWithPhotos] = useState(false);
-  const photosId = useId();
   const store = app.store;
   if (!store) return null;
+  const skinImages = app.customSkins.some((skin) => skin.image);
 
   const exportJson = async (sessionOnly: boolean) => {
     const data = await store.exportAll(Date.now(), {
+      images: images && !sessionOnly,
       photos: withPhotos && !sessionOnly,
     });
     const sessionId = app.session?.id;
@@ -39,6 +41,7 @@ export function DataManagement() {
             rolls: data.rolls.filter((r) => r.sessionId === sessionId),
             players: data.players.filter((p) => p.sessionId === sessionId),
             pools: [],
+            skins: [],
             sets: [],
           }
         : data;
@@ -63,11 +66,13 @@ export function DataManagement() {
         mode,
       );
       await app.reload();
+      const counts = {
+        rolls: data.rolls.length,
+        sessions: data.sessions.length,
+        skins: data.skins.length,
+      };
       setStatus(
-        t('data.imported', {
-          rolls: data.rolls.length,
-          sessions: data.sessions.length,
-        }),
+        t(counts.skins > 0 ? 'data.importedSkins' : 'data.imported', counts),
       );
     } catch (error) {
       setStatus(
@@ -82,19 +87,6 @@ export function DataManagement() {
     <div className="space-y-4" data-testid="data-management">
       <div className="space-y-2">
         <h3 className="font-semibold">{t('data.export')}</h3>
-        <div className="flex items-start gap-2">
-          <input
-            id={photosId}
-            type="checkbox"
-            className="mt-1 h-4 w-4 accent-[var(--accent)]"
-            checked={withPhotos}
-            onChange={(event) => setWithPhotos(event.target.checked)}
-            data-testid="export-photos"
-          />
-          <label htmlFor={photosId} className="text-sm">
-            {t('data.withPhotos')}
-          </label>
-        </div>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
@@ -132,6 +124,31 @@ export function DataManagement() {
             </>
           )}
         </div>
+        {skinImages && (
+          <label className="flex min-h-11 items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              className="h-4 w-4 accent-accent"
+              checked={images}
+              onChange={(event) => setImages(event.target.checked)}
+              data-testid="export-skin-images"
+            />
+            {t('data.includeImages')}
+          </label>
+        )}
+        {/* The collection's photos: off unless asked, as they make the file much larger. */}
+        {app.settings.features.diceWorkshop && (
+          <label className="flex min-h-11 items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              className="h-4 w-4 accent-accent"
+              checked={withPhotos}
+              onChange={(event) => setWithPhotos(event.target.checked)}
+              data-testid="export-photos"
+            />
+            {t('data.withPhotos')}
+          </label>
+        )}
       </div>
       <div className="space-y-2">
         <h3 className="font-semibold">{t('data.import')}</h3>

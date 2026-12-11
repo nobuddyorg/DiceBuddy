@@ -141,6 +141,7 @@ describe('per-die export', () => {
       { id: 'ann', sessionId: 'play', name: 'Ann', colour: '#000', order: 1 },
       { id: 'bob', sessionId: 'x', name: 'Bob', colour: '#000', order: 1 },
     ],
+    skins: [],
     sets: [
       { id: 'set:ruby', name: 'Ruby', colour: '#c0392b', createdAt: 0 },
       { id: 'set:jade', name: 'Jade', colour: '#16a34a', createdAt: 0 },

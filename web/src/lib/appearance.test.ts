@@ -6,6 +6,7 @@ import {
   ACCENTS,
   APPEARANCE_STORAGE_KEY,
   appearanceAttributes,
+  CUSTOM_SKIN_STORAGE_KEY,
   appearanceInitScript,
   backgroundFor,
   DEFAULT_APPEARANCE,
@@ -88,8 +89,12 @@ describe('normalizeAppearance', () => {
       skin: 'dragon',
     });
     expect(DEFAULT_APPEARANCE.skin).toBe('none');
-    for (const skin of ['orcish', 'DRAGON', 1, undefined])
+    for (const skin of ['orcish', 'DRAGON', 1, undefined, 'my-', 'my-A'])
       expect(normalizeAppearance({ skin }).skin).toBe('none');
+  });
+
+  it('keeps the id of a skin made on the device: the app drops it once loaded if the skin has gone', () => {
+    expect(normalizeAppearance({ skin: 'my-forge2' }).skin).toBe('my-forge2');
   });
 
   it('turns grain and reduced motion on only for a real true', () => {
@@ -151,6 +156,9 @@ describe('a look with a world skin', () => {
     expect(lookScheme(look('midnight', 'elven'), 'light')).toBe('light');
     expect(lookScheme(look('midnight', 'none'), 'light')).toBe('dark');
     expect(lookScheme(look('graphite', 'none'), 'light')).toBe('light');
+    // A skin of one's own too, even before the app has loaded it.
+    expect(lookFixedScheme(look('porcelain', 'my-x'))).toBeUndefined();
+    expect(lookScheme(look('porcelain', 'my-x'), 'dark')).toBe('dark');
   });
 
   it("gives the browser chrome the skin's background, else the palette's", () => {
@@ -338,6 +346,47 @@ describe('the head script', () => {
         }),
       })['data-theme'],
     ).toBe('dark');
+  });
+
+  it('puts a skin made on the device on the page from the copy the app keeps, if it is the one chosen', () => {
+    const copy = { id: 'my-forge', effect: 'forge', css: '[data-skin]{}' };
+    const run = (skin: string, stored: unknown = copy) =>
+      runInitScript({
+        theme: 'light',
+        [APPEARANCE_STORAGE_KEY]: JSON.stringify({ palette: 'midnight', skin }),
+        [CUSTOM_SKIN_STORAGE_KEY]: JSON.stringify(stored),
+      });
+    expect(CUSTOM_SKIN_STORAGE_KEY).toBe('appearance-skin');
+    expect(run('my-forge')).toEqual({
+      'data-theme': 'light',
+      'data-palette': 'midnight',
+      'data-accent': 'indigo',
+      'data-skin': 'my-forge',
+      'data-pick-effect': 'forge',
+      [`style#${SKIN_FONTS_ID}`]: '[data-skin]{}',
+    });
+    const none = ['data-theme', 'data-palette', 'data-accent'];
+    // Another skin chosen, a copy of another, an id of the wrong shape, no CSS, a copy it cannot read.
+    expect(Object.keys(run('my-other'))).toEqual(none);
+    expect(Object.keys(run('my-other', { ...copy, id: 'my-forge' }))).toEqual(
+      none,
+    );
+    expect(Object.keys(run('my-x"y', { ...copy, id: 'my-x"y' }))).toEqual(none);
+    expect(Object.keys(run('my-forge', { ...copy, css: 1 }))).toEqual(none);
+    expect(Object.keys(run('my-forge', null))).toEqual(none);
+    expect(run('my-forge', null)['data-theme']).toBe('dark');
+    expect(
+      Object.keys(
+        runInitScript({
+          [APPEARANCE_STORAGE_KEY]: JSON.stringify({ skin: 'my-forge' }),
+          [CUSTOM_SKIN_STORAGE_KEY]: '{broken',
+        }),
+      ),
+    ).toEqual(none);
+    // A built-in wins over a copy that claims its id.
+    expect(
+      run('dwarf', { ...copy, id: 'dwarf' })[`style#${SKIN_FONTS_ID}`],
+    ).toBe(fontFaceCss(WORLD_SKINS[0], '/Base'));
   });
 
   it('leaves the page to the stylesheet defaults when site data is blocked', () => {

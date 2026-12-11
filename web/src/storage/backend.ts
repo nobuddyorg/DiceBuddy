@@ -119,6 +119,7 @@ const KEY_PATHS: Record<StoreName, string> = {
   rolls: 'id',
   dice: 'id',
   players: 'id',
+  skins: 'id',
   sets: 'id',
   photos: 'id',
 };

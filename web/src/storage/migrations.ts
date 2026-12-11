@@ -26,12 +26,21 @@ const version1: Migration = {
   upgradeExport: (data) => data,
 };
 
-/**
- * The dice collection: sets that group named dice, and photos of either. Named dice keep their records; the fields
- * they gain (material, origin, set) are optional. An export from version 1 gets an empty list of sets.
- */
+/** Skins made on the device: a store of their own, and an empty list in an export from before them. */
 const version2: Migration = {
   version: 2,
+  upgrade(database) {
+    database.createObjectStore('skins', { keyPath: 'id' });
+  },
+  upgradeExport: (data) => ({ ...data, skins: [] }),
+};
+
+/**
+ * The dice collection: sets that group named dice, and photos of either. Named dice keep their records; the fields
+ * they gain (material, origin, set) are optional. An export from before it gets an empty list of sets.
+ */
+const version3: Migration = {
+  version: 3,
   upgrade(database) {
     database.createObjectStore('sets', { keyPath: 'id' });
     database.createObjectStore('photos', { keyPath: 'id' });
@@ -39,7 +48,7 @@ const version2: Migration = {
   upgradeExport: (data) => ({ ...data, sets: [] }),
 };
 
-export const MIGRATIONS: readonly Migration[] = [version1, version2];
+export const MIGRATIONS: readonly Migration[] = [version1, version2, version3];
 
 export function latestVersion(migrations: readonly Migration[]): number {
   return migrations[migrations.length - 1].version;
@@ -85,6 +94,7 @@ export function upgradeExport(
     'rolls',
     'dice',
     'players',
+    'skins',
     'sets',
   ]) {
     if (!Array.isArray(data[list])) throw new ImportError('malformed');

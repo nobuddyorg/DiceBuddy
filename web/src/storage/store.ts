@@ -19,8 +19,10 @@ import {
   type SavedPoolRecord,
   type SessionRecord,
   type Settings,
+  type SkinRecord,
 } from './schema';
 import { featuresInUse, lacksFeatures, withDefaults } from './settings';
+import { exportSkin, importSkin } from './skins';
 
 const SETTINGS_KEY = 'settings';
 
@@ -66,9 +68,22 @@ export interface Store {
   savePlayer(player: PlayerRecord): Promise<void>;
   deletePlayer(id: string): Promise<void>;
 
-  /** Everything, as an export; with `photos`, the collection's photos too (base64, which makes the file large). */
-  exportAll(now: number, options?: { photos?: boolean }): Promise<ExportData>;
-  /** Imports an export of any schema version: `replace` empties the store first, `merge` keeps what is there. */
+  listSkins(): Promise<SkinRecord[]>;
+  saveSkin(skin: SkinRecord): Promise<void>;
+  deleteSkin(id: string): Promise<void>;
+
+  /**
+   * Everything, as an export: the skins' images included unless `images` is false; the collection's photos only with
+   * `photos` (base64, which makes the file large).
+   */
+  exportAll(
+    now: number,
+    options?: { images?: boolean; photos?: boolean },
+  ): Promise<ExportData>;
+  /**
+   * Imports an export of any schema version: `replace` empties the store first, `merge` keeps what is there. A skin
+   * that fails its checks is left out; what comes back lists the skins taken.
+   */
   importAll(raw: unknown, mode: 'replace' | 'merge'): Promise<ExportData>;
   clearAll(): Promise<void>;
   close(): void;
@@ -201,8 +216,13 @@ export function createStore(
     savePlayer: tracked((player) => backend.put('players', player)),
     deletePlayer: tracked((id) => backend.delete('players', id)),
 
-    async exportAll(now, options = {}) {
-      const photos = options.photos
+    listSkins: async () =>
+      byCreation(await backend.getAll<SkinRecord>('skins')),
+    saveSkin: tracked((skin) => backend.put('skins', skin)),
+    deleteSkin: tracked((id) => backend.delete('skins', id)),
+
+    async exportAll(now, { images = true, photos: withPhotos = false } = {}) {
+      const photos = withPhotos
         ? await Promise.all(
             (await backend.getAll<PhotoRecord>('photos')).map(exportPhoto),
           )
@@ -217,6 +237,9 @@ export function createStore(
         rolls: await store.listAllRolls(),
         dice: await backend.getAll('dice'),
         players: await backend.getAll('players'),
+        skins: await Promise.all(
+          (await store.listSkins()).map((skin) => exportSkin(skin, images)),
+        ),
         sets: await store.listSets(),
         ...(photos ? { photos } : {}),
       };
@@ -255,7 +278,12 @@ export function createStore(
             ...(data.photos?.flatMap((entry) => importPhoto(entry) ?? []) ??
               []),
           );
-          return data;
+          const taken = data.skins.flatMap((raw) => {
+            const skin = importSkin(raw);
+            return skin ? [{ raw, skin }] : [];
+          });
+          await backend.put('skins', ...taken.map(({ skin }) => skin));
+          return { ...data, skins: taken.map(({ raw }) => raw) };
         })(),
       ),
     clearAll: tracked(() => backend.clear(...STORE_NAMES)),

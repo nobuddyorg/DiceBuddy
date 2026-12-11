@@ -1,9 +1,12 @@
 'use client';
 
+import Link from 'next/link';
 import { flushSync } from 'react-dom';
 
+import { skinName } from '@/components/skins/names';
 import { applyAppearance } from '@/components/shell/useAppearance';
 import { Icon } from '@/components/shell/Icon';
+import { secondaryButton } from '@/components/ui/classes';
 import { Switch } from '@/components/ui/Switch';
 import { useI18n } from '@/i18n/useI18n';
 import {
@@ -24,7 +27,12 @@ import {
   THEME_MEDIA_QUERY,
   useTheme,
 } from '@/lib/useTheme';
-import { NO_SKIN, SKIN_CHOICES, worldSkin } from '@/lib/worldSkins';
+import {
+  isCustomSkinId,
+  NO_SKIN,
+  SKIN_CHOICES,
+  worldSkin,
+} from '@/lib/worldSkins';
 import { useAppState } from '@/state/AppState';
 
 /**
@@ -63,7 +71,7 @@ export function AppearanceSettings() {
             data-testid="skin-overrides"
           >
             {t('appearance.skinOn', {
-              skin: t(`skins.${appearance.skin}.name`),
+              skin: skinName(t, appearance.skin),
             })}
           </p>
         )}
@@ -120,7 +128,29 @@ export function AppearanceSettings() {
               onChange={(origin) => change({ skin: choice }, origin)}
             />
           ))}
+          {app.customSkins.map(({ id }) => (
+            <SkinOption
+              key={id}
+              skin={id}
+              palette={appearance.palette}
+              accent={appearance.accent}
+              scheme={chosen}
+              checked={appearance.skin === id}
+              onChange={(origin) => change({ skin: id }, origin)}
+            />
+          ))}
         </div>
+        <Link
+          href="/settings/skins/"
+          className={`${secondaryButton} mt-3`}
+          data-testid="open-skin-editor"
+        >
+          {t(
+            app.customSkins.length > 0
+              ? 'skinEditor.manage'
+              : 'skinEditor.makeYourOwn',
+          )}
+        </Link>
       </fieldset>
 
       <div className="divide-y divide-border border-t border-border">
@@ -342,11 +372,13 @@ function SkinOption({
       </span>
       <span className="flex items-start justify-between gap-1 px-1 pt-2 pb-0.5">
         <span className="min-w-0">
-          <span className="block text-sm font-semibold">
-            {t(`skins.${skin}.name`)}
+          <span className="block text-sm font-semibold break-words">
+            {skinName(t, skin)}
           </span>
           <span className="block text-xs leading-snug text-muted-foreground">
-            {t(`skins.${skin}.description`)}
+            {isCustomSkinId(skin)
+              ? t('skinEditor.yours')
+              : t(`skins.${skin}.description`)}
           </span>
         </span>
         {checked && (

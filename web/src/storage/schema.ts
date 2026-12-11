@@ -1,10 +1,11 @@
 import type { Face, Pool } from '@/engine/dice';
 import { DEFAULT_SOUND_PACK, type SoundPackId } from '@/feedback/packs';
 import { DEFAULT_APPEARANCE, type Appearance } from '@/lib/appearance';
+import type { CustomSkin } from '@/lib/customSkin';
 import { DEFAULT_QUIZ, type QuizProgress } from '@/state/quiz';
 
 /** The version of the stored data and of the export format; every change comes with a migration (migrations.ts). */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export type RollSource = 'digital' | 'manual' | 'shared';
 
@@ -78,7 +79,7 @@ export interface NamedDieRecord {
   readonly jailed: boolean;
   /** A loaded die: how much each face weighs (engine/steer.ts). Absent for a fair die, and on records from before. */
   readonly weights?: readonly number[];
-  /** The collection (schema 2): what it is made of, where it came from, and the set it belongs to, if any. */
+  /** The collection (schema 3): what it is made of, where it came from, and the set it belongs to, if any. */
   readonly material?: string;
   readonly origin?: string;
   readonly setId?: string;
@@ -266,6 +267,19 @@ export const DEFAULT_SETTINGS: Settings = {
   quiz: DEFAULT_QUIZ,
 };
 
+/** A skin made on the device (lib/customSkin.ts), with the background image picked for it, kept only on this device. */
+export interface SkinRecord extends CustomSkin {
+  readonly createdAt: number;
+  /** Downscaled and compressed on the device (lib/imageFit.ts); never uploaded. */
+  readonly image?: Blob;
+}
+
+/** A skin as an export carries it: the image, if it was asked for, as a data URL. */
+export interface ExportedSkin extends CustomSkin {
+  readonly createdAt: number;
+  readonly image?: string;
+}
+
 /** The complete data, as exported and imported; the field names are the stores'. */
 export interface ExportData {
   readonly app: 'DiceBuddy';
@@ -277,6 +291,8 @@ export interface ExportData {
   readonly rolls: readonly RollRecord[];
   readonly dice: readonly NamedDieRecord[];
   readonly players: readonly PlayerRecord[];
+  /** Skins made on the device; an export from before them has none. */
+  readonly skins: readonly ExportedSkin[];
   readonly sets: readonly DiceSetRecord[];
   /** Only when the export was asked to include them. */
   readonly photos?: readonly ExportedPhoto[];
@@ -289,6 +305,7 @@ export const STORE_NAMES = [
   'rolls',
   'dice',
   'players',
+  'skins',
   'sets',
   'photos',
 ] as const;

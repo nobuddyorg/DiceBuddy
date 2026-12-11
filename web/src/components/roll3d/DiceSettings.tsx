@@ -12,6 +12,7 @@ import { useReducedMotion } from '@/lib/useMotion';
 import { useTheme } from '@/lib/useTheme';
 import { skinFeedback } from '@/lib/worldSkins';
 import { useAppState } from '@/state/AppState';
+import { skinName } from '@/components/skins/names';
 import { DICE_SKINS, DICE_TABLES, type DiceSkin } from '@/storage/schema';
 
 import { loadStage, stageFor } from './DiceThrow';
@@ -100,7 +101,7 @@ export function DiceSettings() {
               data-testid="dice-set-by-skin"
             >
               {t('settings.skinSetsDice', {
-                skin: t(`skins.${world}.name`),
+                skin: skinName(t, world),
               })}
             </p>
           )}

@@ -9,6 +9,7 @@ import {
   checkSkin,
   encodeSvg,
   fontFaceCss,
+  fontFaceRule,
   fontLoads,
   fontStack,
   isSafeArt,
@@ -239,6 +240,10 @@ describe('fonts', () => {
         "@font-face{font-family:'IM Fell English';src:url('/skins/fonts/im-fell-english-latin-400-normal.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}",
         "@font-face{font-family:'Cormorant Garamond';src:url('/skins/fonts/cormorant-garamond-latin-600-normal.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap;font-feature-settings:'lnum'}",
       ].join('\n'),
+    );
+    // One font alone: what the skin editor puts on the page for its font tiles.
+    expect(fontFaceRule(DWARF.font.display, '/B')).toBe(
+      "@font-face{font-family:'Cinzel';src:url('/B/skins/fonts/cinzel-latin-700-normal.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}",
     );
   });
 
