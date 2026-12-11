@@ -15,11 +15,15 @@ export function useRoller() {
   const parsed = app.parse(app.settings.lastPool);
   const [latestId, setLatestId] = useState<string>();
 
+  // `feedback: false` when the 3D dice play the sound and vibration themselves, as they land.
   const roll = useCallback(
-    async (hidden: boolean): Promise<RollRecord | undefined> => {
+    async (
+      hidden: boolean,
+      { feedback = true }: { feedback?: boolean } = {},
+    ): Promise<RollRecord | undefined> => {
       if (!parsed.ok || diceCount(parsed.pool) === 0) return undefined;
       const results = rollPool(parsed.pool, app.random);
-      rollFeedback(app.settings, diceCount(parsed.pool));
+      if (feedback) rollFeedback(app.settings, diceCount(parsed.pool));
       const record = await app.addRoll({
         pool: parsed.pool,
         results,

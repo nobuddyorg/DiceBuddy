@@ -1,0 +1,288 @@
+'use client';
+
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+
+import { diceCount, type Pool } from '@/engine/dice';
+import { prefersReducedMotion } from '@/feedback/sound';
+import { impactFeedback, rollFeedback } from '@/feedback/useRollFeedback';
+import { useI18n } from '@/i18n/useI18n';
+import { useAppState } from '@/state/AppState';
+import type { RollRecord, Settings } from '@/storage/schema';
+
+import { planThrow, type ThrowPlan } from './plan';
+import { prepareLook } from './skins';
+import type { Look } from './stage';
+import { diceContext } from './support';
+
+/**
+ * three.js and the stage, fetched once: on the first throw or when the browser is idle. A failed fetch (offline before
+ * the app was cached, a dropped connection) is not kept: that roll shows its numbers, and the next one tries again.
+ */
+let stageModule: Promise<typeof import('./stage')> | undefined;
+export function loadStage() {
+  stageModule ??= import('./stage').catch((error: unknown) => {
+    stageModule = undefined;
+    throw error;
+  });
+  return stageModule;
+}
+
+/** The stage, with the look's skin and surface at hand (a registered one may come in its own chunk). */
+export async function stageFor(look: Look) {
+  const [stage] = await Promise.all([
+    loadStage(),
+    prepareLook(look.skin, look.table),
+  ]);
+  return stage;
+}
+
+/** The page's theme, as the stylesheet resolved it. */
+function currentTheme(): Look['theme'] {
+  return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+}
+
+export function lookOf(settings: Settings): Look {
+  return {
+    skin: settings.diceSkin,
+    table: settings.diceTable,
+    theme: currentTheme(),
+  };
+}
+
+/** Whether motion is held back: by the system, or by Settings → Appearance → Reduce animations. */
+function motionReduced(settings: Settings): boolean {
+  return prefersReducedMotion() || settings.appearance.reduceMotion;
+}
+
+/** Whether rolls are thrown as 3D dice here: switched on, motion welcome and WebGL at hand. */
+export function canThrow(settings: Settings): boolean {
+  return settings.dice3d && !motionReduced(settings) && diceContext() !== null;
+}
+
+interface Current {
+  readonly key: string;
+  readonly plan: ThrowPlan;
+  readonly look: Look;
+  readonly dice: number;
+}
+
+type Phase = 'idle' | 'throwing' | 'fading';
+
+/**
+ * The 3D throw on the Roll page. `willThrow(pool)` says before a roll whether its dice will be thrown (the roll then
+ * leaves sound and vibration to the landing); `start(record)` throws the decided roll. While `hidesResult`, the result
+ * card waits under the dice; it is in the page all along, and the live region announces the roll at once.
+ */
+export function useDiceThrow() {
+  const app = useAppState();
+  const settings = app.settings;
+  const [current, setCurrent] = useState<Current | null>(null);
+  const [phase, setPhase] = useState<Phase>('idle');
+  const [thrown, setThrown] = useState(false);
+  const active = useRef<string | null>(null);
+  const settingsRef = useRef(settings);
+  useEffect(() => {
+    settingsRef.current = settings;
+  });
+  const enabled = settings.dice3d && app.ready;
+
+  // Fetch three.js and compile the shaders while the visitor builds a pool, so the first throw starts at once.
+  useEffect(() => {
+    if (!enabled || motionReduced(settingsRef.current)) return;
+    let cancelled = false;
+    const warm = () => {
+      if (cancelled || diceContext() === null) return;
+      const look = lookOf(settingsRef.current);
+      void stageFor(look)
+        .then((stage) => !cancelled && stage.warmUp(look))
+        .catch(() => undefined);
+    };
+    const idle = window.requestIdleCallback
+      ? window.requestIdleCallback(warm, { timeout: 4000 })
+      : window.setTimeout(warm, 1500);
+    return () => {
+      cancelled = true;
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
+      else window.clearTimeout(idle);
+    };
+  }, [enabled]);
+
+  const willThrow = useCallback(
+    (pool: Pool) =>
+      canThrow(settingsRef.current) && planThrow(pool, null) !== null,
+    [],
+  );
+
+  const colourOf = useCallback(
+    (dieId: string) => app.namedDice.find((die) => die.id === dieId)?.colour,
+    [app.namedDice],
+  );
+
+  const start = useCallback(
+    (record: RollRecord): boolean => {
+      if (!canThrow(settingsRef.current) || record.source === 'manual')
+        return false;
+      // A hidden roll is planned from its pool alone: its values never reach the 3D layer.
+      const plan = planThrow(record.pool, record.hidden ? null : record.dice, {
+        colourOf,
+      });
+      if (!plan) return false;
+      active.current = record.id;
+      setCurrent({
+        key: record.id,
+        plan,
+        look: lookOf(settingsRef.current),
+        dice: diceCount(record.pool),
+      });
+      setPhase('throwing');
+      setThrown(true);
+      return true;
+    },
+    [colourOf],
+  );
+
+  const onSettled = useCallback((key: string) => {
+    if (active.current === key) setPhase('fading');
+  }, []);
+  const onDone = useCallback((key: string) => {
+    if (active.current !== key) return;
+    active.current = null;
+    setCurrent(null);
+    setPhase('idle');
+  }, []);
+
+  const overlay =
+    current && typeof document !== 'undefined'
+      ? createPortal(
+          <DiceOverlay
+            key={current.key}
+            current={current}
+            fading={phase === 'fading'}
+            onSettled={onSettled}
+            onDone={onDone}
+            settings={settings}
+          />,
+          document.body,
+        )
+      : null;
+
+  return {
+    willThrow,
+    start,
+    overlay,
+    hidesResult: phase === 'throwing',
+    /** The result card fades in after a throw; without one it shows as it always did. */
+    resultClass:
+      phase === 'throwing' ? 'invisible' : thrown ? 'fade-up' : undefined,
+  };
+}
+
+function DiceOverlay({
+  current,
+  fading,
+  onSettled,
+  onDone,
+  settings,
+}: {
+  current: Current;
+  fading: boolean;
+  onSettled: (key: string) => void;
+  onDone: (key: string) => void;
+  settings: Settings;
+}) {
+  const { t } = useI18n();
+  const layer = useRef<HTMLDivElement>(null);
+  const host = useRef<HTMLDivElement>(null);
+  const settingsRef = useRef(settings);
+
+  useEffect(() => {
+    const element = host.current!;
+    const { key, plan, look, dice } = current;
+    let cancelled = false;
+    let skip: (() => void) | undefined;
+    let stopFeedback: (() => void) | undefined;
+    let release: (() => void) | undefined;
+    const fallBack = () => {
+      if (cancelled) return;
+      cancelled = true;
+      rollFeedback(settingsRef.current, dice);
+      onSettled(key);
+      onDone(key);
+    };
+    // Should three.js not arrive in time (a first visit on a slow line), the numbers do not wait for it.
+    const late = window.setTimeout(fallBack, 1500);
+    stageFor(look)
+      .then((stage) => {
+        window.clearTimeout(late);
+        if (cancelled) return;
+        release = () => stage.releaseDice(element);
+        const handle = stage.throwDice(element, plan, look, {
+          onStart: () => {
+            if (handle)
+              stopFeedback = impactFeedback(settingsRef.current, handle.hits);
+          },
+          onSettled: () => onSettled(key),
+          onDone: () => onDone(key),
+        });
+        if (!handle) return fallBack();
+        skip = () => handle.skip();
+      })
+      .catch(fallBack);
+
+    // A tap anywhere or any key jumps to the result. The layer never takes focus: its press is held back, and it skips on
+    // the click, once the whole tap is over, so neither the press nor the release lands on what lies beneath.
+    const skipNow = () => {
+      stopFeedback?.();
+      // Before three.js has arrived there is nothing to skip yet: the numbers come straight away.
+      if (skip) skip();
+      else fallBack();
+    };
+    const keepFocus = (event: Event) => event.preventDefault();
+    // The key that skips does only that: Space or Enter on the focused Roll button, or a shortcut such as R, would
+    // otherwise roll again at once. Combinations with Ctrl, Alt or Cmd belong to the browser and pass.
+    const skipKey = (event: KeyboardEvent) => {
+      skipNow();
+      if (event.ctrlKey || event.altKey || event.metaKey) return;
+      event.preventDefault();
+      event.stopPropagation();
+    };
+    const target = layer.current!;
+    target.addEventListener('click', skipNow);
+    target.addEventListener('mousedown', keepFocus);
+    window.addEventListener('keydown', skipKey, true);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(late);
+      target.removeEventListener('click', skipNow);
+      target.removeEventListener('mousedown', keepFocus);
+      window.removeEventListener('keydown', skipKey, true);
+      skip?.();
+      release?.();
+    };
+  }, [current, onSettled, onDone]);
+
+  return (
+    <div
+      ref={layer}
+      aria-hidden="true"
+      data-testid="dice-3d"
+      data-state={fading ? 'fading' : 'throwing'}
+      // What the dice land showing, as the plan has it: the e2e suite checks it against the result (or '?' when hidden).
+      data-showing={current.plan.bodies
+        .map((body) => (body.slot === undefined ? '?' : body.labels[body.slot]))
+        .join(' ')}
+      className={`fixed inset-0 z-[60] cursor-pointer bg-background/70 transition-opacity duration-150 ease-out ${fading ? 'opacity-0' : 'opacity-100'}`}
+    >
+      <div ref={host} className="absolute inset-0" />
+      {current.plan.omitted > 0 && (
+        <span className="absolute top-[calc(env(safe-area-inset-top)+4.5rem)] left-1/2 -translate-x-1/2 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-muted-foreground tabular">
+          {t('roll3d.more', { count: current.plan.omitted })}
+        </span>
+      )}
+      <span className="absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] text-center text-xs font-medium text-muted-foreground">
+        {t('roll3d.skip')}
+      </span>
+    </div>
+  );
+}

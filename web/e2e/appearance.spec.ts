@@ -161,17 +161,24 @@ test.describe('appearance', () => {
 });
 
 test.describe('rare rolls', () => {
-  test('a rare roll is celebrated once, and the celebration clears itself', async ({
-    page,
-  }) => {
-    await lowRolls(page);
-    await page.goto('./');
-    await page.getByTestId('roll-button').click();
-    await expect(page.getByTestId('rare-callout')).toBeVisible();
-    const celebration = page.getByTestId('rare-celebration');
-    await expect(celebration).toBeAttached();
-    await expect(celebration).toHaveAttribute('aria-hidden', 'true');
-    await expect(celebration).not.toBeAttached({ timeout: 4_000 });
+  test.describe('with motion', () => {
+    test.use({ reducedMotion: 'no-preference' });
+
+    test('a rare roll is celebrated once, and the celebration clears itself', async ({
+      page,
+    }) => {
+      await lowRolls(page);
+      await page.goto('./');
+      await page.getByTestId('roll-button').click();
+      // With motion on, the 3D dice land first (a few seconds on a software renderer), then the roll is called out.
+      await expect(page.getByTestId('rare-callout')).toBeVisible({
+        timeout: 15_000,
+      });
+      const celebration = page.getByTestId('rare-celebration');
+      await expect(celebration).toBeAttached();
+      await expect(celebration).toHaveAttribute('aria-hidden', 'true');
+      await expect(celebration).not.toBeAttached({ timeout: 4_000 });
+    });
   });
 
   test.describe('with reduced motion', () => {

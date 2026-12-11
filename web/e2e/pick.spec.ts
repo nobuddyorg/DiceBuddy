@@ -3,6 +3,10 @@ import type { CDPSession, Page } from '@playwright/test';
 
 import { enableFeature, expect, test } from './fixture';
 
+// The firing effects are motion: they run as for anyone who has not asked for less (the suite's default is reduced
+// motion, playwright.config.ts). The reduced-motion case has its own describe below.
+test.use({ reducedMotion: 'no-preference' });
+
 /** Settling (1 s) and the countdown (2.5 s), with room for a slow runner. */
 const ROUND = 10_000;
 
