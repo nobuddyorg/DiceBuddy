@@ -3,12 +3,13 @@
 import { BellCurve } from '@/components/learn/BellCurve';
 import { DiceBoard } from '@/components/learn/DiceBoard';
 import { LawOfLargeNumbers } from '@/components/learn/LawOfLargeNumbers';
+import { Quiz } from '@/components/learn/Quiz';
 import { FeatureGate } from '@/components/settings/Features';
 import { Segmented } from '@/components/ui/Segmented';
 import { useI18n } from '@/i18n/useI18n';
 import { useHashTab } from '@/lib/useHashTab';
 
-const TABS = ['board', 'bell', 'lln'] as const;
+const TABS = ['board', 'bell', 'lln', 'quiz'] as const;
 
 export default function LearnPage() {
   return (
@@ -38,8 +39,10 @@ function Learn() {
         <DiceBoard />
       ) : tab === 'bell' ? (
         <BellCurve />
-      ) : (
+      ) : tab === 'lln' ? (
         <LawOfLargeNumbers />
+      ) : (
+        <Quiz />
       )}
     </div>
   );

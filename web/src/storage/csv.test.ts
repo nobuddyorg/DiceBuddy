@@ -54,7 +54,7 @@ describe('CSV export', () => {
     const lines = csv.trim().split('\r\n');
     expect(lines).toHaveLength(3);
     expect(lines[1]).toBe(
-      '"Friday, late",s,r,1970-01-01T00:00:00.000Z,Al,2d6,1,d6,d6,1,7,digital,false,,',
+      '"Friday, late",s,r,1970-01-01T00:00:00.000Z,Al,2d6,1,d6,d6,1,0,7,digital,false,,',
     );
     expect(
       toCsv({ sessions: [], players: [], rolls: [] }, 'other')
@@ -102,13 +102,32 @@ describe('CSV export details', () => {
   it('writes the header and every session without a filter', () => {
     expect(toCsv(data)).toBe(
       [
-        'session,session_id,roll_id,time,player,pool,die_index,die_id,die,face,total,source,hidden,cheat,original_face',
-        'A,a,r-a,1970-01-01T00:00:00.000Z,,1d6,1,d6,d6,3,3,digital,true,,',
-        'B,b,r-b,1970-01-01T00:00:00.000Z,,1d6,1,d6,d6,3,3,digital,true,,',
-        ',gone,r-gone,1970-01-01T00:00:00.000Z,,1d6,1,d6,d6,3,3,digital,true,,',
-        'A,a,r-a,1970-01-01T00:00:00.000Z,,1d6,1,d6,d6,3,3,digital,true,,',
+        'session,session_id,roll_id,time,player,pool,die_index,die_id,die,face,modifier,total,source,hidden,cheat,original_face',
+        'A,a,r-a,1970-01-01T00:00:00.000Z,,1d6,1,d6,d6,3,0,3,digital,true,,',
+        'B,b,r-b,1970-01-01T00:00:00.000Z,,1d6,1,d6,d6,3,0,3,digital,true,,',
+        ',gone,r-gone,1970-01-01T00:00:00.000Z,,1d6,1,d6,d6,3,0,3,digital,true,,',
+        'A,a,r-a,1970-01-01T00:00:00.000Z,,1d6,1,d6,d6,3,0,3,digital,true,,',
         '',
       ].join('\r\n'),
+    );
+  });
+
+  it('writes the modifier apart from the faces, and in the pool', () => {
+    const lines = toCsv({
+      sessions: [],
+      players: [],
+      rolls: [
+        {
+          ...rollIn('a'),
+          pool: { entries: [{ die: d6, count: 1 }], modifier: -2 },
+          total: 1,
+        },
+      ],
+    })
+      .trim()
+      .split('\r\n');
+    expect(lines[1]).toBe(
+      ',a,r-a,1970-01-01T00:00:00.000Z,,1d6-2,1,d6,d6,3,-2,1,digital,true,,',
     );
   });
 

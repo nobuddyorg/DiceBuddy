@@ -7,7 +7,7 @@ import { boardModel, totalVariation, type BoardModel } from '@/engine/board';
 import { isNumericPool } from '@/engine/dice';
 import type { Distribution } from '@/engine/distribution';
 import { formatPool } from '@/engine/notation';
-import { rollPool, totalOf } from '@/engine/random';
+import { rollPool, rollTotal } from '@/engine/random';
 import { useI18n } from '@/i18n/useI18n';
 import { useMediaQuery } from '@/lib/useClientValue';
 import {
@@ -81,7 +81,7 @@ export function DiceBoard() {
   useLayoutEffect(() => {
     // Real rolls, from the source the Roll page uses (crypto.getRandomValues).
     rollRef.current = pool
-      ? () => totalOf(rollPool(pool, app.random))
+      ? () => rollTotal(pool, rollPool(pool, app.random))
       : () => 0;
   });
 

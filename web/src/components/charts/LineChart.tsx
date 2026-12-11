@@ -103,6 +103,7 @@ export function LineChart({
   bands = [],
   xName,
   formatX = String,
+  formatTick = formatX,
   formatY,
   zeroLine,
   showMarkers,
@@ -114,6 +115,8 @@ export function LineChart({
   bands?: readonly Band[];
   xName: string;
   formatX?: (x: number) => string;
+  /** The names under the axis, where they differ from a point's name (a range of totals is named "1,300–1,349"). */
+  formatTick?: (x: number) => string;
   formatY: (y: number) => string;
   zeroLine?: boolean;
   showMarkers?: boolean;
@@ -287,7 +290,7 @@ export function LineChart({
             fontSize="11"
             fill="var(--muted-foreground)"
           >
-            {formatX(tick)}
+            {formatTick(tick)}
           </text>
         ))}
         {series.map((s, index) => {

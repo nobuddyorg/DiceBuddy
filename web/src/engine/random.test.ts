@@ -7,6 +7,7 @@ import {
   rollDie,
   rollPool,
   seededSource,
+  rollTotal,
   totalOf,
   uniformInt,
   type RandomSource,
@@ -110,6 +111,11 @@ describe('rolling', () => {
     ]);
     expect(totalOf(results)).toBe(10);
     expect(totalOf([{ face: '★' }, { face: 2 }])).toBe(2);
+    const d6 = { entries: [{ die: standardDie(6), count: 2 }] };
+    expect(rollTotal(d6, [{ face: 3 }, { face: 4 }])).toBe(7);
+    expect(rollTotal({ ...d6, modifier: -2 }, [{ face: 3 }, { face: 4 }])).toBe(
+      5,
+    );
     expect(rollDie(standardDie(4), scripted([3])).faceIndex).toBe(3);
   });
 });
