@@ -1,3 +1,4 @@
+import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { standardDie } from '@/engine/dice';
@@ -61,6 +62,64 @@ describe('default settings', () => {
       shake: false,
       stun: true,
     });
+  });
+
+  it('keep the classic clatter and leave the result cues off', () => {
+    expect(DEFAULT_SETTINGS).toMatchObject({
+      soundPack: 'classic',
+      soundVolume: 0.8,
+      resultCues: false,
+    });
+  });
+});
+
+describe('withDefaults, sound settings', () => {
+  it('gives settings stored before the sound packs the classic sound, the default volume and no cues', () => {
+    const settings = withDefaults({ sound: false, vibration: false });
+    expect(settings).toMatchObject({
+      sound: false,
+      vibration: false,
+      soundPack: 'classic',
+      soundVolume: 0.8,
+      resultCues: false,
+    });
+  });
+
+  it('keeps a stored pack, volume and cue choice', () => {
+    expect(
+      withDefaults({ soundPack: 'stone', soundVolume: 0.35, resultCues: true }),
+    ).toMatchObject({
+      soundPack: 'stone',
+      soundVolume: 0.35,
+      resultCues: true,
+    });
+  });
+
+  it('falls back for a pack it does not know and values of the wrong kind', () => {
+    expect(
+      withDefaults({
+        soundPack: 'kazoo' as never,
+        soundVolume: 'loud' as never,
+        resultCues: 'yes' as never,
+      }),
+    ).toMatchObject({
+      soundPack: 'classic',
+      soundVolume: 0.8,
+      resultCues: false,
+    });
+    expect(withDefaults({ soundVolume: Number.NaN }).soundVolume).toBe(0.8);
+  });
+
+  it('always ends with a volume from 0 to 1', () => {
+    fc.assert(
+      fc.property(fc.anything(), (volume) => {
+        const { soundVolume } = withDefaults({ soundVolume: volume as never });
+        expect(soundVolume).toBeGreaterThanOrEqual(0);
+        expect(soundVolume).toBeLessThanOrEqual(1);
+      }),
+    );
+    expect(withDefaults({ soundVolume: 4 }).soundVolume).toBe(1);
+    expect(withDefaults({ soundVolume: -1 }).soundVolume).toBe(0);
   });
 });
 

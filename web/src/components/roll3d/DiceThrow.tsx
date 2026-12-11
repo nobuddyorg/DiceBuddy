@@ -8,6 +8,7 @@ import { prefersReducedMotion } from '@/feedback/sound';
 import { impactFeedback, rollFeedback } from '@/feedback/useRollFeedback';
 import { useI18n } from '@/i18n/useI18n';
 import { useAppState } from '@/state/AppState';
+import { rollCue } from '@/state/useRoller';
 import type { RollRecord, Settings } from '@/storage/schema';
 
 import { planThrow, type ThrowPlan } from './plan';
@@ -65,6 +66,8 @@ interface Current {
   readonly plan: ThrowPlan;
   readonly look: Look;
   readonly dice: number;
+  /** The result's cue, played once the dice have landed (none for a hidden roll). */
+  readonly cue: ReturnType<typeof rollCue>;
 }
 
 type Phase = 'idle' | 'throwing' | 'fading';
@@ -134,6 +137,7 @@ export function useDiceThrow() {
         plan,
         look: lookOf(settingsRef.current),
         dice: diceCount(record.pool),
+        cue: rollCue(record),
       });
       setPhase('throwing');
       setThrown(true);
@@ -198,7 +202,7 @@ function DiceOverlay({
 
   useEffect(() => {
     const element = host.current!;
-    const { key, plan, look, dice } = current;
+    const { key, plan, look, dice, cue } = current;
     let cancelled = false;
     let skip: (() => void) | undefined;
     let stopFeedback: (() => void) | undefined;
@@ -206,7 +210,7 @@ function DiceOverlay({
     const fallBack = () => {
       if (cancelled) return;
       cancelled = true;
-      rollFeedback(settingsRef.current, dice);
+      rollFeedback(settingsRef.current, dice, cue);
       onSettled(key);
       onDone(key);
     };
@@ -220,7 +224,11 @@ function DiceOverlay({
         const handle = stage.throwDice(element, plan, look, {
           onStart: () => {
             if (handle)
-              stopFeedback = impactFeedback(settingsRef.current, handle.hits);
+              stopFeedback = impactFeedback(
+                settingsRef.current,
+                handle.hits,
+                cue,
+              );
           },
           onSettled: () => onSettled(key),
           onDone: () => onDone(key),

@@ -1,119 +1,414 @@
-// The roll sound: a few short bursts of filtered noise, like dice clattering, synthesised on the device; no audio files.
+// The sound engine: one shared AudioContext, every sound synthesised on the device (synth.ts); no audio files, nothing
+// fetched. A roll is planned as plain data (plan.ts) and scheduled ahead on the audio clock, each impact a replayed
+// take through its own pitch, brightness, level and pan, all into one volume and a limiter, so a big handful never
+// clips. The context is resumed only from a user gesture, and nothing plays while the tab is hidden.
 
-let context: AudioContext | undefined;
+import {
+  DEFAULT_SOUND_PACK,
+  soundPack,
+  type SoundPack,
+  type SoundPackId,
+} from './packs';
+import {
+  cueNotes,
+  hapticPattern,
+  rollPlan,
+  type Contact,
+  type Random,
+  type ResultCue,
+  type RollPlan,
+} from './plan';
+import { renderCue, renderImpact } from './synth';
 
-function audioContext(): AudioContext | undefined {
-  if (typeof window === 'undefined' || !('AudioContext' in window))
-    return undefined;
-  context ??= new AudioContext();
-  return context;
+/** The part of an AudioContext the engine uses, so tests can hand in a stand-in. */
+export type AudioContextLike = Pick<
+  BaseAudioContext,
+  | 'currentTime'
+  | 'sampleRate'
+  | 'state'
+  | 'destination'
+  | 'createBuffer'
+  | 'createBufferSource'
+  | 'createBiquadFilter'
+  | 'createGain'
+  | 'createDynamicsCompressor'
+> & {
+  createStereoPanner?: BaseAudioContext['createStereoPanner'];
+  resume?: () => Promise<void>;
+};
+
+/** Where the engine lives: injected, so it runs in tests and the WAV renderer as it does in the page. */
+export interface SoundEnvironment {
+  createContext(): AudioContextLike | undefined;
+  /** True while the page is hidden: then nothing plays. */
+  hidden(): boolean;
+  /** True inside a user gesture (a tap, a key): only then may a suspended context be resumed. */
+  gestureActive(): boolean;
+  /** Calls `listener` on every user gesture, so the context resumes on the first tap even when a shake rolled. */
+  onGesture?(listener: () => void): void;
+  random: Random;
 }
 
-/** Times (s) and pitches of the clicks: `dice` dice, each bouncing two or three times, a little randomised. */
-export function clatterPlan(
-  dice: number,
-  jitter: () => number,
-): { time: number; frequency: number; gain: number }[] {
-  const plan: { time: number; frequency: number; gain: number }[] = [];
-  for (let die = 0; die < Math.min(dice, 6); die++) {
-    const start = die * 0.035 + jitter() * 0.03;
-    const bounces = 2 + Math.round(jitter());
-    for (let bounce = 0; bounce < bounces; bounce++) {
-      plan.push({
-        time: start + bounce * (0.07 + jitter() * 0.04) * (1 - bounce * 0.2),
-        frequency: 1800 + jitter() * 1600,
-        gain: 0.5 / (bounce + 1),
-      });
-    }
+export interface SoundConfig {
+  readonly enabled: boolean;
+  readonly pack: SoundPackId;
+  /** 0–1. */
+  readonly volume: number;
+}
+
+export const DEFAULT_VOLUME = 0.8;
+
+/** Voices sounding at once, beyond which a new impact is skipped: a 3D table calling per collision cannot pile up. */
+export const MAX_ACTIVE_VOICES = 48;
+
+/** One impact, as a 3D dice table would report a collision. `velocity` 0–1, `pan` −1 (left) to 1 (right). */
+export interface ImpactInput {
+  /** The pack whose material is heard; the configured pack when left out. */
+  readonly material?: SoundPackId;
+  readonly velocity: number;
+  readonly pan?: number;
+  readonly contact?: Contact;
+  /** Pitch factor (around 1). */
+  readonly pitch?: number;
+  /** Seconds from now. */
+  readonly delay?: number;
+}
+
+const clamp = (value: number, low: number, high: number) =>
+  Number.isFinite(value) ? Math.min(high, Math.max(low, value)) : low;
+
+export function createSoundEngine(environment: SoundEnvironment) {
+  let context: AudioContextLike | undefined;
+  let bus: GainNode | undefined;
+  let config: SoundConfig = {
+    enabled: true,
+    pack: DEFAULT_SOUND_PACK,
+    volume: DEFAULT_VOLUME,
+  };
+  let active = 0;
+  const takes = new Map<string, AudioBuffer | null>();
+  const cues = new Map<ResultCue, AudioBuffer>();
+  let listening = false;
+
+  function resume(audio: AudioContextLike): void {
+    if (audio.state === 'suspended' && environment.gestureActive())
+      void audio.resume?.().catch(() => undefined);
   }
-  return plan.sort((a, b) => a.time - b.time);
-}
 
-type Click = { time: number; frequency: number; gain: number };
+  /** The shared context and its output chain (volume → limiter → speakers), made on first use. */
+  function ready(): AudioContextLike | undefined {
+    if (environment.hidden()) return undefined;
+    if (!context) {
+      // Not before the first gesture: a context made earlier only sits suspended.
+      if (!environment.gestureActive()) return undefined;
+      context = environment.createContext();
+      if (!context) return undefined;
+      const limiter = context.createDynamicsCompressor();
+      // A limiter, not a compressor: it only catches the peaks of many dice landing at once.
+      limiter.threshold.value = -6;
+      limiter.knee.value = 0;
+      limiter.ratio.value = 20;
+      limiter.attack.value = 0.002;
+      limiter.release.value = 0.12;
+      bus = context.createGain();
+      bus.gain.value = config.volume;
+      bus.connect(limiter).connect(context.destination);
+    }
+    const audio = context;
+    if (!listening && environment.onGesture) {
+      listening = true;
+      environment.onGesture(() => resume(audio));
+    }
+    resume(audio);
+    // Suspended and no gesture to resume it: sounds scheduled now would all burst out on the next tap.
+    return context.state === 'running' || environment.gestureActive()
+      ? context
+      : undefined;
+  }
 
-/** Plays `clicks`, scheduled on the audio clock; returns a function that silences what has not sounded yet. */
-function playClicks(clicks: readonly Click[]): () => void {
-  const audio = audioContext();
-  if (!audio) return () => undefined;
-  if (audio.state === 'suspended') void audio.resume();
-  const length = Math.floor(audio.sampleRate * 0.03);
-  const buffer = audio.createBuffer(1, length, audio.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let index = 0; index < length; index++)
-    data[index] = (Math.random() * 2 - 1) * (1 - index / length) ** 3;
-  const now = audio.currentTime + 0.01;
-  const output = audio.createGain();
-  output.connect(audio.destination);
-  for (const click of clicks) {
+  function take(
+    audio: AudioContextLike,
+    pack: SoundPack,
+    contact: Contact,
+    variant: number,
+  ): AudioBuffer | null {
+    const key = `${pack.id}:${contact}:${variant}`;
+    let buffer = takes.get(key);
+    if (buffer === undefined) {
+      const samples = renderImpact(pack, contact, variant, audio.sampleRate);
+      buffer =
+        samples.length === 0
+          ? null
+          : audio.createBuffer(1, samples.length, audio.sampleRate);
+      buffer?.copyToChannel(samples, 0);
+      takes.set(key, buffer);
+    }
+    return buffer;
+  }
+
+  /** Schedules one impact at `when` on the audio clock. */
+  function schedule(
+    audio: AudioContextLike,
+    pack: SoundPack,
+    impact: {
+      velocity: number;
+      pan: number;
+      pitch: number;
+      contact: Contact;
+      variant: number;
+    },
+    level: number,
+    when: number,
+    output: AudioNode | undefined = bus,
+  ): boolean {
+    if (!output || active >= MAX_ACTIVE_VOICES) return false;
+    const buffer = take(audio, pack, impact.contact, impact.variant);
+    if (!buffer) return false;
+    const velocity = clamp(impact.velocity, 0, 1);
     const source = audio.createBufferSource();
     source.buffer = buffer;
-    const filter = audio.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.value = click.frequency;
-    filter.Q.value = 3;
+    source.playbackRate.value = clamp(impact.pitch, 0.5, 2);
+    // A soft hit excites fewer high partials: slower impacts are darker, not only quieter.
+    const tone = audio.createBiquadFilter();
+    tone.type = 'lowpass';
+    tone.frequency.value = Math.min(
+      pack.brightness * (0.3 + 0.7 * velocity ** 0.7),
+      audio.sampleRate * 0.45,
+    );
+    tone.Q.value = 0.5;
     const gain = audio.createGain();
-    gain.gain.value = click.gain;
-    source.connect(filter).connect(gain).connect(output);
-    source.start(now + click.time);
+    gain.gain.value = pack.gain * level * velocity ** 1.5;
+    let chain = source.connect(tone).connect(gain);
+    if (audio.createStereoPanner) {
+      const panner = audio.createStereoPanner();
+      panner.pan.value = clamp(impact.pan, -1, 1);
+      chain = chain.connect(panner);
+    }
+    chain.connect(output);
+    active++;
+    source.onended = () => {
+      active--;
+      source.disconnect();
+    };
+    source.start(when);
+    return true;
   }
-  return () => output.disconnect();
+
+  return {
+    configure(next: Partial<SoundConfig>): void {
+      config = {
+        ...config,
+        ...next,
+        volume: clamp(next.volume ?? config.volume, 0, 1),
+      };
+      // The bus is made right after the context: where there is one, there is the other.
+      bus?.gain.setTargetAtTime(config.volume, context!.currentTime, 0.02);
+    },
+
+    get config(): SoundConfig {
+      return config;
+    },
+
+    /** Call from a tap or key handler: makes or resumes the context, so the next sound is heard. */
+    unlock(): void {
+      ready();
+    },
+
+    /**
+     * One impact, now (or `delay` seconds from now): the stable entry point for a physics-driven table that knows
+     * when, where and how hard each die lands. Silent while sound is off or the tab is hidden.
+     */
+    playImpact(input: ImpactInput): boolean {
+      if (!config.enabled) return false;
+      const audio = ready();
+      if (!audio) return false;
+      const pack = soundPack(input.material ?? config.pack);
+      return schedule(
+        audio,
+        pack,
+        {
+          velocity: input.velocity,
+          pan: input.pan ?? 0,
+          pitch: input.pitch ?? 1,
+          contact: input.contact ?? 'surface',
+          variant: Math.floor(environment.random() * 3),
+        },
+        1,
+        audio.currentTime + 0.005 + Math.max(0, input.delay ?? 0),
+      );
+    },
+
+    /**
+     * Impacts timed ahead (the 3D dice touching down), through an output of their own: the returned function silences
+     * those not heard yet, for when the throw is skipped.
+     */
+    playImpacts(inputs: readonly ImpactInput[]): () => void {
+      const silence = () => undefined;
+      if (!config.enabled || inputs.length === 0) return silence;
+      const audio = ready();
+      if (!audio || !bus) return silence;
+      const output = audio.createGain();
+      output.connect(bus);
+      const start = audio.currentTime + 0.005;
+      for (const input of inputs)
+        schedule(
+          audio,
+          soundPack(input.material ?? config.pack),
+          {
+            velocity: input.velocity,
+            pan: input.pan ?? 0,
+            pitch: input.pitch ?? 1,
+            contact: input.contact ?? 'surface',
+            variant: Math.floor(environment.random() * 3),
+          },
+          1,
+          start + Math.max(0, input.delay ?? 0),
+          output,
+        );
+      return () => output.disconnect();
+    },
+
+    /** The clatter of `dice` dice in the configured pack (or `pack`); returns the plan, for haptics and cues. */
+    playRoll(dice: number, pack?: SoundPackId): RollPlan {
+      const chosen = soundPack(pack ?? config.pack);
+      const plan = rollPlan(dice, chosen, environment.random);
+      if (!config.enabled || chosen.synth === 'silent') return plan;
+      const audio = ready();
+      if (!audio) return plan;
+      const start = audio.currentTime + 0.01;
+      for (const impact of plan.impacts)
+        schedule(audio, chosen, impact, plan.level, start + impact.time);
+      return plan;
+    },
+
+    /** A result cue, `delay` seconds from now. */
+    playCue(cue: ResultCue, delay = 0): boolean {
+      if (!config.enabled || soundPack(config.pack).synth === 'silent')
+        return false;
+      const audio = ready();
+      if (!audio || !bus) return false;
+      let buffer = cues.get(cue);
+      if (!buffer) {
+        const samples = renderCue(cueNotes(cue), audio.sampleRate);
+        buffer = audio.createBuffer(1, samples.length, audio.sampleRate);
+        buffer.copyToChannel(samples, 0);
+        cues.set(cue, buffer);
+      }
+      const source = audio.createBufferSource();
+      source.buffer = buffer;
+      const gain = audio.createGain();
+      // Subtle: a cue sits under the clatter's level.
+      gain.gain.value = 0.12;
+      source.connect(gain).connect(bus);
+      source.onended = () => source.disconnect();
+      source.start(audio.currentTime + 0.01 + Math.max(0, delay));
+      return true;
+    },
+  };
 }
 
-export function playRollSound(dice: number): void {
-  playClicks(clatterPlan(dice, Math.random));
+export type SoundEngine = ReturnType<typeof createSoundEngine>;
+
+/** The page's environment: a real AudioContext, the page's visibility, the browser's user activation. */
+export function browserEnvironment(): SoundEnvironment {
+  return {
+    createContext() {
+      if (typeof window === 'undefined' || !('AudioContext' in window))
+        return undefined;
+      try {
+        return new AudioContext({ latencyHint: 'interactive' });
+      } catch {
+        // No audio device, or the browser will not make a context: no sound.
+      }
+      return undefined;
+    },
+    hidden: () =>
+      typeof document !== 'undefined' && document.visibilityState === 'hidden',
+    gestureActive() {
+      if (typeof navigator === 'undefined') return false;
+      // Browsers without the User Activation API (older Safari): the caller is a tap handler, or resume() just fails.
+      return navigator.userActivation?.isActive ?? true;
+    },
+    onGesture(listener) {
+      for (const type of ['pointerdown', 'keydown', 'touchend'])
+        window.addEventListener(type, listener, {
+          capture: true,
+          passive: true,
+        });
+    },
+    random: Math.random,
+  };
 }
 
-/** A touch-down of a 3D die: seconds from now and how hard (0–1). */
-/** A die touching down: seconds after the throw starts, and how hard (1 for the first fall). */
+let engine: SoundEngine | undefined;
+
+/** The one engine of the page. */
+export function soundEngine(): SoundEngine {
+  engine ??= createSoundEngine(browserEnvironment());
+  return engine;
+}
+
+/** The roll sound of `dice` dice in the configured pack: kept for callers from before the packs. */
+export function playRollSound(dice: number): RollPlan {
+  return soundEngine().playRoll(dice);
+}
+
+/** One impact; see the engine's `playImpact`. */
+export function playImpact(input: ImpactInput): boolean {
+  return soundEngine().playImpact(input);
+}
+
+/** A die of the 3D throw touching down: seconds after the throw starts, and how hard (1 for the first fall). */
 export interface Impact {
   readonly time: number;
   readonly strength: number;
   /** Where on screen, from -1 (left) to 1 (right), for a sound placed in stereo. */
   readonly pan?: number;
-  /** The die's finish (the skin's material, such as 'glass' or 'metal'), for a sound that suits it. */
+  /** The die's finish (the skin's material, such as 'glass' or 'metal'); the sound keeps the chosen pack. */
   readonly material?: string;
 }
 
+/** The most touch-downs of one throw that sound, the hardest kept. */
+export const MAX_SOUNDED_IMPACTS = 18;
+
 /**
- * The clicks for the 3D dice's touch-downs, in step with them: hits closer than 12 ms merge into one (louder) click,
- * and at most 18 sound, the hardest first, so a handful of dice clatter without a wall of noise.
+ * The touch-downs to sound, in time order: hits closer than 12 ms merge into one (harder) hit, and at most
+ * MAX_SOUNDED_IMPACTS sound, the hardest first, so a handful of dice clatter without a wall of noise.
  */
-export function impactPlan(
-  impacts: readonly Impact[],
-  jitter: () => number,
-): Click[] {
+export function impactPlan(impacts: readonly Impact[]): Impact[] {
   const merged: Impact[] = [];
   for (const hit of [...impacts].sort((a, b) => a.time - b.time)) {
     const last = merged.at(-1);
     if (last && hit.time - last.time < 0.012)
       merged[merged.length - 1] = {
-        time: last.time,
+        ...last,
         strength: Math.min(1, last.strength + hit.strength * 0.5),
       };
     else merged.push(hit);
   }
   return merged
     .sort((a, b) => b.strength - a.strength)
-    .slice(0, 18)
-    .sort((a, b) => a.time - b.time)
-    .map((hit) => ({
-      time: hit.time,
-      frequency: 1500 + jitter() * 1500 + (1 - hit.strength) * 800,
-      gain: 0.55 * hit.strength,
-    }));
+    .slice(0, MAX_SOUNDED_IMPACTS)
+    .sort((a, b) => a.time - b.time);
 }
 
 /**
- * Plays the touch-downs; the returned function silences the rest (when the animation is skipped). The one place the
- * 3D dice make their sound: a voice per impact (by material, strength and pan) plugs in here.
+ * Sounds the 3D dice's touch-downs in the chosen pack, in step with them; the returned function silences the rest (when
+ * the animation is skipped).
  */
 export function playImpactSound(impacts: readonly Impact[]): () => void {
-  return playClicks(impactPlan(impacts, Math.random));
+  return soundEngine().playImpacts(
+    impactPlan(impacts).map((hit) => ({
+      velocity: hit.strength,
+      pan: hit.pan,
+      delay: hit.time,
+    })),
+  );
 }
 
 /**
- * A buzz per hard touch-down, as a vibration pattern that starts at the first one: when to start (ms from now) and
- * the pattern. At most four pulses, like vibrationPattern.
+ * A buzz per hard touch-down of the 3D dice, as a vibration pattern that starts at the first one: when to start (ms
+ * from now) and the pattern. At most four pulses.
  */
 export function impactVibration(impacts: readonly Impact[]): {
   delay: number;
@@ -138,19 +433,18 @@ export function impactVibration(impacts: readonly Impact[]): {
   return { delay: pulses[0], pattern };
 }
 
-/** A short buzz pattern: one pulse per die, capped. */
-export function vibrationPattern(dice: number): number[] {
-  return Array.from({ length: Math.min(dice, 4) }, (_, index) =>
-    index === 0 ? 25 : 15,
-  ).flatMap((pulse, index) => (index === 0 ? [pulse] : [40, pulse]));
+/** Whether this browser can vibrate at all (Safari cannot). */
+export function hapticsSupported(): boolean {
+  return (
+    typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function'
+  );
 }
 
-export function vibrate(dice: number): void {
-  if (
-    typeof navigator !== 'undefined' &&
-    typeof navigator.vibrate === 'function'
-  )
-    navigator.vibrate(vibrationPattern(dice));
+/** Taps along with a roll's clatter, where the device can; never while the tab is hidden. */
+export function vibrate(plan: RollPlan): void {
+  if (!hapticsSupported() || browserEnvironment().hidden()) return;
+  const pattern = hapticPattern(plan.impacts);
+  if (pattern.length > 0) navigator.vibrate(pattern);
 }
 
 export function prefersReducedMotion(): boolean {

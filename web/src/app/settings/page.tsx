@@ -6,13 +6,13 @@ import { DiceSettings } from '@/components/roll3d/DiceSettings';
 import { AppearanceSettings } from '@/components/settings/Appearance';
 import { DataManagement } from '@/components/settings/DataManagement';
 import { FeatureSettings } from '@/components/settings/Features';
+import { SoundSettings } from '@/components/settings/SoundSettings';
 import { Card } from '@/components/ui/Card';
 import { Segmented } from '@/components/ui/Segmented';
 import { Switch } from '@/components/ui/Switch';
 import { requestMotionPermission } from '@/feedback/shake';
 import { LANGUAGES, type Language } from '@/i18n/I18nProvider';
 import { useI18n } from '@/i18n/useI18n';
-import { useMediaQuery } from '@/lib/useClientValue';
 import {
   THEME_PREFERENCES,
   useTheme,
@@ -22,7 +22,6 @@ import { useAppState } from '@/state/AppState';
 
 export default function SettingsPage() {
   const { t, language, setLanguage } = useI18n();
-  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const { preference, setThemePreference } = useTheme();
   const app = useAppState();
   const [motionNote, setMotionNote] = useState('');
@@ -79,24 +78,7 @@ export default function SettingsPage() {
       </Card>
       <FeatureSettings />
       <Card title={t('settings.feedback')}>
-        <Switch
-          label={t('settings.sound')}
-          description={t('settings.soundHelp')}
-          checked={settings.sound}
-          onChange={(sound) => app.updateSettings({ sound })}
-          testId="setting-sound"
-        />
-        <Switch
-          label={t('settings.vibration')}
-          description={
-            reducedMotion
-              ? t('settings.vibrationReduced')
-              : t('settings.vibrationHelp')
-          }
-          checked={settings.vibration}
-          onChange={(vibration) => app.updateSettings({ vibration })}
-          testId="setting-vibration"
-        />
+        <SoundSettings />
         <DiceSettings />
         <Switch
           label={t('settings.shake')}

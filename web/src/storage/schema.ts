@@ -1,4 +1,5 @@
 import type { Face, Pool } from '@/engine/dice';
+import { DEFAULT_SOUND_PACK, type SoundPackId } from '@/feedback/packs';
 import { DEFAULT_APPEARANCE, type Appearance } from '@/lib/appearance';
 
 /** The version of the stored data and of the export format; every change comes with a migration (migrations.ts). */
@@ -122,6 +123,13 @@ export type DiceTable = (typeof DICE_TABLES)[number];
 
 export interface Settings {
   readonly sound: boolean;
+  /** Which sound pack a roll is heard in (feedback/packs.ts); an unknown one is read as the default. */
+  readonly soundPack: SoundPackId;
+  /** 0–1. */
+  readonly soundVolume: number;
+  /** A short sound after the clatter for the highest, the lowest or a rare result. */
+  readonly resultCues: boolean;
+  /** Haptics: taps in time with the clatter, where the device can vibrate. */
   readonly vibration: boolean;
   /** Rolls are thrown as 3D dice first (never under reduced motion); the numbers stay the result. */
   readonly dice3d: boolean;
@@ -143,6 +151,9 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   sound: true,
+  soundPack: DEFAULT_SOUND_PACK,
+  soundVolume: 0.8,
+  resultCues: false,
   vibration: true,
   dice3d: true,
   diceSkin: 'auto',

@@ -1,3 +1,4 @@
+import { isSoundPackId } from '@/feedback/packs';
 import { normalizeAppearance } from '@/lib/appearance';
 
 import {
@@ -77,9 +78,22 @@ export function withDefaults(
     features,
     appearance: normalizeAppearance(stored?.appearance),
   };
-  // A choice this version does not know (written by a newer one, or hand-edited) falls back to the default.
   return {
     ...settings,
+    // Added after the first release, so checked: a pack this version does not know, or a volume out of range, falls back.
+    soundPack: isSoundPackId(settings.soundPack)
+      ? settings.soundPack
+      : DEFAULT_SETTINGS.soundPack,
+    soundVolume:
+      typeof settings.soundVolume === 'number' &&
+      Number.isFinite(settings.soundVolume)
+        ? Math.min(1, Math.max(0, settings.soundVolume))
+        : DEFAULT_SETTINGS.soundVolume,
+    resultCues:
+      typeof settings.resultCues === 'boolean'
+        ? settings.resultCues
+        : DEFAULT_SETTINGS.resultCues,
+    // A choice this version does not know (written by a newer one, or hand-edited) falls back to the default.
     dice3d:
       typeof settings.dice3d === 'boolean'
         ? settings.dice3d

@@ -25,7 +25,7 @@ import { rollFeedback, useShakeToRoll } from '@/feedback/useRollFeedback';
 import { useI18n } from '@/i18n/useI18n';
 import { toasts } from '@/lib/toasts';
 import { useAppState } from '@/state/AppState';
-import { useRoller } from '@/state/useRoller';
+import { rollCue, useRoller } from '@/state/useRoller';
 
 export default function RollPage() {
   const { t, locale } = useI18n();
@@ -50,7 +50,7 @@ export default function RollPage() {
       setMessage(announcement(record, t, locale));
       // Should the throw not start after all, the roll still gets its clatter.
       if (thrown && !dice.start(record))
-        rollFeedback(app.settings, diceCount(record.pool));
+        rollFeedback(app.settings, diceCount(record.pool), rollCue(record));
     }
   };
   useShakeToRoll(app.settings.shake && !manual && canRoll, () => void roll());

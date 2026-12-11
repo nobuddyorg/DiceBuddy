@@ -4,16 +4,26 @@ import { useCallback, useState } from 'react';
 
 import { diceCount } from '@/engine/dice';
 import { rollPool, type DieResult } from '@/engine/random';
-import { rollFeedback } from '@/feedback/useRollFeedback';
+import { resultCue, type ResultCue } from '@/feedback/plan';
+import { rollFeedback, useSoundSettings } from '@/feedback/useRollFeedback';
 import type { RollRecord } from '@/storage/schema';
 
 import { useAppState } from './AppState';
+import { cachedRollOdds } from './rolls';
+
+/** How to work out a roll's result cue, asked only when cues are on; none for a hidden roll, whose sound would give it away. */
+export function rollCue(
+  roll: Pick<RollRecord, 'pool' | 'dice' | 'hidden'>,
+): (() => ResultCue | undefined) | undefined {
+  return roll.hidden ? undefined : () => resultCue(cachedRollOdds(roll));
+}
 
 /** Rolls the current pool (the last one built) into the current session, with sound and vibration as set. */
 export function useRoller() {
   const app = useAppState();
   const parsed = app.parse(app.settings.lastPool);
   const [latestId, setLatestId] = useState<string>();
+  useSoundSettings(app.settings);
 
   // `feedback: false` when the 3D dice play the sound and vibration themselves, as they land.
   const roll = useCallback(
@@ -23,7 +33,20 @@ export function useRoller() {
     ): Promise<RollRecord | undefined> => {
       if (!parsed.ok || diceCount(parsed.pool) === 0) return undefined;
       const results = rollPool(parsed.pool, app.random);
-      if (feedback) rollFeedback(app.settings, diceCount(parsed.pool));
+      if (feedback)
+        rollFeedback(
+          app.settings,
+          diceCount(parsed.pool),
+          rollCue({
+            pool: parsed.pool,
+            hidden,
+            dice: results.map((result) => ({
+              dieId: result.die.id,
+              faceIndex: result.faceIndex,
+              face: result.face,
+            })),
+          }),
+        );
       const record = await app.addRoll({
         pool: parsed.pool,
         results,
