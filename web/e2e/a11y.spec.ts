@@ -92,6 +92,22 @@ for (const theme of ['light', 'dark'] as const) {
         await expectNoViolations(page);
       }
     });
+
+    test('the odds quiz, a question and an answer with its chart, has no WCAG violations', async ({
+      page,
+    }) => {
+      await enableFeature(page, 'learn');
+      await page.goto('learn/#quiz');
+      await expect(page.getByTestId('quiz-question')).toBeVisible();
+      await expectNoViolations(page);
+      const slider = page.getByTestId('quiz-slider');
+      if (await slider.isVisible())
+        await page.getByTestId('quiz-check').click();
+      else await page.locator('[data-testid^="quiz-choice-"]').first().click();
+      await expect(page.getByTestId('quiz-chart')).toBeVisible();
+      await expect(page.getByTestId('quiz-score')).toBeVisible();
+      await expectNoViolations(page);
+    });
   });
 }
 
