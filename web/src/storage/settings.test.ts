@@ -22,6 +22,7 @@ import {
 const nothing: DataInUse = {
   pools: [],
   dice: [],
+  sets: [],
   players: [],
   sessions: [],
   rolls: [],
@@ -370,6 +371,15 @@ describe('featuresInUse', () => {
     ).toEqual({ diceWorkshop: true });
   });
 
+  it('finds a set of the dice collection, even before it holds a die', () => {
+    expect(
+      featuresInUse({
+        ...nothing,
+        sets: [{ id: 'set:a', name: 'Ruby', colour: '#f00', createdAt: 1 }],
+      }),
+    ).toEqual({ diceWorkshop: true });
+  });
+
   it('finds hidden and real-dice rolls in play sessions, not in shared ones', () => {
     expect(
       featuresInUse({
@@ -433,6 +443,27 @@ describe('tilt the tray', () => {
     expect(withDefaults({ trayTilt: true }).trayTilt).toBe(true);
     expect(withDefaults({ trayTilt: false }).trayTilt).toBe(false);
     expect(withDefaults({ trayTilt: 'yes' } as never).trayTilt).toBe(false);
+  });
+});
+
+describe('the smart dice links', () => {
+  it('start empty, also for settings stored before they existed', () => {
+    expect(DEFAULT_SETTINGS.smartDiceLinks).toEqual({});
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { smartDiceLinks, ...stored } = DEFAULT_SETTINGS;
+    expect(withDefaults(stored).smartDiceLinks).toEqual({});
+  });
+
+  it('keep device ids linked to named dice and drop anything else', () => {
+    expect(
+      withDefaults({
+        smartDiceLinks: { abc: 'named:1', def: 2, ghi: null } as never,
+      }).smartDiceLinks,
+    ).toEqual({ abc: 'named:1' });
+    for (const smartDiceLinks of [null, 'abc', ['named:1'], 3])
+      expect(withDefaults({ smartDiceLinks } as never).smartDiceLinks).toEqual(
+        {},
+      );
   });
 });
 

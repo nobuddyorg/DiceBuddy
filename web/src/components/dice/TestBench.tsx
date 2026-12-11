@@ -57,11 +57,11 @@ export function benchCounts(
  * keep rolling, looks fair or likely biased – with the faces' intervals, the die unfolded, its behaviour over time, a
  * report card, and the classic fixed-size chi-square test alongside.
  */
-export function TestBench() {
+export function TestBench({ initialDie }: { initialDie?: string }) {
   const { t } = useI18n();
   const app = useAppState();
   const selectId = useId();
-  const [choice, setChoice] = useState('d6');
+  const [choice, setChoice] = useState(initialDie ?? 'd6');
   const named = app.namedDice.find((die) => die.id === choice);
   const die: Die = named
     ? namedDie(named)

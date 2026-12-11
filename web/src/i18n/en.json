@@ -110,6 +110,7 @@
     "rareLow": "Rare! A result this low or lower comes up about 1 in {n} rolls.",
     "source": "Random source: {source}",
     "sourceManual": "Entered by hand",
+    "sourceBluetooth": "From a smart die",
     "sourceTitle": "Where do the numbers come from?",
     "groups": "Dice by kind",
     "groupAtLeast": "{value} or more: {percent}"
@@ -201,6 +202,29 @@
     "die": "Die {number} ({die})",
     "save": "Save roll"
   },
+  "smart": {
+    "title": "Smart dice",
+    "intro": "Connect Bluetooth smart dice: every roll lands in your session as a real-dice roll, with its odds.",
+    "connect": "Connect a smart die",
+    "vendors": "Works with Pixels dice. Wake a die with a shake before you connect it.",
+    "privacy": "The die talks to this device directly: no account, no vendor app, nothing goes online.",
+    "unsupported": "This browser can't connect Bluetooth dice. Use Chrome or Edge on Android or a computer – Safari on iPhone and iPad and Firefox don't offer Web Bluetooth.",
+    "insecure": "Bluetooth dice need a secure page (https).",
+    "failed": "The die didn't connect. Wake it with a shake, bring it closer and try again.",
+    "status": {
+      "connecting": "Connecting …",
+      "connected": "Connected",
+      "reconnecting": "Reconnecting …",
+      "disconnected": "Disconnected"
+    },
+    "battery": "Battery {percent}",
+    "charging": "Battery {percent}, charging",
+    "countsAs": "Counts as",
+    "unknownType": "DiceBuddy can't count this kind of die yet.",
+    "reconnect": "Reconnect",
+    "disconnect": "Disconnect",
+    "rolled": "{die} rolled {value}"
+  },
   "fallacy": {
     "label": "Gambler's fallacy hint",
     "text": "{value} hasn't come up for {missing} rolls. It is still {chance} on the next roll – dice have no memory.",
@@ -213,7 +237,8 @@
   "source": {
     "digital": "digital",
     "manual": "by hand",
-    "shared": "shared"
+    "shared": "shared",
+    "bluetooth": "smart die"
   },
   "players": {
     "title": "Players",
@@ -399,7 +424,7 @@
       "bench": "Test bench",
       "compare": "Compare"
     },
-    "none": "No named dice yet. Name a die to follow its luck and test it.",
+    "none": "No dice yet. Name a die or add a set to follow their luck and test them.",
     "add": "Name a die",
     "addTitle": "New named die",
     "editTitle": "Edit {name}",
@@ -676,6 +701,10 @@
       "label": "Real dice",
       "help": "Roll your own dice and enter what they show, with the same odds and statistics."
     },
+    "smartDice": {
+      "label": "Smart dice",
+      "help": "Connect Bluetooth smart dice (Pixels): their rolls arrive by themselves, as real-dice rolls."
+    },
     "tableMode": {
       "label": "Table mode",
       "help": "A big result for the middle of the table, readable from both sides."
@@ -706,7 +735,7 @@
     },
     "diceWorkshop": {
       "label": "Dice workshop",
-      "help": "Name your real dice, follow their luck and test them for fairness. Adds the Dice tab."
+      "help": "Name your real dice, collect them in sets with photos, follow their luck and test them for fairness. Adds the Dice tab."
     },
     "learn": {
       "label": "Learn",
@@ -742,6 +771,10 @@
     "gameMaster": {
       "label": "Game master",
       "help": "Quiet tools behind a small button on the Roll page: fudge a hidden roll before you reveal it, set the next result and limit the range – and load named dice in the workshop. Steered rolls look like any other roll and stay out of your statistics."
+    },
+    "streamOverlay": {
+      "label": "Stream overlay",
+      "help": "A transparent page for OBS that shows each roll with its odds, its luck and a highlight for a rare one. Rolls reach it inside this browser only; set it up in Settings."
     }
   },
   "data": {
@@ -750,6 +783,7 @@
     "allCsv": "Everything (CSV)",
     "sessionJson": "This session (JSON)",
     "sessionCsv": "This session (CSV)",
+    "withPhotos": "Include photos of my dice (makes the file larger)",
     "import": "Import",
     "importMode": "When importing",
     "merge": "Add to my data",
@@ -969,7 +1003,7 @@
     },
     "stored": {
       "title": "What is stored",
-      "text": "Your sessions, rolls, players, named dice, favourites and settings."
+      "text": "Your sessions, rolls, players, named dice and dice sets with their photos, favourites and settings."
     },
     "where": {
       "title": "Where",
@@ -986,6 +1020,10 @@
     "stun": {
       "title": "STUN server",
       "text": "To find a path between devices, a public STUN server by Google may be asked for your public IP address. It sees no rolls or names. Turn it off in Settings; then only devices on the same network can connect."
+    },
+    "bluetooth": {
+      "title": "Smart dice",
+      "text": "Smart dice talk to this device directly over Bluetooth: the browser asks you which die to connect, and the app hears only its rolls and battery. No vendor app, account or server is involved."
     }
   },
   "diceSkin": {
@@ -1566,6 +1604,98 @@
       "expected": "Expected"
     }
   },
+  "collection": {
+    "photo": "Photo",
+    "photoOf": "Photo of {name}",
+    "noPhoto": "No photo yet.",
+    "takePhoto": "Take a photo",
+    "choosePhoto": "Choose a picture",
+    "removePhoto": "Remove photo",
+    "photoWorking": "Shrinking the photo…",
+    "photoProblem": "This picture could not be read. Try another one.",
+    "photoPrivacy": "The photo is shrunk to at most 512 pixels and stays on this device.",
+    "singles": "Single dice",
+    "addSet": "Add a set",
+    "highlights": "Your collection",
+    "luckiest": "Your luckiest die",
+    "luckiestFigure": "luck {luck} over {rolls} rolls",
+    "mostTested": "Most tested set",
+    "testedFigure": "{count} test rolls",
+    "madeOf": "Made of {material}",
+    "from": "From {origin}",
+    "setLabel": "Set {name}",
+    "setSummary": "Dice: {dice} · Rolls: {rolls} · Test rolls: {tested}",
+    "addToSet": "Add a die to this set",
+    "addStandard": "Add a d{sides} to this set",
+    "addOther": "Other die",
+    "editSet": "Edit set",
+    "deleteSet": "Delete set",
+    "tested": "Tested with {count} rolls: {verdict}",
+    "untested": "Not tested yet.",
+    "test": "Test",
+    "material": "Material",
+    "origin": "Origin",
+    "originPlaceholder": "Shop, gift, convention…",
+    "materials": {
+      "resin": "resin",
+      "acrylic": "acrylic",
+      "metal": "metal",
+      "wood": "wood",
+      "glass": "glass",
+      "stone": "stone",
+      "bone": "bone"
+    },
+    "editSetTitle": "Edit {name}",
+    "addSetTitle": "New dice set",
+    "setPlaceholder": "e.g. Red dragon set",
+    "set": "Set",
+    "noSet": "No set (single die)",
+    "pick": "From my dice",
+    "pickNone": "Choose a set or die…",
+    "sets": "Sets",
+    "dice": "Single dice"
+  },
+  "timer": {
+    "title": "Turn timer",
+    "open": "Turn timer",
+    "exit": "Back",
+    "setup": "New game",
+    "intro": "A clock per player, as in chess: tap the big button to pass the turn. The round counts on after the last player.",
+    "sessionPlayers": "The session's players, in this order",
+    "pickedPlayers": "In the order just picked",
+    "dropPick": "Use the session's players instead",
+    "orderHint": "Want a different order? Let the start player picker decide it, then start the timer from there.",
+    "count": "Number of players",
+    "addPlayers": "Add players to the session to see their names here.",
+    "playersOff": "With “Players and turns” switched on, the session's players appear here by name.",
+    "playerN": "Player {n}",
+    "limit": "Time per turn",
+    "limitNone": "No limit",
+    "seconds": "{count} s",
+    "minutes": "{count} min",
+    "signal": "Sound and vibration for the warning",
+    "signalHelp": "When a fifth of the time is left and when it is up; only as far as sound and vibration are on under Feedback, and no vibration with reduced motion.",
+    "start": "Start",
+    "round": "Round {round}",
+    "nextRound": "Next round",
+    "undo": "Undo",
+    "pause": "Pause",
+    "resume": "Resume",
+    "paused": "Paused",
+    "end": "End game",
+    "ended": "Game ended.",
+    "turnTime": "This turn",
+    "left": "Left this turn",
+    "warning": "Time is running out",
+    "over": "Time is up",
+    "tapToPass": "Tap to pass to {name}",
+    "pass": "Next player",
+    "totals": "Time per player",
+    "saidTurn": "{name}'s turn, round {round}.",
+    "saidRound": "Round {round}.",
+    "saidWarning": "{name}, time is running out.",
+    "saidOver": "{name}, time is up."
+  },
   "quiz": {
     "title": "Odds quiz",
     "intro": "Guess the odds, then see the exact answer. Five questions a day, the same for everyone and worked out on this device – or practise as long as you like.",
@@ -1726,6 +1856,28 @@
       "limited": "limited"
     },
     "markerLabel": "Steered by the game master: {how}"
+  },
+  "overlay": {
+    "title": "Stream overlay",
+    "intro": "Add the address below to OBS as a browser source. Every roll you make here appears on it; a hidden roll only once you uncover it. Rolls go to the overlay within this browser only, never over the internet.",
+    "layout": "Layout",
+    "layouts": {
+      "lower-third": "Lower third",
+      "corner": "Corner badge",
+      "centre": "Big in the middle"
+    },
+    "placeholder": "Show hidden rolls as a placeholder",
+    "placeholderHelp": "Off: the overlay stays empty until a hidden roll is uncovered. On: it shows “Hidden roll” in the meantime. The result is never sent before you uncover it.",
+    "url": "Address for OBS",
+    "copy": "Copy address",
+    "open": "Open overlay",
+    "obs": "In OBS, open DiceBuddy as a custom browser dock (Docks → Custom Browser Docks) and roll there: the dock and the browser source share OBS's browser, so the rolls reach the overlay. The address carries your current look; copy it again after changing it.",
+    "byPlayer": "{player} · {notation}",
+    "hidden": "Hidden roll",
+    "chance": "Chance {chance}",
+    "luck": "Luckier than {percent} of rolls",
+    "rareHigh": "Rare! This or more: 1 in {n}",
+    "rareLow": "Rare! This or less: 1 in {n}"
   },
   "skins": {
     "none": {

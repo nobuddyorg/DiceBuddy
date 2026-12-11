@@ -41,6 +41,8 @@ export const LOGIC_INCLUDE = [
   // The game-night turn clock and the order a pick hands to it.
   'src/components/timer/{clock,order}.ts',
   'src/effects/**/*.ts',
+  // Smart dice: the vendors' protocols and what a value means for a die of the app.
+  'src/smartdice/{pixels,dice}.ts',
 ];
 
 export const LOGIC_EXCLUDE = ['src/**/use*.ts', '**/*.d.ts'];
