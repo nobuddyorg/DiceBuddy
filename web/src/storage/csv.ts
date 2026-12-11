@@ -1,3 +1,4 @@
+import { poolModifier } from '@/engine/dice';
 import { dieNotation, formatPool } from '@/engine/notation';
 
 import type { ExportData } from './schema';
@@ -13,6 +14,8 @@ const COLUMNS = [
   'die_id',
   'die',
   'face',
+  // The pool's flat modifier, 0 for none: a roll's total is its faces plus this.
+  'modifier',
   'total',
   'source',
   'hidden',
@@ -54,6 +57,7 @@ export function toCsv(
           outcome.dieId,
           dice[index] ? dieNotation(dice[index]) : undefined,
           outcome.face,
+          poolModifier(roll.pool),
           roll.total,
           roll.source,
           roll.hidden,

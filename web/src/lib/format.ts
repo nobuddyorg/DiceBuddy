@@ -49,6 +49,14 @@ export function formatSigned(
   return rounded > 0 ? `+${text}` : `−${text}`;
 }
 
+/** A pool's modifier as the last term of a sum, after a number: " + 1", " − 2"; nothing for none. */
+export function formatModifierTerm(modifier: number, locale: string): string {
+  if (modifier === 0) return '';
+  const text = formatNumber(Math.abs(modifier), locale);
+  // Stryker disable next-line EqualityOperator: modifier is never 0 here (returned above), so > 0 and >= 0 agree.
+  return modifier > 0 ? ` + ${text}` : ` − ${text}`;
+}
+
 /** A range of totals as a chart bar's name: "7", "1,300–1,349", or "≤ 799" / "≥ 1,850" for the open ends. */
 export function formatBin(bin: Bin, locale: string): string {
   const from = formatNumber(bin.from, locale);

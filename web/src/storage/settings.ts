@@ -1,6 +1,7 @@
 import { isSoundPackId } from '@/feedback/packs';
 import { normalizeRate, normalizeVoice } from '@/feedback/speech';
 import { normalizeAppearance } from '@/lib/appearance';
+import { normalizeQuiz } from '@/state/quiz';
 
 import {
   DEFAULT_FEATURES,
@@ -79,6 +80,8 @@ export function withDefaults(
     ...stored,
     features,
     appearance: normalizeAppearance(stored?.appearance),
+    // Added after the first release: answers this version cannot read are dropped, and none is an empty start.
+    quiz: normalizeQuiz(stored?.quiz),
   };
   return {
     ...settings,
