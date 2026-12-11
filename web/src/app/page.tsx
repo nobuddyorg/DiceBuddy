@@ -196,7 +196,11 @@ export default function RollPage() {
           </Card>
         </div>
       )}
-      <RareCelebration roll={last} active={last?.id === roller.latestId} />
+      {/* Once the 3D dice have landed: under them it would play unseen. */}
+      <RareCelebration
+        roll={last}
+        active={last?.id === roller.latestId && !dice.hidesResult}
+      />
       {!app.ready && <SkeletonCard lines={3} testId="result-skeleton" />}
       {!last && app.ready && (
         <p
