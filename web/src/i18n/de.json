@@ -563,6 +563,10 @@
       "label": "Geteilte Runden",
       "help": "Würfelt gemeinsam auf mehreren Geräten – nachweisbar fair und ohne Server."
     },
+    "startPlayer": {
+      "label": "Wer fängt an?",
+      "help": "Alle legen einen Finger auf den Bildschirm, und die App lost aus, wer beginnt, die Reihenfolge oder Teams – mit einem Effekt passend zum Design."
+    },
     "diceWorkshop": {
       "label": "Würfelwerkstatt",
       "help": "Benenne deine echten Würfel, verfolge ihr Glück und prüfe sie auf Fairness. Fügt den Tab „Würfel“ hinzu."
@@ -610,6 +614,67 @@
     "fullscreen": "Vollbild",
     "exitFullscreen": "Vollbild beenden",
     "exit": "Beenden"
+  },
+  "pick": {
+    "title": "Wer fängt an?",
+    "open": "Wer fängt an?",
+    "exit": "Zurück",
+    "mode": "Was wird ausgelost",
+    "modes": {
+      "start": "Wer beginnt",
+      "order": "Reihenfolge",
+      "teams": "Teams"
+    },
+    "teamCount": "Teams",
+    "howTo": "Alle legen einen Finger auf den Bildschirm und halten still. Mit der Maus: Ein Klick setzt einen Finger, ein zweiter nimmt ihn wieder weg.",
+    "status": {
+      "place": "Alle: einen Finger auf den Bildschirm",
+      "more": "Warte auf weitere Finger …",
+      "still": "{count} Finger – stillhalten …",
+      "countdown": "Gleich ist es so weit …",
+      "order": "Die Reihenfolge: den Zahlen nach.",
+      "teams": "Die Teams: gleicher Buchstabe, gleiches Team."
+    },
+    "liftToRestart": "Alle Finger hoch, dann für eine neue Runde wieder antippen.",
+    "again": "Tippe auf den Bildschirm für eine neue Runde.",
+    "who": {
+      "colour": "{colour}",
+      "named": "{name} ({colour})"
+    },
+    "announce": {
+      "start": "{who} beginnt.",
+      "order": "Reihenfolge: {list}.",
+      "place": "{place}. {who}",
+      "teams": "Teams: {list}.",
+      "team": "Team {team} ({colour}): {members}"
+    },
+    "badge": {
+      "starts": "Fängt an!"
+    },
+    "colour": {
+      "red": "Rot",
+      "blue": "Blau",
+      "yellow": "Gelb",
+      "green": "Grün",
+      "pink": "Pink",
+      "orange": "Orange",
+      "turquoise": "Türkis",
+      "violet": "Violett",
+      "white": "Weiß",
+      "brown": "Braun"
+    },
+    "keyboard": {
+      "title": "Ohne Berühren auslosen",
+      "count": "Anzahl Spielende",
+      "pick": "Unter {count} Spielenden auslosen",
+      "players": "Unter den {count} Spielenden der Runde auslosen"
+    },
+    "fair": {
+      "title": "Wie wird ausgelost?",
+      "text": "Jeder Finger hat dieselbe Chance. Gezogen wird mit dem sicheren Zufallsgenerator deines Geräts, und Ziehungen, die einzelne Finger bevorzugen würden, werden verworfen (Verwerfungsmethode): Bei drei Fingern beginnt jeder mit einer Wahrscheinlichkeit von genau einem Drittel.",
+      "order": "Eine Reihenfolge ist ein Mischen, bei dem jede Reihenfolge gleich wahrscheinlich ist. Teams werden daraus reihum verteilt und sind deshalb höchstens um eine Person verschieden groß.",
+      "source": "Zufallsquelle: {source}"
+    }
   },
   "fair": {
     "title": "Faire Würfe",

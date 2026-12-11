@@ -17,6 +17,11 @@ export const LOGIC_INCLUDE = [
   'src/components/charts/scale.ts',
   'src/components/shell/nav.ts',
   'src/feedback/shake.ts',
+  'src/components/pick/selection.ts',
+  'src/components/pick/machine.ts',
+  'src/components/pick/announce.ts',
+  'src/components/pick/colours.ts',
+  'src/effects/**/*.ts',
 ];
 
 export const LOGIC_EXCLUDE = ['src/**/use*.ts', '**/*.d.ts'];
