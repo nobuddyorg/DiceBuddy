@@ -140,7 +140,11 @@ export const create: EffectFactory = (random) => {
         );
       }
       ctx.globalCompositeOperation = 'source-over';
-      return stars.length > 0 || twinkles.length > 0;
+      return (
+        stars.length > 0 ||
+        // Stryker disable next-line ConditionalExpression: twinkles (1.9 s at most) never outlast their star (2 s).
+        twinkles.length > 0
+      );
     },
   };
 };

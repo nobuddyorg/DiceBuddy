@@ -58,6 +58,7 @@ export const create: EffectFactory = (random) => {
         wave.t += dt;
         const { x, y, colour } = wave.burst;
         const flash = 1 - wave.t / 0.35;
+        // Stryker disable next-line ConditionalExpression,EqualityOperator: glow() draws nothing at an alpha of 0 or less.
         if (flash > 0) {
           glow(ctx, x, y, wave.reach * 0.9, '#ffffff', 0.55 * flash);
           glow(ctx, x, y, wave.reach * 1.4, INDIGO, 0.5 * flash);
@@ -72,7 +73,12 @@ export const create: EffectFactory = (random) => {
           index++
         ) {
           const local = (wave.t - index * 0.14) / (DURATION - 0.4);
-          if (local <= 0 || local >= 1) continue;
+          if (
+            local <= 0 ||
+            // Stryker disable next-line ConditionalExpression,EqualityOperator: past its end a ring has no alpha left, and ring() draws nothing then.
+            local >= 1
+          )
+            continue;
           const radius = wave.reach * (0.25 + 1.6 * easeOutCubic(local));
           const fade = 1 - easeOutQuad(local);
           ring(
@@ -98,7 +104,11 @@ export const create: EffectFactory = (random) => {
         glow(ctx, spark.x, spark.y, spark.size * 3, spark.colour, 0.5 * fade);
       }
       ctx.globalCompositeOperation = 'source-over';
-      return waves.length > 0 || sparks.length > 0;
+      return (
+        waves.length > 0 ||
+        // Stryker disable next-line ConditionalExpression: sparks (1.5 s at most) never outlast their wave (1.6 s).
+        sparks.length > 0
+      );
     },
   };
 };

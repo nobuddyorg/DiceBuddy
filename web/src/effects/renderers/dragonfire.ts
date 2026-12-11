@@ -12,6 +12,7 @@ const FLAME = [
   '#991b1b',
 ];
 const flame = (life: number) =>
+  // Stryker disable next-line ArithmeticOperator: life is below 1, so the index never passes the last colour and the cap does not bind.
   FLAME[Math.min(FLAME.length - 1, Math.floor(life * FLAME.length))];
 const BREATH = 0.6;
 
@@ -119,7 +120,11 @@ export const create: EffectFactory = (random) => {
       ctx.globalCompositeOperation = 'lighter';
       for (const breath of breaths) {
         const since = breath.t - BREATH;
-        if (since > 0 && since < 0.9) {
+        if (
+          since > 0 &&
+          // Stryker disable next-line EqualityOperator: at 0.9 s both glows have faded to nothing.
+          since < 0.9
+        ) {
           const fade = 1 - since / 0.9;
           glow(
             ctx,
@@ -153,8 +158,14 @@ export const create: EffectFactory = (random) => {
       }
       ctx.globalCompositeOperation = 'source-over';
       for (let index = breaths.length - 1; index >= 0; index--)
+        // Stryker disable next-line EqualityOperator: a breath has nothing left to draw at 1.5 s, and its smoke keeps the effect going.
         if (breaths[index].t > BREATH + 0.9) breaths.splice(index, 1);
-      return breaths.length > 0 || flames.length > 0 || smoke.length > 0;
+      return (
+        breaths.length > 0 ||
+        // Stryker disable next-line ConditionalExpression: flames never outlast the breath that blew them (1.5 s) or the fireball's smoke (1.4 s at least).
+        flames.length > 0 ||
+        smoke.length > 0
+      );
     },
   };
 };

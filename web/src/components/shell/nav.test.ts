@@ -39,6 +39,7 @@ describe('isInArea', () => {
     expect(isInArea('/session', '/')).toBe(false);
     expect(isInArea('/stats/', '/session/')).toBe(true);
     expect(isInArea('/pick/', '/session/')).toBe(true);
+    expect(isInArea('/pick/players/', '/session/')).toBe(true);
     expect(isInArea('/dice/', '/dice/')).toBe(true);
     expect(isInArea('/learn/', '/dice/')).toBe(false);
   });

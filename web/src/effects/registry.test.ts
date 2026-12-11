@@ -2,7 +2,16 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { seededSource } from '@/engine/random';
 
-import { glow, rgba } from './kit';
+import {
+  easeInQuad,
+  easeOutCubic,
+  easeOutQuad,
+  glow,
+  particle,
+  rgba,
+  ring,
+  step,
+} from './kit';
 import {
   clearDeclaredEffects,
   declareEffect,
@@ -10,6 +19,7 @@ import {
   EFFECT_IDS,
   EFFECTS,
   isEffectId,
+  LOOK_ATTRIBUTES,
   lookOf,
   resolveEffect,
   type EffectId,
@@ -51,7 +61,15 @@ describe('choosing the effect', () => {
     );
   });
 
+  it('knows the other spellings of the skins, and ignores case and spaces', () => {
+    expect(resolveEffect({ skin: 'Dwarven' })).toBe('forge');
+    expect(resolveEffect({ skin: 'elf' })).toBe('leaves');
+    expect(resolveEffect({ skin: 'cosmic' })).toBe('rift');
+    expect(resolveEffect({ skin: ' dragon ' })).toBe('dragonfire');
+  });
+
   it('falls back to the default for anything it does not know', () => {
+    expect(DEFAULT_EFFECT).toBe('shockwave');
     expect(resolveEffect({})).toBe(DEFAULT_EFFECT);
     expect(resolveEffect({ palette: 'sepia', skin: 'pirate' })).toBe(
       DEFAULT_EFFECT,
@@ -65,6 +83,12 @@ describe('choosing the effect', () => {
     expect(resolveEffect({ skin: 'pirate' })).toBe('gunsmoke');
     expect(resolveEffect({ palette: 'aurora' })).toBe('leaves');
     expect(() => declareEffect('x', 'laser' as EffectId)).toThrow(RangeError);
+    expect(() => declareEffect('x', 'laser' as EffectId)).toThrow(
+      'unknown effect laser',
+    );
+    clearDeclaredEffects();
+    expect(resolveEffect({ skin: 'pirate' })).toBe(DEFAULT_EFFECT);
+    expect(resolveEffect({ palette: 'aurora' })).toBe('ribbons');
   });
 
   it('reads the look from the attributes on <html>', () => {
@@ -81,6 +105,31 @@ describe('choosing the effect', () => {
       palette: 'midnight',
     });
     expect(resolveEffect(lookOf(element))).toBe('leaves');
+    attributes['data-pick-effect'] = 'rift';
+    expect(lookOf(element).pickEffect).toBe('rift');
+    // The attributes a MutationObserver watches are the ones read.
+    expect(LOOK_ATTRIBUTES).toEqual([
+      'data-pick-effect',
+      'data-skin',
+      'data-palette',
+    ]);
+  });
+
+  it('tints the stage in the colour of each effect', () => {
+    expect(
+      Object.fromEntries(EFFECT_IDS.map((id) => [id, EFFECTS[id].tint])),
+    ).toEqual({
+      shockwave: '#4f46e5',
+      starburst: '#1d4ed8',
+      ribbons: '#0d9488',
+      confetti: '#be7c8a',
+      ripple: '#71717a',
+      forge: '#c2410c',
+      leaves: '#4d7c0f',
+      dragonfire: '#b91c1c',
+      rift: '#6d28d9',
+      gunsmoke: '#92400e',
+    });
   });
 
   it('knows its own ids', () => {
@@ -141,6 +190,64 @@ describe('rgba', () => {
     expect(rgba('#fff', 2)).toBe('rgba(255, 255, 255, 1.000)');
     expect(rgba('#000000', -1)).toBe('rgba(0, 0, 0, 0.000)');
     expect(rgba('tomato', 0.5)).toBe('tomato');
+    expect(rgba('x#fff', 0.5)).toBe('x#fff');
+  });
+});
+
+describe('the easing curves', () => {
+  it('start at 0, end at 1, and hold outside 0…1', () => {
+    for (const ease of [easeInQuad, easeOutQuad, easeOutCubic]) {
+      expect(ease(-1)).toBe(0);
+      expect(ease(0)).toBe(0);
+      expect(ease(1)).toBe(1);
+      expect(ease(2)).toBe(1);
+    }
+    expect(easeInQuad(0.5)).toBe(0.25);
+    expect(easeOutQuad(0.5)).toBe(0.75);
+    expect(easeOutCubic(0.5)).toBe(0.875);
+  });
+});
+
+describe('particles', () => {
+  it('start white, still and new', () => {
+    expect(particle({ x: 1, y: 2, life: 3 })).toEqual({
+      x: 1,
+      y: 2,
+      vx: 0,
+      vy: 0,
+      age: 0,
+      life: 3,
+      size: 2,
+      colour: '#ffffff',
+      angle: 0,
+      spin: 0,
+      px: 1,
+      py: 2,
+    });
+  });
+
+  it('are spent the moment their age reaches their life', () => {
+    const list = [particle({ x: 0, y: 0, life: 1 })];
+    expect(step(list, 0.5)).toHaveLength(1);
+    expect(step(list, 0.5)).toHaveLength(0);
+  });
+});
+
+describe('ring', () => {
+  it('draws nothing without a radius, a width or any alpha', () => {
+    const ctx = fakeContext();
+    let stroked = 0;
+    ctx.stroke = () => {
+      stroked++;
+    };
+    ring(ctx, 0, 0, 0, 1, '#fff', 1);
+    ring(ctx, 0, 0, 1, 0, '#fff', 1);
+    ring(ctx, 0, 0, 1, 1, '#fff', 0);
+    expect(stroked).toBe(0);
+    ring(ctx, 0, 0, 1e-9, 1e-9, '#fff', 1e-9);
+    expect(stroked).toBe(1);
+    expect(ctx.strokeStyle).toBe('rgba(255, 255, 255, 0.000)');
+    expect(ctx.lineWidth).toBe(1e-9);
   });
 });
 
@@ -149,28 +256,44 @@ describe('glow', () => {
 
   it('stamps a cached sprite per colour where an offscreen canvas exists', () => {
     const made: number[] = [];
+    const painted: unknown[][] = [];
     class FakeOffscreenCanvas {
       constructor(width: number) {
         made.push(width);
       }
-      getContext() {
-        return fakeContext();
+      getContext(kind: string) {
+        expect(kind).toBe('2d');
+        const sprite = fakeContext();
+        sprite.createRadialGradient = (...args: number[]) => {
+          painted.push(['gradient', ...args]);
+          return { addColorStop: () => undefined };
+        };
+        sprite.arc = (x: number, y: number, radius: number) => {
+          painted.push(['arc', x, y, radius]);
+        };
+        return sprite;
       }
     }
     vi.stubGlobal('OffscreenCanvas', FakeOffscreenCanvas);
     const drawn: unknown[][] = [];
     const ctx = fakeContext();
     ctx.drawImage = (...args: unknown[]) => {
-      drawn.push(args);
+      drawn.push([...args, ctx.globalAlpha]);
     };
     ctx.globalAlpha = 0.5;
     glow(ctx, 10, 20, 5, '#123456', 0.8);
     glow(ctx, 30, 40, 2, '#123456', 2);
     glow(ctx, 30, 40, 0, '#123456', 1);
-    expect(made).toHaveLength(1);
+    expect(made).toEqual([128]);
+    // The sprite is painted once, a glow filling its 128 px square.
+    expect(painted).toEqual([
+      ['gradient', 64, 64, 0, 64, 64, 64],
+      ['arc', 64, 64, 64],
+    ]);
+    // Stamped at the caller's alpha times its own, which is capped at 1.
     expect(drawn.map((args) => args.slice(1))).toEqual([
-      [5, 15, 10, 10],
-      [28, 38, 4, 4],
+      [5, 15, 10, 10, 0.4],
+      [28, 38, 4, 4, 0.5],
     ]);
     // The caller's alpha is left as it was.
     expect(ctx.globalAlpha).toBe(0.5);

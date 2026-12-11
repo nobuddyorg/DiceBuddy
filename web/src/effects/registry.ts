@@ -110,10 +110,7 @@ const BUILT_IN: Readonly<Record<string, EffectId>> = {
 const declared = new Map<string, EffectId>();
 
 export function isEffectId(value: unknown): value is EffectId {
-  return (
-    typeof value === 'string' &&
-    (EFFECT_IDS as readonly string[]).includes(value)
-  );
+  return (EFFECT_IDS as readonly unknown[]).includes(value);
 }
 
 /** Lets a theme or skin registry name the effect that goes with one of its ids; it wins over the built-in table. */

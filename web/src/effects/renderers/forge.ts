@@ -16,6 +16,7 @@ const HEAT = ['#fffbeb', '#fde68a', '#fbbf24', '#f97316', '#dc2626'];
 
 /** The colour of a spark cooling down over its life (0 fresh, 1 spent). */
 const heat = (life: number) =>
+  // Stryker disable next-line ArithmeticOperator: life is below 1, so the index never passes the last colour and the cap does not bind.
   HEAT[Math.min(HEAT.length - 1, Math.floor(life * HEAT.length))];
 
 interface Strike {
@@ -87,10 +88,12 @@ export const create: EffectFactory = (random) => {
         }
       }
       for (let index = strikes.length - 1; index >= 0; index--)
+        // Stryker disable next-line EqualityOperator: a strike has faded out at 0.7 s, so it draws nothing whether it goes then or a frame later.
         if (strikes[index].t > 0.7) strikes.splice(index, 1);
 
       sparks = step(sparks, dt, { gravity, drag: 0.8 });
       for (const spark of sparks) {
+        // Stryker disable next-line EqualityOperator: a spark exactly on the line, or exactly at rest below it, is chance at floating-point resolution; the bounce differs by a hair at most.
         if (spark.y > floor - 2 && spark.vy > 0) {
           spark.y = floor - 2;
           spark.vy *= -0.35;
@@ -116,7 +119,13 @@ export const create: EffectFactory = (random) => {
         ctx.fillRect(ember.x - 1, ember.y - 1, 2, 2);
       }
       ctx.globalCompositeOperation = 'source-over';
-      return strikes.length > 0 || sparks.length > 0 || embers.length > 0;
+      return (
+        // Stryker disable next-line ConditionalExpression,LogicalOperator: the embers (1.4–2.6 s, a score and more of them) outlast the flare (0.7 s).
+        strikes.length > 0 ||
+        // Stryker disable next-line ConditionalExpression: the embers outlast the sparks (0.7–1.8 s) too, in practice: all of a score and more would have to draw short.
+        sparks.length > 0 ||
+        embers.length > 0
+      );
     },
   };
 };

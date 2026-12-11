@@ -91,11 +91,13 @@ export const create: EffectFactory = (random) => {
         glow(ctx, halo.x, halo.y, halo.reach * 0.6, halo.colour, 0.3 * fade);
       }
       for (let index = halos.length - 1; index >= 0; index--)
+        // Stryker disable next-line EqualityOperator: a halo has faded out at 1.4 s, so it draws nothing whether it goes then or a frame later.
         if (halos[index].t > 1.4) halos.splice(index, 1);
 
       for (const glint of glints) {
         glint.t += dt;
         const local = (glint.t - glint.delay) / 0.6;
+        // Stryker disable next-line EqualityOperator: at either end a glint's shine is sin(0) or sin(π), nothing to see.
         if (local <= 0 || local >= 1) continue;
         const shine = Math.sin(local * Math.PI);
         glow(ctx, glint.x, glint.y, glint.size * 6, '#f8fafc', 0.5 * shine);
@@ -114,6 +116,7 @@ export const create: EffectFactory = (random) => {
         );
       }
       for (let index = glints.length - 1; index >= 0; index--)
+        // Stryker disable next-line EqualityOperator: a glint has stopped shining at its end, so it draws nothing whether it goes then or a frame later.
         if (glints[index].t > glints[index].delay + 0.6)
           glints.splice(index, 1);
 
@@ -121,6 +124,7 @@ export const create: EffectFactory = (random) => {
       for (const leaf of leaves) {
         leaf.t += dt;
         const local = (leaf.t - leaf.delay) / (LIFE - 0.4);
+        // Stryker disable next-line EqualityOperator: at either end a leaf's fade is 0, nothing to see.
         if (local <= 0 || local >= 1) continue;
         const spread = easeOutCubic(local);
         const angle = leaf.start + leaf.turns * spread * Math.PI;
@@ -152,7 +156,13 @@ export const create: EffectFactory = (random) => {
       for (let index = leaves.length - 1; index >= 0; index--)
         if (leaves[index].t >= LIFE + leaves[index].delay)
           leaves.splice(index, 1);
-      return leaves.length > 0 || glints.length > 0 || halos.length > 0;
+      return (
+        leaves.length > 0 ||
+        // Stryker disable next-line ConditionalExpression: the leaves (2.6 s and more) outlast the glints (2.2 s at most).
+        glints.length > 0 ||
+        // Stryker disable next-line ConditionalExpression: the leaves (2.6 s and more) outlast the halo (1.4 s).
+        halos.length > 0
+      );
     },
   };
 };

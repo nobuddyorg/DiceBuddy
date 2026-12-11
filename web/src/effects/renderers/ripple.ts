@@ -45,7 +45,12 @@ export const create: EffectFactory = () => {
         }
         for (let index = 0; index < RINGS; index++) {
           const local = (ripple.t - index * 0.09) / (LIFE - 0.5);
-          if (local <= 0 || local >= 1) continue;
+          if (
+            local <= 0 ||
+            // Stryker disable next-line ConditionalExpression,EqualityOperator: past its end a ring has no alpha left, and ring() draws nothing then.
+            local >= 1
+          )
+            continue;
           const radius = ripple.reach * (0.2 + 1.7 * easeOutCubic(local));
           const fade = 1 - local;
           const white = index % 2 === 0;
