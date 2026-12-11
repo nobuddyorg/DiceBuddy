@@ -163,3 +163,14 @@ describe('long-term statistics details', () => {
     expect(extremes?.unluckiest.luck.rolls).toBe(6);
   });
 });
+
+describe('long-term statistics and steered rolls', () => {
+  it('leave them out of the count, the luck and the rarest roll', () => {
+    const honest = roll('s1', 3, jan);
+    const forced: RollRecord = { ...roll('s1', 6, jan), cheat: 'forced' };
+    const figures = allTime([honest, forced], sessions);
+    expect(figures.rolls).toBe(1);
+    expect(figures.luck.rolls).toBe(1);
+    expect(figures.rarest?.roll.id).toBe(honest.id);
+  });
+});

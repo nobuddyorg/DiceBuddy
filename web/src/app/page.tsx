@@ -8,6 +8,7 @@ import { CopyLinkButton } from '@/components/palette/CopyLinkButton';
 import { usePageShortcut } from '@/components/palette/PowerTools';
 import { CollectionPick } from '@/components/roll/CollectionPick';
 import { FallacyHint } from '@/components/roll/FallacyHint';
+import { GameMasterButton } from '@/components/roll/GameMaster';
 import { ManualEntry } from '@/components/roll/ManualEntry';
 import { PoolBuilder } from '@/components/roll/PoolBuilder';
 import { useDiceThrow } from '@/components/roll3d/DiceThrow';
@@ -23,6 +24,7 @@ import { InfoButton } from '@/components/ui/Info';
 import { Switch } from '@/components/ui/Switch';
 import { diceCount } from '@/engine/dice';
 import { rollFeedback, useShakeToRoll } from '@/feedback/useRollFeedback';
+import { useReadAloud } from '@/feedback/useSpeech';
 import { useI18n } from '@/i18n/useI18n';
 import { toasts } from '@/lib/toasts';
 import { useAppState } from '@/state/AppState';
@@ -45,7 +47,10 @@ export default function RollPage() {
 
   // The 3D dice show the roll after it is decided; when they are thrown they also bring the clatter, as they land.
   const dice = useDiceThrow();
+  // Read aloud once the dice have landed (Settings → Feedback); the live region below is left as it is, see ReadAloudSettings.
+  const readAloud = useReadAloud();
   const roll = async () => {
+    readAloud.stop();
     const thrown = roller.parsed.ok && dice.willThrow(roller.parsed.pool);
     if (thrown) dice.hold();
     let record: RollRecord | undefined;
@@ -57,9 +62,13 @@ export default function RollPage() {
     }
     if (record) {
       setMessage(announcement(record, t, locale));
-      // Should the throw not start after all, the roll still gets its clatter.
-      if (thrown && !dice.start(record))
+      const landed = () => readAloud.speak(record);
+      if (!thrown) landed();
+      // Should the throw not start after all, the roll still gets its clatter, and is read at once.
+      else if (!dice.start(record, landed)) {
         rollFeedback(app.settings, diceCount(record.pool), rollCue(record));
+        landed();
+      }
     }
   };
   useShakeToRoll(app.settings.shake && !manual && canRoll, () => void roll());
@@ -95,7 +104,20 @@ export default function RollPage() {
       <Card
         title={t('roll.yourDice')}
         testId="pool-card"
-        actions={canRoll && <CopyLinkButton dice={app.settings.lastPool} />}
+        actions={
+          (canRoll || features.gameMaster) && (
+            <div className="flex items-center gap-1">
+              {canRoll && <CopyLinkButton dice={app.settings.lastPool} />}
+              {features.gameMaster && (
+                <GameMasterButton
+                  pool={
+                    canRoll && roller.parsed.ok ? roller.parsed.pool : undefined
+                  }
+                />
+              )}
+            </div>
+          )
+        }
       >
         <PoolBuilder
           notation={app.settings.lastPool}
@@ -122,12 +144,11 @@ export default function RollPage() {
               key={app.settings.lastPool}
               pool={roller.parsed.pool}
               onSave={(results) =>
-                void roller
-                  .saveManual(results, hidden)
-                  .then(
-                    (record) =>
-                      record && setMessage(announcement(record, t, locale)),
-                  )
+                void roller.saveManual(results, hidden).then((record) => {
+                  if (!record) return;
+                  setMessage(announcement(record, t, locale));
+                  readAloud.speak(record);
+                })
               }
             />
           </Card>

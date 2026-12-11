@@ -3,8 +3,15 @@
 import { useId, useMemo, useState } from 'react';
 
 import { BarChart } from '@/components/charts/BarChart';
-import { faceList, standardDie, type Face } from '@/engine/dice';
+import { faceList, isNumericFace, standardDie, type Face } from '@/engine/dice';
+import { dieDistribution, summarize } from '@/engine/distribution';
 import { parseFace } from '@/engine/notation';
+import {
+  faceProbabilities,
+  isUniform,
+  validWeights,
+  weightedDieDistribution,
+} from '@/engine/steer';
 import { useI18n } from '@/i18n/useI18n';
 import { formatNumber, formatPercent, formatSigned } from '@/lib/format';
 import { useAppState, type AppState } from '@/state/AppState';
@@ -17,6 +24,7 @@ import {
   type TrackRecord,
 } from '@/state/collection';
 import { dieLuck, dieOutcomes } from '@/state/evaluation';
+import { loadedDice } from '@/state/gameMaster';
 import { useAllRolls } from '@/state/useAllRolls';
 import type {
   DiceSetRecord,
@@ -503,6 +511,7 @@ function NamedDieCard({
         {die.jailed && (
           <p className="text-sm text-muted-foreground">{t('jail.note')}</p>
         )}
+        {app.settings.features.gameMaster && <LoadedOdds die={die} />}
       </div>
     </Card>
   );
@@ -572,6 +581,52 @@ function DescriptionFields({
           data-testid={`${testIdPrefix}-origin`}
         />
       </div>
+    </div>
+  );
+}
+
+/** A loaded die's true odds, for the game master only: each face's chance by its weight, and the average roll. */
+function LoadedOdds({ die }: { die: NamedDieRecord }) {
+  const { t, locale } = useI18n();
+  const weights = loadedDice([die]).get(die.id);
+  if (!weights) return null;
+  const chances = faceProbabilities(weights);
+  const numeric = die.faces.every(isNumericFace);
+  return (
+    <div className="space-y-3" data-testid="loaded-odds">
+      {numeric && (
+        <Figure
+          label={t('dice.trueMean')}
+          value={t('dice.trueMeanValue', {
+            value: formatNumber(
+              summarize(weightedDieDistribution(die.faces, weights)).mean,
+              locale,
+              2,
+            ),
+            fair: formatNumber(
+              summarize(dieDistribution({ id: die.id, faces: die.faces })).mean,
+              locale,
+              2,
+            ),
+          })}
+          infoTitle={t('dice.trueMeanTitle', { name: die.name })}
+          info={<p>{t('dice.trueMeanExplain')}</p>}
+          testId="loaded-mean"
+        />
+      )}
+      <BarChart
+        title={t('dice.trueOdds', { name: die.name })}
+        description={t('dice.trueOddsDescription')}
+        bars={die.faces.map((face, index) => ({
+          label: String(face),
+          value: chances[index],
+          expected: 1 / die.faces.length,
+        }))}
+        valueName={t('dice.chance')}
+        expectedName={t('dice.fairChance')}
+        formatValue={(value) => formatPercent(value, locale)}
+        testId="loaded-chart"
+      />
     </div>
   );
 }
@@ -750,6 +805,11 @@ function DieEditor({
   const [origin, setOrigin] = useState(die?.origin ?? inSet?.origin ?? '');
   const [setId, setSetId] = useState(inSet?.id ?? '');
   const [photo, setPhoto] = useState<PhotoChange>({ kind: 'keep' });
+  const loading = app.settings.features.gameMaster;
+  const weightsId = useId();
+  const [weightsText, setWeightsText] = useState(
+    die?.weights?.join(', ') ?? '',
+  );
   let parsedFaces: Face[] | undefined;
   try {
     parsedFaces = faces.split(',').map((face) => parseFace(face));
@@ -766,11 +826,15 @@ function DieEditor({
     : duplicate
       ? t('dice.nameTaken')
       : '';
+  const weights = parseWeights(weightsText, parsedFaces?.length ?? 0);
+  // The weights field shows with the game master extra only; without it a die keeps the weights it has, if they still fit.
+  const weightsProblem = loading && weights === null;
   const valid =
     name.trim() !== '' &&
     !nameProblem &&
     parsedFaces !== undefined &&
-    parsedFaces.length >= 2;
+    parsedFaces.length >= 2 &&
+    !weightsProblem;
 
   return (
     <Card
@@ -794,6 +858,7 @@ function DieEditor({
               jailed: die?.jailed ?? false,
               ...described(material, origin),
               ...(setId ? { setId } : {}),
+              ...(weights ? { weights } : {}),
             })
             .then(() => applyPhotoChange(app, id, photo));
           onDone();
@@ -875,6 +940,31 @@ function DieEditor({
           change={photo}
           onChange={setPhoto}
         />
+        {loading && (
+          <div>
+            <label htmlFor={weightsId} className={label}>
+              {t('dice.weights')}
+            </label>
+            <input
+              id={weightsId}
+              className={`${input} mt-1 font-mono`}
+              value={weightsText}
+              onChange={(event) => setWeightsText(event.target.value)}
+              aria-describedby={`${weightsId}-help`}
+              inputMode="numeric"
+              data-testid="die-weights"
+            />
+            <p
+              id={`${weightsId}-help`}
+              className="mt-1 text-sm text-muted-foreground"
+            >
+              {t('dice.weightsHelp')}
+            </p>
+            {weightsProblem && (
+              <p className="text-sm text-danger">{t('dice.weightsProblem')}</p>
+            )}
+          </div>
+        )}
         <div className="flex gap-2">
           <button
             type="submit"
@@ -896,4 +986,20 @@ function DieEditor({
       </form>
     </Card>
   );
+}
+
+/**
+ * Weights typed as a comma list: undefined for none (a fair die, also when all are equal), null for a list that does
+ * not fit the faces.
+ */
+function parseWeights(
+  text: string,
+  faces: number,
+): readonly number[] | undefined | null {
+  if (text.trim() === '') return undefined;
+  const weights = text
+    .split(',')
+    .map((part) => (part.trim() === '' ? NaN : Number(part)));
+  if (!validWeights(weights, faces)) return null;
+  return isUniform(weights) ? undefined : weights;
 }

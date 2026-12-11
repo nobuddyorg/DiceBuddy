@@ -861,3 +861,58 @@ describe('the dice collection', () => {
     expect((await store.readSettings()).features.diceWorkshop).toBe(true);
   });
 });
+
+describe('a game master’s data', () => {
+  it('keeps steered rolls, their flag and loaded dice through an export and an import', async () => {
+    const store = await openStore({ indexedDB: new IDBFactory() });
+    const fudged: RollRecord = {
+      ...roll('f', 's', 1),
+      hidden: true,
+      cheat: 'fudge',
+      fudgedFrom: [
+        { dieId: 'd6', faceIndex: 0, face: 1 },
+        { dieId: 'd6', faceIndex: 0, face: 1 },
+      ],
+    };
+    const forced: RollRecord = { ...roll('g', 's', 2), cheat: 'forced' };
+    const loaded = {
+      id: 'named:x',
+      name: 'Lucky',
+      colour: '#000',
+      faces: [1, 2, 3],
+      createdAt: 1,
+      jailed: false,
+      weights: [1, 1, 4],
+    };
+    const setup = { pools: { '2×d6': { next: [[5, 5]], min: 4 } } };
+    await store.saveSession(session('s'));
+    await store.saveRoll(fudged);
+    await store.saveRoll(forced);
+    await store.saveDie(loaded);
+    await store.writeSettings({ ...DEFAULT_SETTINGS, gameMaster: setup });
+    const exported: unknown = JSON.parse(
+      JSON.stringify(await store.exportAll(1)),
+    );
+    await store.clearAll();
+    await store.importAll(exported, 'replace');
+    expect(await store.listAllRolls()).toEqual([fudged, forced]);
+    expect(await store.listDice()).toEqual([loaded]);
+    expect((await store.readSettings()).gameMaster).toEqual(setup);
+  });
+
+  it('reads a named die stored before dice could be loaded as a fair one', async () => {
+    const store = await openStore({ indexedDB: new IDBFactory() });
+    const old = {
+      id: 'named:old',
+      name: 'Old',
+      colour: '#000',
+      faces: [1, 2],
+      createdAt: 1,
+      jailed: false,
+    };
+    await store.saveDie(old);
+    const [read] = await store.listDice();
+    expect(read).toEqual(old);
+    expect(read.weights).toBeUndefined();
+  });
+});
