@@ -8,15 +8,18 @@ import { FEATURES, type Feature } from '../src/storage/schema';
  */
 export const test = base.extend<{ foreignRequests: string[] }>({
   // Every navigation waits until the app has hydrated and loaded its saved data, so a test never types into a page React is about to replace.
+  // Every navigation away from a page first lets the page's background saves finish: a reload aborts a write in flight.
   page: async ({ page }, use) => {
     const goto = page.goto.bind(page);
     page.goto = async (url, options) => {
+      await settleWrites(page);
       const response = await goto(url, options);
       await whenReady(page);
       return response;
     };
     const reload = page.reload.bind(page);
     page.reload = async (options) => {
+      await settleWrites(page);
       const response = await reload(options);
       await whenReady(page);
       return response;
@@ -44,6 +47,52 @@ export { expect };
 /** Resolves once the app has hydrated and loaded what this device stored. */
 export async function whenReady(page: Page): Promise<void> {
   await page.locator('main[data-app-ready]').waitFor();
+}
+
+/**
+ * Waits until every write the page has started on the app's database is done. The app saves in the background (a
+ * setting, a roll, a die), and a reload or navigation right after would abort a transaction still running. IndexedDB
+ * runs a read-write transaction only after every earlier one on the same stores has finished, so one over all stores
+ * that completes means the ones before it did. Twice, a moment apart, for a save that first reads and then writes.
+ * Opens nothing new: before the app has created its database there is nothing to wait for.
+ */
+async function settleWrites(page: Page): Promise<void> {
+  if (!/^https?:/.test(page.url())) return;
+  for (let round = 0; round < 2; round++) {
+    if (round > 0) await page.waitForTimeout(50);
+    await page
+      .evaluate(
+        () =>
+          new Promise<void>((resolve) => {
+            const done = () => resolve();
+            setTimeout(done, 5_000);
+            let open: IDBOpenDBRequest;
+            try {
+              open = indexedDB.open('dicebuddy');
+            } catch {
+              return done();
+            }
+            open.onupgradeneeded = () => open.transaction?.abort();
+            open.onerror = done;
+            open.onblocked = done;
+            open.onsuccess = () => {
+              const database = open.result;
+              const stores = [...database.objectStoreNames];
+              if (stores.length === 0) {
+                database.close();
+                return done();
+              }
+              const transaction = database.transaction(stores, 'readwrite');
+              transaction.oncomplete = transaction.onabort = () => {
+                database.close();
+                done();
+              };
+            };
+          }),
+      )
+      // A page that is itself navigating away has nothing left to wait for.
+      .catch(() => undefined);
+  }
 }
 
 /** The app's routes, relative to the base URL. */
