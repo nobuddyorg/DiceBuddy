@@ -160,6 +160,11 @@ test.describe('roll clips', () => {
     page,
   }) => {
     await enableFeature(page, 'rollClips');
+    // The visitor allows the motion sensors when asked. Without that, Chromium's headless shell (what CI runs) answers
+    // the request with "prompt" rather than "granted", and the switch rightly stays off; the full browser grants it.
+    await page
+      .context()
+      .grantPermissions(['accelerometer', 'gyroscope', 'magnetometer']);
     await page.goto('settings/');
     await whenReady(page);
     test.skip(!(await hasWebGL(page)), 'This browser has no WebGL 2.');
