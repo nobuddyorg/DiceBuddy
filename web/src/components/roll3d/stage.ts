@@ -63,6 +63,7 @@ import {
 } from './skins';
 import { diceContext, forgetDiceContext } from './support';
 import { paintContactShadow, paintFaces, paintTable } from './textures';
+import { cameraDirection, type Tilt } from './tilt';
 import type { Vec3 } from './vec';
 
 export interface Look {
@@ -70,6 +71,8 @@ export interface Look {
   readonly skin: string;
   readonly table: string;
   readonly theme: Theme;
+  /** How the tray leans for this throw (tilt-the-tray); level when left out. */
+  readonly tilt?: Tilt;
 }
 
 /** A touch-down, as the sound and vibration take it. */
@@ -89,6 +92,8 @@ export interface ThrowEvents {
   onSettled?(): void;
   /** The animation is over; the canvas can go. */
   onDone?(): void;
+  /** A frame of the throw has just been drawn into `canvas`: read it now (a roll clip), before the browser shows it. */
+  onFrame?(canvas: HTMLCanvasElement): void;
   /** With `stay`: the dice are at rest and the picture holds, waiting for the tap. */
   onRest?(): void;
 }
@@ -101,9 +106,6 @@ export interface ThrowOptions {
 /** A die's material: the landing glow drives its emissive intensity, where it has one. */
 type DieMaterial = Material & { emissiveIntensity?: number };
 
-// Steep enough that every top face, which carries the result, faces the viewer more than its neighbours do (a d20's
-// tilt 42°, so above 69°); shallow enough to show the dice as solids.
-const CAMERA_ELEVATION = (76 * Math.PI) / 180;
 const PAINT_CACHE = 24;
 
 interface Paint {
@@ -418,12 +420,9 @@ class Stage {
     points: readonly Vector3[],
     centre: Vector3,
     host: HTMLElement,
+    tilt: Tilt | undefined,
   ): Vector3 {
-    const direction = new Vector3(
-      0,
-      Math.sin(CAMERA_ELEVATION),
-      Math.cos(CAMERA_ELEVATION),
-    );
+    const direction = new Vector3(...cameraDirection(tilt));
     const fits = (distance: number) => {
       this.camera.position.copy(centre).addScaledVector(direction, distance);
       this.camera.lookAt(centre);
@@ -529,7 +528,7 @@ class Stage {
       ),
       new Vector3((sx * width) / 2, 1.2, (sz * depth) / 2),
     ]);
-    const cameraTo = this.frame(corners, target, host);
+    const cameraTo = this.frame(corners, target, host, look.tilt);
     // The camera starts a little further out and higher, and eases in as the dice settle.
     const cameraFrom = target
       .clone()
@@ -577,6 +576,7 @@ class Stage {
       }
       last = now;
       this.draw(run, elapsed);
+      run.events.onFrame?.(this.renderer.domElement);
       if (options.stay) {
         // At rest and done glowing, the picture holds still: nothing more is drawn until the tap ends it (skip).
         if (elapsed < SETTLED + HOLD) run.frame = requestAnimationFrame(tick);

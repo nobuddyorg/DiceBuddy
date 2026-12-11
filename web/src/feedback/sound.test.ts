@@ -32,7 +32,27 @@ class FakeNode {
     this.outputs.push(target);
     return target;
   }
-  disconnect() {}
+  disconnect(target?: FakeNode) {
+    if (target) this.outputs.splice(this.outputs.indexOf(target), 1);
+  }
+}
+
+/** A MediaStreamAudioDestinationNode: a node with the stream it fills. */
+class FakeTap extends FakeNode {
+  readonly stream = { id: 'clip-sound' };
+}
+
+/** Gives a fake context the stream destination only a real AudioContext has. */
+function withTaps(context: object): FakeTap[] {
+  const taps: FakeTap[] = [];
+  Object.assign(context, {
+    createMediaStreamDestination: () => {
+      const tap = new FakeTap();
+      taps.push(tap);
+      return tap;
+    },
+  });
+  return taps;
 }
 
 class FakeSource extends FakeNode {
@@ -578,6 +598,42 @@ describe('sound engine, voice by voice', () => {
   });
 });
 
+describe('recording the sound', () => {
+  it('copies the limited output into a stream as well as to the speakers, until stopped', () => {
+    const { engine, compressors, context } = setup();
+    const taps = withTaps(context);
+    const capture = engine.capture()!;
+    expect(taps).toHaveLength(1);
+    expect(capture.stream).toBe(taps[0].stream);
+    const [limiter] = compressors;
+    expect(limiter.outputs).toEqual([context.destination, taps[0]]);
+    capture.stop();
+    expect(limiter.outputs).toEqual([context.destination]);
+    // A second recording has a stream of its own, on the same chain.
+    engine.capture();
+    expect(taps).toHaveLength(2);
+    expect(compressors).toHaveLength(1);
+    expect(limiter.outputs).toEqual([context.destination, taps[1]]);
+  });
+
+  it('records nothing while sound is off', () => {
+    const { engine, context, createContext } = setup();
+    const taps = withTaps(context);
+    engine.configure({ enabled: false });
+    expect(engine.capture()).toBeUndefined();
+    expect(createContext).not.toHaveBeenCalled();
+    expect(taps).toHaveLength(0);
+  });
+
+  it('records nothing without a context, or where the context cannot make a stream', () => {
+    expect(setup({ noContext: true }).engine.capture()).toBeUndefined();
+    expect(setup({ gesture: false }).engine.capture()).toBeUndefined();
+    const { engine, compressors, context } = setup();
+    expect(engine.capture()).toBeUndefined();
+    expect(compressors[0].outputs).toEqual([context.destination]);
+  });
+});
+
 describe('the page’s environment', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -731,6 +787,13 @@ describe('the page’s environment', () => {
     const disconnect = vi.spyOn(output, 'disconnect');
     stop();
     expect(disconnect).toHaveBeenCalledTimes(1);
+  });
+
+  it('records the page’s sound on the page’s engine', async () => {
+    const { sound, context } = await pageEngine();
+    const taps = withTaps(context);
+    const capture = sound.captureSound();
+    expect(capture?.stream).toBe(taps[0].stream);
   });
 });
 

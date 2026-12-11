@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Segmented } from '@/components/ui/Segmented';
 import { secondaryButton } from '@/components/ui/classes';
@@ -20,6 +20,7 @@ import { planThrow } from './plan';
 import { skinLook } from './skins';
 import type { Look } from './stage';
 import { diceContext } from './support';
+import { requestTilt, tiltSupported } from './useTrayTilt';
 
 const PREVIEW_DICE: Die[] = [4, 6, 8, 12, 20].map(standardDie);
 const PREVIEW_FACES = [4, 5, 8, 11, 20];
@@ -166,9 +167,44 @@ export function DiceSettings() {
             </div>
           )}
           <DicePreview look={look} />
+          {settings.features.rollClips && <TiltSetting />}
         </div>
       )}
     </>
+  );
+}
+
+/** Roll clips' tilt-the-tray: off until switched on, which asks for the motion sensors where the browser wants that. */
+function TiltSetting() {
+  const { t } = useI18n();
+  const app = useAppState();
+  const supported = useClientValue(tiltSupported, false);
+  const [denied, setDenied] = useState(false);
+  if (!supported) return null;
+  const apply = (on: boolean, allowed: boolean) => {
+    setDenied(!allowed);
+    if (allowed) app.updateSettings({ trayTilt: on });
+  };
+  const change = (on: boolean) => {
+    if (!on) return apply(false, true);
+    // Asked from the tap itself: iOS allows the question only there.
+    const allowed = requestTilt();
+    if (typeof allowed === 'boolean') apply(true, allowed);
+    else void allowed.then((answer) => apply(true, answer));
+  };
+  return (
+    <div>
+      <Switch
+        label={t('clips.tilt')}
+        description={t('clips.tiltHelp')}
+        checked={app.settings.trayTilt}
+        onChange={change}
+        testId="setting-tray-tilt"
+      />
+      <p role="status" className="text-sm text-danger empty:hidden">
+        {denied ? t('clips.tiltDenied') : ''}
+      </p>
+    </div>
   );
 }
 
