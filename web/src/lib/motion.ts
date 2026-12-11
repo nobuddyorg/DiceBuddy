@@ -2,6 +2,7 @@
 
 /** Fast out of the gate, a long gentle landing: what numbers and gauges settle with. */
 export function easeOutExpo(t: number): number {
+  // Stryker disable next-line EqualityOperator: at 0 the curve below gives 1 − 2⁰ = 0 as well.
   if (t <= 0) return 0;
   if (t >= 1) return 1;
   return 1 - 2 ** (-10 * t);
@@ -106,6 +107,7 @@ export function step(particles: readonly Particle[], dt: number): Particle[] {
 /** How opaque a particle is over its life: in quickly, out slowly. */
 export function particleAlpha(particle: Particle): number {
   const life = particle.age / particle.ttl;
+  // Stryker disable next-line EqualityOperator: at 0.08 of its life both branches give 1.
   if (life < 0.08) return life / 0.08;
   return Math.max(0, 1 - ((life - 0.08) / 0.92) ** 1.6);
 }

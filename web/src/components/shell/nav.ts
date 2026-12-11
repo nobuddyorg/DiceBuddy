@@ -75,5 +75,6 @@ export function transitionFor(
   const from = areas.findIndex((area) => isInArea(pathname, area.href));
   const to = areas.findIndex((area) => area.href === href);
   if (from === -1 || to === -1 || from === to) return 'page-fade';
+  // Stryker disable next-line EqualityOperator: from and to are never equal here; that returned above.
   return to > from ? 'nav-forward' : 'nav-back';
 }
