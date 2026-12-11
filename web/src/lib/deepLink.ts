@@ -20,10 +20,26 @@ export interface RollLink {
   readonly roll: boolean;
 }
 
-/** What a link to the Calculator asks for: the pools to compare and the question. */
+/** The Calculator's tabs besides Chances, which a link opens with `tries=` and `goal=` or `reach=`. */
+export type CalculatorLinkTab = 'until' | 'reverse';
+
+/** At most this many rolls (and hits) in Until it works, as its field allows. */
+export const MAX_LINK_ROLLS = 10_000;
+
+/**
+ * What a link to the Calculator asks for: the pools to compare and the question, or another tab with what it needs.
+ * Until it works: `dice` is the pool, `rolls` the rolls allowed, `hits` the hits wanted (odds lab). Which dice?:
+ * `chance` the target chance in percent, `die` the die to count (odds lab) and `dice` the pool whose reachable total
+ * is asked for (odds lab).
+ */
 export interface CalculatorLink {
   readonly dice: readonly string[];
   readonly question?: Question;
+  readonly tab?: CalculatorLinkTab;
+  readonly rolls?: number;
+  readonly hits?: number;
+  readonly chance?: number;
+  readonly die?: string;
 }
 
 /** Each run of whitespace outside `[…]` and `{…}` (custom faces and named dice keep theirs) turned into `+`. */
@@ -142,46 +158,126 @@ export function parseCondition(text: string): FaceCondition | undefined {
   return value === undefined ? undefined : { kind, value };
 }
 
+/** The question a link asks: a sum (`atLeast=15`, `atMost=4`, `exactly=7`) or a count (`count=2&showing=equals:6`). */
+function parseQuestion(params: URLSearchParams): Question | undefined {
+  for (const comparison of SUM_COMPARISONS) {
+    const value = parseInteger(params.get(comparison));
+    if (value !== undefined) return { kind: 'sum', comparison, value };
+  }
+  const count = parseInteger(params.get('count'));
+  const showing = params.get('showing');
+  const condition = showing === null ? undefined : parseCondition(showing);
+  if (count !== undefined && count >= 0 && condition !== undefined)
+    return { kind: 'count', atLeast: count, condition };
+  return undefined;
+}
+
+/** `text` split at its first `:` outside `[…]` and `{…}`, or undefined without one: `3d6:2d10` → `3d6`, `2d10`. */
+export function splitVersus(text: string): [string, string] | undefined {
+  let depth = 0;
+  for (let index = 0; index < text.length; index++) {
+    const char = text[index];
+    if (char === '[' || char === '{') depth++;
+    if ((char === ']' || char === '}') && depth > 0) depth--;
+    if (char === ':' && depth === 0)
+      return [text.slice(0, index), text.slice(index + 1)];
+  }
+  return undefined;
+}
+
+/** A whole number from 1 to MAX_LINK_ROLLS, or undefined. */
+function parseRolls(text: string | null): number | undefined {
+  const value = parseInteger(text);
+  return value !== undefined && value >= 1 && value <= MAX_LINK_ROLLS
+    ? value
+    : undefined;
+}
+
+/** A percentage from 0 to 100, decimals allowed (`chance=90`, `chance=12.5`). */
+function parseChance(text: string | null): number | undefined {
+  if (text === null || !/^\s*\d+(?:\.\d+)?\s*$/.test(text)) return undefined;
+  const value = Number(text);
+  return value <= 100 ? value : undefined;
+}
+
+const given = (text: string | null): text is string =>
+  text !== null && text.trim() !== '';
+
 /**
- * The Calculator's parameters: `dice` (once per pool, at most three) and a question, either a sum
- * (`atLeast=15`, `atMost=4` or `exactly=7`) or a count (`count=2&showing=equals:6`).
+ * The Calculator's parameters. Chances: `dice` (once per pool, at most three) or `vs=3d6:2d10` for two pools head to
+ * head, and a question. Until it works: `tries=1d20`, a question, `n` rolls and `k` hits. Which dice?: a sum question
+ * with `chance` (percent), and with the odds lab `goal=d6` for the fewest dice of a kind and `reach=3d6` for the total a pool reaches.
  */
 export function parseCalculatorLink(
   search: string,
   valid: NotationCheck,
 ): CalculatorLink {
   const params = new URLSearchParams(search);
-  const dice = params
-    .getAll('dice')
-    .filter((value) => value.trim() !== '')
-    .slice(0, MAX_LINK_POOLS)
-    .map((value) => notationFromParam(value, valid));
-  for (const comparison of SUM_COMPARISONS) {
-    const value = parseInteger(params.get(comparison));
-    if (value !== undefined)
-      return { dice, question: { kind: 'sum', comparison, value } };
-  }
-  const count = parseInteger(params.get('count'));
-  const showing = params.get('showing');
-  const condition = showing === null ? undefined : parseCondition(showing);
-  if (count !== undefined && count >= 0 && condition !== undefined)
+  const notation = (value: string) => notationFromParam(value, valid);
+  const question = parseQuestion(params);
+  const tries = params.get('tries');
+  if (given(tries)) {
+    const rolls = parseRolls(params.get('n'));
+    const hits = parseRolls(params.get('k'));
     return {
-      dice,
-      question: { kind: 'count', atLeast: count, condition },
+      tab: 'until',
+      dice: [notation(tries)],
+      ...(question ? { question } : {}),
+      ...(rolls !== undefined ? { rolls } : {}),
+      ...(hits !== undefined ? { hits } : {}),
     };
-  return { dice };
+  }
+  const goal = params.get('goal');
+  const reach = params.get('reach');
+  const chance = parseChance(params.get('chance'));
+  if (given(goal) || given(reach) || chance !== undefined) {
+    return {
+      tab: 'reverse',
+      dice: given(reach) ? [notation(reach)] : [],
+      // Which dice? asks about sums only.
+      ...(question?.kind === 'sum' ? { question } : {}),
+      ...(chance !== undefined ? { chance } : {}),
+      ...(given(goal) ? { die: notation(goal) } : {}),
+    };
+  }
+  const versus = params.get('vs');
+  const sides = given(versus) ? splitVersus(versus) : undefined;
+  const dice =
+    sides && sides.every(given)
+      ? sides.map(notation)
+      : params
+          .getAll('dice')
+          .filter(given)
+          .slice(0, MAX_LINK_POOLS)
+          .map(notation);
+  return { dice, ...(question ? { question } : {}) };
 }
 
-export function calculatorLinkSearch(link: CalculatorLink): string {
-  const params = new URLSearchParams();
-  for (const dice of link.dice.slice(0, MAX_LINK_POOLS))
-    params.append('dice', dice);
-  const question = link.question;
+function setQuestion(params: URLSearchParams, question?: Question) {
   if (question?.kind === 'sum')
     params.set(question.comparison, String(question.value));
   if (question?.kind === 'count') {
     params.set('count', String(question.atLeast));
     params.set('showing', conditionParam(question.condition));
+  }
+}
+
+export function calculatorLinkSearch(link: CalculatorLink): string {
+  const params = new URLSearchParams();
+  if (link.tab === 'until') {
+    if (link.dice[0] !== undefined) params.set('tries', link.dice[0]);
+    setQuestion(params, link.question);
+    if (link.rolls !== undefined) params.set('n', String(link.rolls));
+    if (link.hits !== undefined) params.set('k', String(link.hits));
+  } else if (link.tab === 'reverse') {
+    if (link.die !== undefined) params.set('goal', link.die);
+    if (link.dice[0] !== undefined) params.set('reach', link.dice[0]);
+    setQuestion(params, link.question);
+    if (link.chance !== undefined) params.set('chance', String(link.chance));
+  } else {
+    for (const dice of link.dice.slice(0, MAX_LINK_POOLS))
+      params.append('dice', dice);
+    setQuestion(params, link.question);
   }
   const search = params.toString();
   return search === '' ? '' : `?${search}`;

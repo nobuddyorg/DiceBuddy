@@ -82,8 +82,10 @@ export const FEATURES = [
   'sessionCard',
   'stats',
   'share',
+  'startPlayer',
   'diceWorkshop',
   'learn',
+  'oddsLab',
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 export type Features = Readonly<Record<Feature, boolean>>;
@@ -97,8 +99,10 @@ export const DEFAULT_FEATURES: Features = {
   sessionCard: false,
   stats: false,
   share: false,
+  startPlayer: false,
   diceWorkshop: false,
   learn: false,
+  oddsLab: false,
 };
 
 export interface Settings {

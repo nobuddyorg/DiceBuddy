@@ -164,7 +164,18 @@
     "inSd": "In Standardabweichungen",
     "boardRolls": "Würfe mit {pool}, die bisher in einem Fach gelandet sind. Jeder wird mit derselben sicheren Zufallsquelle gewürfelt wie ein echter Wurf ({source}); der Weg durch die Stifte ist nur Schau, das Fach bestimmt der Wurf. Nichts wird gespeichert. Ab 1.000 auf einmal überspringen die Kugeln den Fall.",
     "boardDistance": "Die Totalvariationsdistanz zwischen dem Anteil der Würfe in jedem Fach und seiner exakten Chance: die halbe Summe von |gewürfelt − exakt| über alle Fächer. 0 % heißt, die Balken treffen die Linie genau. Sie schrumpft, je mehr du fallen lässt, aber der Zufall hält sie ein wenig über 0.",
-    "boardLast": "Die Summe der zuletzt gelandeten Kugel und das Fach, in dem sie gelandet ist."
+    "boardLast": "Die Summe der zuletzt gelandeten Kugel und das Fach, in dem sie gelandet ist.",
+    "versusWin": "Jede Summe a des ersten Pools wird mit der Chance verknüpft, dass der zweite darunter bleibt, und das wird über alle Summen addiert: exakt gezählt, nicht simuliert.",
+    "versusTie": "Die Chance, dass beide Pools dieselbe Summe zeigen: für jede Summe ihre Chance im einen Pool mal ihre Chance im anderen.",
+    "versusLoss": "Jede Summe a des ersten Pools wird mit der Chance verknüpft, dass der zweite darüber liegt.",
+    "versusMargin": "Der erwartete Vorsprung ist die Differenz der beiden Erwartungswerte. Weil die Pools unabhängig gewürfelt werden, ist seine Streuung die Wurzel aus der Summe ihrer Varianzen.",
+    "fewest": "Los geht es mit einem Würfel; dann kommt jeweils einer dazu, und die Chance der Bedingung wird exakt gezählt, bis sie die Zielchance erreicht. Mehr Würfel sind nicht immer besser („höchstens“, negative Seiten), also ist die erste Anzahl, die klappt, die Antwort.",
+    "reach": "Die Chancen der Summen werden vom äußeren Ende her addiert, bis sie die Zielchance erreichen; die Summe, bei der das passiert, ist die Antwort. Einen Schritt weiter fällt die Chance unter das Ziel.",
+    "triesAtLeast": "Jeder Wurf trifft mit Chance p, unabhängig von den anderen, also ist die Zahl der Treffer K in n Würfen binomialverteilt. Die Chancen ab k Treffern werden addiert.",
+    "triesExactly": "Die Binomial-Chance auf genau k Treffer in n Würfen.",
+    "triesHits": "Im Mittel sind n · p der n Würfe Treffer.",
+    "triesRolls": "Im Mittel kommt der k-te Treffer nach k / p Würfen.",
+    "triesFor": "Die wenigsten Würfe n, bei denen mindestens k Treffer die Zielchance haben. Der k-te Treffer fällt mit der negativen Binomial-Chance genau auf Wurf n; diese Chancen werden Wurf für Wurf addiert."
   },
   "manual": {
     "title": "Echte Würfel eintragen",
@@ -605,6 +616,10 @@
       "label": "Geteilte Runden",
       "help": "Würfelt gemeinsam auf mehreren Geräten – nachweisbar fair und ohne Server."
     },
+    "startPlayer": {
+      "label": "Wer fängt an?",
+      "help": "Alle legen einen Finger auf den Bildschirm, und die App lost aus, wer beginnt, die Reihenfolge oder Teams – mit einem Effekt passend zum Design."
+    },
     "diceWorkshop": {
       "label": "Würfelwerkstatt",
       "help": "Benenne deine echten Würfel, verfolge ihr Glück und prüfe sie auf Fairness. Fügt den Tab „Würfel“ hinzu."
@@ -619,7 +634,11 @@
       "enable": "Einschalten",
       "settings": "Alle Funktionen"
     },
-    "shareOff": "Geteilte Runden sind ausgeschaltet, deshalb verlinkt die Seite „Runde“ nicht hierher. Hosten und Beitreten klappt trotzdem."
+    "shareOff": "Geteilte Runden sind ausgeschaltet, deshalb verlinkt die Seite „Runde“ nicht hierher. Hosten und Beitreten klappt trotzdem.",
+    "oddsLab": {
+      "label": "Chancenlabor",
+      "help": "Mehr exakte Mathematik im Rechner: zwei Pools im direkten Duell mit dem Vorsprung, die wenigsten Würfel für ein Ziel, die Summe, die ein Pool mit einer Chance erreicht, und mehrere Treffer über viele Würfe."
+    }
   },
   "data": {
     "export": "Exportieren",
@@ -652,6 +671,67 @@
     "fullscreen": "Vollbild",
     "exitFullscreen": "Vollbild beenden",
     "exit": "Beenden"
+  },
+  "pick": {
+    "title": "Wer fängt an?",
+    "open": "Wer fängt an?",
+    "exit": "Zurück",
+    "mode": "Was wird ausgelost",
+    "modes": {
+      "start": "Wer beginnt",
+      "order": "Reihenfolge",
+      "teams": "Teams"
+    },
+    "teamCount": "Teams",
+    "howTo": "Alle legen einen Finger auf den Bildschirm und halten still. Mit der Maus: Ein Klick setzt einen Finger, ein zweiter nimmt ihn wieder weg.",
+    "status": {
+      "place": "Alle: einen Finger auf den Bildschirm",
+      "more": "Warte auf weitere Finger …",
+      "still": "{count} Finger – stillhalten …",
+      "countdown": "Gleich ist es so weit …",
+      "order": "Die Reihenfolge: den Zahlen nach.",
+      "teams": "Die Teams: gleicher Buchstabe, gleiches Team."
+    },
+    "liftToRestart": "Alle Finger hoch, dann für eine neue Runde wieder antippen.",
+    "again": "Tippe auf den Bildschirm für eine neue Runde.",
+    "who": {
+      "colour": "{colour}",
+      "named": "{name} ({colour})"
+    },
+    "announce": {
+      "start": "{who} beginnt.",
+      "order": "Reihenfolge: {list}.",
+      "place": "{place}. {who}",
+      "teams": "Teams: {list}.",
+      "team": "Team {team} ({colour}): {members}"
+    },
+    "badge": {
+      "starts": "Fängt an!"
+    },
+    "colour": {
+      "red": "Rot",
+      "blue": "Blau",
+      "yellow": "Gelb",
+      "green": "Grün",
+      "pink": "Pink",
+      "orange": "Orange",
+      "turquoise": "Türkis",
+      "violet": "Violett",
+      "white": "Weiß",
+      "brown": "Braun"
+    },
+    "keyboard": {
+      "title": "Ohne Berühren auslosen",
+      "count": "Anzahl Spielende",
+      "pick": "Unter {count} Spielenden auslosen",
+      "players": "Unter den {count} Spielenden der Runde auslosen"
+    },
+    "fair": {
+      "title": "Wie wird ausgelost?",
+      "text": "Jeder Finger hat dieselbe Chance. Gezogen wird mit dem sicheren Zufallsgenerator deines Geräts, und Ziehungen, die einzelne Finger bevorzugen würden, werden verworfen (Verwerfungsmethode): Bei drei Fingern beginnt jeder mit einer Wahrscheinlichkeit von genau einem Drittel.",
+      "order": "Eine Reihenfolge ist ein Mischen, bei dem jede Reihenfolge gleich wahrscheinlich ist. Teams werden daraus reihum verteilt und sind deshalb höchstens um eine Person verschieden groß.",
+      "source": "Zufallsquelle: {source}"
+    }
   },
   "fair": {
     "title": "Faire Würfe",
@@ -734,7 +814,7 @@
     },
     "calculator": {
       "title": "Rechner",
-      "text": "Frag nach der Chance einer Summe oder einer Anzahl von Würfeln mit einer Seite, vergleiche Pools, finde heraus, wie viele Versuche es braucht oder welche Würfel eine gewünschte Chance ergeben."
+      "text": "Frag nach der Chance einer Summe oder einer Anzahl von Würfeln mit einer Seite, vergleiche Pools, finde heraus, wie viele Versuche es braucht oder welche Würfel eine gewünschte Chance ergeben. Mit eingeschaltetem Chancenlabor treten außerdem zwei Pools direkt gegeneinander an (wer gewinnt, mit wie viel Vorsprung), „Welche Würfel?“ findet die wenigsten Würfel einer Sorte und die Summe, die ein Pool erreicht, und „Bis es klappt“ rechnet mehrere Treffer in einer Zahl von Würfen."
     },
     "dice": {
       "title": "Benannte Würfel und Prüfstand",
@@ -758,7 +838,7 @@
     },
     "links": {
       "title": "Links und Startbildschirm",
-      "text": "Ein Link kann Würfel mitbringen: …/?dice=2d6%2B1d8 legt sie hinein, &roll=1 würfelt sie auch gleich. …/calculator/?dice=3d6&atLeast=15 öffnet den Rechner mit der Frage. „Link kopieren“ erstellt so einen Link für die Würfel oder die Frage, die du gerade vor dir hast.\nAuf dem Startbildschirm installiert, bietet langes Drücken aufs Symbol Würfeln, Rechner, Sitzung und Neue Sitzung, und Text mit Würfeln lässt sich direkt an DiceBuddy teilen."
+      "text": "Ein Link kann Würfel mitbringen: …/?dice=2d6%2B1d8 legt sie hinein, &roll=1 würfelt sie auch gleich. …/calculator/?dice=3d6&atLeast=15 öffnet den Rechner mit der Frage. „Link kopieren“ erstellt so einen Link für die Würfel oder die Frage, die du gerade vor dir hast. Mit dem Chancenlabor lässt …/calculator/?vs=3d6:2d10 zwei Pools gegeneinander antreten, ?tries=1d20&atLeast=20&n=10&k=2 fragt nach 2 Treffern in 10 Würfen, und ?goal=d6&atLeast=20&chance=90 oder ?reach=3d6&chance=90 öffnet „Welche Würfel?“.\nAuf dem Startbildschirm installiert, bietet langes Drücken aufs Symbol Würfeln, Rechner, Sitzung und Neue Sitzung, und Text mit Würfeln lässt sich direkt an DiceBuddy teilen."
     },
     "offline": {
       "title": "Offline und installieren",
@@ -1047,7 +1127,9 @@
     "turnOn": "Einschalten: {setting}",
     "turnOff": "Ausschalten: {setting}",
     "on": "an",
-    "off": "aus"
+    "off": "aus",
+    "versus": "Duell: {a} gegen {b}",
+    "versusHint": "{win} zu {loss}"
   },
   "shortcuts": {
     "title": "Tastenkürzel",
@@ -1108,5 +1190,58 @@
     "oneIn": "genau das: 1 zu {n}",
     "faces": "Die Würfel",
     "more": "+{count} weitere"
+  },
+  "oddsLab": {
+    "badge": "Chancenlabor",
+    "linkOff": "Dieser Link nutzt das Chancenlabor, das ausgeschaltet ist. Schalte es ein, um alles zu sehen.",
+    "versus": {
+      "title": "Direktes Duell",
+      "pair": "Welche Pools",
+      "pairOption": "{a} gegen {b}",
+      "matchup": "{a} gegen {b}, jeder einmal gewürfelt, die Summen verglichen.",
+      "win": "{pool} gewinnt",
+      "tie": "Gleichstand",
+      "margin": "Erwarteter Vorsprung",
+      "marginTitle": "Erwarteter Vorsprung von {a} vor {b}",
+      "spread": "Streuung des Vorsprungs",
+      "chart": "Verteilung des Vorsprungs {a} − {b}",
+      "chartDescription": "Wie weit {a} vorne (positiv) oder hinten (negativ) landet. Schraffierte Balken sind Siege von {a}; ein Bereich, der die 0 enthält, ist so weit schraffiert, wie seine Siege reichen.",
+      "symbols": "Das Duell vergleicht Summen, und ein Pool mit Symbolwürfeln hat keine."
+    },
+    "fewest": {
+      "title": "Wenigste Würfel einer Sorte",
+      "die": "Würfel",
+      "dieHelp": "Ein beliebiger einzelner Würfel: d6, d[0,1,2] oder ein benannter Würfel wie 1{Roter W20}.",
+      "oneDie": "Gib einen einzelnen Würfel ein, etwa d6 oder d[1,1,2].",
+      "symbols": "Dieser Würfel hat Symbole, also ergeben seine Würfe keine Summe.",
+      "needed": "Nötige Würfel",
+      "chance": "Chance mit {pool}",
+      "fewer": "Mit {pool}",
+      "none": "Nicht mit {cap} oder weniger",
+      "best": "Beste Chance, mit {pool}",
+      "cap": "Geprüft werden exakt 1 bis {cap} Würfel dieser Sorte; breite Würfel bekommen weniger, damit die Antwort sofort kommt.",
+      "for": "{condition} mit mindestens {target}"
+    },
+    "reach": {
+      "title": "Erreichbare Summe",
+      "atLeast": "Mit {chance} erreichst du mindestens",
+      "atMost": "Mit {chance} bleibst du bei höchstens",
+      "exactly": "Wähle oben „mindestens“ oder „höchstens“, um die Summe zu finden, die ein Pool mit der Zielchance erreicht.",
+      "chance": "Chance auf {condition}",
+      "next": "Chance einen Schritt weiter",
+      "infoTitle": "Erreichbare Summe von {pool}"
+    },
+    "tries": {
+      "title": "Mehrere Treffer in {n} Würfen",
+      "hits": "Gewünschte Treffer",
+      "atLeast": "Mindestens {k} Treffer",
+      "exactly": "Genau {k} Treffer",
+      "expectedHits": "Treffer im Mittel",
+      "expectedRolls": "Würfe im Mittel für {k} Treffer",
+      "forChance": "Würfe für {k} Treffer mit {chance}",
+      "more": "über {max}",
+      "chart": "Treffer in {n} Würfen",
+      "chartDescription": "Wie viele der Würfe Treffer sind. Schraffierte Balken haben mindestens so viele Treffer, wie du willst."
+    }
   }
 }
