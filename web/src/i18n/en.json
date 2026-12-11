@@ -54,6 +54,7 @@
     "custom": "Custom die…",
     "inPool": "Dice in the pool",
     "removeDie": "Remove one {die}",
+    "removeModifier": "Remove the {modifier}",
     "clear": "Clear",
     "diceCount": "{count} dice",
     "customTitle": "Custom die",
@@ -82,7 +83,10 @@
     "tooManyFaces": "A custom die can have at most 100 faces.",
     "fraction": "Numbers on faces must be whole numbers (position {position}).",
     "unknownDie": "There is no die called “{text}”.",
-    "jailedDie": "“{text}” is in dice jail. Release it on the Dice page first."
+    "jailedDie": "“{text}” is in dice jail. Release it on the Dice page first.",
+    "modifier": "A number added to the dice can be at most 1000, up or down.",
+    "subtractDice": "Dice can only be added: only a number can be taken away (position {position}).",
+    "modifierSymbols": "Dice with symbols have no total, so no number can be added to them (position {position})."
   },
   "roll": {
     "title": "Roll",
@@ -121,6 +125,7 @@
   "explain": {
     "odds": "The chance is counted exactly over all combinations of the dice, not simulated. It describes {what} before the roll.",
     "convolution": "Each die is a list of equally likely faces. Combining dice (convolution) adds every pair of outcomes and multiplies their chances.",
+    "modifier": "The {modifier} is added to every total: it moves the totals, and their chances stay those of the dice.",
     "pool": "Pool",
     "value": "Value",
     "result": "Result",
@@ -838,7 +843,7 @@
     },
     "notation": {
       "title": "Dice notation",
-      "text": "2d6+1d8 – two six-sided and one eight-sided die\nd% – a d100\n3d[1,1,2] – three dice with the faces 1, 1, 2\nd[★,☐] – a die with symbols\n2{Red d20} – two of your named dice"
+      "text": "2d6+1d8 – two six-sided and one eight-sided die\n2d10+1 – two ten-sided dice plus 1 (1d20-2: minus 2)\nd% – a d100\n3d[1,1,2] – three dice with the faces 1, 1, 2\nd[★,☐] – a die with symbols\n2{Red d20} – two of your named dice"
     },
     "session": {
       "title": "Sessions and luck",

@@ -23,7 +23,10 @@ export interface RollRecord {
   /** The pool as rolled, with every die's definition, so the roll still means the same after a named die is edited. */
   readonly pool: Pool;
   readonly dice: readonly DieOutcome[];
-  /** The sum, for numeric pools. */
+  /**
+   * The sum, for numeric pools: the faces plus the pool's modifier (`2d10+1`). Rolls stored before modifiers existed
+   * have none in their pool, so their total is still just the faces: they read as they are, with no migration.
+   */
   readonly total?: number;
   readonly source: RollSource;
   readonly hidden: boolean;

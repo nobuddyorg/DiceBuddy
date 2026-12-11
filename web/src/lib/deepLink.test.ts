@@ -103,6 +103,24 @@ describe('extractNotation', () => {
     expect(extractNotation('d% for loot', valid)).toBe('d%');
   });
 
+  it('takes a flat modifier along, but not the count of the next dice', () => {
+    expect(extractNotation('Longsword: 1d8 + 3 slashing', valid)).toBe('1d8+3');
+    expect(extractNotation('save 1d20-2 vs DC', valid)).toBe('1d20-2');
+    expect(extractNotation('2d6+1d8+3', valid)).toBe('2d6+1d8+3');
+    expect(extractNotation('2W10+1', valid)).toBe('2d10+1');
+    expect(extractNotation('3d6 +1 -2 then', valid)).toBe('3d6+1-2');
+    // Dice are never taken away: what follows a minus is a number or nothing.
+    expect(extractNotation('2d6-3d4', valid)).toBe('2d6');
+    expect(extractNotation('2d6 - 3 d4', valid)).toBe('2d6');
+    expect(extractNotation('2d6+12d4', valid)).toBe('2d6+12d4');
+    expect(extractNotation('2d6+1%', valid)).toBe('2d6');
+    expect(extractNotation('2d6-1[', valid)).toBe('2d6');
+    expect(extractNotation('2d6-1{Red}', valid)).toBe('2d6');
+    expect(extractNotation('2d6-1w', valid)).toBe('2d6');
+    expect(extractNotation('2d6-1W', valid)).toBe('2d6');
+    expect(extractNotation('2d6-1D', valid)).toBe('2d6');
+  });
+
   it('reads the German W as d', () => {
     expect(extractNotation('würfle 3W6+1W20', valid)).toBe('3d6+1d20');
     expect(extractNotation('2W[w1,w2]', valid)).toBe('2d[w1,w2]');

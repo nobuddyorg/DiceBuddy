@@ -121,6 +121,93 @@ describe('parsePool', () => {
     ).toMatchObject({ code: 'tooManyFaces' });
   });
 
+  it('reads flat modifiers and adds them up into one', () => {
+    const d10 = standardDie(10);
+    expect(poolOf(parsePool('2d10+1'))).toEqual({
+      entries: [{ die: d10, count: 2 }],
+      modifier: 1,
+    });
+    expect(poolOf(parsePool('1d20-2')).modifier).toBe(-2);
+    expect(poolOf(parsePool('3d6+4')).modifier).toBe(4);
+    expect(poolOf(parsePool('2d6 + 1d8 + 3'))).toEqual({
+      entries: [
+        { die: standardDie(6), count: 2 },
+        { die: standardDie(8), count: 1 },
+      ],
+      modifier: 3,
+    });
+    // Anywhere in the sum, several of them, either sign first.
+    expect(poolOf(parsePool('d20+1-2')).modifier).toBe(-1);
+    expect(poolOf(parsePool('3+2d6')).modifier).toBe(3);
+    expect(poolOf(parsePool('-1+d6')).modifier).toBe(-1);
+    expect(poolOf(parsePool('+d6+2')).modifier).toBe(2);
+    expect(poolOf(parsePool('1d6+2-3+1d6')).entries).toEqual([
+      { die: standardDie(6), count: 2 },
+    ]);
+    // Adding nothing is no modifier: the pool reads as plain dice.
+    expect(poolOf(parsePool('d20+0'))).toEqual({
+      entries: [{ die: standardDie(20), count: 1 }],
+    });
+    expect(poolOf(parsePool('d20+5-5'))).not.toHaveProperty('modifier');
+    expect(poolOf(parsePool('d[1,2]+1000')).modifier).toBe(1000);
+    expect(poolOf(parsePool('d6-1000')).modifier).toBe(-1000);
+  });
+
+  it('refuses a modifier it cannot use', () => {
+    // Dice are added, never taken away.
+    expect(errorOf(parsePool('2d6-1d4'))).toEqual({
+      code: 'subtractDice',
+      position: 4,
+      text: '',
+    });
+    expect(errorOf(parsePool('-d6'))).toMatchObject({
+      code: 'subtractDice',
+      position: 1,
+    });
+    // A number alone rolls nothing.
+    expect(errorOf(parsePool('5'))).toEqual({
+      code: 'empty',
+      position: 0,
+      text: '',
+    });
+    expect(errorOf(parsePool('+1-2'))).toMatchObject({ code: 'empty' });
+    expect(errorOf(parsePool('d6+1001'))).toEqual({
+      code: 'modifier',
+      position: 0,
+      text: '1000',
+    });
+    expect(errorOf(parsePool('d6-600-401'))).toMatchObject({
+      code: 'modifier',
+    });
+    // Symbols have no total to add to; the message points at the number.
+    expect(errorOf(parsePool('2d[★,☐] + 1'))).toEqual({
+      code: 'modifierSymbols',
+      position: 10,
+      text: '',
+    });
+    expect(errorOf(parsePool('1+d[★,2]+d6'))).toMatchObject({
+      code: 'modifierSymbols',
+      position: 0,
+    });
+    expect(errorOf(parsePool('d[★]+0'))).toMatchObject({
+      code: 'modifierSymbols',
+    });
+    expect(errorOf(parsePool('d6+'))).toMatchObject({
+      code: 'unexpected',
+      position: 3,
+    });
+    expect(errorOf(parsePool('d6+-1'))).toMatchObject({
+      code: 'unexpected',
+      position: 3,
+      text: '-',
+    });
+    expect(errorOf(parsePool('d6*2'))).toMatchObject({
+      code: 'unexpected',
+      position: 2,
+      text: '*',
+    });
+  });
+
   it('reads named dice through the lookup and refuses jailed ones', () => {
     const red: Die = {
       id: 'named:red',
@@ -171,6 +258,9 @@ describe('formatPool', () => {
   it('writes the short notation', () => {
     expect(formatPool(poolOf(parsePool('2d6+d8')))).toBe('2d6+1d8');
     expect(formatPool(poolOf(parsePool('d[★,1]')))).toBe('1d[★,1]');
+    expect(formatPool(poolOf(parsePool('2d10 + 1')))).toBe('2d10+1');
+    expect(formatPool(poolOf(parsePool('1-3+d20')))).toBe('1d20-2');
+    expect(formatPool(poolOf(parsePool('d20+0')))).toBe('1d20');
     expect(dieNotation({ id: 'named:x', name: 'Lucky', faces: [1, 2] })).toBe(
       '{Lucky}',
     );
@@ -196,12 +286,24 @@ describe('formatPool', () => {
           minLength: 1,
           maxLength: 4,
         }),
-        (entries) => {
-          const text = entries
+        fc.option(fc.integer({ min: -1000, max: 1000 })),
+        (entries, modifier) => {
+          const dice = entries
             .map(([d, count]) => `${count}${dieNotation(d)}`)
             .join('+');
-          const parsed = poolOf(parsePool(text));
-          expect(poolOf(parsePool(formatPool(parsed)))).toEqual(parsed);
+          const written =
+            modifier === null ? '' : `${modifier < 0 ? '' : '+'}${modifier}`;
+          const parsed = parsePool(`${dice}${written}`);
+          // Symbol dice take no modifier at all; numeric pools keep theirs.
+          if (!parsed.ok) {
+            expect(parsed.error.code).toBe('modifierSymbols');
+            expect(modifier).not.toBeNull();
+            return;
+          }
+          expect(parsed.pool.modifier ?? 0).toBe(modifier ?? 0);
+          expect(poolOf(parsePool(formatPool(parsed.pool)))).toEqual(
+            parsed.pool,
+          );
         },
       ),
     );

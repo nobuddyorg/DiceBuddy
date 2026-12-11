@@ -45,16 +45,18 @@ export type FewestDice =
 /**
  * The fewest dice of one kind whose total meets `condition` with at least `target` chance ("how many d6 for ≥ 20 with
  * 90 %?"). Every count from 1 to the cap is tried in turn, exactly, adding one die at a time: with negative faces or an
- * "at most" condition more dice are not always better, so the first count that works is the answer.
+ * "at most" condition more dice are not always better, so the first count that works is the answer. A flat `modifier`
+ * (`d6+2`: how many d6, plus 2) is added to every total once, however many dice.
  */
 export function fewestDice(
   die: Die,
   condition: SumCondition,
   target: number,
   cap = goalCap(die),
+  modifier = 0,
 ): FewestDice {
   const single = dieDistribution(die);
-  let total: Distribution = single;
+  let total: Distribution = { ...single, min: single.min + modifier };
   let previous: number | undefined;
   let best = -1;
   let bestDice = 1;

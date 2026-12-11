@@ -74,6 +74,24 @@ describe('sum distribution', () => {
     expect(lumpy.probabilities).toEqual([2 / 6, 2 / 6, 1 / 6, 1 / 6]);
   });
 
+  it('moves every total by the modifier, with the same chances', () => {
+    const plain = numericSumDistribution(pool([d(10), 2]));
+    const plusOne = numericSumDistribution({
+      ...pool([d(10), 2]),
+      modifier: 1,
+    });
+    expect(plusOne).toEqual({ min: 3, probabilities: plain.probabilities });
+    expect(maxValue(plusOne)).toBe(21);
+    expect(probabilityEqual(plusOne, 12)).toBeCloseTo(10 / 100);
+    const minusTwo = numericSumDistribution({
+      ...pool([d(20), 1]),
+      modifier: -2,
+    });
+    expect(minusTwo.min).toBe(-1);
+    expect(maxValue(minusTwo)).toBe(18);
+    expect(summarize(minusTwo).mean).toBeCloseTo(8.5);
+  });
+
   it('refuses to sum symbol dice', () => {
     const symbols = customDie(['★', '★', '☐']);
     expect(sumDistribution(pool([symbols, 1]))).toEqual({ kind: 'symbols' });
