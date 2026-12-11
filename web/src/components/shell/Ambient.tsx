@@ -44,6 +44,7 @@ const SKIN_LAYERS: Record<SkinMotion, (props: LayerProps) => React.ReactNode> =
     embers: EmberLayer,
     abyss: AbyssLayer,
     dust: DustLayer,
+    stars: StarsLayer,
   };
 
 /**
@@ -302,6 +303,125 @@ function AbyssLayer({ extreme }: LayerProps) {
               />
             </svg>
           </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** A star's place and twinkle, as custom properties world.css animates with: across and down (%), period, delay. */
+type Star = readonly [x: number, y: number, seconds: number, delay: number];
+
+function starStyle([x, y, seconds, delay]: Star): CSSProperties {
+  return {
+    '--x': `${x}%`,
+    '--y': `${y}%`,
+    '--s': `${seconds}s`,
+    '--t': `${-delay}s`,
+  } as CSSProperties;
+}
+
+// Fixed, like the particles: scattered over the upper sky, each twinkling at its own pace.
+const STARS: readonly Star[] = [
+  [6, 12, 3.1, 0.4],
+  [14, 34, 4.7, 2.2],
+  [22, 8, 3.9, 1.1],
+  [31, 22, 5.3, 3.4],
+  [43, 6, 4.2, 0.7],
+  [52, 28, 3.6, 2.9],
+  [61, 14, 5.8, 1.6],
+  [70, 38, 4.4, 4.1],
+  [78, 9, 3.3, 2.5],
+  [87, 24, 5.1, 0.2],
+  [94, 44, 4.9, 3.7],
+  [9, 52, 5.6, 1.9],
+];
+
+// The brighter ones, drawn as four-point sparkles.
+const SPARKLES: readonly Star[] = [
+  [18, 18, 6.2, 1.3],
+  [57, 10, 7.4, 4.6],
+  [83, 31, 6.8, 2.8],
+];
+
+// Turned all the way up: as many again, lower down the page.
+const MORE_STARS: readonly Star[] = [
+  [4, 66, 4.6, 2.4],
+  [27, 48, 3.8, 0.9],
+  [38, 58, 5.2, 3.1],
+  [48, 44, 4.1, 1.7],
+  [66, 54, 5.7, 0.5],
+  [74, 64, 3.5, 2.6],
+  [91, 60, 4.8, 4.4],
+  [99, 16, 5.4, 1.2],
+];
+
+/** A point on a circle of radius `r` about (100, 100), at `turn` of a full turn from the top, to one decimal. */
+function onCircle(r: number, turn: number): string {
+  const angle = turn * Math.PI * 2;
+  const x = 100 + Math.sin(angle) * r;
+  const y = 100 - Math.cos(angle) * r;
+  return `${x.toFixed(1)} ${y.toFixed(1)}`;
+}
+
+/**
+ * The rune circle's glyphs, between its two rings: a stroke across the band with a tick at its tip, alternately leaning
+ * left and right, and a dot between every two. Worked out once, the same on every render.
+ */
+const RUNE_GLYPHS = Array.from({ length: 24 }, (_, index) => {
+  const turn = index / 24;
+  const lean = index % 2 === 0 ? 0.008 : -0.008;
+  return `M${onCircle(78, turn)}L${onCircle(90, turn)}L${onCircle(84, turn + lean)}`;
+}).join('');
+
+/** A rune circle: two rings with glyphs between them, an eight-point star inside, and the spokes of an astrolabe. */
+function RuneCircle() {
+  return (
+    <svg viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="94" />
+      <circle cx="100" cy="100" r="74" />
+      <circle cx="100" cy="100" r="30" />
+      <path d={RUNE_GLYPHS} />
+      <path d="M100 26L152.3 152.3 26 100 152.3 47.7 100 174 47.7 47.7 174 100 47.7 152.3z" />
+      <path d="M100 70V30M100 130v40M70 100H30M130 100h40" />
+    </svg>
+  );
+}
+
+/**
+ * Arcane: a night sky over the tower. Stars twinkle, each at its own pace, the whole sky drifting slowly; a rune
+ * circle turns, too slowly to notice from one moment to the next.
+ */
+function StarsLayer({ extreme }: LayerProps) {
+  return (
+    <div className="ambient-layer skin-layer skin-stars">
+      <div className="star-glow" />
+      <div className="rune-circle">
+        <RuneCircle />
+      </div>
+      <div className="starfield">
+        {(extreme ? [...STARS, ...MORE_STARS] : STARS).map((star) => (
+          <span
+            key={`${star[0]} ${star[1]}`}
+            className="twinkle"
+            style={starStyle(star)}
+          />
+        ))}
+        {SPARKLES.map((star) => (
+          <span
+            key={`${star[0]} ${star[1]}`}
+            className="twinkle sparkle"
+            style={starStyle(star)}
+          />
+        ))}
+      </div>
+      {extreme && (
+        <>
+          <div className="rune-circle rune-circle-inner">
+            <RuneCircle />
+          </div>
+          <span className="shooting-star" />
+          <span className="shooting-star shooting-star-late" />
         </>
       )}
     </div>

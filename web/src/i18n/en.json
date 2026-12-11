@@ -602,7 +602,8 @@
       "stone": "Stone",
       "silent": "Silent",
       "bone": "Dragon bone",
-      "abyss": "Abyss"
+      "abyss": "Abyss",
+      "crystal": "Crystal chimes"
     },
     "soundPackHelp": {
       "classic": "The original clatter.",
@@ -613,7 +614,8 @@
       "stone": "Stone on stone, heavy and dull.",
       "silent": "No roll sound.",
       "bone": "Bone dice clacking on a hoard, dry and hollow.",
-      "abyss": "Something sinking into deep water, with a low echo."
+      "abyss": "Something sinking into deep water, with a low echo.",
+      "crystal": "Crystal dice chiming on a star chart, clear as little bells."
     },
     "soundPreview": "Preview",
     "soundVolume": "Volume",
@@ -1072,13 +1074,15 @@
     "moonstone": "Moonstone",
     "dragonscale": "Dragon scale",
     "abyssal": "Abyssal",
-    "oak": "Oak"
+    "oak": "Oak",
+    "amethyst": "Amethyst"
   },
   "diceTable": {
     "none": "None",
     "mat": "Mat",
     "slate": "Slate",
-    "wood": "Wood"
+    "wood": "Wood",
+    "starcloth": "Star cloth"
   },
   "roll3d": {
     "skip": "Tap or press any key to skip",
@@ -1875,6 +1879,10 @@
     "western": {
       "name": "Western",
       "description": "Wood, leather and wanted-poster type. Oak dice on planks, a puff of gunsmoke."
+    },
+    "arcane": {
+      "name": "Arcane",
+      "description": "Star charts, rune circles and glowing glyphs. Amethyst dice on a starry cloth, crystal chimes, a sigil that sparkles."
     }
   },
   "skinEditor": {

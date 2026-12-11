@@ -41,7 +41,14 @@ export interface SkinLook {
 }
 
 /** The motifs textures.ts can paint into a body, each in one colour over the body's. */
-export const MOTIFS = ['veins', 'pearl', 'scales', 'swirl', 'grain'] as const;
+export const MOTIFS = [
+  'veins',
+  'pearl',
+  'scales',
+  'swirl',
+  'grain',
+  'crystal',
+] as const;
 
 export interface Motif {
   readonly kind: (typeof MOTIFS)[number];
@@ -76,6 +83,8 @@ export interface TableLook {
   readonly grain: number;
   /** Opacity of the cast shadow on the bare page. */
   readonly shadow: number;
+  /** Specks of starlight sprinkled over the mat, in this colour (textures.ts paintTable). */
+  readonly stars?: string;
 }
 
 export interface SurfaceDefinition {
@@ -367,6 +376,36 @@ const oak: DiceSkinDefinition = {
   }),
 };
 
+const AMETHYST: SkinLook = {
+  ...base,
+  finish: 'amethyst',
+  body: '#4a1d78',
+  ink: '#f7e7b4',
+  accent: '#fff6d6',
+  roughness: 0.16,
+  inkRoughness: 0.35,
+  clearcoat: 1,
+  clearcoatRoughness: 0.05,
+  sheen: 0.5,
+  motif: { kind: 'crystal', colour: '#9b6ad6' },
+  label: {
+    fontFamily: "'Metamorphous', 'Palatino Linotype', Georgia, serif",
+    fontWeight: 400,
+  },
+};
+
+/** Arcane: amethyst cut in facets, the numbers glowing like gilded glyphs. */
+const amethyst: DiceSkinDefinition = {
+  id: 'amethyst',
+  look: () => AMETHYST,
+  // A midnight-blue stone beside the violet one, its facets catching the same gold.
+  tens: () => ({
+    ...AMETHYST,
+    body: '#1b1a4a',
+    motif: { kind: 'crystal', colour: '#4b4a9a' },
+  }),
+};
+
 /** The world skins' dice, by id. */
 export const WORLD_DICE = [
   'runestone',
@@ -374,6 +413,7 @@ export const WORLD_DICE = [
   'dragonscale',
   'abyssal',
   'oak',
+  'amethyst',
 ] as const;
 
 for (const definition of [
@@ -388,6 +428,7 @@ for (const definition of [
   dragonscale,
   abyssal,
   oak,
+  amethyst,
 ])
   registerDiceSkin(definition.id, definition);
 
@@ -487,7 +528,20 @@ const wood: SurfaceDefinition = {
   }),
 };
 
-for (const definition of [none, mat, slate, wood])
+/** A velvet cloth of midnight blue sprinkled with stars, a star chart for the arcane world. */
+const starcloth: SurfaceDefinition = {
+  id: 'starcloth',
+  look: (theme) => ({
+    surface: 'starcloth',
+    colour: theme === 'light' ? '#2a3466' : '#161c3c',
+    roughness: 0.94,
+    grain: 0.05,
+    shadow: 1,
+    stars: theme === 'light' ? '#f3e8ff' : '#d8c8ff',
+  }),
+};
+
+for (const definition of [none, mat, slate, wood, starcloth])
   registerSurface(definition.id, definition);
 
 /** Whether a surface (or a loader for one) is registered under this id. */

@@ -602,7 +602,8 @@
       "stone": "Pierre",
       "silent": "Silencieux",
       "bone": "Os de dragon",
-      "abyss": "Abysses"
+      "abyss": "Abysses",
+      "crystal": "Carillon de cristal"
     },
     "soundPackHelp": {
       "classic": "Le cliquetis d’origine.",
@@ -613,7 +614,8 @@
       "stone": "De la pierre sur de la pierre, lourd et mat.",
       "silent": "Aucun son de lancer.",
       "bone": "Des dés en os qui claquent sur un trésor, sec et creux.",
-      "abyss": "Quelque chose qui sombre en eau profonde, avec un écho grave."
+      "abyss": "Quelque chose qui sombre en eau profonde, avec un écho grave.",
+      "crystal": "Des dés de cristal qui tintent sur une carte du ciel, clairs comme des clochettes."
     },
     "soundPreview": "Écouter",
     "soundVolume": "Volume",
@@ -1072,13 +1074,15 @@
     "moonstone": "Pierre de lune",
     "dragonscale": "Écaille de dragon",
     "abyssal": "Abyssal",
-    "oak": "Chêne"
+    "oak": "Chêne",
+    "amethyst": "Améthyste"
   },
   "diceTable": {
     "none": "Aucune",
     "mat": "Tapis",
     "slate": "Ardoise",
-    "wood": "Bois"
+    "wood": "Bois",
+    "starcloth": "Drap étoilé"
   },
   "roll3d": {
     "skip": "Appuie sur l’écran ou une touche pour passer",
@@ -1877,6 +1881,10 @@
     "western": {
       "name": "Western",
       "description": "Bois, cuir et lettres d’avis de recherche. Dés en chêne sur des planches, une bouffée de poudre."
+    },
+    "arcane": {
+      "name": "Arcanes",
+      "description": "Cartes du ciel, cercles de runes et glyphes lumineux. Dés en améthyste sur un drap étoilé, carillon de cristal, un sceau qui scintille."
     }
   },
   "skinEditor": {

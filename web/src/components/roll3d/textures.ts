@@ -343,6 +343,41 @@ function paintMotif(
         }
       }
       break;
+    case 'crystal':
+      // Facets of a cut gem: pale shards at every angle, a bright edge along one side of each, and a glint here and there.
+      for (let i = 0; i < (size / cell) * 14; i++) {
+        const x = random() * size;
+        const y = random() * height;
+        const r = cell * (0.08 + random() * 0.22);
+        const turn = random() * Math.PI;
+        context.globalAlpha = 0.18 + random() * 0.3;
+        context.beginPath();
+        context.moveTo(x + Math.cos(turn) * r, y + Math.sin(turn) * r);
+        context.lineTo(
+          x + Math.cos(turn + 2.3) * r * 0.6,
+          y + Math.sin(turn + 2.3) * r * 0.6,
+        );
+        context.lineTo(
+          x + Math.cos(turn + 3.9) * r * 0.8,
+          y + Math.sin(turn + 3.9) * r * 0.8,
+        );
+        context.closePath();
+        context.fill();
+        context.globalAlpha = 0.5;
+        context.lineWidth = 0.8;
+        context.beginPath();
+        context.moveTo(x + Math.cos(turn) * r, y + Math.sin(turn) * r);
+        context.lineTo(
+          x + Math.cos(turn + 2.3) * r * 0.6,
+          y + Math.sin(turn + 2.3) * r * 0.6,
+        );
+        context.stroke();
+      }
+      for (let i = 0; i < (size / cell) * 6; i++) {
+        context.globalAlpha = 0.5 + random() * 0.5;
+        context.fillRect(random() * size, random() * height, 1.5, 1.5);
+      }
+      break;
   }
   context.restore();
 }
@@ -391,9 +426,16 @@ export function paintContactShadow(): HTMLCanvasElement {
 
 const tables = new Map<string, HTMLCanvasElement>();
 
-/** The table's surface: an even colour with a faint grain. Painted once per colour and kept: every throw reuses it. */
-export function paintTable(colour: string, grain: number): HTMLCanvasElement {
-  const key = `${colour} ${grain}`;
+/**
+ * The table's surface: an even colour with a faint grain, and specks of starlight if it has `stars`. Painted once per
+ * colour and kept: every throw reuses it.
+ */
+export function paintTable(
+  colour: string,
+  grain: number,
+  stars?: string,
+): HTMLCanvasElement {
+  const key = `${colour} ${grain} ${stars}`;
   const painted = tables.get(key);
   if (painted) return painted;
   const size = 512;
@@ -419,5 +461,51 @@ export function paintTable(colour: string, grain: number): HTMLCanvasElement {
     }
     context.putImageData(image, 0, 0);
   }
+  if (stars) paintStars(context, size, stars);
   return element;
+}
+
+/** A star chart's sky: many faint specks, and two constellations of brighter stars, each with a soft halo, joined up. */
+function paintStars(
+  context: CanvasRenderingContext2D,
+  size: number,
+  colour: string,
+) {
+  const random = seededRandom(43);
+  context.save();
+  context.fillStyle = context.strokeStyle = colour;
+  for (let i = 0; i < 260; i++) {
+    context.globalAlpha = 0.15 + random() * 0.45;
+    const r = 0.5 + random() * 0.9;
+    context.beginPath();
+    context.arc(random() * size, random() * size, r, 0, Math.PI * 2);
+    context.fill();
+  }
+  for (let constellation = 0; constellation < 2; constellation++) {
+    let x = random() * size;
+    let y = random() * size;
+    context.globalAlpha = 0.28;
+    context.lineWidth = 0.8;
+    context.beginPath();
+    context.moveTo(x, y);
+    const points: [number, number][] = [[x, y]];
+    for (let star = 0; star < 4; star++) {
+      x += (random() - 0.5) * 90;
+      y += (random() - 0.5) * 90;
+      context.lineTo(x, y);
+      points.push([x, y]);
+    }
+    context.stroke();
+    for (const [px, py] of points) {
+      context.globalAlpha = 0.25;
+      context.beginPath();
+      context.arc(px, py, 4, 0, Math.PI * 2);
+      context.fill();
+      context.globalAlpha = 0.9;
+      context.beginPath();
+      context.arc(px, py, 1.6, 0, Math.PI * 2);
+      context.fill();
+    }
+  }
+  context.restore();
 }

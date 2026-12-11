@@ -79,6 +79,7 @@ describe('sound packs', () => {
       'stone',
       'bone',
       'abyss',
+      'crystal',
     ]);
     const sets = modal.map((id) => modalFrequencies(SOUND_PACKS[id]));
     for (const set of sets) {
@@ -134,6 +135,7 @@ describe('sound packs', () => {
       stone: [4, 'bandpass', bounce(0.36, 0.075, 4, 0.1)],
       bone: [4, 'bandpass', bounce(0.46, 0.085, 5, 0.09)],
       abyss: [4, 'lowpass', bounce(0.3, 0.09, 3, 0.12)],
+      crystal: [5, 'highpass', bounce(0.58, 0.1, 5, 0.09)],
       // Nothing to hear, but the bounces still pace the haptics.
       silent: [0, 'bandpass', bounce(0.5, 0.09, 4, 0.1)],
     });
@@ -232,6 +234,7 @@ describe('renderImpact, exactly', () => {
       metal: 'ee90dbda9f358d3a',
       stone: 'd4d7e208e2847cf6',
       wood: '897ec777bc135db3',
+      crystal: '33d05607d9552040',
     });
   });
 });

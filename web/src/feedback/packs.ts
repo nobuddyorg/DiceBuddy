@@ -66,6 +66,7 @@ export const SOUND_PACK_IDS = [
   'stone',
   'bone',
   'abyss',
+  'crystal',
   'silent',
 ] as const;
 export type SoundPackId = (typeof SOUND_PACK_IDS)[number];
@@ -298,6 +299,36 @@ export const SOUND_PACKS: Readonly<Record<SoundPackId, SoundPack>> = {
     },
     brightness: 1400,
     gain: 0.34,
+  },
+  // Crystal dice on a star chart, for the arcane world: a clear chime, a small bell's partials (minor third, fifth and
+  // octave over its hum) ringing on, and a light bounce.
+  crystal: {
+    id: 'crystal',
+    synth: 'modal',
+    fundamental: 1320,
+    modes: [
+      { ratio: 1, decay: 0.42, gain: 1 },
+      { ratio: 1.19, decay: 0.3, gain: 0.35 },
+      { ratio: 1.5, decay: 0.24, gain: 0.3 },
+      { ratio: 2, decay: 0.2, gain: 0.5 },
+      { ratio: 2.66, decay: 0.12, gain: 0.25 },
+    ],
+    spread: 0.06,
+    surface: {
+      filter: 'highpass',
+      frequency: 3800,
+      q: 0.8,
+      decay: 0.004,
+      gain: 0.3,
+    },
+    bounce: {
+      restitution: 0.58,
+      firstGap: 0.1,
+      maxBounces: 5,
+      minVelocity: 0.09,
+    },
+    brightness: 12000,
+    gain: 0.18,
   },
   // Nothing to hear; the bounce model still paces the haptics.
   silent: {

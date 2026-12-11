@@ -69,6 +69,7 @@ export const SKIN_MOTIONS = [
   'embers',
   'abyss',
   'dust',
+  'stars',
 ] as const;
 export type SkinMotion = (typeof SKIN_MOTIONS)[number];
 
@@ -150,6 +151,13 @@ export const FONT_FILES = {
     weight: 400,
     style: 'normal',
     fallback: "Rockwell, 'Courier New', Georgia, serif",
+  },
+  metamorphous: {
+    family: 'Metamorphous',
+    file: 'metamorphous-latin-400-normal.woff2',
+    weight: 400,
+    style: 'normal',
+    fallback: "'Palatino Linotype', 'Book Antiqua', Georgia, serif",
   },
 } as const satisfies Record<string, SkinFont>;
 
@@ -556,6 +564,86 @@ const WESTERN = {
   effect: 'gunsmoke',
 } as const satisfies WorldSkin;
 
+/** Arcane: a wizard's tower at night, star charts and runic circles in violet, glyphs glowing like candlelight. */
+const ARCANE = {
+  id: 'arcane',
+  schemes: {
+    light: {
+      background: '#f2eef9',
+      foreground: '#1e1532',
+      card: '#faf8fd',
+      muted: '#e8e1f3',
+      'muted-foreground': '#54476c',
+      border: '#d9cfe8',
+      'control-border': '#7e6d9b',
+      danger: '#a3163a',
+      accent: '#5b2a86',
+      'accent-hover': '#4a216f',
+      'accent-foreground': '#ffffff',
+      'chart-bar': '#8d7fa8',
+      ornament: '#7a58ad',
+      glow: '#9a6cf5',
+    },
+    dark: {
+      background: '#100b1f',
+      foreground: '#ece5fb',
+      card: '#19132e',
+      muted: '#231b3c',
+      'muted-foreground': '#b3a7cf',
+      border: '#30264d',
+      'control-border': '#7b6c9f',
+      danger: '#ff8c9e',
+      accent: '#c6a6ff',
+      'accent-hover': '#d8c2ff',
+      'accent-foreground': '#1a0b33',
+      'chart-bar': '#7d709d',
+      ornament: '#9a7fd8',
+      glow: '#a77dff',
+    },
+  },
+  font: {
+    display: FONT_FILES.metamorphous,
+    numeral: FONT_FILES.metamorphous,
+    case: 'none',
+    tracking: '0.01em',
+  },
+  radius: '0.75rem',
+  ambient:
+    'radial-gradient(60% 40% at 12% -6%, color-mix(in oklab, var(--skin-glow) 28%, transparent), transparent 70%), radial-gradient(100% 55% at 50% 118%, color-mix(in oklab, var(--accent) 12%, transparent), transparent 70%)',
+  pattern: {
+    width: 120,
+    height: 120,
+    opacity: 0.13,
+    markup:
+      "<g fill='none' stroke='currentColor' stroke-linecap='round'><path stroke-width='0.8' d='M14 34L34 22L52 34L46 56M52 34L72 42'/><circle stroke-width='0.9' cx='88' cy='88' r='14'/><path stroke-width='0.9' d='M88 70v4M88 102v4M70 88h4M102 88h4'/></g><g fill='currentColor'><circle cx='14' cy='34' r='1.6'/><circle cx='34' cy='22' r='2'/><circle cx='52' cy='34' r='1.6'/><circle cx='46' cy='56' r='1.4'/><circle cx='72' cy='42' r='1.2'/><circle cx='88' cy='88' r='2.2'/><circle cx='66' cy='76' r='0.9'/><circle cx='112' cy='112' r='0.8'/><circle cx='6' cy='110' r='0.9'/><circle cx='80' cy='8' r='0.8'/><path d='M100 12L101.5 16.5L106 18L101.5 19.5L100 24L98.5 19.5L94 18L98.5 16.5zM24 92L25 95L28 96L25 97L24 100L23 97L20 96L23 95zM18 62a8 8 0 1 0 6 13 6.5 6.5 0 1 1-6-13z'/></g>",
+  },
+  ornament: {
+    width: 48,
+    height: 48,
+    opacity: 0.75,
+    markup:
+      "<g fill='none' stroke='currentColor' stroke-linecap='round'><path stroke-width='1.3' d='M3 46V3h43M42 3A39 39 0 0 1 3 42'/><path stroke-width='1' d='M34 3A31 31 0 0 1 3 34M32.9 11L40.7 13.1M29.8 18.5L36.8 22.5M24.9 24.9L30.6 30.6M18.5 29.8L22.5 36.8M11 32.9L13.1 40.7'/></g><path fill='currentColor' d='M14 6L15.9 12.1L22 14L15.9 15.9L14 22L12.1 15.9L6 14L12.1 12.1z'/>",
+  },
+  divider: {
+    width: 168,
+    height: 16,
+    opacity: 0.8,
+    markup:
+      "<g fill='none' stroke='currentColor' stroke-linecap='round'><path stroke-width='1.2' d='M2 8H70M98 8H166'/><circle stroke-width='1.3' cx='84' cy='8' r='6.5'/></g><g fill='currentColor'><path d='M84 3L85.2 6.8L89 8L85.2 9.2L84 13L82.8 9.2L79 8L82.8 6.8zM40 4L40.9 7.1L44 8L40.9 8.9L40 12L39.1 8.9L36 8L39.1 7.1zM128 4L128.9 7.1L132 8L128.9 8.9L128 12L127.1 8.9L124 8L127.1 7.1z'/><circle cx='58' cy='8' r='1.5'/><circle cx='110' cy='8' r='1.5'/></g>",
+  },
+  scenery: {
+    width: 480,
+    height: 120,
+    opacity: 1,
+    markup:
+      "<path fill='currentColor' fill-opacity='0.45' d='M92 16a15 15 0 1 0 11 26 12 12 0 1 1-11-26z'/><path fill='currentColor' d='M0 120V108C40 100 80 104 120 106S200 100 240 102S290 92 310 86L330 84L352 88C380 96 420 100 480 98V120zM126 106V70h10v36zM124 70l7-18 7 18zM298 92V64h20v28zM294 64l14-24 14 24zM314 40a20 20 0 0 1 40 0zM338 28l28-16 2.5 4.5-28 16z'/><path fill='currentColor' fill-rule='evenodd' d='M318 88V40h32v48zM330 68v-8a4 4 0 0 1 8 0v8z'/>",
+  },
+  motion: 'stars',
+  dice: { material: 'amethyst', table: 'starcloth' },
+  sound: 'crystal',
+  effect: 'sigil',
+} as const satisfies WorldSkin;
+
 /** The built-in world skins, in the order the picker shows them. */
 export const WORLD_SKINS = [
   DWARF,
@@ -563,6 +651,7 @@ export const WORLD_SKINS = [
   DRAGON,
   COSMIC_HORROR,
   WESTERN,
+  ARCANE,
 ] as const satisfies readonly WorldSkin[];
 
 export type SkinId = (typeof WORLD_SKINS)[number]['id'];

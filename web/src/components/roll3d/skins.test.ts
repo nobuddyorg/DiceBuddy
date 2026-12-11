@@ -414,6 +414,20 @@ describe('the world skins’ dice', () => {
     motif: { kind: 'grain', colour: '#8a5a2e' },
     label: label("'Rye', Rockwell, Georgia, serif", 400),
   };
+  const AMETHYST = {
+    ...STANDARD,
+    finish: 'amethyst',
+    body: '#4a1d78',
+    ink: '#f7e7b4',
+    accent: '#fff6d6',
+    roughness: 0.16,
+    inkRoughness: 0.35,
+    clearcoat: 1,
+    clearcoatRoughness: 0.05,
+    sheen: 0.5,
+    motif: { kind: 'crystal', colour: '#9b6ad6' },
+    label: label("'Metamorphous', 'Palatino Linotype', Georgia, serif", 400),
+  };
   const DICE = {
     runestone: [
       RUNESTONE,
@@ -457,6 +471,14 @@ describe('the world skins’ dice', () => {
         motif: { kind: 'grain', colour: '#3a2414' },
       },
     ],
+    amethyst: [
+      AMETHYST,
+      {
+        ...AMETHYST,
+        body: '#1b1a4a',
+        motif: { kind: 'crystal', colour: '#4b4a9a' },
+      },
+    ],
   };
 
   it('are cut from the same stone, scale or wood in either theme, with a tens die of their own', () => {
@@ -476,7 +498,14 @@ describe('the world skins’ dice', () => {
   });
 
   it('paint only motifs the textures know', () => {
-    expect(MOTIFS).toEqual(['veins', 'pearl', 'scales', 'swirl', 'grain']);
+    expect(MOTIFS).toEqual([
+      'veins',
+      'pearl',
+      'scales',
+      'swirl',
+      'grain',
+      'crystal',
+    ]);
     for (const skin of WORLD_DICE)
       expect(MOTIFS).toContain(skinLook(skin, 'dark').motif!.kind);
   });
@@ -492,10 +521,27 @@ describe('the world skins’ dice', () => {
     expect(tableLook('wood', 'dark').colour).toBe('#4a2f1c');
   });
 
+  it('land the arcane dice on a starry cloth, its stars pale on midnight-blue velvet', () => {
+    expect(tableLook('starcloth', 'light')).toEqual({
+      surface: 'starcloth',
+      colour: '#2a3466',
+      roughness: 0.94,
+      grain: 0.05,
+      shadow: 1,
+      stars: '#f3e8ff',
+    });
+    expect(tableLook('starcloth', 'dark')).toMatchObject({
+      colour: '#161c3c',
+      stars: '#d8c8ff',
+    });
+    // The other tables have none.
+    expect(tableLook('wood', 'dark').stars).toBeUndefined();
+  });
+
   it('say which skins and surfaces are registered', () => {
     for (const skin of [...WORLD_DICE, ...DICE_SKINS])
       expect(hasDiceSkin(skin)).toBe(true);
-    for (const table of [...DICE_TABLES, 'wood'])
+    for (const table of [...DICE_TABLES, 'wood', 'starcloth'])
       expect(hasSurface(table)).toBe(true);
     expect(hasDiceSkin('jade')).toBe(false);
     expect(hasSurface('velvet')).toBe(false);

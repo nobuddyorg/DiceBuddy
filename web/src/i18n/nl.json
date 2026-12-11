@@ -602,7 +602,8 @@
       "stone": "Steen",
       "silent": "Stil",
       "bone": "Drakenbot",
-      "abyss": "Afgrond"
+      "abyss": "Afgrond",
+      "crystal": "Kristalklank"
     },
     "soundPackHelp": {
       "classic": "Het oorspronkelijke gerammel.",
@@ -613,7 +614,8 @@
       "stone": "Steen op steen, zwaar en dof.",
       "silent": "Geen werpgeluid.",
       "bone": "Dobbelstenen van bot die op een schat kletteren, droog en hol.",
-      "abyss": "Iets dat in diep water zinkt, met een lage echo."
+      "abyss": "Iets dat in diep water zinkt, met een lage echo.",
+      "crystal": "Kristallen dobbelstenen die op een sterrenkaart tinkelen, helder als belletjes."
     },
     "soundPreview": "Beluisteren",
     "soundVolume": "Volume",
@@ -1072,13 +1074,15 @@
     "moonstone": "Maansteen",
     "dragonscale": "Drakenschub",
     "abyssal": "Afgrond",
-    "oak": "Eiken"
+    "oak": "Eiken",
+    "amethyst": "Amethist"
   },
   "diceTable": {
     "none": "Geen",
     "mat": "Speelmat",
     "slate": "Leisteen",
-    "wood": "Hout"
+    "wood": "Hout",
+    "starcloth": "Sterrendoek"
   },
   "roll3d": {
     "skip": "Tik of druk op een toets om over te slaan",
@@ -1875,6 +1879,10 @@
     "western": {
       "name": "Western",
       "description": "Hout, leer en letters van een wanted-poster. Eikenhouten dobbelstenen op planken, een wolkje kruitdamp."
+    },
+    "arcane": {
+      "name": "Arcaan",
+      "description": "Sterrenkaarten, runencirkels en gloeiende tekens. Amethisten dobbelstenen op een sterrendoek, kristalklank, een fonkelend zegel."
     }
   },
   "skinEditor": {

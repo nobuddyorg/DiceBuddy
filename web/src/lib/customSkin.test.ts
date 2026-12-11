@@ -31,7 +31,14 @@ const mine = (overrides: Partial<CustomSkin> = {}): CustomSkin => ({
 
 describe('what a skin of ones own can be made of', () => {
   it('is the bundled fonts, every die material and table, the colours of a scheme', () => {
-    expect(FONT_IDS).toEqual(['cinzel', 'cormorant', 'grenze', 'fell', 'rye']);
+    expect(FONT_IDS).toEqual([
+      'cinzel',
+      'cormorant',
+      'grenze',
+      'fell',
+      'rye',
+      'metamorphous',
+    ]);
     expect(SKIN_MATERIALS).toEqual([
       'auto',
       'graphite',
@@ -44,8 +51,9 @@ describe('what a skin of ones own can be made of', () => {
       'dragonscale',
       'abyssal',
       'oak',
+      'amethyst',
     ]);
-    expect(SKIN_TABLES).toEqual(['none', 'mat', 'slate', 'wood']);
+    expect(SKIN_TABLES).toEqual(['none', 'mat', 'slate', 'wood', 'starcloth']);
     expect(COLOUR_TOKENS).toEqual(Object.keys(DWARF.schemes.light));
     expect(NO_ART).toBe('none');
     expect(NAME_LENGTH).toBe(40);

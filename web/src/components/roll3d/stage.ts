@@ -335,11 +335,11 @@ class Stage {
     return material;
   }
 
-  private tableTexture(colour: string, grain: number) {
-    const key = `${colour}|${grain}`;
+  private tableTexture(colour: string, grain: number, stars?: string) {
+    const key = `${colour}|${grain}|${stars}`;
     let texture = this.tableTextures.get(key);
     if (!texture) {
-      texture = new CanvasTexture(paintTable(colour, grain));
+      texture = new CanvasTexture(paintTable(colour, grain, stars));
       texture.colorSpace = SRGBColorSpace;
       texture.wrapS = texture.wrapT = RepeatWrapping;
       texture.repeat.set(0.22, 0.22);
@@ -390,7 +390,7 @@ class Stage {
     const mesh = new Mesh(
       geometry,
       new MeshStandardMaterial({
-        map: this.tableTexture(table.colour, table.grain),
+        map: this.tableTexture(table.colour, table.grain, table.stars),
         roughness: table.roughness,
         metalness: 0,
       }),
