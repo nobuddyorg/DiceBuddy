@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 
 import { WORLD_SKINS } from '../src/lib/worldSkins';
 
-import { chooseLook, expect, test } from './fixture';
+import { chooseLook, expect, storedRecords, test } from './fixture';
 
 /** Picks a world skin in Settings → Appearance and waits until it is on the page and stored for the head script. */
 async function chooseSkin(page: Page, skin: string) {
@@ -14,6 +14,24 @@ async function chooseSkin(page: Page, skin: string) {
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem('appearance') ?? ''))
     .toContain(`"skin":"${skin}"`);
+}
+
+/**
+ * Turns the 3D dice off from Settings and waits until that is stored. A test of how a total appears need not pay for a
+ * throw, which on a phone's software renderer can take most of a test's time.
+ */
+async function withoutDice3d(page: Page) {
+  await page.getByTestId('setting-dice3d').uncheck();
+  // Saved in the background: the next page could otherwise load before it is stored.
+  await expect
+    .poll(async () => {
+      const [record] = await storedRecords<{ value?: { dice3d?: boolean } }>(
+        page,
+        'settings',
+      );
+      return record?.value?.dice3d;
+    })
+    .toBe(false);
 }
 
 /** What the page shows of a skin: its fonts loaded, its artwork on the cards, the page and under the title. */
@@ -222,6 +240,109 @@ test.describe('cosmic horror’s motion', () => {
   });
 });
 
+test.describe('cyberpunk’s rain', () => {
+  /** The running animations of the moving layer: the sign, the scan line and the rain. */
+  const rainMotion = (page: Page) =>
+    page.evaluate(() =>
+      [
+        ...new Set(
+          [
+            ...document.querySelectorAll(
+              '.skin-rain :is(.neon-sign, .scan-line, .raindrop)',
+            ),
+          ].map((element) => getComputedStyle(element).animationName),
+        ),
+      ].sort(),
+    );
+
+  test.describe('with motion welcome', () => {
+    test.use({ reducedMotion: 'no-preference' });
+
+    test('falls under a flickering sign and a sweeping scan line, twice as hard all the way up, and holds still once animations are reduced', async ({
+      page,
+    }) => {
+      await chooseSkin(page, 'cyberpunk');
+      await expect(page.locator('.raindrop')).toHaveCount(12);
+      await expect(page.locator('.neon-sign')).toHaveCount(1);
+      expect(await rainMotion(page)).toEqual([
+        'neon-flicker',
+        'rain-fall',
+        'scan-sweep',
+      ]);
+      await goAllTheWay(page);
+      await expect(page.locator('.raindrop')).toHaveCount(24);
+      await expect(page.locator('.neon-sign')).toHaveCount(2);
+      await page.getByTestId('setting-reduce-motion').check();
+      await expect(page.locator('html')).toHaveAttribute(
+        'data-motion',
+        'reduce',
+      );
+      await expect(page.locator('.raindrop')).toHaveCount(12);
+      expect(await rainMotion(page)).toEqual(['none']);
+    });
+  });
+
+  test('holds still when the system asks for reduced motion', async ({
+    page,
+  }) => {
+    await chooseSkin(page, 'cyberpunk');
+    await expect(page.locator('.raindrop')).toHaveCount(12);
+    expect(await rainMotion(page)).toEqual(['none']);
+  });
+});
+
+test.describe('arcane’s motion', () => {
+  /** The running animations of the stars and the rune circles. */
+  const skyMotion = (page: Page) =>
+    page.evaluate(() =>
+      [
+        ...document.querySelectorAll(
+          '.skin-stars .twinkle, .skin-stars .rune-circle',
+        ),
+      ].map((element) => getComputedStyle(element).animationName),
+    );
+
+  test.describe('with motion welcome', () => {
+    test.use({ reducedMotion: 'no-preference' });
+
+    test('the stars twinkle and the rune circle turns, until animations are reduced in Settings', async ({
+      page,
+    }) => {
+      await chooseSkin(page, 'arcane');
+      await expect(page.locator('.skin-stars .twinkle')).toHaveCount(15);
+      await expect(page.locator('.rune-circle')).toHaveCount(1);
+      const moving = await skyMotion(page);
+      expect(new Set(moving)).toEqual(new Set(['twinkle', 'rune-turn']));
+      await page.getByTestId('setting-reduce-motion').check();
+      await expect(page.locator('html')).toHaveAttribute(
+        'data-motion',
+        'reduce',
+      );
+      expect(new Set(await skyMotion(page))).toEqual(new Set(['none']));
+    });
+
+    test('turned all the way up, more stars, a second circle and shooting stars', async ({
+      page,
+    }) => {
+      await chooseSkin(page, 'arcane');
+      await goAllTheWay(page);
+      await expect(page.locator('.skin-stars .twinkle')).toHaveCount(23);
+      await expect(page.locator('.rune-circle')).toHaveCount(2);
+      await expect(page.locator('.shooting-star')).toHaveCount(2);
+    });
+  });
+
+  test('the sky holds still when the system asks for reduced motion', async ({
+    page,
+  }) => {
+    await chooseSkin(page, 'arcane');
+    await goAllTheWay(page);
+    await expect(page.locator('.skin-stars .twinkle')).toHaveCount(15);
+    await expect(page.locator('.shooting-star')).toHaveCount(0);
+    expect(new Set(await skyMotion(page))).toEqual(new Set(['none']));
+  });
+});
+
 /** Turns the skin on screen all the way up in Settings, and waits until that is stored for the head script. */
 async function goAllTheWay(page: Page) {
   await page.getByTestId('setting-extreme').check();
@@ -317,6 +438,10 @@ test.describe('going all the way', () => {
       dragon: 'none',
       'cosmic-horror': 'dotted',
       western: 'dashed',
+      ocean: 'groove',
+      desert: 'groove',
+      cyberpunk: 'solid',
+      arcane: 'groove',
     });
   });
 
@@ -363,6 +488,39 @@ test.describe('going all the way', () => {
     );
   });
 
+  test.describe('in the desert, with motion welcome', () => {
+    test.use({ reducedMotion: 'no-preference' });
+
+    test('blows more sand across the page and raises each total like the sun, and holds still once animations are reduced', async ({
+      page,
+    }) => {
+      await chooseSkin(page, 'desert');
+      await expect(page.locator('.skin-heat .grain')).toHaveCount(7);
+      await expect(page.locator('.sand-gust')).toHaveCount(0);
+      await goAllTheWay(page);
+      await expect(page.locator('.skin-heat .grain')).toHaveCount(13);
+      await expect(page.locator('.sand-gust')).toHaveCount(1);
+      await expect(page.locator('.heat-haze')).toHaveCSS(
+        'animation-name',
+        'haze-waver',
+      );
+      await withoutDice3d(page);
+      await page.goto('./');
+      await page.getByTestId('roll-button').click();
+      const total = page.getByTestId('roll-total');
+      await expect(total).toBeVisible();
+      await expect(total).toHaveCSS('animation-name', 'sun-rise');
+
+      await page.goto('settings/');
+      await page.getByTestId('setting-reduce-motion').check();
+      await expect(page.locator('.sand-gust')).toHaveCount(0);
+      await expect(page.locator('.heat-haze')).toHaveCSS(
+        'animation-name',
+        'none',
+      );
+    });
+  });
+
   test('draws no scenery when the system asks for less transparency', async ({
     page,
     browserName,
@@ -387,5 +545,47 @@ test.describe('going all the way', () => {
     // The pattern as it is without going all the way, and nothing else drawn over the page.
     expect((await extremeLook(page)).page).toBe(1);
     expect(await background()).not.toContain('rgba(0, 0, 0, 0.5)');
+  });
+});
+
+test.describe('ocean’s motion', () => {
+  test.use({ reducedMotion: 'no-preference' });
+
+  /** The running animations of the light falling through the water and of the bubbles. */
+  const tideMotion = (page: Page) =>
+    page.evaluate(() => [
+      ...new Set(
+        [...document.querySelectorAll('.tide-ray, .bubble')].map(
+          (element) => getComputedStyle(element).animationName,
+        ),
+      ),
+    ]);
+
+  test('the light sways and bubbles rise, more of them and a school of fish all the way up, and all of it holds still once animations are reduced', async ({
+    page,
+  }) => {
+    await chooseSkin(page, 'ocean');
+    await expect(page.locator('.skin-tide .tide-ray')).toHaveCount(3);
+    await expect(page.locator('.skin-tide .bubble')).toHaveCount(8);
+    await expect(page.locator('.fish-school')).toHaveCount(0);
+    expect(await tideMotion(page)).toEqual(['ray-sway', 'bubble-rise']);
+    await goAllTheWay(page);
+    await expect(page.locator('.skin-tide .bubble')).toHaveCount(16);
+    await expect(page.locator('.fish-school')).toHaveCSS(
+      'animation-name',
+      'school-across',
+    );
+    await withoutDice3d(page);
+    await page.goto('./');
+    await page.getByTestId('roll-button').click();
+    const total = page.getByTestId('roll-total');
+    await expect(total).toBeVisible();
+    await expect(total).toHaveCSS('animation-name', 'tide-surface');
+
+    await page.goto('settings/');
+    await page.getByTestId('setting-reduce-motion').check();
+    await expect(page.locator('.skin-tide .bubble')).toHaveCount(8);
+    await expect(page.locator('.fish-school')).toHaveCount(0);
+    expect(await tideMotion(page)).toEqual(['none']);
   });
 });

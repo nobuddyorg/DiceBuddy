@@ -602,7 +602,11 @@
       "stone": "Kamień",
       "silent": "Cisza",
       "bone": "Smocza kość",
-      "abyss": "Otchłań"
+      "abyss": "Otchłań",
+      "surf": "Przybój",
+      "clay": "Glina na piaskowcu",
+      "chrome": "Chrom",
+      "crystal": "Kryształowe dzwonki"
     },
     "soundPackHelp": {
       "classic": "Oryginalny stukot.",
@@ -613,7 +617,11 @@
       "stone": "Kamień o kamień, ciężko i głucho.",
       "silent": "Bez dźwięku rzutu.",
       "bone": "Kościane kostki stukające o smoczy skarb – suchy, pusty dźwięk.",
-      "abyss": "Coś tonie w głębokiej wodzie, z niskim echem."
+      "abyss": "Coś tonie w głębokiej wodzie, z niskim echem.",
+      "surf": "Kości z masy perłowej na mokrym piasku: szklisty, wodnisty dźwięk i szum piany.",
+      "clay": "Wypalana glina na piaskowcu, sucho i krótko, z szelestem piasku.",
+      "chrome": "Chromowane kości stukające o płytkę drukowaną, każde uderzenie z krótkim elektronicznym piknięciem.",
+      "crystal": "Kryształowe kości dźwięczące na mapie nieba, jasno jak dzwoneczki."
     },
     "soundPreview": "Odsłuchaj",
     "soundVolume": "Głośność",
@@ -1072,13 +1080,21 @@
     "moonstone": "Kamień księżycowy",
     "dragonscale": "Smocza łuska",
     "abyssal": "Otchłań",
-    "oak": "Dąb"
+    "oak": "Dąb",
+    "nacre": "Masa perłowa",
+    "lapis": "Lapis lazuli",
+    "neon": "Neonowy akryl",
+    "amethyst": "Ametyst"
   },
   "diceTable": {
     "none": "Brak",
     "mat": "Mata",
     "slate": "Łupek",
-    "wood": "Drewno"
+    "wood": "Drewno",
+    "sand": "Piasek",
+    "sandstone": "Piaskowiec",
+    "circuit": "Płytka drukowana",
+    "starcloth": "Gwiezdne sukno"
   },
   "roll3d": {
     "skip": "Dotknij lub naciśnij dowolny klawisz, by pominąć",
@@ -1879,6 +1895,22 @@
     "western": {
       "name": "Western",
       "description": "Drewno, skóra i czcionka z listów gończych. Dębowe kości na deskach, obłok prochowego dymu."
+    },
+    "ocean": {
+      "name": "Ocean",
+      "description": "Fale, perły i zatopione miasto w głębokim błękicie. Kości z masy perłowej na mokrym piasku, rozbryzg piany."
+    },
+    "desert": {
+      "name": "Pustynia",
+      "description": "Wydmy, płaskorzeźby w piaskowcu i palące słońce. Kości z lapis lazuli na płycie z piaskowca, suchy stukot gliny, wirująca burza piaskowa."
+    },
+    "cyberpunk": {
+      "name": "Cyberpunk",
+      "description": "Neon w deszczu, ścieżki obwodów i chrom. Kości z neonowego akrylu na płytce drukowanej, elektroniczne kliknięcia, glitch."
+    },
+    "arcane": {
+      "name": "Arkana",
+      "description": "Mapy nieba, kręgi run i świecące glify. Ametystowe kości na gwiaździstym suknie, kryształowe dzwonki, iskrząca się pieczęć."
     }
   },
   "skinEditor": {

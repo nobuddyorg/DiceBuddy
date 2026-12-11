@@ -43,6 +43,10 @@ describe('choosing the effect', () => {
     expect(resolveEffect({ skin: 'dragon' })).toBe('dragonfire');
     expect(resolveEffect({ skin: 'cosmic-horror' })).toBe('rift');
     expect(resolveEffect({ skin: 'Western' })).toBe('gunsmoke');
+    expect(resolveEffect({ skin: 'ocean' })).toBe('splash');
+    expect(resolveEffect({ skin: 'desert' })).toBe('sandstorm');
+    expect(resolveEffect({ skin: 'cyberpunk' })).toBe('glitch');
+    expect(resolveEffect({ skin: 'arcane' })).toBe('sigil');
   });
 
   it('lets an explicit effect win over the skin, and the skin over the palette', () => {
@@ -129,6 +133,10 @@ describe('choosing the effect', () => {
       dragonfire: '#b91c1c',
       rift: '#6d28d9',
       gunsmoke: '#92400e',
+      splash: '#1e5aa8',
+      sandstorm: '#a16207',
+      glitch: '#be185d',
+      sigil: '#5b2a86',
     });
   });
 

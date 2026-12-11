@@ -122,7 +122,7 @@ describe('editColours', () => {
       'foreground',
       '#EBE6DF',
     );
-    expect(colours.foreground).toBe('#63615e');
+    expect(colours.foreground).toBe('#605e5b');
     expect(
       minContrast(colours.foreground, [
         light.background,
@@ -131,8 +131,8 @@ describe('editColours', () => {
       ]),
     ).toBeGreaterThanOrEqual(4.5);
     expect(adjusted).toEqual([
-      { token: 'foreground', from: '#ebe6df', to: '#63615e' },
-      { token: 'muted-foreground', from: '#efeae4', to: '#62605d' },
+      { token: 'foreground', from: '#ebe6df', to: '#605e5b' },
+      { token: 'muted-foreground', from: '#edeae6', to: '#61605e' },
     ]);
   });
 
@@ -162,7 +162,7 @@ describe('editColours', () => {
   it('says when a card colour was kept to its side, and when the chart bars moved for it', () => {
     expect(editColours(light, 'light', 'card', '#000000').adjusted).toEqual([
       { token: 'card', from: '#000000', to: '#d9d9d9' },
-      { token: 'chart-bar', from: '#8c7e6f', to: '#857869' },
+      { token: 'chart-bar', from: '#868b93', to: '#767a81' },
     ]);
   });
 

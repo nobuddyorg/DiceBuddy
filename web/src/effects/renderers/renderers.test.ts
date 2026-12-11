@@ -95,6 +95,10 @@ const GOLDEN: Record<
   dragonfire: { frames: 159, calls: 247813, digest: '7272639b2fe660e5' },
   rift: { frames: 143, calls: 437090, digest: 'ef7dab7c7e5531b7' },
   gunsmoke: { frames: 151, calls: 102121, digest: '4736bd90dcfe5e25' },
+  splash: { frames: 134, calls: 127428, digest: 'a90222f32c9da81a' },
+  sandstorm: { frames: 145, calls: 191474, digest: '47441ac2f2659750' },
+  glitch: { frames: 105, calls: 16337, digest: 'c59a14dd4095a8dc' },
+  sigil: { frames: 150, calls: 78885, digest: 'b8a63e8047d40dfa' },
 };
 
 /**
@@ -132,6 +136,10 @@ const EVEN: Record<
   dragonfire: { frames: 161, calls: 248012, digest: 'fca86d65b17fb212' },
   rift: { frames: 168, calls: 440617, digest: 'a432e050be1ee46b' },
   gunsmoke: { frames: 142, calls: 99110, digest: '32f44ea527172075' },
+  splash: { frames: 155, calls: 127574, digest: 'dcbaa4195a0c0296' },
+  sandstorm: { frames: 155, calls: 190844, digest: 'c6d1ee9e0597fca2' },
+  glitch: { frames: 91, calls: 16220, digest: 'a926f872750d6432' },
+  sigil: { frames: 137, calls: 74026, digest: 'fa3f21af1a734ebb' },
 };
 
 const digestOf = (log: string[]) =>
@@ -180,6 +188,7 @@ describe('what every effect draws', () => {
     ['starburst', [2]],
     ['rift', [2.6]],
     ['leaves', [2.6]],
+    ['splash', [2.4]],
     // The ribbons have to grow a trail first, or the empty trail would end them anyway.
     ['ribbons', [1.1, 1.1]],
   ] as const)('%s is over the moment its time is up', async (id, frames) => {

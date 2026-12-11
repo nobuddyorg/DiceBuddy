@@ -205,7 +205,7 @@ describe('skinTokens', () => {
       'heading-tracking': '0.04em',
       'skin-ornament': colours.ornament,
       'pattern-strong': artUrl(
-        { ...WESTERN.pattern, opacity: 0.19 },
+        { ...WESTERN.pattern, opacity: 0.15 },
         colours.ornament,
       ),
       scenery: artUrl({ ...WESTERN.scenery, opacity: 0.7 }, '#ffffff'),
@@ -294,6 +294,13 @@ describe('fonts', () => {
         "normal 600 1em 'Cormorant Garamond'",
       ],
       western: ["normal 400 1em 'Rye'"],
+      ocean: [
+        "normal 400 1em 'Marcellus'",
+        "normal 600 1em 'Cormorant Garamond'",
+      ],
+      desert: ["normal 600 1em 'El Messiri'"],
+      cyberpunk: ["normal 600 1em 'Oxanium'"],
+      arcane: ["normal 400 1em 'Metamorphous'"],
     });
   });
 
@@ -323,6 +330,22 @@ describe('fonts', () => {
       [
         "'Rye', Rockwell, 'Courier New', Georgia, serif",
         "'Rye', Rockwell, 'Courier New', Georgia, serif",
+      ],
+      [
+        "'Marcellus', Optima, Candara, 'Palatino Linotype', Georgia, serif",
+        "'Cormorant Garamond', Garamond, 'Palatino Linotype', Georgia, serif",
+      ],
+      [
+        "'El Messiri', Optima, Candara, 'Palatino Linotype', Georgia, serif",
+        "'El Messiri', Optima, Candara, 'Palatino Linotype', Georgia, serif",
+      ],
+      [
+        "'Oxanium', Eurostile, 'Bank Gothic', 'Arial Narrow', sans-serif",
+        "'Oxanium', Eurostile, 'Bank Gothic', 'Arial Narrow', sans-serif",
+      ],
+      [
+        "'Metamorphous', 'Palatino Linotype', 'Book Antiqua', Georgia, serif",
+        "'Metamorphous', 'Palatino Linotype', 'Book Antiqua', Georgia, serif",
       ],
     ]);
   });
@@ -552,7 +575,7 @@ describe('checkSkin', () => {
           dice: { material: 'jade', table: 'velvet' },
           sound: 'kazoo',
           effect: 'fireworks',
-          motion: 'rain',
+          motion: 'blizzard',
         }),
       ),
     ).toEqual([
@@ -560,7 +583,7 @@ describe('checkSkin', () => {
       { kind: 'reference', part: 'table', value: 'velvet' },
       { kind: 'reference', part: 'sound', value: 'kazoo' },
       { kind: 'reference', part: 'effect', value: 'fireworks' },
-      { kind: 'reference', part: 'motion', value: 'rain' },
+      { kind: 'reference', part: 'motion', value: 'blizzard' },
     ]);
     expect(checkSkin(variant({ motion: undefined }))).toEqual([]);
     expect(
@@ -583,11 +606,15 @@ describe('turned all the way up', () => {
         SCHEMES.map((scheme) => textureBudget(skin.schemes[scheme], 1)),
       ),
     ).toEqual([
-      [0.22, 0.26],
+      [0.18, 0.26],
       [0.23, 0.29],
-      [0.24, 0.5],
+      [0.24, 0.44],
       [0.3, 0.33],
-      [0.26, 0.41],
+      [0.15, 0.33],
+      [0.3, 0.45],
+      [0.13, 0.33],
+      [0.25, 0.25],
+      [0.3, 0.4],
     ]);
     const colours = DWARF.schemes.dark;
     // No more than asked for, in hundredths.
@@ -631,7 +658,11 @@ describe('turned all the way up', () => {
       [0.22, 0.22],
       [0.22, 0.22],
       [0.29, 0.29],
-      [0.19, 0.19],
+      [0.15, 0.19],
+      [0.21, 0.21],
+      [0.13, 0.18],
+      [0.21, 0.21],
+      [0.21, 0.21],
     ]);
     // A scheme with no room left keeps its pattern as it is.
     const tight = variant({

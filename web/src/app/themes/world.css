@@ -250,6 +250,89 @@
   }
 }
 
+/* Ocean: shafts of light falling through the water, each swaying slowly on its own period, and bubbles rising through
+   them, wobbling from side to side. */
+[data-skin] .tide-ray {
+  top: -8vh;
+  left: 12vw;
+  width: 16vw;
+  height: 110vh;
+  transform-origin: 50% 0;
+  background: radial-gradient(
+    50% 100% at 50% 0,
+    color-mix(in oklab, var(--skin-glow) 24%, transparent),
+    transparent
+  );
+  animation: ray-sway 15s ease-in-out infinite alternate;
+}
+
+[data-skin] .tide-ray-b {
+  left: 46vw;
+  width: 10vw;
+  animation-duration: 19s;
+  animation-delay: -7s;
+}
+
+[data-skin] .tide-ray-c {
+  left: 70vw;
+  width: 20vw;
+  animation-duration: 23s;
+  animation-delay: -13s;
+}
+
+[data-skin] .bubble {
+  left: var(--x);
+  bottom: -3vh;
+  width: 7px;
+  height: 7px;
+  border: 1px solid color-mix(in oklab, var(--skin-glow) 65%, var(--foreground));
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at 35% 30%,
+    color-mix(in oklab, var(--skin-glow) 60%, white) 0 18%,
+    transparent 32%
+  );
+  opacity: 0;
+  animation: bubble-rise var(--s) ease-in var(--t) infinite;
+}
+
+@keyframes ray-sway {
+  from {
+    opacity: 0.55;
+    transform: rotate(7deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-6deg);
+  }
+}
+
+@keyframes bubble-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.6);
+  }
+  10% {
+    opacity: 0.75;
+  }
+  25% {
+    transform: translate3d(var(--drift), -25vh, 0) scale(0.8);
+  }
+  50% {
+    transform: translate3d(calc(var(--drift) * -1), -50vh, 0) scale(0.95);
+  }
+  75% {
+    transform: translate3d(var(--drift), -75vh, 0) scale(1.05);
+  }
+  90% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -100vh, 0) scale(1.15);
+  }
+}
+
 /*
  * Cosmic horror: tentacles from below the page. Each sways on keyframes spaced unevenly and on its own period (13, 17
  * and 23 s), so the three never repeat a pose together; now and then one stretches. Unsettling, but only at the edges,
@@ -365,6 +448,287 @@
   }
   58% {
     opacity: 0.85;
+  }
+}
+
+/*
+ * Desert: the sun's glare high on the page, slowly pulsing; the air over the sand wavering with heat; grains of sand
+ * blown low across the page, each at its own height and pace.
+ */
+[data-skin] .sun-glare {
+  top: -26vmax;
+  right: -14vmax;
+  width: 56vmax;
+  height: 56vmax;
+  border-radius: 9999px;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--skin-glow) 34%, transparent),
+    transparent
+  );
+  animation: glare-pulse 9s ease-in-out infinite alternate;
+}
+
+[data-skin] .heat-haze {
+  left: -5%;
+  right: -5%;
+  bottom: 0;
+  height: 32vh;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 16px,
+    color-mix(in oklab, var(--skin-glow) 8%, transparent) 16px 19px,
+    transparent 19px 32px
+  );
+  mask-image: linear-gradient(to top, black, transparent);
+  transform-origin: 50% 100%;
+  animation: haze-waver 3.4s ease-in-out infinite alternate;
+}
+
+[data-skin] .grain {
+  top: var(--x);
+  left: -2vw;
+  width: 3px;
+  height: 2px;
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--skin-glow) 55%, var(--foreground));
+  opacity: 0;
+  animation: grain-blow var(--s) linear var(--t) infinite;
+}
+
+@keyframes glare-pulse {
+  from {
+    opacity: 0.75;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes haze-waver {
+  from {
+    transform: translateX(0) scaleY(1) skewX(0deg);
+  }
+  to {
+    transform: translateX(1.5vw) scaleY(1.05) skewX(1.5deg);
+  }
+}
+
+@keyframes grain-blow {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  8% {
+    opacity: 0.7;
+  }
+  50% {
+    transform: translate3d(52vw, calc(var(--drift) * -1), 0);
+  }
+  92% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(106vw, var(--drift), 0);
+  }
+}
+
+/*
+ * Cyberpunk: a neon sign's glow over the top of the page, a scan line sweeping slowly down the screen, and rain falling
+ * through the light. The sign flickers now and then, but gently: its glow dips a little for a tenth of a second, twice
+ * in a nine-second cycle, and never flashes.
+ */
+[data-skin] .neon-sign {
+  top: -18vh;
+  right: -14vw;
+  width: 62vmax;
+  height: 46vmax;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--skin-glow) 26%, transparent),
+    transparent
+  );
+  animation: neon-flicker 9s ease-in-out infinite;
+}
+
+[data-skin] .scan-line {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 14vh;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in oklab, var(--skin-ornament) 6%, transparent) 80%,
+    color-mix(in oklab, var(--skin-ornament) 12%, transparent),
+    transparent
+  );
+  transform: translateY(-20vh);
+  animation: scan-sweep 12s linear infinite;
+}
+
+[data-skin] .raindrop {
+  left: var(--x);
+  top: -14vh;
+  width: 1px;
+  height: 10vh;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in oklab, var(--skin-ornament) 55%, transparent)
+  );
+  opacity: 0;
+  animation: rain-fall var(--s) linear var(--t) infinite;
+}
+
+@keyframes neon-flicker {
+  0%,
+  100% {
+    opacity: 0.9;
+  }
+  30% {
+    opacity: 1;
+  }
+  31% {
+    opacity: 0.7;
+  }
+  33% {
+    opacity: 0.95;
+  }
+  70% {
+    opacity: 0.85;
+  }
+  71% {
+    opacity: 0.72;
+  }
+  73% {
+    opacity: 0.92;
+  }
+}
+
+@keyframes scan-sweep {
+  from {
+    transform: translateY(-20vh);
+  }
+  to {
+    transform: translateY(110vh);
+  }
+}
+
+@keyframes rain-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  10%,
+  85% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift), 125vh, 0);
+  }
+}
+
+/*
+ * Arcane: a night sky. Moonlight in the corner, stars twinkling each at its own pace while the whole sky drifts a
+ * little, and a faint rune circle turning once in four minutes at the foot of the page.
+ */
+[data-skin] .star-glow {
+  top: -24vmax;
+  left: -20vmax;
+  width: 58vmax;
+  height: 58vmax;
+  border-radius: 9999px;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--skin-glow) 26%, transparent),
+    transparent
+  );
+  animation: halo-breathe 16s ease-in-out infinite alternate;
+}
+
+[data-skin] .starfield {
+  inset: -4vh -4vw;
+  animation: stars-drift 120s ease-in-out infinite alternate;
+}
+
+[data-skin] .twinkle {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 3px;
+  height: 3px;
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--skin-glow) 75%, white);
+  box-shadow: 0 0 6px 1px color-mix(in oklab, var(--skin-glow) 55%, transparent);
+  opacity: 0.35;
+  animation: twinkle var(--s) ease-in-out var(--t) infinite alternate;
+}
+
+[data-skin] .twinkle.sparkle {
+  width: 11px;
+  height: 11px;
+  border-radius: 0;
+  box-shadow: none;
+  clip-path: polygon(
+    50% 0,
+    60% 40%,
+    100% 50%,
+    60% 60%,
+    50% 100%,
+    40% 60%,
+    0 50%,
+    40% 40%
+  );
+}
+
+[data-skin] .rune-circle {
+  right: -14vmax;
+  bottom: -14vmax;
+  width: 48vmax;
+  height: 48vmax;
+  color: color-mix(in oklab, var(--skin-glow) 20%, transparent);
+  animation: rune-turn 240s linear infinite;
+}
+
+[data-skin] .rune-circle svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@keyframes twinkle {
+  from {
+    opacity: 0.15;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 0.95;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes stars-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-3vw, 2vh, 0);
+  }
+}
+
+@keyframes rune-turn {
+  to {
+    transform: rotate(360deg);
   }
 }
 
@@ -499,6 +863,49 @@
   outline-offset: -8px;
 }
 
+/* Ocean: a groove worn smooth by the water, and the deep's light welling up inside the card. */
+[data-skin='ocean'][data-extreme] .card {
+  outline: 3px groove color-mix(in oklab, var(--skin-ornament) 60%, transparent);
+  outline-offset: -8px;
+  box-shadow:
+    inset 0 1px 0 var(--highlight),
+    inset 0 -28px 44px -32px
+      color-mix(in oklab, var(--skin-glow) 60%, transparent),
+    var(--card-shadow),
+    0 0 52px -18px color-mix(in oklab, var(--skin-glow) 55%, transparent);
+}
+
+/* Desert: a groove cut into sandstone, and the sun's warmth round the card. */
+[data-skin='desert'][data-extreme] .card {
+  outline: 3px groove color-mix(in oklab, var(--skin-ornament) 60%, transparent);
+  box-shadow:
+    inset 0 1px 0 var(--highlight),
+    var(--card-shadow),
+    0 0 52px -18px color-mix(in oklab, var(--skin-glow) 70%, transparent);
+}
+
+/* Cyberpunk: a thin tube of cyan neon inside the edge, and the pink glow of a sign round the card. */
+[data-skin='cyberpunk'][data-extreme] .card {
+  outline: 1px solid color-mix(in oklab, var(--skin-ornament) 75%, transparent);
+  outline-offset: -6px;
+  box-shadow:
+    inset 0 1px 0 var(--highlight),
+    inset 0 0 0 1px color-mix(in oklab, var(--accent) 30%, transparent),
+    var(--card-shadow),
+    0 0 3px color-mix(in oklab, var(--skin-glow) 45%, transparent),
+    0 0 30px -10px color-mix(in oklab, var(--skin-glow) 70%, transparent);
+}
+
+/* Arcane: an engraved band like an astrolabe's rim, and a violet light round the card. */
+[data-skin='arcane'][data-extreme] .card {
+  outline: 3px groove color-mix(in oklab, var(--skin-ornament) 55%, transparent);
+  outline-offset: -8px;
+  box-shadow:
+    inset 0 1px 0 var(--highlight),
+    var(--card-shadow),
+    0 0 52px -18px color-mix(in oklab, var(--skin-glow) 65%, transparent);
+}
+
 /* Titles larger, their flourish larger and heavier; a page's own title glows in the dark. */
 [data-skin][data-extreme] h1.text-2xl {
   font-size: clamp(1.875rem, 1.45rem + 1.8vw, 2.625rem);
@@ -593,6 +1000,26 @@
     .roll-total.struck {
     animation: quickdraw 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
   }
+
+  [data-skin='ocean'][data-extreme]:not([data-motion='reduce'])
+    .roll-total.struck {
+    animation: tide-surface 850ms cubic-bezier(0.25, 0.8, 0.25, 1) backwards;
+  }
+
+  [data-skin='desert'][data-extreme]:not([data-motion='reduce'])
+    .roll-total.struck {
+    animation: sun-rise 800ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  [data-skin='cyberpunk'][data-extreme]:not([data-motion='reduce'])
+    .roll-total.struck {
+    animation: glitch-in 520ms cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+  }
+
+  [data-skin='arcane'][data-extreme]:not([data-motion='reduce'])
+    .roll-total.struck {
+    animation: conjure 800ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
 }
 
 @keyframes strike {
@@ -672,6 +1099,75 @@
   }
 }
 
+@keyframes tide-surface {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.92, 1.08);
+    filter: blur(3px);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-5px) scale(1.04, 0.97);
+    filter: blur(0);
+  }
+  75% {
+    transform: translateY(2px);
+  }
+}
+
+@keyframes sun-rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.92);
+    filter: brightness(2) blur(3px);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.04);
+    filter: brightness(1.4) blur(0);
+  }
+}
+
+/* The total tears in, split into cyan and pink, and snaps together. */
+@keyframes glitch-in {
+  from {
+    opacity: 0;
+    transform: translateX(-12px) skewX(-16deg);
+    text-shadow:
+      -6px 0 var(--skin-ornament),
+      6px 0 var(--skin-glow);
+  }
+  25% {
+    opacity: 1;
+    transform: translateX(8px) skewX(9deg);
+    text-shadow:
+      5px 0 var(--skin-ornament),
+      -5px 0 var(--skin-glow);
+  }
+  50% {
+    transform: translateX(-3px) skewX(-3deg);
+    text-shadow:
+      -2px 0 var(--skin-ornament),
+      2px 0 var(--skin-glow);
+  }
+}
+
+@keyframes conjure {
+  from {
+    opacity: 0;
+    transform: scale(0.6) rotate(-12deg);
+    filter: blur(6px) brightness(2.2);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.1) rotate(3deg);
+    filter: blur(0) brightness(1.4);
+  }
+  80% {
+    transform: scale(0.98) rotate(0deg);
+  }
+}
+
 /* The light behind the page reaches further. */
 [data-skin][data-extreme] .forge-glow {
   bottom: -34vh;
@@ -689,6 +1185,25 @@
 
 [data-skin][data-extreme] .dust-beam {
   width: 44vw;
+}
+
+[data-skin][data-extreme] .tide-ray {
+  scale: 1.4 1.15;
+}
+
+[data-skin][data-extreme] .sun-glare {
+  width: 72vmax;
+  height: 72vmax;
+}
+
+[data-skin][data-extreme] .neon-sign {
+  width: 76vmax;
+  height: 56vmax;
+}
+
+[data-skin][data-extreme] .star-glow {
+  width: 74vmax;
+  height: 74vmax;
 }
 
 /* Elven, turned up: leaves falling through the moonlight. */
@@ -839,6 +1354,147 @@
   100% {
     opacity: 0;
     transform: translate3d(calc(100vw + 120px), 0, 0) rotate(1080deg);
+  }
+}
+
+/* Ocean, turned up: a small school of fish crossing the page now and then. */
+[data-skin] .fish-school {
+  top: 32vh;
+  left: -140px;
+  width: 120px;
+  height: 60px;
+  color: color-mix(in oklab, var(--skin-ornament) 55%, transparent);
+  animation: school-across 31s ease-in-out infinite;
+}
+
+[data-skin] .fish-school svg {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+
+@keyframes school-across {
+  0%,
+  50% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  54% {
+    opacity: 1;
+  }
+  70% {
+    transform: translate3d(calc(45vw + 60px), -4vh, 0);
+  }
+  85% {
+    transform: translate3d(calc(80vw + 100px), 2vh, 0);
+  }
+  96% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(100vw + 160px), 0, 0);
+  }
+}
+
+/* Desert, turned up: now and then a gust sweeps a cloud of sand across the foot of the page. */
+[data-skin] .sand-gust {
+  left: -70vw;
+  bottom: 2vh;
+  width: 64vw;
+  height: 26vh;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--skin-glow) 22%, transparent),
+    transparent
+  );
+  opacity: 0;
+  animation: gust-across 19s ease-in-out infinite;
+}
+
+@keyframes gust-across {
+  0%,
+  50% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scaleY(0.8);
+  }
+  58% {
+    opacity: 1;
+  }
+  80% {
+    transform: translate3d(85vw, -2vh, 0) scaleY(1.1);
+  }
+  92% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(150vw, 0, 0) scaleY(0.9);
+  }
+}
+
+/* Cyberpunk, turned up: twice the rain, and a cyan sign low on the other side answering the pink one. */
+[data-skin] .neon-sign-cyan {
+  top: auto;
+  right: auto;
+  bottom: -22vh;
+  left: -16vw;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--skin-ornament) 22%, transparent),
+    transparent
+  );
+  animation-duration: 13s;
+  animation-delay: -5s;
+}
+
+/* Arcane, turned up: a second rune circle turning the other way inside the first, and now and then a shooting star. */
+[data-skin] .rune-circle-inner {
+  right: -4vmax;
+  bottom: -4vmax;
+  width: 28vmax;
+  height: 28vmax;
+  animation-direction: reverse;
+  animation-duration: 150s;
+}
+
+[data-skin] .shooting-star {
+  top: 12vh;
+  left: 70vw;
+  width: 140px;
+  height: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    color-mix(in oklab, var(--skin-glow) 40%, white),
+    transparent
+  );
+  opacity: 0;
+  animation: shooting-star 13s ease-out infinite;
+}
+
+[data-skin] .shooting-star-late {
+  top: 30vh;
+  left: 40vw;
+  width: 100px;
+  animation-duration: 19s;
+  animation-delay: -7s;
+}
+
+@keyframes shooting-star {
+  0%,
+  86% {
+    opacity: 0;
+    transform: rotate(-24deg) translate3d(0, 0, 0);
+  }
+  88% {
+    opacity: 1;
+  }
+  95%,
+  100% {
+    opacity: 0;
+    transform: rotate(-24deg) translate3d(-42vw, 0, 0);
   }
 }
 

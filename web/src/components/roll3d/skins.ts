@@ -41,7 +41,17 @@ export interface SkinLook {
 }
 
 /** The motifs textures.ts can paint into a body, each in one colour over the body's. */
-export const MOTIFS = ['veins', 'pearl', 'scales', 'swirl', 'grain'] as const;
+export const MOTIFS = [
+  'veins',
+  'pearl',
+  'scales',
+  'swirl',
+  'grain',
+  'nacre',
+  'strata',
+  'circuit',
+  'crystal',
+] as const;
 
 export interface Motif {
   readonly kind: (typeof MOTIFS)[number];
@@ -76,6 +86,8 @@ export interface TableLook {
   readonly grain: number;
   /** Opacity of the cast shadow on the bare page. */
   readonly shadow: number;
+  /** Specks of starlight sprinkled over the mat, in this colour (textures.ts paintTable). */
+  readonly stars?: string;
 }
 
 export interface SurfaceDefinition {
@@ -367,6 +379,136 @@ const oak: DiceSkinDefinition = {
   }),
 };
 
+const NACRE: SkinLook = {
+  ...base,
+  finish: 'nacre',
+  body: '#bcd3ec',
+  ink: '#0d2a52',
+  accent: '#1d5fbf',
+  roughness: 0.22,
+  inkRoughness: 0.5,
+  clearcoat: 1,
+  clearcoatRoughness: 0.06,
+  sheen: 0.7,
+  motif: { kind: 'nacre', colour: '#f3e8f7' },
+  // The world's numeral face: Marcellus's 1 would read as an I.
+  label: {
+    fontFamily: "'Cormorant Garamond', Garamond, Georgia, serif",
+    fontWeight: 600,
+  },
+};
+
+/** Ocean: mother-of-pearl in sea blue, its layers lying in soft waves, the numbers in the deep's navy. */
+const nacre: DiceSkinDefinition = {
+  id: 'nacre',
+  look: () => NACRE,
+  // Deep blue sea glass beside the pearl, the numbers in foam white.
+  tens: () => ({
+    ...NACRE,
+    body: '#2f5f8f',
+    ink: '#eaf3ff',
+    accent: '#bfe0ff',
+    motif: { kind: 'nacre', colour: '#5b8fc4' },
+  }),
+};
+
+const LAPIS: SkinLook = {
+  ...base,
+  finish: 'lapis',
+  body: '#1d3a7a',
+  ink: '#f0c75e',
+  accent: '#fff0b8',
+  roughness: 0.3,
+  inkRoughness: 0.25,
+  clearcoat: 0.7,
+  clearcoatRoughness: 0.2,
+  motif: { kind: 'veins', colour: '#d4a93c' },
+  label: {
+    fontFamily: "'El Messiri', Optima, Georgia, serif",
+    fontWeight: 600,
+  },
+};
+
+/** Desert: polished lapis flecked with gold, the numbers gilded. */
+const lapis: DiceSkinDefinition = {
+  id: 'lapis',
+  look: () => LAPIS,
+  // Sandstone beside the lapis, its layers showing, the numbers cut dark.
+  tens: () => ({
+    ...LAPIS,
+    body: '#dcbc82',
+    ink: '#2a1a05',
+    accent: '#7a1f0f',
+    roughness: 0.82,
+    inkRoughness: 0.9,
+    clearcoat: 0,
+    motif: { kind: 'strata', colour: '#a77d45' },
+  }),
+};
+
+const NEON: SkinLook = {
+  ...base,
+  finish: 'neon',
+  body: '#120d1c',
+  ink: '#ff5cc8',
+  accent: '#7af7ff',
+  roughness: 0.18,
+  inkRoughness: 0.25,
+  clearcoat: 1,
+  clearcoatRoughness: 0.04,
+  motif: { kind: 'circuit', colour: '#1f6f86' },
+  label: {
+    fontFamily: "'Oxanium', Eurostile, 'Arial Narrow', sans-serif",
+    fontWeight: 600,
+  },
+};
+
+/** Cyberpunk: smoked acrylic over circuit traces, the numbers in neon pink. */
+const neon: DiceSkinDefinition = {
+  id: 'neon',
+  look: () => NEON,
+  // Chrome beside the acrylic, its numbers etched in deep violet.
+  tens: () => ({
+    ...NEON,
+    body: '#b9c0cc',
+    ink: '#24082c',
+    accent: '#a3136b',
+    roughness: 0.22,
+    metalness: 1,
+    motif: { kind: 'circuit', colour: '#8b93a3' },
+  }),
+};
+
+const AMETHYST: SkinLook = {
+  ...base,
+  finish: 'amethyst',
+  body: '#4a1d78',
+  ink: '#f7e7b4',
+  accent: '#fff6d6',
+  roughness: 0.16,
+  inkRoughness: 0.35,
+  clearcoat: 1,
+  clearcoatRoughness: 0.05,
+  sheen: 0.5,
+  motif: { kind: 'crystal', colour: '#9b6ad6' },
+  label: {
+    fontFamily: "'Metamorphous', 'Palatino Linotype', Georgia, serif",
+    fontWeight: 400,
+  },
+};
+
+/** Arcane: amethyst cut in facets, the numbers glowing like gilded glyphs. */
+const amethyst: DiceSkinDefinition = {
+  id: 'amethyst',
+  look: () => AMETHYST,
+  // A midnight-blue stone beside the violet one, its facets catching the same gold.
+  tens: () => ({
+    ...AMETHYST,
+    body: '#1b1a4a',
+    motif: { kind: 'crystal', colour: '#4b4a9a' },
+  }),
+};
+
 /** The world skins' dice, by id. */
 export const WORLD_DICE = [
   'runestone',
@@ -374,6 +516,10 @@ export const WORLD_DICE = [
   'dragonscale',
   'abyssal',
   'oak',
+  'nacre',
+  'lapis',
+  'neon',
+  'amethyst',
 ] as const;
 
 for (const definition of [
@@ -388,6 +534,10 @@ for (const definition of [
   dragonscale,
   abyssal,
   oak,
+  nacre,
+  lapis,
+  neon,
+  amethyst,
 ])
   registerDiceSkin(definition.id, definition);
 
@@ -487,8 +637,50 @@ const wood: SurfaceDefinition = {
   }),
 };
 
-for (const definition of [none, mat, slate, wood])
+/** Wet sand at the water's edge, for the ocean world: its grain the sand's speckle. */
+const sand: SurfaceDefinition = {
+  id: 'sand',
+  look: (theme) => ({
+    surface: 'sand',
+    colour: theme === 'light' ? '#c2b08e' : '#4a4234',
+    roughness: 0.95,
+    grain: 0.14,
+    shadow: 1,
+  }),
+};
+
+/** A slab of sandstone, for the desert world. */
+const sandstone: SurfaceDefinition = {
+  id: 'sandstone',
+  look: (theme) => ({
+    surface: 'sandstone',
+    colour: theme === 'light' ? '#b8925a' : '#5c4526',
+    roughness: 0.9,
+    grain: 0.14,
+    shadow: 1,
+  }),
+};
+
+/** A velvet cloth of midnight blue sprinkled with stars, a star chart for the arcane world. */
+const starcloth: SurfaceDefinition = {
+  id: 'starcloth',
+  look: (theme) => ({
+    surface: 'starcloth',
+    colour: theme === 'light' ? '#2a3466' : '#161c3c',
+    roughness: 0.94,
+    grain: 0.05,
+    shadow: 1,
+    stars: theme === 'light' ? '#f3e8ff' : '#d8c8ff',
+  }),
+};
+
+for (const definition of [none, mat, slate, wood, sand, sandstone, starcloth])
   registerSurface(definition.id, definition);
+
+// A circuit board for the cyberpunk world: it builds its own mesh with three.js, so it comes in its own chunk.
+registerSurface('circuit', () =>
+  import('./circuitBoard').then((module) => module.circuit),
+);
 
 /** Whether a surface (or a loader for one) is registered under this id. */
 export function hasSurface(id: string): boolean {

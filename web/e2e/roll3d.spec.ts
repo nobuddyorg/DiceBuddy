@@ -341,6 +341,81 @@ test.describe('3D dice', () => {
     await expect(dice).toHaveAttribute('data-table', 'none');
   });
 
+  test('the ocean world throws its pearl dice onto wet sand', async ({
+    page,
+  }) => {
+    await page.goto('settings/');
+    test.skip(!(await hasWebGL(page)), 'This browser has no WebGL 2.');
+    await page.getByTestId('skin-ocean').click();
+    await expect(page.locator('html')).toHaveAttribute('data-skin', 'ocean');
+    await page.goto('./');
+    await page.getByTestId('roll-button').click();
+    const dice = page.getByTestId('dice-3d');
+    await expect(dice.locator('canvas')).toHaveCount(1, CANVAS);
+    await expect(dice).toHaveAttribute('data-table', 'sand');
+  });
+
+  test('the desert throws its own dice onto a slab of sandstone', async ({
+    page,
+  }) => {
+    await page.goto('settings/');
+    test.skip(!(await hasWebGL(page)), 'This browser has no WebGL 2.');
+    await page.getByTestId('skin-desert').click();
+    await expect(page.locator('html')).toHaveAttribute('data-skin', 'desert');
+    await expect
+      .poll(() => page.evaluate(() => localStorage.getItem('appearance') ?? ''))
+      .toContain('"skin":"desert"');
+    await page.goto('./');
+    await page.getByTestId('roll-button').click();
+    const dice = page.getByTestId('dice-3d');
+    await expect(dice.locator('canvas')).toHaveCount(1, CANVAS);
+    await expect(dice).toHaveAttribute('data-table', 'sandstone');
+  });
+
+  test('the cyberpunk dice land on a circuit board that comes in a chunk of its own', async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto('settings/');
+    test.skip(!(await hasWebGL(page)), 'This browser has no WebGL 2.');
+    await page.getByTestId('skin-cyberpunk').click();
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-skin',
+      'cyberpunk',
+    );
+    // The dice stay until tapped, so the test can look at them at rest.
+    await page.getByTestId('setting-dice-until-tap').click();
+    await settingsStored(page, (settings) => settings.diceUntilTap === true);
+    await page.goto('./');
+    await page.getByTestId('roll-button').click();
+    const dice = page.getByTestId('dice-3d');
+    await expect(dice.locator('canvas')).toHaveCount(1, CANVAS);
+    await expect(dice).toHaveAttribute('data-table', 'circuit');
+    await expect(dice).toHaveAttribute('data-state', 'resting', CANVAS);
+    await dice.click();
+    await expect(page.getByTestId('roll-total')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('the arcane dice land on their star cloth', async ({ page }) => {
+    await page.goto('settings/');
+    test.skip(!(await hasWebGL(page)), 'This browser has no WebGL 2.');
+    await page.getByTestId('skin-arcane').click();
+    await expect(page.locator('html')).toHaveAttribute('data-skin', 'arcane');
+    await settingsStored(
+      page,
+      (settings) =>
+        (settings.appearance as { skin?: string } | undefined)?.skin ===
+        'arcane',
+    );
+    await page.goto('./');
+    await page.getByTestId('roll-button').click();
+    const dice = page.getByTestId('dice-3d');
+    await expect(dice.locator('canvas')).toHaveCount(1, CANVAS);
+    await expect(dice).toHaveAttribute('data-table', 'starcloth');
+  });
+
   test('table mode steps aside while the dice are out: the skin shows behind the veil, the controls come back after', async ({
     page,
   }) => {

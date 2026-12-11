@@ -602,7 +602,11 @@
       "stone": "Piedra",
       "silent": "Silencio",
       "bone": "Hueso de dragón",
-      "abyss": "Abismo"
+      "abyss": "Abismo",
+      "surf": "Oleaje",
+      "clay": "Arcilla sobre arenisca",
+      "chrome": "Cromo",
+      "crystal": "Campanillas de cristal"
     },
     "soundPackHelp": {
       "classic": "El repiqueteo original.",
@@ -613,7 +617,11 @@
       "stone": "Piedra contra piedra, pesada y sorda.",
       "silent": "Sin sonido al tirar.",
       "bone": "Dados de hueso chocando sobre un tesoro, secos y huecos.",
-      "abyss": "Algo que se hunde en aguas profundas, con un eco grave."
+      "abyss": "Algo que se hunde en aguas profundas, con un eco grave.",
+      "surf": "Dados de nácar sobre arena mojada: un tintineo cristalino y acuoso y el susurro de la espuma.",
+      "clay": "Arcilla cocida sobre arenisca, seca y breve, con un siseo de arena.",
+      "chrome": "Dados de cromo chasqueando sobre una placa de circuito, cada golpe con un breve pitido electrónico.",
+      "crystal": "Dados de cristal que tintinean sobre una carta estelar, claros como campanillas."
     },
     "soundPreview": "Escuchar",
     "soundVolume": "Volumen",
@@ -1072,13 +1080,21 @@
     "moonstone": "Piedra lunar",
     "dragonscale": "Escama de dragón",
     "abyssal": "Abisal",
-    "oak": "Roble"
+    "oak": "Roble",
+    "nacre": "Nácar",
+    "lapis": "Lapislázuli",
+    "neon": "Acrílico neón",
+    "amethyst": "Amatista"
   },
   "diceTable": {
     "none": "Ninguna",
     "mat": "Tapete",
     "slate": "Pizarra",
-    "wood": "Madera"
+    "wood": "Madera",
+    "sand": "Arena",
+    "sandstone": "Arenisca",
+    "circuit": "Placa de circuito",
+    "starcloth": "Paño estrellado"
   },
   "roll3d": {
     "skip": "Toca o pulsa una tecla para saltar",
@@ -1877,6 +1893,22 @@
     "western": {
       "name": "Lejano Oeste",
       "description": "Madera, cuero y letras de cartel de «Se busca». Dados de roble sobre tablones, una nube de humo de pólvora."
+    },
+    "ocean": {
+      "name": "Océano",
+      "description": "Olas, perlas y una ciudad sumergida en azul profundo. Dados de nácar sobre arena mojada, un chapoteo de espuma."
+    },
+    "desert": {
+      "name": "Desierto",
+      "description": "Dunas, relieves de arenisca y un sol abrasador. Dados de lapislázuli sobre una losa de arenisca, un repiqueteo seco de arcilla, un remolino de arena."
+    },
+    "cyberpunk": {
+      "name": "Ciberpunk",
+      "description": "Neón bajo la lluvia, pistas de circuito y cromo. Dados de acrílico neón sobre una placa de circuito, chasquidos electrónicos, un fallo de imagen."
+    },
+    "arcane": {
+      "name": "Arcano",
+      "description": "Cartas estelares, círculos rúnicos y glifos luminosos. Dados de amatista sobre un paño estrellado, campanillas de cristal, un sello que centellea."
     }
   },
   "skinEditor": {

@@ -66,6 +66,10 @@ export const SOUND_PACK_IDS = [
   'stone',
   'bone',
   'abyss',
+  'surf',
+  'clay',
+  'chrome',
+  'crystal',
   'silent',
 ] as const;
 export type SoundPackId = (typeof SOUND_PACK_IDS)[number];
@@ -298,6 +302,121 @@ export const SOUND_PACKS: Readonly<Record<SoundPackId, SoundPack>> = {
     },
     brightness: 1400,
     gain: 0.34,
+  },
+  // Pearl dice on wet sand, for the ocean world: a glassy, watery ring over the hush of foam, the bounce soaked up.
+  surf: {
+    id: 'surf',
+    synth: 'modal',
+    fundamental: 1180,
+    modes: [
+      { ratio: 1, decay: 0.12, gain: 1 },
+      { ratio: 2.41, decay: 0.08, gain: 0.45 },
+      { ratio: 3.93, decay: 0.05, gain: 0.25 },
+      { ratio: 6.07, decay: 0.025, gain: 0.12 },
+    ],
+    spread: 0.07,
+    surface: {
+      filter: 'bandpass',
+      frequency: 850,
+      q: 0.6,
+      decay: 0.03,
+      gain: 0.65,
+    },
+    bounce: {
+      restitution: 0.4,
+      firstGap: 0.08,
+      maxBounces: 4,
+      minVelocity: 0.1,
+    },
+    brightness: 6000,
+    gain: 0.25,
+  },
+  // Fired clay on sandstone, for the desert world: a dry, short tock, a hiss of sand under it, and a low, dead bounce.
+  clay: {
+    id: 'clay',
+    synth: 'modal',
+    fundamental: 940,
+    modes: [
+      { ratio: 1, decay: 0.022, gain: 1 },
+      { ratio: 1.87, decay: 0.015, gain: 0.5 },
+      { ratio: 3.26, decay: 0.009, gain: 0.3 },
+      { ratio: 4.71, decay: 0.005, gain: 0.18 },
+    ],
+    spread: 0.07,
+    surface: {
+      filter: 'highpass',
+      frequency: 2600,
+      q: 0.6,
+      decay: 0.016,
+      gain: 0.85,
+    },
+    bounce: {
+      restitution: 0.34,
+      firstGap: 0.07,
+      maxBounces: 4,
+      minVelocity: 0.1,
+    },
+    brightness: 6000,
+    gain: 0.3,
+  },
+  // Chrome dice on a circuit board, for the cyberpunk world: a crisp tick, then a short electronic blip, its partials
+  // a fifth and an octave over the fundamental, like a synthesiser's rather than a material's.
+  chrome: {
+    id: 'chrome',
+    synth: 'modal',
+    fundamental: 1900,
+    modes: [
+      { ratio: 1, decay: 0.05, gain: 1 },
+      { ratio: 1.5, decay: 0.04, gain: 0.6 },
+      { ratio: 2.01, decay: 0.03, gain: 0.45 },
+      { ratio: 3.97, decay: 0.015, gain: 0.25 },
+    ],
+    spread: 0.06,
+    surface: {
+      filter: 'highpass',
+      frequency: 5200,
+      q: 0.9,
+      decay: 0.002,
+      gain: 0.55,
+    },
+    bounce: {
+      restitution: 0.52,
+      firstGap: 0.09,
+      maxBounces: 5,
+      minVelocity: 0.08,
+    },
+    brightness: 12000,
+    gain: 0.2,
+  },
+  // Crystal dice on a star chart, for the arcane world: a clear chime, a small bell's partials (minor third, fifth and
+  // octave over its hum) ringing on, and a light bounce.
+  crystal: {
+    id: 'crystal',
+    synth: 'modal',
+    fundamental: 1320,
+    modes: [
+      { ratio: 1, decay: 0.42, gain: 1 },
+      { ratio: 1.19, decay: 0.3, gain: 0.35 },
+      { ratio: 1.5, decay: 0.24, gain: 0.3 },
+      { ratio: 2, decay: 0.2, gain: 0.5 },
+      { ratio: 2.66, decay: 0.12, gain: 0.25 },
+    ],
+    spread: 0.06,
+    surface: {
+      filter: 'highpass',
+      frequency: 3800,
+      q: 0.8,
+      decay: 0.004,
+      gain: 0.3,
+    },
+    bounce: {
+      restitution: 0.58,
+      firstGap: 0.1,
+      maxBounces: 5,
+      minVelocity: 0.09,
+    },
+    brightness: 12000,
+    gain: 0.18,
   },
   // Nothing to hear; the bounce model still paces the haptics.
   silent: {

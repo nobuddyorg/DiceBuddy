@@ -168,8 +168,8 @@ describe('a look with a world skin', () => {
   });
 
   it("gives the browser chrome the skin's background, else the palette's", () => {
-    expect(lookBackground(look('midnight', 'dwarf'), 'light')).toBe('#ebe6df');
-    expect(lookBackground(look('graphite', 'dwarf'), 'dark')).toBe('#14110f');
+    expect(lookBackground(look('midnight', 'dwarf'), 'light')).toBe('#e4e5e7');
+    expect(lookBackground(look('graphite', 'dwarf'), 'dark')).toBe('#131416');
     expect(lookBackground(look('midnight', 'none'), 'light')).toBe('#060912');
   });
 

@@ -602,7 +602,11 @@
       "stone": "Pietra",
       "silent": "Silenzioso",
       "bone": "Osso di drago",
-      "abyss": "Abisso"
+      "abyss": "Abisso",
+      "surf": "Risacca",
+      "clay": "Argilla su arenaria",
+      "chrome": "Cromo",
+      "crystal": "Campanelli di cristallo"
     },
     "soundPackHelp": {
       "classic": "Il rumore originale.",
@@ -613,7 +617,11 @@
       "stone": "Pietra su pietra, pesante e sorda.",
       "silent": "Nessun suono al tiro.",
       "bone": "Dadi d’osso che schioccano su un tesoro, secchi e cavi.",
-      "abyss": "Qualcosa che sprofonda in acque profonde, con un’eco cupa."
+      "abyss": "Qualcosa che sprofonda in acque profonde, con un’eco cupa.",
+      "surf": "Dadi di madreperla sulla sabbia bagnata: un tintinnio vitreo e acquoso e il fruscio della schiuma.",
+      "clay": "Argilla cotta sull’arenaria, secca e breve, con un fruscio di sabbia.",
+      "chrome": "Dadi cromati che ticchettano su un circuito stampato, ogni colpo con un breve bip elettronico.",
+      "crystal": "Dadi di cristallo che tintinnano su una mappa stellare, limpidi come campanelli."
     },
     "soundPreview": "Ascolta",
     "soundVolume": "Volume",
@@ -1072,13 +1080,21 @@
     "moonstone": "Pietra di luna",
     "dragonscale": "Scaglia di drago",
     "abyssal": "Abissale",
-    "oak": "Quercia"
+    "oak": "Quercia",
+    "nacre": "Madreperla",
+    "lapis": "Lapislazzuli",
+    "neon": "Acrilico neon",
+    "amethyst": "Ametista"
   },
   "diceTable": {
     "none": "Nessuna",
     "mat": "Tappetino",
     "slate": "Ardesia",
-    "wood": "Legno"
+    "wood": "Legno",
+    "sand": "Sabbia",
+    "sandstone": "Arenaria",
+    "circuit": "Circuito stampato",
+    "starcloth": "Panno stellato"
   },
   "roll3d": {
     "skip": "Tocca o premi un tasto per saltare",
@@ -1877,6 +1893,22 @@
     "western": {
       "name": "Western",
       "description": "Legno, cuoio e caratteri da manifesto di taglia. Dadi di quercia sulle assi, uno sbuffo di polvere da sparo."
+    },
+    "ocean": {
+      "name": "Oceano",
+      "description": "Onde, perle e una città sommersa nel blu profondo. Dadi di madreperla sulla sabbia bagnata, uno spruzzo di schiuma."
+    },
+    "desert": {
+      "name": "Deserto",
+      "description": "Dune, rilievi nell’arenaria e un sole cocente. Dadi di lapislazzuli su una lastra di arenaria, un secco ticchettio d’argilla, una tempesta di sabbia."
+    },
+    "cyberpunk": {
+      "name": "Cyberpunk",
+      "description": "Neon sotto la pioggia, piste di circuito e cromo. Dadi in acrilico neon su un circuito stampato, clic elettronici, un glitch."
+    },
+    "arcane": {
+      "name": "Arcano",
+      "description": "Mappe stellari, cerchi di rune e glifi luminosi. Dadi di ametista su un panno stellato, campanelli di cristallo, un sigillo che scintilla."
     }
   },
   "skinEditor": {

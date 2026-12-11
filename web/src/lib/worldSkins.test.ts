@@ -21,7 +21,7 @@ import {
 } from './worldSkins';
 
 describe('the world skins', () => {
-  it('are dwarf, elven, dragon, cosmic horror and western, with none first among the choices', () => {
+  it('are dwarf, elven, dragon, cosmic horror, western, ocean, desert, cyberpunk and arcane, with none first among the choices', () => {
     // And no skin made on the device before the app has set any.
     expect(listCustomSkins()).toEqual([]);
     expect(SKIN_IDS).toEqual([
@@ -30,10 +30,24 @@ describe('the world skins', () => {
       'dragon',
       'cosmic-horror',
       'western',
+      'ocean',
+      'desert',
+      'cyberpunk',
+      'arcane',
     ]);
     expect(NO_SKIN).toBe('none');
     expect(SKIN_CHOICES).toEqual(['none', ...SKIN_IDS]);
-    expect(SKIN_MOTIONS).toEqual(['forge', 'moon', 'embers', 'abyss', 'dust']);
+    expect(SKIN_MOTIONS).toEqual([
+      'forge',
+      'moon',
+      'embers',
+      'abyss',
+      'dust',
+      'tide',
+      'heat',
+      'rain',
+      'stars',
+    ]);
   });
 
   it('each bring their dice, table, sound, firing effect and motion', () => {
@@ -56,6 +70,10 @@ describe('the world skins', () => {
       dragon: ['dragonscale', 'slate', 'bone', 'dragonfire', 'embers'],
       'cosmic-horror': ['abyssal', 'none', 'abyss', 'rift', 'abyss'],
       western: ['oak', 'wood', 'wood', 'gunsmoke', 'dust'],
+      ocean: ['nacre', 'sand', 'surf', 'splash', 'tide'],
+      desert: ['lapis', 'sandstone', 'clay', 'sandstorm', 'heat'],
+      cyberpunk: ['neon', 'circuit', 'chrome', 'glitch', 'rain'],
+      arcane: ['amethyst', 'starcloth', 'crystal', 'sigil', 'stars'],
     });
   });
 
@@ -144,6 +162,10 @@ describe('skins made on the device', () => {
       'grenze',
       'fell',
       'rye',
+      'marcellus',
+      'messiri',
+      'oxanium',
+      'metamorphous',
     ]);
   });
 
@@ -161,6 +183,10 @@ describe('skins made on the device', () => {
       grenze: 110,
       fell: 106,
       rye: undefined,
+      marcellus: undefined,
+      messiri: undefined,
+      oxanium: undefined,
+      metamorphous: undefined,
     });
   });
 });

@@ -343,6 +343,114 @@ function paintMotif(
         }
       }
       break;
+    case 'nacre':
+      // Mother-of-pearl: thin layers lying in soft, broad waves, catching the light unevenly, over a few clouds of it.
+      for (let i = 0; i < (size / cell) * 4; i++) {
+        const x = random() * size;
+        const y = random() * height;
+        const r = cell * (0.3 + random() * 0.5);
+        const glow = context.createRadialGradient(x, y, 0, x, y, r);
+        glow.addColorStop(0, motif.colour);
+        glow.addColorStop(1, 'transparent');
+        context.globalAlpha = 0.25 + random() * 0.3;
+        context.fillStyle = glow;
+        context.fillRect(x - r, y - r, r * 2, r * 2);
+      }
+      for (let y = 0; y < height; y += 3 + random() * 6) {
+        context.globalAlpha = 0.15 + random() * 0.45;
+        context.lineWidth = 1 + random() * 2.5;
+        const phase = random() * Math.PI * 2;
+        const amplitude = cell * (0.03 + random() * 0.06);
+        const length = cell * (0.5 + random() * 0.4);
+        context.beginPath();
+        for (let x = 0; x <= size; x += 6) {
+          const wave = y + Math.sin(x / length + phase) * amplitude;
+          if (x === 0) context.moveTo(x, wave);
+          else context.lineTo(x, wave);
+        }
+        context.stroke();
+      }
+      break;
+    case 'strata':
+      // Sandstone: broad soft bands laid down layer on layer, gently tilted, and the speckle of its sand.
+      for (let y = 0; y < height; y += cell * (0.08 + random() * 0.16)) {
+        const band = cell * (0.03 + random() * 0.09);
+        const tilt = (random() - 0.5) * 0.12;
+        context.globalAlpha = 0.12 + random() * 0.3;
+        context.beginPath();
+        context.moveTo(0, y);
+        context.lineTo(size, y + size * tilt);
+        context.lineTo(size, y + size * tilt + band);
+        context.lineTo(0, y + band);
+        context.closePath();
+        context.fill();
+      }
+      for (let i = 0; i < (size * height) / 900; i++) {
+        context.globalAlpha = 0.2 + random() * 0.4;
+        context.fillRect(random() * size, random() * height, 1.2, 1.2);
+      }
+      break;
+    case 'circuit': {
+      // Traces of a circuit board under the acrylic: straight runs that turn by 45°, each ending in a round pad.
+      const grid = cell / 12;
+      for (let i = 0; i < (size / cell) * 6; i++) {
+        let x = Math.floor((random() * size) / grid) * grid;
+        let y = Math.floor((random() * height) / grid) * grid;
+        let angle = Math.floor(random() * 4) * (Math.PI / 2);
+        context.globalAlpha = 0.45 + random() * 0.4;
+        context.lineWidth = 1 + random() * 1.5;
+        context.lineJoin = 'round';
+        context.beginPath();
+        context.moveTo(x, y);
+        for (let leg = 0; leg < 4; leg++) {
+          const length = grid * (1 + Math.floor(random() * 3));
+          x += Math.round(Math.cos(angle)) * length;
+          y += Math.round(Math.sin(angle)) * length;
+          context.lineTo(x, y);
+          angle += (random() < 0.5 ? 1 : -1) * (Math.PI / 4);
+        }
+        context.stroke();
+        context.beginPath();
+        context.arc(x, y, context.lineWidth + 1.5, 0, Math.PI * 2);
+        context.fill();
+      }
+      break;
+    }
+    case 'crystal':
+      // Facets of a cut gem: pale shards at every angle, a bright edge along one side of each, and a glint here and there.
+      for (let i = 0; i < (size / cell) * 14; i++) {
+        const x = random() * size;
+        const y = random() * height;
+        const r = cell * (0.08 + random() * 0.22);
+        const turn = random() * Math.PI;
+        context.globalAlpha = 0.18 + random() * 0.3;
+        context.beginPath();
+        context.moveTo(x + Math.cos(turn) * r, y + Math.sin(turn) * r);
+        context.lineTo(
+          x + Math.cos(turn + 2.3) * r * 0.6,
+          y + Math.sin(turn + 2.3) * r * 0.6,
+        );
+        context.lineTo(
+          x + Math.cos(turn + 3.9) * r * 0.8,
+          y + Math.sin(turn + 3.9) * r * 0.8,
+        );
+        context.closePath();
+        context.fill();
+        context.globalAlpha = 0.5;
+        context.lineWidth = 0.8;
+        context.beginPath();
+        context.moveTo(x + Math.cos(turn) * r, y + Math.sin(turn) * r);
+        context.lineTo(
+          x + Math.cos(turn + 2.3) * r * 0.6,
+          y + Math.sin(turn + 2.3) * r * 0.6,
+        );
+        context.stroke();
+      }
+      for (let i = 0; i < (size / cell) * 6; i++) {
+        context.globalAlpha = 0.5 + random() * 0.5;
+        context.fillRect(random() * size, random() * height, 1.5, 1.5);
+      }
+      break;
   }
   context.restore();
 }
@@ -391,9 +499,16 @@ export function paintContactShadow(): HTMLCanvasElement {
 
 const tables = new Map<string, HTMLCanvasElement>();
 
-/** The table's surface: an even colour with a faint grain. Painted once per colour and kept: every throw reuses it. */
-export function paintTable(colour: string, grain: number): HTMLCanvasElement {
-  const key = `${colour} ${grain}`;
+/**
+ * The table's surface: an even colour with a faint grain, and specks of starlight if it has `stars`. Painted once per
+ * colour and kept: every throw reuses it.
+ */
+export function paintTable(
+  colour: string,
+  grain: number,
+  stars?: string,
+): HTMLCanvasElement {
+  const key = `${colour} ${grain} ${stars}`;
   const painted = tables.get(key);
   if (painted) return painted;
   const size = 512;
@@ -419,5 +534,51 @@ export function paintTable(colour: string, grain: number): HTMLCanvasElement {
     }
     context.putImageData(image, 0, 0);
   }
+  if (stars) paintStars(context, size, stars);
   return element;
+}
+
+/** A star chart's sky: many faint specks, and two constellations of brighter stars, each with a soft halo, joined up. */
+function paintStars(
+  context: CanvasRenderingContext2D,
+  size: number,
+  colour: string,
+) {
+  const random = seededRandom(43);
+  context.save();
+  context.fillStyle = context.strokeStyle = colour;
+  for (let i = 0; i < 260; i++) {
+    context.globalAlpha = 0.15 + random() * 0.45;
+    const r = 0.5 + random() * 0.9;
+    context.beginPath();
+    context.arc(random() * size, random() * size, r, 0, Math.PI * 2);
+    context.fill();
+  }
+  for (let constellation = 0; constellation < 2; constellation++) {
+    let x = random() * size;
+    let y = random() * size;
+    context.globalAlpha = 0.28;
+    context.lineWidth = 0.8;
+    context.beginPath();
+    context.moveTo(x, y);
+    const points: [number, number][] = [[x, y]];
+    for (let star = 0; star < 4; star++) {
+      x += (random() - 0.5) * 90;
+      y += (random() - 0.5) * 90;
+      context.lineTo(x, y);
+      points.push([x, y]);
+    }
+    context.stroke();
+    for (const [px, py] of points) {
+      context.globalAlpha = 0.25;
+      context.beginPath();
+      context.arc(px, py, 4, 0, Math.PI * 2);
+      context.fill();
+      context.globalAlpha = 0.9;
+      context.beginPath();
+      context.arc(px, py, 1.6, 0, Math.PI * 2);
+      context.fill();
+    }
+  }
+  context.restore();
 }

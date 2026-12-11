@@ -414,6 +414,60 @@ describe('the world skins’ dice', () => {
     motif: { kind: 'grain', colour: '#8a5a2e' },
     label: label("'Rye', Rockwell, Georgia, serif", 400),
   };
+  const NACRE = {
+    ...STANDARD,
+    finish: 'nacre',
+    body: '#bcd3ec',
+    ink: '#0d2a52',
+    accent: '#1d5fbf',
+    roughness: 0.22,
+    inkRoughness: 0.5,
+    clearcoat: 1,
+    clearcoatRoughness: 0.06,
+    sheen: 0.7,
+    motif: { kind: 'nacre', colour: '#f3e8f7' },
+    label: label("'Cormorant Garamond', Garamond, Georgia, serif", 600),
+  };
+  const LAPIS = {
+    ...STANDARD,
+    finish: 'lapis',
+    body: '#1d3a7a',
+    ink: '#f0c75e',
+    accent: '#fff0b8',
+    roughness: 0.3,
+    inkRoughness: 0.25,
+    clearcoat: 0.7,
+    clearcoatRoughness: 0.2,
+    motif: { kind: 'veins', colour: '#d4a93c' },
+    label: label("'El Messiri', Optima, Georgia, serif", 600),
+  };
+  const NEON = {
+    ...STANDARD,
+    finish: 'neon',
+    body: '#120d1c',
+    ink: '#ff5cc8',
+    accent: '#7af7ff',
+    roughness: 0.18,
+    inkRoughness: 0.25,
+    clearcoat: 1,
+    clearcoatRoughness: 0.04,
+    motif: { kind: 'circuit', colour: '#1f6f86' },
+    label: label("'Oxanium', Eurostile, 'Arial Narrow', sans-serif", 600),
+  };
+  const AMETHYST = {
+    ...STANDARD,
+    finish: 'amethyst',
+    body: '#4a1d78',
+    ink: '#f7e7b4',
+    accent: '#fff6d6',
+    roughness: 0.16,
+    inkRoughness: 0.35,
+    clearcoat: 1,
+    clearcoatRoughness: 0.05,
+    sheen: 0.5,
+    motif: { kind: 'crystal', colour: '#9b6ad6' },
+    label: label("'Metamorphous', 'Palatino Linotype', Georgia, serif", 400),
+  };
   const DICE = {
     runestone: [
       RUNESTONE,
@@ -457,6 +511,49 @@ describe('the world skins’ dice', () => {
         motif: { kind: 'grain', colour: '#3a2414' },
       },
     ],
+    nacre: [
+      NACRE,
+      {
+        ...NACRE,
+        body: '#2f5f8f',
+        ink: '#eaf3ff',
+        accent: '#bfe0ff',
+        motif: { kind: 'nacre', colour: '#5b8fc4' },
+      },
+    ],
+    lapis: [
+      LAPIS,
+      {
+        ...LAPIS,
+        body: '#dcbc82',
+        ink: '#2a1a05',
+        accent: '#7a1f0f',
+        roughness: 0.82,
+        inkRoughness: 0.9,
+        clearcoat: 0,
+        motif: { kind: 'strata', colour: '#a77d45' },
+      },
+    ],
+    neon: [
+      NEON,
+      {
+        ...NEON,
+        body: '#b9c0cc',
+        ink: '#24082c',
+        accent: '#a3136b',
+        roughness: 0.22,
+        metalness: 1,
+        motif: { kind: 'circuit', colour: '#8b93a3' },
+      },
+    ],
+    amethyst: [
+      AMETHYST,
+      {
+        ...AMETHYST,
+        body: '#1b1a4a',
+        motif: { kind: 'crystal', colour: '#4b4a9a' },
+      },
+    ],
   };
 
   it('are cut from the same stone, scale or wood in either theme, with a tens die of their own', () => {
@@ -476,9 +573,21 @@ describe('the world skins’ dice', () => {
   });
 
   it('paint only motifs the textures know', () => {
-    expect(MOTIFS).toEqual(['veins', 'pearl', 'scales', 'swirl', 'grain']);
-    for (const skin of WORLD_DICE)
+    expect(MOTIFS).toEqual([
+      'veins',
+      'pearl',
+      'scales',
+      'swirl',
+      'grain',
+      'nacre',
+      'strata',
+      'circuit',
+      'crystal',
+    ]);
+    for (const skin of WORLD_DICE) {
       expect(MOTIFS).toContain(skinLook(skin, 'dark').motif!.kind);
+      expect(MOTIFS).toContain(tensLook(skin, 'dark').motif!.kind);
+    }
   });
 
   it('land the western dice on saloon planks', () => {
@@ -492,10 +601,71 @@ describe('the world skins’ dice', () => {
     expect(tableLook('wood', 'dark').colour).toBe('#4a2f1c');
   });
 
+  it('land the ocean dice on wet sand', () => {
+    expect(tableLook('sand', 'light')).toEqual({
+      surface: 'sand',
+      colour: '#c2b08e',
+      roughness: 0.95,
+      grain: 0.14,
+      shadow: 1,
+    });
+    expect(tableLook('sand', 'dark').colour).toBe('#4a4234');
+  });
+
+  it('land the desert dice on a slab of sandstone', () => {
+    expect(tableLook('sandstone', 'light')).toEqual({
+      surface: 'sandstone',
+      colour: '#b8925a',
+      roughness: 0.9,
+      grain: 0.14,
+      shadow: 1,
+    });
+    expect(tableLook('sandstone', 'dark').colour).toBe('#5c4526');
+  });
+
+  it('land the cyberpunk dice on a circuit board that builds itself, once its chunk has arrived', async () => {
+    // Until then it is no table at all, as any surface still on its way.
+    expect(tableLook('circuit', 'dark').surface).toBe('none');
+    await prepareLook('neon', 'circuit');
+    expect(tableLook('circuit', 'light')).toEqual({
+      surface: 'circuit',
+      colour: '#2a2533',
+      roughness: 0.45,
+      grain: 0,
+      shadow: 1,
+    });
+    expect(tableLook('circuit', 'dark').colour).toBe('#120e18');
+    expect(surfaceFactory('circuit')).toBeTypeOf('function');
+  });
+
+  it('land the arcane dice on a starry cloth, its stars pale on midnight-blue velvet', () => {
+    expect(tableLook('starcloth', 'light')).toEqual({
+      surface: 'starcloth',
+      colour: '#2a3466',
+      roughness: 0.94,
+      grain: 0.05,
+      shadow: 1,
+      stars: '#f3e8ff',
+    });
+    expect(tableLook('starcloth', 'dark')).toMatchObject({
+      colour: '#161c3c',
+      stars: '#d8c8ff',
+    });
+    // The other tables have none.
+    expect(tableLook('wood', 'dark').stars).toBeUndefined();
+  });
+
   it('say which skins and surfaces are registered', () => {
     for (const skin of [...WORLD_DICE, ...DICE_SKINS])
       expect(hasDiceSkin(skin)).toBe(true);
-    for (const table of [...DICE_TABLES, 'wood'])
+    for (const table of [
+      ...DICE_TABLES,
+      'wood',
+      'sand',
+      'sandstone',
+      'circuit',
+      'starcloth',
+    ])
       expect(hasSurface(table)).toBe(true);
     expect(hasDiceSkin('jade')).toBe(false);
     expect(hasSurface('velvet')).toBe(false);

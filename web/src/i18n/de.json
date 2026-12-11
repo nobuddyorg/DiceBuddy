@@ -602,7 +602,11 @@
       "stone": "Stein",
       "silent": "Stumm",
       "bone": "Drachenknochen",
-      "abyss": "Abgrund"
+      "abyss": "Abgrund",
+      "surf": "Brandung",
+      "clay": "Ton auf Sandstein",
+      "chrome": "Chrom",
+      "crystal": "Kristallklang"
     },
     "soundPackHelp": {
       "classic": "Das ursprüngliche Klappern.",
@@ -613,7 +617,11 @@
       "stone": "Stein auf Stein, schwer und dumpf.",
       "silent": "Kein Würfelgeräusch.",
       "bone": "Knochenwürfel, die auf einen Hort klacken, trocken und hohl.",
-      "abyss": "Etwas sinkt in tiefes Wasser, mit dumpfem Nachhall."
+      "abyss": "Etwas sinkt in tiefes Wasser, mit dumpfem Nachhall.",
+      "surf": "Perlmuttwürfel auf nassem Sand: ein gläserner, wässriger Klang und das Rauschen der Gischt.",
+      "clay": "Gebrannter Ton auf Sandstein, trocken und kurz, mit rieselndem Sand.",
+      "chrome": "Chromwürfel klicken auf einer Platine, jeder Aufschlag mit einem kurzen elektronischen Piepen.",
+      "crystal": "Kristallwürfel, die auf einer Sternkarte klingen, hell wie kleine Glöckchen."
     },
     "soundPreview": "Probehören",
     "soundVolume": "Lautstärke",
@@ -1072,13 +1080,21 @@
     "moonstone": "Mondstein",
     "dragonscale": "Drachenschuppe",
     "abyssal": "Abgrund",
-    "oak": "Eiche"
+    "oak": "Eiche",
+    "nacre": "Perlmutt",
+    "lapis": "Lapislazuli",
+    "neon": "Neon-Acryl",
+    "amethyst": "Amethyst"
   },
   "diceTable": {
     "none": "Keine",
     "mat": "Matte",
     "slate": "Schiefer",
-    "wood": "Holz"
+    "wood": "Holz",
+    "sand": "Sand",
+    "sandstone": "Sandstein",
+    "circuit": "Platine",
+    "starcloth": "Sternentuch"
   },
   "roll3d": {
     "skip": "Tippen oder Taste drücken zum Überspringen",
@@ -1875,6 +1891,22 @@
     "western": {
       "name": "Western",
       "description": "Holz, Leder und Steckbrief-Schrift. Eichenwürfel auf Dielen, eine Wolke Pulverdampf."
+    },
+    "ocean": {
+      "name": "Ozean",
+      "description": "Wellen, Perlen und eine versunkene Stadt in tiefem Blau. Perlmuttwürfel auf nassem Sand, ein Spritzer Gischt."
+    },
+    "desert": {
+      "name": "Wüste",
+      "description": "Dünen, Reliefs in Sandstein und eine glühende Sonne. Lapislazuli-Würfel auf Sandstein, trockenes Tonklappern, ein wirbelnder Sandsturm."
+    },
+    "cyberpunk": {
+      "name": "Cyberpunk",
+      "description": "Neon im Regen, Leiterbahnen und Chrom. Würfel aus Neon-Acryl auf einer Platine, elektronisches Klicken, ein Glitch."
+    },
+    "arcane": {
+      "name": "Arkan",
+      "description": "Sternkarten, Runenkreise und leuchtende Glyphen. Amethystwürfel auf einem Sternentuch, Kristallklang, ein funkelndes Siegel."
     }
   },
   "skinEditor": {

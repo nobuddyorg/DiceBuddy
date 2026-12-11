@@ -602,7 +602,11 @@
       "stone": "Pierre",
       "silent": "Silencieux",
       "bone": "Os de dragon",
-      "abyss": "Abysses"
+      "abyss": "Abysses",
+      "surf": "Ressac",
+      "clay": "Argile sur grès",
+      "chrome": "Chrome",
+      "crystal": "Carillon de cristal"
     },
     "soundPackHelp": {
       "classic": "Le cliquetis d’origine.",
@@ -613,7 +617,11 @@
       "stone": "De la pierre sur de la pierre, lourd et mat.",
       "silent": "Aucun son de lancer.",
       "bone": "Des dés en os qui claquent sur un trésor, sec et creux.",
-      "abyss": "Quelque chose qui sombre en eau profonde, avec un écho grave."
+      "abyss": "Quelque chose qui sombre en eau profonde, avec un écho grave.",
+      "surf": "Des dés de nacre sur le sable mouillé : un tintement cristallin et liquide, et le murmure de l’écume.",
+      "clay": "De l’argile cuite sur du grès, sèche et brève, avec un souffle de sable.",
+      "chrome": "Des dés chromés qui cliquettent sur un circuit imprimé, chaque choc suivi d’un bref bip électronique.",
+      "crystal": "Des dés de cristal qui tintent sur une carte du ciel, clairs comme des clochettes."
     },
     "soundPreview": "Écouter",
     "soundVolume": "Volume",
@@ -1072,13 +1080,21 @@
     "moonstone": "Pierre de lune",
     "dragonscale": "Écaille de dragon",
     "abyssal": "Abyssal",
-    "oak": "Chêne"
+    "oak": "Chêne",
+    "nacre": "Nacre",
+    "lapis": "Lapis-lazuli",
+    "neon": "Acrylique néon",
+    "amethyst": "Améthyste"
   },
   "diceTable": {
     "none": "Aucune",
     "mat": "Tapis",
     "slate": "Ardoise",
-    "wood": "Bois"
+    "wood": "Bois",
+    "sand": "Sable",
+    "sandstone": "Grès",
+    "circuit": "Circuit imprimé",
+    "starcloth": "Drap étoilé"
   },
   "roll3d": {
     "skip": "Appuie sur l’écran ou une touche pour passer",
@@ -1877,6 +1893,22 @@
     "western": {
       "name": "Western",
       "description": "Bois, cuir et lettres d’avis de recherche. Dés en chêne sur des planches, une bouffée de poudre."
+    },
+    "ocean": {
+      "name": "Océan",
+      "description": "Vagues, perles et une cité engloutie dans un bleu profond. Dés de nacre sur le sable mouillé, une gerbe d’écume."
+    },
+    "desert": {
+      "name": "Désert",
+      "description": "Dunes, reliefs dans le grès et soleil de plomb. Dés en lapis-lazuli sur une dalle de grès, un claquement sec d’argile, une tempête de sable."
+    },
+    "cyberpunk": {
+      "name": "Cyberpunk",
+      "description": "Néons sous la pluie, pistes de circuit et chrome. Dés en acrylique néon sur un circuit imprimé, clics électroniques, un glitch."
+    },
+    "arcane": {
+      "name": "Arcanes",
+      "description": "Cartes du ciel, cercles de runes et glyphes lumineux. Dés en améthyste sur un drap étoilé, carillon de cristal, un sceau qui scintille."
     }
   },
   "skinEditor": {
