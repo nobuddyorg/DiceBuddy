@@ -105,6 +105,16 @@ describe('lab entries', () => {
     ).toEqual(['r2', 'r1', 'r6']);
   });
 
+  it('take camera-read rolls like ones entered by hand', () => {
+    const read = {
+      ...roll('r6', 'play', 6, [[red, 2]]),
+      via: 'camera',
+    } as const;
+    expect(
+      labEntries(red, [...rolls, read], sessions).map((e) => e.rollId),
+    ).toEqual(['r2', 'r1', 'r6']);
+  });
+
   it('take only the bench run of a standard die', () => {
     expect(labEntries(d6, rolls, sessions).map((e) => e.rollId)).toEqual([
       'r4',

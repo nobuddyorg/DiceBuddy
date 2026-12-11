@@ -11,9 +11,10 @@ export type RollSource = 'digital' | 'manual' | 'shared';
 
 /**
  * How a roll of physical dice (source 'manual') reached the app when nobody tapped it in: from a smart die over
- * Bluetooth. Such a roll is a manual one in every statistic and fairness test; this only says where it came from.
+ * Bluetooth, or read by the camera. Such a roll is a manual one in every statistic and fairness test; this only says
+ * where it came from.
  */
-export type RollInput = 'bluetooth';
+export type RollInput = 'bluetooth' | 'camera';
 
 /** One die of a roll: the face it showed and the definition of the die it came from. */
 export interface DieOutcome {
@@ -154,6 +155,7 @@ export const FEATURES = [
   'cheatSheets',
   'trophies',
   'smartDice',
+  'cameraReader',
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 export type Features = Readonly<Record<Feature, boolean>>;
@@ -178,6 +180,7 @@ export const DEFAULT_FEATURES: Features = {
   cheatSheets: false,
   trophies: false,
   smartDice: false,
+  cameraReader: false,
 };
 
 /** What a game master set up for one pool: results to force, and a range limit. */

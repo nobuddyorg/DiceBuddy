@@ -84,7 +84,7 @@ export function rollRecord(roll: NewRoll): RollRecord {
   };
 }
 
-/** Where a roll came from, as the log says it: a smart die's rolls are manual ones that name the die as their origin. */
+/** Where a roll came from, as the log says it: a smart die's or a camera-read roll is a manual one that names its origin. */
 export function rollOrigin(
   roll: Pick<RollRecord, 'source' | 'via'>,
 ): RollSource | RollInput {
