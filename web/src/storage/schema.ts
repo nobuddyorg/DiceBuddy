@@ -1,6 +1,7 @@
 import type { Face, Pool } from '@/engine/dice';
 import { DEFAULT_SOUND_PACK, type SoundPackId } from '@/feedback/packs';
 import { DEFAULT_APPEARANCE, type Appearance } from '@/lib/appearance';
+import { DEFAULT_QUIZ, type QuizProgress } from '@/state/quiz';
 
 /** The version of the stored data and of the export format; every change comes with a migration (migrations.ts). */
 export const SCHEMA_VERSION = 1;
@@ -23,7 +24,10 @@ export interface RollRecord {
   /** The pool as rolled, with every die's definition, so the roll still means the same after a named die is edited. */
   readonly pool: Pool;
   readonly dice: readonly DieOutcome[];
-  /** The sum, for numeric pools. */
+  /**
+   * The sum, for numeric pools: the faces plus the pool's modifier (`2d10+1`). Rolls stored before modifiers existed
+   * have none in their pool, so their total is still just the faces: they read as they are, with no migration.
+   */
   readonly total?: number;
   readonly source: RollSource;
   readonly hidden: boolean;
@@ -85,9 +89,12 @@ export const FEATURES = [
   'stats',
   'share',
   'startPlayer',
+  'turnTimer',
   'diceWorkshop',
   'learn',
   'oddsLab',
+  'cheatSheets',
+  'trophies',
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 export type Features = Readonly<Record<Feature, boolean>>;
@@ -103,9 +110,12 @@ export const DEFAULT_FEATURES: Features = {
   stats: false,
   share: false,
   startPlayer: false,
+  turnTimer: false,
   diceWorkshop: false,
   learn: false,
   oddsLab: false,
+  cheatSheets: false,
+  trophies: false,
 };
 
 /** The looks of the 3D dice; 'auto' follows the theme (ivory on light, graphite on dark). */
@@ -149,9 +159,16 @@ export interface Settings {
   readonly features: Features;
   /** The look: palette, accent, grain and motion (Settings → Appearance); see lib/appearance.ts. */
   readonly appearance: Appearance;
+  /** The pools on the printable cheat sheet (Calculator → Cheat sheet), as notation, in the order they are printed. */
+  readonly sheetPools: readonly string[];
   /** The Roll page's "Save this set? Switch on favourites" hint was waved away: it does not come back. */
   readonly favouritesHintDismissed?: boolean;
+  /** Learn → Quiz: the answers given, each as its question's seed (state/quiz.ts); scores are worked out from them. */
+  readonly quiz: QuizProgress;
 }
+
+/** At most this many pools go on a cheat sheet: a few pages of odds, not a book. */
+export const MAX_SHEET_POOLS = 12;
 
 export const DEFAULT_SETTINGS: Settings = {
   sound: true,
@@ -167,8 +184,10 @@ export const DEFAULT_SETTINGS: Settings = {
   fallacyHint: false,
   stun: true,
   lastPool: '2d6',
+  sheetPools: ['2d6'],
   features: DEFAULT_FEATURES,
   appearance: DEFAULT_APPEARANCE,
+  quiz: DEFAULT_QUIZ,
 };
 
 /** The complete data, as exported and imported; the field names are the stores'. */

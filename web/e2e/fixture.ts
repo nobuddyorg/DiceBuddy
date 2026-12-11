@@ -100,14 +100,17 @@ export const ROUTES = [
   '',
   'session/',
   'calculator/',
+  'calculator/sheet/',
   'dice/',
   'learn/',
   'stats/',
+  'trophies/',
   'settings/',
   'help/',
   'privacy/',
   'table/',
   'share/',
+  'timer/',
 ] as const;
 
 export { FEATURES, type Feature };

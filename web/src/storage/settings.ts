@@ -1,5 +1,6 @@
 import { isSoundPackId } from '@/feedback/packs';
 import { normalizeAppearance } from '@/lib/appearance';
+import { normalizeQuiz } from '@/state/quiz';
 
 import {
   DEFAULT_FEATURES,
@@ -7,6 +8,7 @@ import {
   DICE_SKINS,
   DICE_TABLES,
   FEATURES,
+  MAX_SHEET_POOLS,
   type Feature,
   type Features,
   type NamedDieRecord,
@@ -77,6 +79,8 @@ export function withDefaults(
     ...stored,
     features,
     appearance: normalizeAppearance(stored?.appearance),
+    // Added after the first release: answers this version cannot read are dropped, and none is an empty start.
+    quiz: normalizeQuiz(stored?.quiz),
   };
   return {
     ...settings,
@@ -105,6 +109,14 @@ export function withDefaults(
       settings.diceTable,
       DEFAULT_SETTINGS.diceTable,
     ),
+    // Added later: anything but a list keeps the default; entries that are no text are dropped, the list capped.
+    sheetPools: Array.isArray(settings.sheetPools)
+      ? settings.sheetPools
+          .filter(
+            (notation): notation is string => typeof notation === 'string',
+          )
+          .slice(0, MAX_SHEET_POOLS)
+      : DEFAULT_SETTINGS.sheetPools,
     trayTilt:
       typeof settings.trayTilt === 'boolean'
         ? settings.trayTilt

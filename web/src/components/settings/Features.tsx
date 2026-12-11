@@ -27,9 +27,20 @@ export const FEATURE_GROUPS: readonly {
   },
   {
     group: 'sessions',
-    features: ['players', 'sessionCard', 'stats', 'share', 'startPlayer'],
+    features: [
+      'players',
+      'sessionCard',
+      'stats',
+      'trophies',
+      'share',
+      'startPlayer',
+      'turnTimer',
+    ],
   },
-  { group: 'explore', features: ['diceWorkshop', 'learn', 'oddsLab'] },
+  {
+    group: 'explore',
+    features: ['diceWorkshop', 'learn', 'oddsLab', 'cheatSheets'],
+  },
 ];
 
 /** Settings → Features: one switch per extra, all off on a first visit. */

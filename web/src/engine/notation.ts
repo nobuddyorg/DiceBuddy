@@ -2,12 +2,17 @@ import {
   customDie,
   diceCount,
   faceList,
+  formatModifier,
+  isNumericPool,
   isStandardDie,
   MAX_DICE,
   MAX_FACES,
+  MAX_MODIFIER,
   MAX_SIDES,
   normalizePool,
+  poolModifier,
   standardDie,
+  withModifier,
   type Die,
   type Face,
   type Pool,
@@ -25,7 +30,10 @@ export type NotationErrorCode =
   | 'tooManyFaces'
   | 'fraction'
   | 'unknownDie'
-  | 'jailedDie';
+  | 'jailedDie'
+  | 'modifier'
+  | 'subtractDice'
+  | 'modifierSymbols';
 
 export interface NotationError {
   readonly code: NotationErrorCode;
@@ -76,32 +84,67 @@ class Parser {
     private readonly named: NamedDiceLookup,
   ) {}
 
+  /** Terms joined by `+`, or by `-` before a number: `2d6+1d8+3`, `1d20-2`. The first may carry a sign too. */
   parse(): Pool {
     this.skipSpace();
     if (this.atEnd()) fail('empty', 0);
-    const entries: PoolEntry[] = [this.term()];
-    this.skipSpace();
-    while (!this.atEnd()) {
-      if (this.peek() !== '+') fail('unexpected', this.index, this.peek());
-      this.index++;
-      entries.push(this.term());
+    const entries: PoolEntry[] = [];
+    let modifier = 0;
+    // Where the first number was written: a pool with symbol dice is refused there.
+    let numberAt: number | undefined;
+    let minus = this.minus();
+    for (;;) {
       this.skipSpace();
+      const start = this.index;
+      const term = this.term();
+      if (typeof term === 'number') {
+        modifier += minus ? -term : term;
+        numberAt ??= start;
+      } else if (minus) {
+        fail('subtractDice', start);
+      } else {
+        entries.push(term);
+      }
+      this.skipSpace();
+      if (this.atEnd()) break;
+      const operator = this.peek();
+      if (operator !== '+' && operator !== '-')
+        fail('unexpected', this.index, operator);
+      minus = this.minus();
     }
-    const pool = normalizePool({ entries });
+    // A number on its own is no roll.
+    if (entries.length === 0) fail('empty', 0);
+    const pool = withModifier(normalizePool({ entries }), modifier);
     if (diceCount(pool) > MAX_DICE) fail('tooManyDice', 0, String(MAX_DICE));
+    if (Math.abs(poolModifier(pool)) > MAX_MODIFIER)
+      fail('modifier', 0, String(MAX_MODIFIER));
+    if (numberAt !== undefined && !isNumericPool(pool))
+      fail('modifierSymbols', numberAt);
     return pool;
   }
 
-  private term(): PoolEntry {
-    this.skipSpace();
+  /** Reads a `+` or `-` if there is one, and says whether it was a minus. */
+  private minus(): boolean {
+    const next = this.peek();
+    if (next !== '+' && next !== '-') return false;
+    this.index++;
+    return next === '-';
+  }
+
+  /** Dice (`2d6`, `d[1,2]`, `1{Red}`) or a plain number, the modifier. */
+  private term(): PoolEntry | number {
     const start = this.index;
     const digits = this.digits();
-    const count = digits === '' ? 1 : Number(digits);
-    if (count < 1 || count > MAX_DICE) fail('count', start, digits);
     this.skipSpace();
     const next = this.peek();
+    const dice = next === '{' || next.toLowerCase() === 'd';
+    if (!dice) {
+      if (digits === '') fail('unexpected', this.index, next);
+      return Number(digits);
+    }
+    const count = digits === '' ? 1 : Number(digits);
+    if (count < 1 || count > MAX_DICE) fail('count', start, digits);
     if (next === '{') return { die: this.namedDie(), count };
-    if (next.toLowerCase() !== 'd') fail('unexpected', this.index, next);
     this.index++;
     this.skipSpace();
     return { die: this.dieBody(), count };
@@ -168,7 +211,10 @@ class Parser {
   }
 }
 
-/** Reads `2d6 + 1d8`, `d%`, `3d[1,1,2,2,3,4]`, `2d[★,☐]` and `1{Red d20}` into a pool, or says what is wrong and where. */
+/**
+ * Reads `2d6 + 1d8`, `d%`, `3d[1,1,2,2,3,4]`, `2d[★,☐]`, `1{Red d20}` and flat modifiers such as `2d10+1` or `1d20-2`
+ * into a pool, or says what is wrong and where. Numbers anywhere in the sum are added up into one modifier.
+ */
 export function parsePool(
   text: string,
   named: NamedDiceLookup = NO_NAMED_DICE,
@@ -189,9 +235,11 @@ export function dieNotation(die: Die): string {
   return `d${faceList(die.faces)}`;
 }
 
-/** The pool in short notation, `2d6+1d8`; parsePool reads it back to the same pool. */
+/** The pool in short notation, `2d6+1d8+3`: the dice, then the modifier; parsePool reads it back to the same pool. */
 export function formatPool(pool: Pool): string {
-  return pool.entries
-    .map((entry) => `${entry.count}${dieNotation(entry.die)}`)
-    .join('+');
+  return (
+    pool.entries
+      .map((entry) => `${entry.count}${dieNotation(entry.die)}`)
+      .join('+') + formatModifier(poolModifier(pool))
+  );
 }

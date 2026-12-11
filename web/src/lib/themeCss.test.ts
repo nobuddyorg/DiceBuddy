@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { checkTokens } from './themeCheck';
 import {
   applyProperties,
+  printRule,
   schemesOf,
   themeProperties,
   themeStylesheet,
@@ -30,6 +31,48 @@ function rule(css: string, selector: string): Record<string, string> {
       }),
   );
 }
+
+describe('printRule', () => {
+  /** The declarations of the print rule, name to value. */
+  const declarations = (css: string) =>
+    Object.fromEntries(
+      css
+        .replace(/^@media print\{:root\{/, '')
+        .replace(/\}\}$/, '')
+        .split(';')
+        .filter(Boolean)
+        .map((declaration) => {
+          const colon = declaration.indexOf(':');
+          return [declaration.slice(0, colon), declaration.slice(colon + 1)];
+        }),
+    );
+
+  it("prints in Mono's light scheme with the ink accent, every token important", () => {
+    const css = printRule();
+    expect(css.startsWith('@media print{:root{color-scheme:light;')).toBe(true);
+    const tokens = declarations(css);
+    expect(tokens['--background']).toBe('#ffffff !important');
+    expect(tokens['--foreground']).toBe('#000000 !important');
+    expect(tokens['--chart-bar']).toBe('#6b6b6b !important');
+    expect(tokens['--accent']).toBe('#18181b !important');
+    expect(tokens['--chart-highlight']).toBe('#18181b !important');
+    expect(tokens['--card-shadow']).toBe('none !important');
+    const values = Object.entries(tokens).filter(
+      ([name]) => name !== 'color-scheme',
+    );
+    expect(values.length).toBeGreaterThan(20);
+    expect(values.every(([, value]) => value.endsWith(' !important'))).toBe(
+      true,
+    );
+  });
+
+  it('takes any theme and accent, and closes the rule at the end of the stylesheet', () => {
+    const tokens = declarations(printRule(theme('porcelain'), accent('rose')));
+    expect(tokens['--background']).toBe('#f6f7f9 !important');
+    expect(tokens['--accent']).toBe('#be123c !important');
+    expect(themeStylesheet().split('\n').at(-1)).toBe(printRule());
+  });
+});
 
 describe('themeStylesheet', () => {
   const css = themeStylesheet();

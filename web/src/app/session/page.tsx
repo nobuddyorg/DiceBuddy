@@ -66,6 +66,15 @@ export default function SessionPage() {
           {t('pick.open')}
         </Link>
       )}
+      {features.turnTimer && (
+        <Link
+          href="/timer/"
+          className={`${secondaryButton} w-full`}
+          data-testid="timer-link"
+        >
+          {t('timer.open')}
+        </Link>
+      )}
       {features.stats && (
         <Link
           href="/stats/"
@@ -73,6 +82,15 @@ export default function SessionPage() {
           data-testid="stats-link"
         >
           {t('stats.open')}
+        </Link>
+      )}
+      {features.trophies && (
+        <Link
+          href="/trophies/"
+          className={`${secondaryButton} w-full`}
+          data-testid="trophies-link"
+        >
+          {t('trophies.open')}
         </Link>
       )}
       {features.share && (

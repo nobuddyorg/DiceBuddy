@@ -2,7 +2,13 @@
 
 import { useId, useMemo } from 'react';
 
-import { customDie, isNumericDie, type Die } from '@/engine/dice';
+import {
+  customDie,
+  isNumericDie,
+  poolModifier,
+  withModifier,
+  type Die,
+} from '@/engine/dice';
 import { fewestDice, reachableTotal } from '@/engine/goal';
 import { formatPool } from '@/engine/notation';
 import type { SumCondition } from '@/engine/reverse';
@@ -19,11 +25,15 @@ import { LabBadge } from './LabBadge';
 
 const QUICK_DICE = ['d4', 'd6', 'd8', 'd10', 'd12', 'd20', 'd100'];
 
-const poolOf = (die: Die, count: number) =>
-  formatPool({ entries: [{ die, count }] });
+const poolOf = (die: Die, count: number, modifier = 0) =>
+  formatPool(withModifier({ entries: [{ die, count }] }, modifier));
 
-/** The single die a text names (`d6`, `1d[0,1,2]`, `1{Red d20}`), or why it names none. */
-function useSingleDie(text: string): { die?: Die; problem?: string } {
+/** The single die a text names (`d6`, `1d[0,1,2]`, `1{Red d20}`), with its modifier (`d6+2`), or why it names none. */
+function useSingleDie(text: string): {
+  die?: Die;
+  modifier?: number;
+  problem?: string;
+} {
   const { t } = useI18n();
   const app = useAppState();
   const parsed = app.parse(text);
@@ -32,7 +42,7 @@ function useSingleDie(text: string): { die?: Die; problem?: string } {
   const [entry] = parsed.pool.entries;
   if (entry.count !== 1) return { problem: t('oddsLab.fewest.oneDie') };
   if (!isNumericDie(entry.die)) return { problem: t('oddsLab.fewest.symbols') };
-  return { die: entry.die };
+  return { die: entry.die, modifier: poolModifier(parsed.pool) };
 }
 
 /** Odds lab, Which dice?: the fewest dice of one kind for the condition and target chance set above. */
@@ -52,7 +62,7 @@ export function FewestDice({
   const { t, locale } = useI18n();
   const inputId = useId();
   const helpId = useId();
-  const { die, problem } = useSingleDie(dieText);
+  const { die, modifier = 0, problem } = useSingleDie(dieText);
   // Keyed by the faces, all the search depends on: the parsed die is a new object on every render.
   const faces = die ? JSON.stringify(die.faces) : undefined;
   const result = useMemo(
@@ -63,8 +73,10 @@ export function FewestDice({
             customDie(JSON.parse(faces) as number[]),
             condition,
             target,
+            undefined,
+            modifier,
           ),
-    [faces, condition, target],
+    [faces, condition, target, modifier],
   );
   const targetText = formatPercent(target, locale);
   const goal = t('oddsLab.fewest.for', {
@@ -74,7 +86,7 @@ export function FewestDice({
   const inputs = (rows: (readonly [string, string])[]) => (
     <Inputs
       rows={[
-        [t('oddsLab.fewest.die'), die ? poolOf(die, 1) : dieText],
+        [t('oddsLab.fewest.die'), die ? poolOf(die, 1, modifier) : dieText],
         [t('reverse.condition'), conditionText],
         [t('until.target'), targetText],
         ...rows,
@@ -142,7 +154,7 @@ export function FewestDice({
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
               <Figure
                 label={t('oddsLab.fewest.needed')}
-                value={poolOf(die, result.dice)}
+                value={poolOf(die, result.dice, modifier)}
                 infoTitle={t('oddsLab.fewest.needed')}
                 large
                 testId="oddslab-fewest-needed"
@@ -156,11 +168,11 @@ export function FewestDice({
               />
               <Figure
                 label={t('oddsLab.fewest.chance', {
-                  pool: poolOf(die, result.dice),
+                  pool: poolOf(die, result.dice, modifier),
                 })}
                 value={formatPercent(result.probability, locale)}
                 infoTitle={t('oddsLab.fewest.chance', {
-                  pool: poolOf(die, result.dice),
+                  pool: poolOf(die, result.dice, modifier),
                 })}
                 testId="oddslab-fewest-chance"
                 info={
@@ -168,7 +180,7 @@ export function FewestDice({
                     <p>{t('explain.calcSum')}</p>
                     <Formula>{'Σ P(X = x) over the asked range'}</Formula>
                     {inputs([
-                      [t('explain.pool'), poolOf(die, result.dice)],
+                      [t('explain.pool'), poolOf(die, result.dice, modifier)],
                       [
                         t('explain.result'),
                         formatPercent(result.probability, locale),
@@ -180,11 +192,11 @@ export function FewestDice({
               {result.fewer !== undefined && (
                 <Figure
                   label={t('oddsLab.fewest.fewer', {
-                    pool: poolOf(die, result.dice - 1),
+                    pool: poolOf(die, result.dice - 1, modifier),
                   })}
                   value={formatPercent(result.fewer, locale)}
                   infoTitle={t('oddsLab.fewest.fewer', {
-                    pool: poolOf(die, result.dice - 1),
+                    pool: poolOf(die, result.dice - 1, modifier),
                   })}
                   testId="oddslab-fewest-fewer"
                   info={
@@ -192,7 +204,10 @@ export function FewestDice({
                       <p>{t('explain.calcSum')}</p>
                       <Formula>{'Σ P(X = x) over the asked range'}</Formula>
                       {inputs([
-                        [t('explain.pool'), poolOf(die, result.dice - 1)],
+                        [
+                          t('explain.pool'),
+                          poolOf(die, result.dice - 1, modifier),
+                        ],
                         [
                           t('explain.result'),
                           formatPercent(result.fewer, locale),
@@ -208,7 +223,7 @@ export function FewestDice({
               <Figure
                 label={t('oddsLab.fewest.needed')}
                 value={t('oddsLab.fewest.none', {
-                  cap: poolOf(die, result.cap),
+                  cap: poolOf(die, result.cap, modifier),
                 })}
                 infoTitle={t('oddsLab.fewest.needed')}
                 testId="oddslab-fewest-needed"
@@ -218,15 +233,15 @@ export function FewestDice({
               />
               <Figure
                 label={t('oddsLab.fewest.best', {
-                  pool: poolOf(die, result.bestDice),
+                  pool: poolOf(die, result.bestDice, modifier),
                 })}
                 value={formatPercent(result.best, locale)}
                 infoTitle={t('oddsLab.fewest.best', {
-                  pool: poolOf(die, result.bestDice),
+                  pool: poolOf(die, result.bestDice, modifier),
                 })}
                 testId="oddslab-fewest-best"
                 info={explanation([
-                  [t('explain.pool'), poolOf(die, result.bestDice)],
+                  [t('explain.pool'), poolOf(die, result.bestDice, modifier)],
                   [t('explain.result'), formatPercent(result.best, locale)],
                 ])}
               />

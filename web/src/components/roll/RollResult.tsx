@@ -1,9 +1,13 @@
 'use client';
 
+import Link from 'next/link';
+
+import { poolModifier } from '@/engine/dice';
 import { dieNotation } from '@/engine/notation';
 import { oneIn, rarity, type TotalOdds } from '@/engine/odds';
 import { useI18n } from '@/i18n/useI18n';
-import { formatNumber, formatPercent } from '@/lib/format';
+import { totalOf } from '@/engine/random';
+import { formatModifierTerm, formatNumber, formatPercent } from '@/lib/format';
 import { useAppState } from '@/state/AppState';
 import {
   cachedRollOdds,
@@ -12,6 +16,7 @@ import {
   groupAtLeast,
   showGrouped,
 } from '@/state/rolls';
+import { rollMoment } from '@/state/trophies';
 import type { RollRecord } from '@/storage/schema';
 
 import { Figure, Formula, InfoButton, Inputs } from '../ui/Info';
@@ -59,7 +64,8 @@ export function OddsFigures({
   );
 }
 
-function RareCallout({ odds }: { odds: TotalOdds }) {
+/** The "Rare!" callout; `trophy` links a roll that made it into the trophy cabinet straight to its moment there. */
+function RareCallout({ odds, trophy }: { odds: TotalOdds; trophy?: string }) {
   const { t, locale } = useI18n();
   const rare = rarity(odds);
   if (!rare.rare) return null;
@@ -69,11 +75,22 @@ function RareCallout({ odds }: { odds: TotalOdds }) {
       data-figure
       data-testid="rare-callout"
     >
-      <p className="font-semibold">
-        {t(rare.direction === 'high' ? 'roll.rareHigh' : 'roll.rareLow', {
-          n: formatNumber(oneIn(rare.probability), locale),
-        })}
-      </p>
+      <div>
+        <p className="font-semibold">
+          {t(rare.direction === 'high' ? 'roll.rareHigh' : 'roll.rareLow', {
+            n: formatNumber(oneIn(rare.probability), locale),
+          })}
+        </p>
+        {trophy && (
+          <Link
+            href={`/trophies/#${trophy}`}
+            className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-accent underline"
+            data-testid="rare-trophy-link"
+          >
+            {t('trophies.inCabinet')}
+          </Link>
+        )}
+      </div>
       <RareInfo odds={odds} />
     </div>
   );
@@ -119,6 +136,7 @@ export function RollResult({
     Array.from({ length: entry.count }, () => entry.die),
   );
   const odds = cachedRollOdds(roll);
+  const modifier = poolModifier(roll.pool);
   const colourOf = (dieId: string) =>
     app.namedDice.find((die) => die.id === dieId)?.colour;
 
@@ -168,13 +186,29 @@ export function RollResult({
             >
               {formatNumber(odds.total.value, locale)}
             </span>
+            {modifier !== 0 && (
+              // The dice and the flat number apart: "= 13 + 1" under 14.
+              <span
+                className="mt-1 text-lg text-muted-foreground tabular"
+                data-testid="roll-breakdown"
+              >
+                {'= '}
+                {formatNumber(totalOf(roll.dice), locale)}
+                {formatModifierTerm(modifier, locale)}
+              </span>
+            )}
           </p>
           <OddsFigures
             roll={roll}
             odds={odds.total}
             what={t('roll.theTotal')}
           />
-          <RareCallout odds={odds.total} />
+          <RareCallout
+            odds={odds.total}
+            trophy={
+              app.settings.features.trophies ? rollMoment(roll)?.id : undefined
+            }
+          />
         </>
       ) : (
         odds.symbols.map((symbol) => (
@@ -273,7 +307,10 @@ export function announcement(
   locale: string,
 ): string {
   if (roll.hidden) return t('roll.hiddenAnnouncement');
-  const faces = roll.dice.map((die) => String(die.face)).join(', ');
+  // "6, 7 + 1": the modifier after the faces, so the total adds up when read out.
+  const faces =
+    roll.dice.map((die) => String(die.face)).join(', ') +
+    formatModifierTerm(poolModifier(roll.pool), locale);
   const odds = cachedRollOdds(roll);
   if (odds.kind === 'sum') {
     return t('roll.announcement', {
