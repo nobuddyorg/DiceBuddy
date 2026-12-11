@@ -1,29 +1,34 @@
 import { enableFeature, expect, test, whenReady } from './fixture';
 
+// Also run against the live site after each deploy; see pages-deploy.yml.
+const LIVE = { tag: '@live' };
+
 test.describe('rolling', () => {
-  test('a roll shows its total and its exact odds, and lands in the session log', async ({
-    page,
-  }) => {
-    await page.goto('./');
-    await expect(page.getByTestId('roll-empty')).toBeVisible();
-    await page.getByTestId('pool-builder-input').fill('2d6');
-    await page.getByTestId('roll-button').click();
+  test(
+    'a roll shows its total and its exact odds, and lands in the session log',
+    LIVE,
+    async ({ page }) => {
+      await page.goto('./');
+      await expect(page.getByTestId('roll-empty')).toBeVisible();
+      await page.getByTestId('pool-builder-input').fill('2d6');
+      await page.getByTestId('roll-button').click();
 
-    const total = Number(await page.getByTestId('roll-total').textContent());
-    expect(total).toBeGreaterThanOrEqual(2);
-    expect(total).toBeLessThanOrEqual(12);
-    // Every 2d6 total has a chance that is a whole number of 36ths.
-    const exactly = await page.getByTestId('odds-exactly').innerText();
-    expect(exactly).toMatch(/\d+[.,]\d+\s?%/);
-    await expect(page.getByTestId('odds-atLeast')).toBeVisible();
-    await expect(page.getByTestId('odds-atMost')).toBeVisible();
-    await expect(page.getByTestId('roll-announcement')).toContainText(
-      String(total),
-    );
+      const total = Number(await page.getByTestId('roll-total').textContent());
+      expect(total).toBeGreaterThanOrEqual(2);
+      expect(total).toBeLessThanOrEqual(12);
+      // Every 2d6 total has a chance that is a whole number of 36ths.
+      const exactly = await page.getByTestId('odds-exactly').innerText();
+      expect(exactly).toMatch(/\d+[.,]\d+\s?%/);
+      await expect(page.getByTestId('odds-atLeast')).toBeVisible();
+      await expect(page.getByTestId('odds-atMost')).toBeVisible();
+      await expect(page.getByTestId('roll-announcement')).toContainText(
+        String(total),
+      );
 
-    await page.getByTestId('nav-session').click();
-    await expect(page.getByTestId('log-entry')).toHaveCount(1);
-  });
+      await page.getByTestId('nav-session').click();
+      await expect(page.getByTestId('log-entry')).toHaveCount(1);
+    },
+  );
 
   test('a mistyped pool is explained, and the roll button waits for a valid one', async ({
     page,
@@ -59,7 +64,7 @@ test.describe('rolling', () => {
     await expect(page.getByTestId('roll-total')).toBeVisible();
   });
 
-  test('the pool and the rolls survive a reload', async ({ page }) => {
+  test('the pool and the rolls survive a reload', LIVE, async ({ page }) => {
     await page.goto('./');
     await page.getByTestId('pool-builder-input').fill('3d8');
     await page.getByTestId('roll-button').click();
