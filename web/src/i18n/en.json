@@ -660,7 +660,9 @@
     "readAloudRateValue": "{rate}×",
     "readAloudPreview": "Listen",
     "skinSetsDice": "The {skin} skin brings its own dice and table; yours come back when the skin is off.",
-    "skinSetsSound": "The {skin} skin brings its own sound; yours comes back when the skin is off."
+    "skinSetsSound": "The {skin} skin brings its own sound; yours comes back when the skin is off.",
+    "diceUntilTap": "Keep the dice until I tap",
+    "diceUntilTapHelp": "The thrown dice stay on screen until you tap or press a key. Otherwise they give way to the numbers after a moment."
   },
   "appearance": {
     "style": "Style",
@@ -840,7 +842,8 @@
     "chance": "Chance {chance}",
     "fullscreen": "Full screen",
     "exitFullscreen": "Leave full screen",
-    "exit": "Exit"
+    "exit": "Exit",
+    "dice3d": "3D dice"
   },
   "pick": {
     "title": "Who starts?",
@@ -1082,7 +1085,8 @@
   },
   "roll3d": {
     "skip": "Tap or press any key to skip",
-    "more": "+{count} more"
+    "more": "+{count} more",
+    "continue": "Tap or press any key to continue"
   },
   "lab": {
     "heading": "Fairness lab",

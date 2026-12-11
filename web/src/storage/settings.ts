@@ -114,6 +114,8 @@ export function withDefaults(
       typeof settings.dice3d === 'boolean'
         ? settings.dice3d
         : DEFAULT_SETTINGS.dice3d,
+    diceUntilTap: settings.diceUntilTap === true,
+    tableDice3d: settings.tableDice3d === true,
     diceSkin: oneOf(DICE_SKINS, settings.diceSkin, DEFAULT_SETTINGS.diceSkin),
     diceTable: oneOf(
       DICE_TABLES,

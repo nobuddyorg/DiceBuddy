@@ -660,7 +660,9 @@
     "readAloudRateValue": "{rate}×",
     "readAloudPreview": "Anhören",
     "skinSetsDice": "Der Skin {skin} bringt eigene Würfel und einen eigenen Tisch mit; deine kommen zurück, wenn der Skin aus ist.",
-    "skinSetsSound": "Der Skin {skin} bringt seinen eigenen Klang mit; deiner kommt zurück, wenn der Skin aus ist."
+    "skinSetsSound": "Der Skin {skin} bringt seinen eigenen Klang mit; deiner kommt zurück, wenn der Skin aus ist.",
+    "diceUntilTap": "Würfel bis zum Tippen zeigen",
+    "diceUntilTapHelp": "Die geworfenen Würfel bleiben stehen, bis du tippst oder eine Taste drückst. Sonst machen sie nach einem Moment den Zahlen Platz."
   },
   "appearance": {
     "style": "Stil",
@@ -840,7 +842,8 @@
     "chance": "Chance {chance}",
     "fullscreen": "Vollbild",
     "exitFullscreen": "Vollbild beenden",
-    "exit": "Beenden"
+    "exit": "Beenden",
+    "dice3d": "3D-Würfel"
   },
   "pick": {
     "title": "Wer fängt an?",
@@ -1082,7 +1085,8 @@
   },
   "roll3d": {
     "skip": "Tippen oder Taste drücken zum Überspringen",
-    "more": "+{count} weitere"
+    "more": "+{count} weitere",
+    "continue": "Tippen oder eine Taste drücken, um weiterzumachen"
   },
   "lab": {
     "heading": "Fairness-Labor",

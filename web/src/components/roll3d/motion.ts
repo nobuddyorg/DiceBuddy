@@ -20,11 +20,11 @@ const ROCK = 0.13;
 
 /** When the throw is over, at the latest: the last die's rock has died away. */
 export const SETTLED = 0.95;
-/** How long the settled dice stay on screen, glowing, before the numbers take over. */
-export const HOLD = 0.2;
+/** How long the settled dice stay on screen before the numbers take over: long enough to read every face. */
+export const HOLD = 1.5;
 /** The fade from the dice to the result. */
 export const FADE = 0.15;
-/** The whole animation: about 1.3 s. */
+/** The whole animation: about 2.6 s. A tap or any key ends it sooner; with "until tapped" the dice wait for it. */
 export const TOTAL = SETTLED + HOLD + FADE;
 
 export interface Flight {

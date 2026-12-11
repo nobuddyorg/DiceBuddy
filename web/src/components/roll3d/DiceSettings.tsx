@@ -96,6 +96,13 @@ export function DiceSettings() {
       {/* The look only matters where dice are thrown: not under reduced motion, nor without WebGL. */}
       {settings.dice3d && supported && !reducedMotion && (
         <div className="space-y-3 pb-3" data-testid="dice3d-options">
+          <Switch
+            label={t('settings.diceUntilTap')}
+            description={t('settings.diceUntilTapHelp')}
+            checked={settings.diceUntilTap}
+            onChange={(diceUntilTap) => app.updateSettings({ diceUntilTap })}
+            testId="setting-dice-until-tap"
+          />
           {world !== 'none' && (
             <p
               className="text-sm text-muted-foreground"

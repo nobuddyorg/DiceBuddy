@@ -126,6 +126,30 @@ describe('withDefaults, sound settings', () => {
   });
 });
 
+describe('withDefaults, how the 3D dice stay', () => {
+  it('lets the dice give way by themselves and keeps the table without them by default', () => {
+    expect(withDefaults({ sound: false })).toMatchObject({
+      diceUntilTap: false,
+      tableDice3d: false,
+    });
+  });
+
+  it('keeps what was chosen', () => {
+    expect(
+      withDefaults({ diceUntilTap: true, tableDice3d: true }),
+    ).toMatchObject({ diceUntilTap: true, tableDice3d: true });
+  });
+
+  it('reads values of the wrong kind as off', () => {
+    expect(
+      withDefaults({
+        diceUntilTap: 'yes' as never,
+        tableDice3d: 1 as never,
+      }),
+    ).toMatchObject({ diceUntilTap: false, tableDice3d: false });
+  });
+});
+
 describe('withDefaults, reading aloud', () => {
   it('is off by default, without the dice, with no chosen voice, at the normal speed', () => {
     expect(withDefaults({ sound: false })).toMatchObject({

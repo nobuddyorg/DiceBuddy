@@ -35,8 +35,8 @@ describe('a throw', () => {
   );
 
   it('lasts about a second and a quarter in all', () => {
-    expect(TOTAL).toBeGreaterThanOrEqual(0.9);
-    expect(TOTAL).toBeLessThanOrEqual(1.35);
+    expect(TOTAL).toBeGreaterThanOrEqual(2.5);
+    expect(TOTAL).toBeLessThanOrEqual(2.7);
   });
 
   it('starts high, touches down a few times and rests by the time the dice settle', () => {
@@ -147,7 +147,7 @@ describe('the throw, exactly', () => {
 
   it('adds up to the whole animation', () => {
     expect(TOTAL).toBeCloseTo(SETTLED + HOLD + FADE, 12);
-    expect(TOTAL).toBeCloseTo(1.3, 12);
+    expect(TOTAL).toBeCloseTo(2.6, 12);
   });
 
   it('starts late by its place in the throw, from the viewer’s side, tumbling across its path', () => {

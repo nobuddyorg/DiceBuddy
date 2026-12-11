@@ -118,6 +118,39 @@ test.describe('roll clips', () => {
     await expect(page.getByTestId('clip-arm')).toBeVisible();
   });
 
+  test('end the clip where the dice land when they stay until the tap', async ({
+    page,
+  }) => {
+    await enableFeature(page, 'rollClips');
+    await page.goto('settings/');
+    test.skip(!(await hasWebGL(page)), 'This browser has no WebGL 2.');
+    await page.getByTestId('setting-dice-until-tap').click();
+    await expect
+      .poll(async () => {
+        const [record] = await storedRecords<{
+          value?: { diceUntilTap?: boolean };
+        }>(page, 'settings');
+        return record?.value?.diceUntilTap === true;
+      })
+      .toBe(true);
+    await page.goto('./');
+    await page.getByTestId('pool-builder-input').fill('2d6');
+    await page.getByTestId('clip-arm').click();
+    await page.getByTestId('roll-button').click();
+    const dice = page.getByTestId('dice-3d');
+    await expect(dice).toHaveAttribute('data-state', 'resting', CLIP);
+    // The clip is made while the dice still lie there: landing ends it and the end card follows (1.5 s), well before
+    // the 8 s cap on a clip, which alone would end it more than 5 s after the landing.
+    await expect(page.getByTestId('clip-preview')).toBeVisible({
+      timeout: 4_000,
+    });
+    await expect(dice).toHaveAttribute('data-state', 'resting');
+    await dice.click();
+    await expect(dice).toHaveCount(0);
+    const total = await page.getByTestId('roll-total').textContent();
+    expect(await captions(page)).toContain(`2d6 · ${total} · `);
+  });
+
   test('record a roll only when armed, and can be called off', async ({
     page,
   }) => {
