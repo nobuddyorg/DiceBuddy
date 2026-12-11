@@ -543,6 +543,14 @@
     "vibrationHelp": "Short taps in time with the dice bouncing, where the device supports it.",
     "vibrationReduced": "Off while your system asks for reduced motion.",
     "vibrationUnsupported": "This browser cannot vibrate, so this has no effect here.",
+    "dice3d": "3D dice",
+    "dice3dHelp": "Rolls are thrown as 3D dice first; the numbers stay the result. Tap or press a key to skip.",
+    "dice3dReduced": "Off while animations are reduced, here under Appearance or by your system.",
+    "dice3dUnsupported": "This browser cannot draw 3D graphics (WebGL), so rolls show their numbers right away.",
+    "diceSkin": "Dice",
+    "diceTable": "Surface",
+    "dicePreview": "Preview",
+    "dicePreviewRoll": "Throw",
     "shake": "Shake to roll",
     "shakeHelp": "Shake the phone to roll the current dice.",
     "shakeUnsupported": "This device has no motion sensor the browser can read.",
@@ -896,6 +904,24 @@
       "title": "STUN server",
       "text": "To find a path between devices, a public STUN server by Google may be asked for your public IP address. It sees no rolls or names. Turn it off in Settings; then only devices on the same network can connect."
     }
+  },
+  "diceSkin": {
+    "auto": "Auto",
+    "graphite": "Graphite",
+    "ivory": "Ivory",
+    "glass": "Glass",
+    "metal": "Brushed metal",
+    "resin": "Indigo resin",
+    "autoHelp": "Follows the theme"
+  },
+  "diceTable": {
+    "none": "None",
+    "mat": "Mat",
+    "slate": "Slate"
+  },
+  "roll3d": {
+    "skip": "Tap or press any key to skip",
+    "more": "+{count} more"
   },
   "lab": {
     "heading": "Fairness lab",

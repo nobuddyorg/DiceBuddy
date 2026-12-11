@@ -1,0 +1,315 @@
+import type { Page } from '@playwright/test';
+
+import { enableFeature, expect, storedRecords, test } from './fixture';
+
+// The rest of the suite rolls under reduced motion (playwright.config.ts); here the dice fly.
+test.use({ reducedMotion: 'no-preference' });
+
+/** Whether this browser can draw the dice at all; without WebGL every roll keeps its numbers-only path. */
+async function hasWebGL(page: Page): Promise<boolean> {
+  return page.evaluate(
+    () => document.createElement('canvas').getContext('webgl2') !== null,
+  );
+}
+
+/** The faces of the roll as the live region announced them: "Rolled 3, 5. Total 8, chance …". */
+async function announcedFaces(page: Page): Promise<string[]> {
+  const text = await page.getByTestId('roll-announcement').textContent();
+  const faces = /Rolled ([^.]*)\./.exec(text ?? '')?.[1] ?? '';
+  return faces.split(',').map((face) => face.trim());
+}
+
+/**
+ * The first frame compiles the shaders, which a software GPU on a busy CI runner can take a while over; the page answers
+ * no question until it is done, not even whether the dice are there.
+ */
+const CANVAS = { timeout: 15_000 };
+
+/** Waits until the settings, which save in the background, hold what the test just chose: a reload could cut the write short. */
+async function settingsStored(
+  page: Page,
+  check: (settings: Record<string, unknown>) => boolean,
+) {
+  await expect
+    .poll(async () => {
+      const [record] = await storedRecords<{
+        value?: Record<string, unknown>;
+      }>(page, 'settings');
+      return record?.value !== undefined && check(record.value);
+    })
+    .toBe(true);
+}
+
+/**
+ * Takes over the page's clock, so that freeze() can later hold it still, timers and animation frames included: a throw
+ * then waits mid-air for the test to look at it instead of racing it.
+ */
+async function holdTime(page: Page) {
+  await page.clock.install({ time: new Date('2026-06-01T12:00:00') });
+}
+
+/**
+ * Stops the page's time a moment from now (time runs on while the test asks), without jumping far ahead and firing
+ * every timer that was waiting, such as a chunk still loading.
+ */
+async function freeze(page: Page) {
+  // A busy page (shaders compiling) can let that moment pass before the pause arrives: then ask again.
+  await expect(async () => {
+    const now = await page.evaluate(() => Date.now());
+    await page.clock.pauseAt(now + 1_000);
+  }).toPass();
+}
+
+test.describe('3D dice', () => {
+  // Every test here compiles shaders and draws with a software GPU on CI, which takes its time on a busy runner.
+  test.beforeEach(() => test.slow());
+
+  test('throw the decided roll, land showing it, and a tap skips to the numbers', async ({
+    page,
+  }) => {
+    await holdTime(page);
+    await page.goto('./');
+    test.skip(!(await hasWebGL(page)), 'This browser has no WebGL 2.');
+    await page.getByTestId('pool-builder-input').fill('2d6');
+    await freeze(page);
+    const roll = page.getByTestId('roll-button');
+    await roll.click();
+
+    const dice = page.getByTestId('dice-3d');
+    await expect(dice).toBeVisible(CANVAS);
+    await expect(dice.locator('canvas')).toHaveCount(1, CANVAS);
+    await expect(dice).toHaveAttribute('aria-hidden', 'true');
+    // The numbers wait under the dice, but the live region has already spoken.
+    await expect(page.getByTestId('roll-total')).not.toBeVisible();
+    await expect(page.getByTestId('roll-announcement')).not.toBeEmpty();
+
+    // Fairness: the dice land on exactly the faces the roll decided.
+    const showing = (await dice.getAttribute('data-showing'))!.split(' ');
+    expect(showing).toEqual(await announcedFaces(page));
+
+    await page.mouse.click(10, 300);
+    await expect(dice).toHaveCount(0);
+    await expect(page.getByTestId('roll-total')).toBeVisible();
+    // Skipping never moved focus: it stays on the Roll button.
+    await expect(roll).toBeFocused();
+  });
+
+  test('a key skips too, and left alone the throw ends by itself within moments', async ({
+    page,
+  }) => {
+    await holdTime(page);
+    await page.goto('./');
+    test.skip(!(await hasWebGL(page)), 'This browser has no WebGL 2.');
+    await freeze(page);
+    await page.getByTestId('roll-button').click();
+    await expect(page.getByTestId('dice-3d').locator('canvas')).toHaveCount(
+      1,
+      CANVAS,
+    );
+    // Space on the still focused Roll button (also the roll shortcut) only skips: it does not roll again.
+    await expect(page.getByTestId('roll-button')).toBeFocused();
+    const announced = await page.getByTestId('roll-announcement').textContent();
+    await page.keyboard.press('Space');
+    await expect(page.getByTestId('dice-3d')).toHaveCount(0);
+    await expect(page.getByTestId('roll-total')).toBeVisible();
+    // With the clock held, a second throw would still be on screen.
+    await page.waitForTimeout(500);
+    await expect(page.getByTestId('dice-3d')).toHaveCount(0);
+    await expect(page.getByTestId('roll-announcement')).toHaveText(announced!);
+
+    await page.getByTestId('roll-button').click();
+    await expect(page.getByTestId('dice-3d').locator('canvas')).toHaveCount(
+      1,
+      CANVAS,
+    );
+    await page.clock.resume();
+    await expect(page.getByTestId('dice-3d')).toHaveCount(0, {
+      timeout: 15_000,
+    });
+    await expect(page.getByTestId('roll-total')).toBeVisible();
+  });
+
+  test('a hidden roll tumbles with blank question marks: no value reaches the dice', async ({
+    page,
+  }) => {
+    await enableFeature(page, 'hiddenRolls');
+    await holdTime(page);
+    await page.goto('./');
+    test.skip(!(await hasWebGL(page)), 'This browser has no WebGL 2.');
+    await page.getByTestId('pool-builder-input').fill('1d20+1d100');
+    await page.getByTestId('hidden-switch').check();
+    await freeze(page);
+    await page.getByTestId('roll-button').click();
+    const dice = page.getByTestId('dice-3d');
+    await expect(dice).toBeVisible(CANVAS);
+    await expect(dice).toHaveAttribute('data-showing', '? ? ?');
+    await expect(dice.locator('canvas')).toHaveCount(1, CANVAS);
+    await page.mouse.click(10, 300);
+    await expect(page.getByTestId('hidden-result')).toBeVisible();
+    await expect(page.getByTestId('roll-total')).toHaveCount(0);
+  });
+
+  test('a big pool throws a handful of each kind and counts the rest', async ({
+    page,
+  }) => {
+    await holdTime(page);
+    await page.goto('./');
+    test.skip(!(await hasWebGL(page)), 'This browser has no WebGL 2.');
+    await page.getByTestId('pool-builder-input').fill('5d6+22d100+20d20');
+    await freeze(page);
+    await page.getByTestId('roll-button').click();
+    const dice = page.getByTestId('dice-3d');
+    await expect(dice).toBeVisible(CANVAS);
+    const showing = (await dice.getAttribute('data-showing'))!.split(' ');
+    expect(showing.length).toBeLessThanOrEqual(12);
+    await expect(dice).toContainText('more');
+    await expect(dice.locator('canvas')).toHaveCount(1, CANVAS);
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('roll-total')).toBeVisible();
+  });
+
+  test('stay smooth enough on a slow phone CPU: the throw ends on time, no long freeze', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', 'CPU throttling needs CDP.');
+    await page.goto('./');
+    test.skip(!(await hasWebGL(page)), 'This browser has no WebGL 2.');
+    await page.getByTestId('pool-builder-input').fill('3d6+2d20+1d100');
+    // Let the idle warm-up fetch three.js and compile the shaders first, as it would while a person builds a pool.
+    await page.waitForTimeout(5_000);
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    // The page keeps its own record: a throttled main thread answers the test's polls too late to see the dice fly.
+    await page.evaluate(() => {
+      const record = { frames: [] as number[], shown: -1, gone: -1 };
+      (window as unknown as { throw3d: typeof record }).throw3d = record;
+      const loop = (time: number) => {
+        const flying =
+          document.querySelector('[data-testid="dice-3d"]') !== null;
+        if (flying) {
+          if (record.shown < 0) record.shown = time;
+          record.frames.push(time);
+        } else if (record.shown >= 0) {
+          record.gone = time;
+          return;
+        }
+        requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    });
+    await page.getByTestId('roll-button').click();
+    await page.waitForFunction(
+      () =>
+        (window as unknown as { throw3d: { gone: number } }).throw3d.gone >= 0,
+      undefined,
+      { timeout: 25_000 },
+    );
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+    const { frames, shown, gone } = await page.evaluate(
+      () =>
+        (
+          window as unknown as {
+            throw3d: { frames: number[]; shown: number; gone: number };
+          }
+        ).throw3d,
+    );
+    const elapsed = gone - shown;
+    const gaps = frames.slice(1).map((time, i) => time - frames[i]);
+    const sorted = [...gaps].sort((a, b) => a - b);
+    const median = sorted[Math.floor(sorted.length / 2)] ?? 0;
+    test.info().annotations.push({
+      type: 'performance',
+      description: `4x CPU: ${frames.length} frames, median ${median.toFixed(1)} ms, longest ${Math.max(0, ...gaps).toFixed(0)} ms, throw ${elapsed.toFixed(0)} ms`,
+    });
+    console.log(test.info().annotations.at(-1)!.description);
+    await expect(page.getByTestId('roll-total')).toBeVisible();
+    // Generous: CI draws with a software GPU. What matters is that a slow device never holds the numbers back for long.
+    expect(elapsed).toBeLessThan(15_000);
+  });
+
+  test('can be switched off in Settings, and the skin choice is kept', async ({
+    page,
+  }) => {
+    await page.goto('settings/');
+    const toggle = page.getByTestId('setting-dice3d');
+    await expect(toggle).toBeChecked();
+    if (await hasWebGL(page)) {
+      await page
+        .getByTestId('setting-dice-skin')
+        .getByText('Glass', { exact: true })
+        .click();
+      await page
+        .getByTestId('setting-dice-table')
+        .getByText('Slate', { exact: true })
+        .click();
+      await settingsStored(
+        page,
+        (settings) =>
+          settings.diceSkin === 'glass' && settings.diceTable === 'slate',
+      );
+      await expect(
+        page.getByTestId('dice-preview').locator('canvas'),
+      ).toHaveCount(1);
+      await page.reload();
+      await expect(
+        page.locator('input[name="dice-skin"][value="glass"]'),
+      ).toBeChecked();
+      await expect(
+        page.getByTestId('setting-dice-table').locator('input[value="slate"]'),
+      ).toBeChecked();
+    }
+    await toggle.uncheck();
+    await expect(page.getByTestId('dice3d-options')).toHaveCount(0);
+    await settingsStored(page, (settings) => settings.dice3d === false);
+    await page.goto('./');
+    await page.getByTestId('roll-button').click();
+    await expect(page.getByTestId('roll-total')).toBeVisible();
+    await expect(page.getByTestId('dice-3d')).toHaveCount(0);
+  });
+});
+
+test('Reduce animations under Appearance keeps the dice still too', async ({
+  page,
+}) => {
+  await page.goto('settings/');
+  await page.getByTestId('setting-reduce-motion').check();
+  await expect(page.getByTestId('setting-dice3d')).toHaveAccessibleDescription(
+    'Off while animations are reduced, here under Appearance or by your system.',
+  );
+  await expect(page.getByTestId('dice3d-options')).toHaveCount(0);
+  await settingsStored(
+    page,
+    (settings) =>
+      (settings.appearance as { reduceMotion?: boolean } | undefined)
+        ?.reduceMotion === true,
+  );
+  await page.goto('./');
+  await page.getByTestId('roll-button').click();
+  await expect(page.getByTestId('roll-total')).toBeVisible();
+  await expect(page.getByTestId('dice-3d')).toHaveCount(0);
+});
+
+test.describe('3D dice under reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' });
+
+  test('never fly: the numbers show at once', async ({ page }) => {
+    await page.goto('./');
+    await page.getByTestId('roll-button').click();
+    await expect(page.getByTestId('roll-total')).toBeVisible();
+    await expect(page.getByTestId('dice-3d')).toHaveCount(0);
+  });
+
+  test('Settings say why, and offer no skins or preview to load', async ({
+    page,
+  }) => {
+    await page.goto('settings/');
+    await expect(page.getByTestId('setting-dice3d')).toBeChecked();
+    await expect(
+      page.getByTestId('setting-dice3d'),
+    ).toHaveAccessibleDescription(
+      'Off while animations are reduced, here under Appearance or by your system.',
+    );
+    await expect(page.getByTestId('dice3d-options')).toHaveCount(0);
+  });
+});

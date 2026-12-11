@@ -189,22 +189,56 @@ test.describe('sound and haptics', () => {
     expect(errors).toEqual([]);
   });
 
-  test('a roll clatters in the chosen pack and taps along', async ({
-    page,
-  }) => {
-    await page.goto('settings/');
-    await page.getByTestId('sound-pack-wood').check();
-    await settingsStored(page, (settings) => settings.soundPack === 'wood');
-    await page.goto('./');
-    await page.getByTestId('pool-builder-input').fill('3d6');
-    await page.getByTestId('roll-button').click();
-    await expect(page.getByTestId('roll-total')).toBeVisible();
-    const log = await soundLog(page);
-    expect(log.starts.length).toBeGreaterThan(3);
-    expect(log.vibrations).toHaveLength(1);
-    const [pattern] = log.vibrations;
-    expect(pattern.length % 2).toBe(1);
-    expect(pattern.every((ms) => ms > 0)).toBe(true);
+  test.describe('with motion', () => {
+    // The rest of the suite rolls under reduced motion (playwright.config.ts), where nothing vibrates.
+    test.use({ reducedMotion: 'no-preference' });
+
+    test('a roll clatters in the chosen pack and taps along', async ({
+      page,
+    }) => {
+      await page.goto('settings/');
+      await page.getByTestId('sound-pack-wood').check();
+      // The numbers-only roll: the 3D dice bring their own clatter (below).
+      await page.getByTestId('setting-dice3d').uncheck();
+      await settingsStored(
+        page,
+        (settings) =>
+          settings.soundPack === 'wood' && settings.dice3d === false,
+      );
+      await page.goto('./');
+      await page.getByTestId('pool-builder-input').fill('3d6');
+      await page.getByTestId('roll-button').click();
+      await expect(page.getByTestId('roll-total')).toBeVisible();
+      const log = await soundLog(page);
+      expect(log.starts.length).toBeGreaterThan(3);
+      expect(log.vibrations).toHaveLength(1);
+      const [pattern] = log.vibrations;
+      expect(pattern.length % 2).toBe(1);
+      expect(pattern.every((ms) => ms > 0)).toBe(true);
+    });
+
+    test('the 3D dice clatter in the chosen pack as they land, and tap along', async ({
+      page,
+    }) => {
+      test.slow();
+      await page.goto('./');
+      const webgl = await page.evaluate(
+        () => document.createElement('canvas').getContext('webgl2') !== null,
+      );
+      test.skip(!webgl, 'This browser cannot draw the 3D dice.');
+      await page.getByTestId('pool-builder-input').fill('3d6');
+      await page.getByTestId('roll-button').click();
+      // The landing on a software GPU can take a few seconds.
+      await expect(page.getByTestId('roll-total')).toBeVisible({
+        timeout: 15_000,
+      });
+      await expect
+        .poll(async () => (await soundLog(page)).starts.length)
+        .toBeGreaterThan(2);
+      await expect
+        .poll(async () => (await soundLog(page)).vibrations.length)
+        .toBe(1);
+    });
   });
 
   test.describe('with reduced motion', () => {

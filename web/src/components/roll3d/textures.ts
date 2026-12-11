@@ -1,0 +1,294 @@
+// The faces' artwork, painted on canvases: one atlas cell per face (mesh.ts maps them), in three layers –
+// colour (body and ink), surface (transmission, roughness and metalness, as three.js reads them from r, g and b) and
+// labels (white where the ink is: the landing glow and the engraving).
+
+import { atlasLayout, CELL_FILL, type AtlasLayout } from './mesh';
+import type { Body } from './plan';
+import { faceOutline, labelRoom, polyhedron, type Polyhedron } from './shapes';
+import type { LabelStyle, SkinLook } from './skins';
+
+export interface FacePaint {
+  readonly colour: HTMLCanvasElement;
+  readonly surface: HTMLCanvasElement;
+  readonly labels: HTMLCanvasElement;
+}
+
+/** Pip positions on a 3×3 grid (-1..1), per value. */
+const PIPS: Record<number, [number, number][]> = {
+  1: [[0, 0]],
+  2: [
+    [-1, 1],
+    [1, -1],
+  ],
+  3: [
+    [-1, 1],
+    [0, 0],
+    [1, -1],
+  ],
+  4: [
+    [-1, 1],
+    [1, 1],
+    [-1, -1],
+    [1, -1],
+  ],
+  5: [
+    [-1, 1],
+    [1, 1],
+    [0, 0],
+    [-1, -1],
+    [1, -1],
+  ],
+  6: [
+    [-1, 1],
+    [1, 1],
+    [-1, 0],
+    [1, 0],
+    [-1, -1],
+    [1, -1],
+  ],
+};
+
+/** The cell size in pixels: big faces get more, so every label is drawn at about the same sharpness. */
+function cellSize(poly: Polyhedron): number {
+  return poly.faces.length <= 8 ? 192 : 160;
+}
+
+interface Layer {
+  readonly context: CanvasRenderingContext2D;
+  /** Body and ink, as this layer paints them. */
+  readonly body: string;
+  readonly ink: (highlight: boolean) => string;
+}
+
+function canvas(layout: AtlasLayout, cell: number) {
+  const element = document.createElement('canvas');
+  element.width = layout.columns * cell;
+  element.height = layout.rows * cell;
+  return element;
+}
+
+/** Paints every layer of a body's faces. */
+export function paintFaces(body: Body, look: SkinLook): FacePaint {
+  const poly = polyhedron(body.shape);
+  const layout = atlasLayout(poly.faces.length);
+  const cell = cellSize(poly);
+  const colour = canvas(layout, cell);
+  const surface = canvas(layout, cell);
+  const labels = canvas(layout, cell);
+  const layers: Layer[] = [
+    {
+      context: colour.getContext('2d')!,
+      body: look.body,
+      ink: (highlight) => (highlight ? look.accent : look.ink),
+    },
+    {
+      // r: transmission, g: roughness, b: metalness. Ink is opaque, matte paint, never metal.
+      context: surface.getContext('2d')!,
+      body: `rgb(255 ${Math.round(look.roughness * 255)} 255)`,
+      ink: () => `rgb(0 ${Math.round(look.inkRoughness * 255)} 0)`,
+    },
+    {
+      context: labels.getContext('2d')!,
+      body: '#000000',
+      ink: () => '#ffffff',
+    },
+  ];
+  for (const layer of layers) {
+    layer.context.fillStyle = layer.body;
+    layer.context.fillRect(0, 0, colour.width, colour.height);
+  }
+  if (look.brushed)
+    brush(layers[1].context, surface.width, surface.height, look.roughness);
+  poly.faces.forEach((face, index) => {
+    const column = index % layout.columns;
+    const row = Math.floor(index / layout.columns);
+    const centre: [number, number] = [
+      (column + 0.5) * cell,
+      (row + 0.5) * cell,
+    ];
+    const half = (cell / 2) * CELL_FILL;
+    const outline = faceOutline(poly, face);
+    for (const layer of layers) {
+      const context = layer.context;
+      context.save();
+      context.translate(centre[0], centre[1]);
+      if (poly.vertexSlots) {
+        // A d4 face carries the label of each of its corners, pointing at that corner.
+        face.vertices.forEach((vertex, k) => {
+          const [x, y] = outline[k];
+          const slot = poly.vertexSlots![vertex];
+          context.save();
+          context.translate(x * half * 0.5, -y * half * 0.5);
+          context.rotate(Math.atan2(x, y));
+          text(
+            context,
+            body.labels[slot],
+            half * 0.36,
+            half * 0.4,
+            layer.ink(body.highlight.includes(slot)),
+            false,
+            look.label,
+          );
+          context.restore();
+        });
+      } else if (body.pips) {
+        pips(context, face.slot + 1, half * labelRoom(outline), layer);
+      } else {
+        const room = labelRoom(outline) * half;
+        const slots = poly.faces.length;
+        const mark =
+          slots >= 10 &&
+          (body.labels[face.slot] === '6' || body.labels[face.slot] === '9');
+        text(
+          context,
+          body.labels[face.slot],
+          room * (slots <= 6 ? 1.05 : 0.95),
+          room * 1.6,
+          layer.ink(body.highlight.includes(face.slot)),
+          mark,
+          look.label,
+        );
+      }
+      context.restore();
+    }
+  });
+  return { colour, surface, labels };
+}
+
+/** A label centred on the origin, at most `height` tall and `width` wide; 6 and 9 get a bar to tell them apart. */
+function text(
+  context: CanvasRenderingContext2D,
+  label: string,
+  height: number,
+  width: number,
+  colour: string,
+  mark: boolean,
+  style: LabelStyle,
+) {
+  const font = (px: number) =>
+    `${style.fontWeight} ${px}px ${style.fontFamily}`;
+  context.fillStyle = colour;
+  context.textAlign = 'center';
+  context.textBaseline = 'alphabetic';
+  let size = height;
+  context.font = font(size);
+  let metrics = context.measureText(label);
+  // Digits' cap height is about 0.72 of the font size; grow to the height asked for, then shrink to fit the width.
+  const cap =
+    metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent ||
+    size * 0.72;
+  size = (size * height) / cap;
+  context.font = font(size);
+  metrics = context.measureText(label);
+  if (metrics.width > width) {
+    size *= width / metrics.width;
+    context.font = font(size);
+    metrics = context.measureText(label);
+  }
+  const ascent = metrics.actualBoundingBoxAscent;
+  const descent = metrics.actualBoundingBoxDescent;
+  const baseline = (ascent - descent) / 2;
+  context.fillText(label, 0, baseline);
+  if (mark) {
+    const barWidth = metrics.width * 0.7;
+    context.fillRect(
+      -barWidth / 2,
+      baseline + size * 0.1,
+      barWidth,
+      size * 0.075,
+    );
+  }
+}
+
+/** The pips of a d6 face; the single pip is larger and in the accent, as on classic dice. */
+function pips(
+  context: CanvasRenderingContext2D,
+  value: number,
+  room: number,
+  layer: Layer,
+) {
+  const spacing = room * 0.56;
+  const one = value === 1;
+  const radius = room * (one ? 0.3 : 0.17);
+  context.fillStyle = layer.ink(one);
+  for (const [x, y] of PIPS[value] ?? []) {
+    context.beginPath();
+    context.arc(x * spacing, -y * spacing, radius, 0, Math.PI * 2);
+    context.fill();
+  }
+}
+
+/** Fine horizontal streaks of roughness, as left by brushing metal. */
+function brush(
+  context: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  roughness: number,
+) {
+  let seed = 7;
+  const random = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  for (let y = 0; y < height; y++) {
+    const value = roughness + (random() - 0.5) * 0.22;
+    context.fillStyle = `rgb(255 ${Math.round(Math.min(Math.max(value, 0.05), 1) * 255)} 255)`;
+    context.fillRect(0, y, width, 1);
+  }
+}
+
+/** A soft round shadow, dark in the middle: what a die leaves on the table where it touches. */
+export function paintContactShadow(): HTMLCanvasElement {
+  const size = 128;
+  const element = document.createElement('canvas');
+  element.width = element.height = size;
+  const context = element.getContext('2d')!;
+  const gradient = context.createRadialGradient(
+    size / 2,
+    size / 2,
+    0,
+    size / 2,
+    size / 2,
+    size / 2,
+  );
+  gradient.addColorStop(0, 'rgba(0,0,0,0.85)');
+  gradient.addColorStop(0.35, 'rgba(0,0,0,0.45)');
+  gradient.addColorStop(0.7, 'rgba(0,0,0,0.1)');
+  gradient.addColorStop(1, 'rgba(0,0,0,0)');
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, size, size);
+  return element;
+}
+
+const tables = new Map<string, HTMLCanvasElement>();
+
+/** The table's surface: an even colour with a faint grain. Painted once per colour and kept: every throw reuses it. */
+export function paintTable(colour: string, grain: number): HTMLCanvasElement {
+  const key = `${colour} ${grain}`;
+  const painted = tables.get(key);
+  if (painted) return painted;
+  const size = 512;
+  const element = document.createElement('canvas');
+  element.width = element.height = size;
+  tables.set(key, element);
+  // The grain is written pixel by pixel: a canvas kept in memory, so reading it back does not stall the GPU.
+  const context = element.getContext('2d', { willReadFrequently: true })!;
+  context.fillStyle = colour;
+  context.fillRect(0, 0, size, size);
+  if (grain > 0) {
+    const image = context.getImageData(0, 0, size, size);
+    let seed = 11;
+    const random = () => {
+      seed = (seed * 16807) % 2147483647;
+      return seed / 2147483647;
+    };
+    for (let i = 0; i < image.data.length; i += 4) {
+      const n = (random() - 0.5) * grain * 255;
+      image.data[i] += n;
+      image.data[i + 1] += n;
+      image.data[i + 2] += n;
+    }
+    context.putImageData(image, 0, 0);
+  }
+  return element;
+}

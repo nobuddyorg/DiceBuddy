@@ -4,6 +4,8 @@ import { normalizeAppearance } from '@/lib/appearance';
 import {
   DEFAULT_FEATURES,
   DEFAULT_SETTINGS,
+  DICE_SKINS,
+  DICE_TABLES,
   FEATURES,
   type Feature,
   type Features,
@@ -91,7 +93,26 @@ export function withDefaults(
       typeof settings.resultCues === 'boolean'
         ? settings.resultCues
         : DEFAULT_SETTINGS.resultCues,
+    // A choice this version does not know (written by a newer one, or hand-edited) falls back to the default.
+    dice3d:
+      typeof settings.dice3d === 'boolean'
+        ? settings.dice3d
+        : DEFAULT_SETTINGS.dice3d,
+    diceSkin: oneOf(DICE_SKINS, settings.diceSkin, DEFAULT_SETTINGS.diceSkin),
+    diceTable: oneOf(
+      DICE_TABLES,
+      settings.diceTable,
+      DEFAULT_SETTINGS.diceTable,
+    ),
   };
+}
+
+function oneOf<T extends string>(
+  options: readonly T[],
+  value: unknown,
+  fallback: T,
+): T {
+  return options.includes(value as T) ? (value as T) : fallback;
 }
 
 /** Whether stored settings come from before the feature switches, so the switches are worked out from the data. */

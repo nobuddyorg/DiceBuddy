@@ -157,8 +157,9 @@ export function createSoundEngine(environment: SoundEnvironment) {
     },
     level: number,
     when: number,
+    output: AudioNode | undefined = bus,
   ): boolean {
-    if (!bus || active >= MAX_ACTIVE_VOICES) return false;
+    if (!output || active >= MAX_ACTIVE_VOICES) return false;
     const buffer = take(audio, pack, impact.contact, impact.variant);
     if (!buffer) return false;
     const velocity = clamp(impact.velocity, 0, 1);
@@ -181,7 +182,7 @@ export function createSoundEngine(environment: SoundEnvironment) {
       panner.pan.value = clamp(impact.pan, -1, 1);
       chain = chain.connect(panner);
     }
-    chain.connect(bus);
+    chain.connect(output);
     active++;
     source.onended = () => {
       active--;
@@ -233,6 +234,36 @@ export function createSoundEngine(environment: SoundEnvironment) {
         1,
         audio.currentTime + 0.005 + Math.max(0, input.delay ?? 0),
       );
+    },
+
+    /**
+     * Impacts timed ahead (the 3D dice touching down), through an output of their own: the returned function silences
+     * those not heard yet, for when the throw is skipped.
+     */
+    playImpacts(inputs: readonly ImpactInput[]): () => void {
+      const silence = () => undefined;
+      if (!config.enabled || inputs.length === 0) return silence;
+      const audio = ready();
+      if (!audio || !bus) return silence;
+      const output = audio.createGain();
+      output.connect(bus);
+      const start = audio.currentTime + 0.005;
+      for (const input of inputs)
+        schedule(
+          audio,
+          soundPack(input.material ?? config.pack),
+          {
+            velocity: input.velocity,
+            pan: input.pan ?? 0,
+            pitch: input.pitch ?? 1,
+            contact: input.contact ?? 'surface',
+            variant: Math.floor(environment.random() * 3),
+          },
+          1,
+          start + Math.max(0, input.delay ?? 0),
+          output,
+        );
+      return () => output.disconnect();
     },
 
     /** The clatter of `dice` dice in the configured pack (or `pack`); returns the plan, for haptics and cues. */
@@ -324,6 +355,81 @@ export function playRollSound(dice: number): RollPlan {
 /** One impact; see the engine's `playImpact`. */
 export function playImpact(input: ImpactInput): boolean {
   return soundEngine().playImpact(input);
+}
+
+/** A die of the 3D throw touching down: seconds after the throw starts, and how hard (1 for the first fall). */
+export interface Impact {
+  readonly time: number;
+  readonly strength: number;
+  /** Where on screen, from -1 (left) to 1 (right), for a sound placed in stereo. */
+  readonly pan?: number;
+  /** The die's finish (the skin's material, such as 'glass' or 'metal'); the sound keeps the chosen pack. */
+  readonly material?: string;
+}
+
+/** The most touch-downs of one throw that sound, the hardest kept. */
+export const MAX_SOUNDED_IMPACTS = 18;
+
+/**
+ * The touch-downs to sound, in time order: hits closer than 12 ms merge into one (harder) hit, and at most
+ * MAX_SOUNDED_IMPACTS sound, the hardest first, so a handful of dice clatter without a wall of noise.
+ */
+export function impactPlan(impacts: readonly Impact[]): Impact[] {
+  const merged: Impact[] = [];
+  for (const hit of [...impacts].sort((a, b) => a.time - b.time)) {
+    const last = merged.at(-1);
+    if (last && hit.time - last.time < 0.012)
+      merged[merged.length - 1] = {
+        ...last,
+        strength: Math.min(1, last.strength + hit.strength * 0.5),
+      };
+    else merged.push(hit);
+  }
+  return merged
+    .sort((a, b) => b.strength - a.strength)
+    .slice(0, MAX_SOUNDED_IMPACTS)
+    .sort((a, b) => a.time - b.time);
+}
+
+/**
+ * Sounds the 3D dice's touch-downs in the chosen pack, in step with them; the returned function silences the rest (when
+ * the animation is skipped).
+ */
+export function playImpactSound(impacts: readonly Impact[]): () => void {
+  return soundEngine().playImpacts(
+    impactPlan(impacts).map((hit) => ({
+      velocity: hit.strength,
+      pan: hit.pan,
+      delay: hit.time,
+    })),
+  );
+}
+
+/**
+ * A buzz per hard touch-down of the 3D dice, as a vibration pattern that starts at the first one: when to start (ms
+ * from now) and the pattern. At most four pulses.
+ */
+export function impactVibration(impacts: readonly Impact[]): {
+  delay: number;
+  pattern: number[];
+} {
+  const hard = [...impacts]
+    .filter((hit) => hit.strength >= 0.25)
+    .sort((a, b) => a.time - b.time);
+  const pulses: number[] = [];
+  for (const hit of hard) {
+    const ms = Math.round(hit.time * 1000);
+    if (pulses.length === 0 || ms - pulses.at(-1)! >= 60) pulses.push(ms);
+    if (pulses.length === 4) break;
+  }
+  if (pulses.length === 0) return { delay: 0, pattern: [] };
+  const pattern: number[] = [];
+  pulses.forEach((ms, index) => {
+    const pulse = index === 0 ? 22 : 12;
+    if (index > 0) pattern.push(ms - pulses[index - 1] - pattern.at(-1)!);
+    pattern.push(pulse);
+  });
+  return { delay: pulses[0], pattern };
 }
 
 /** Whether this browser can vibrate at all (Safari cannot). */

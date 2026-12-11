@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 
+import { DiceSettings } from '@/components/roll3d/DiceSettings';
 import { AppearanceSettings } from '@/components/settings/Appearance';
 import { DataManagement } from '@/components/settings/DataManagement';
 import { FeatureSettings } from '@/components/settings/Features';
@@ -78,6 +79,7 @@ export default function SettingsPage() {
       <FeatureSettings />
       <Card title={t('settings.feedback')}>
         <SoundSettings />
+        <DiceSettings />
         <Switch
           label={t('settings.shake')}
           description={t('settings.shakeHelp')}
