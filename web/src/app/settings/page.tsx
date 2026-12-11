@@ -3,6 +3,7 @@
 import { useState } from 'react';
 
 import { DiceSettings } from '@/components/roll3d/DiceSettings';
+import { AppearanceSettings } from '@/components/settings/Appearance';
 import { DataManagement } from '@/components/settings/DataManagement';
 import { FeatureSettings } from '@/components/settings/Features';
 import { Card } from '@/components/ui/Card';
@@ -74,6 +75,7 @@ export default function SettingsPage() {
             testId="settings-theme"
           />
         </div>
+        <AppearanceSettings />
       </Card>
       <FeatureSettings />
       <Card title={t('settings.feedback')}>

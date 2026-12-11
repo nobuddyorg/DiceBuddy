@@ -521,7 +521,7 @@
     "vibrationReduced": "Aus, solange dein System reduzierte Bewegung wünscht.",
     "dice3d": "3D-Würfel",
     "dice3dHelp": "Würfe rollen erst als 3D-Würfel über den Bildschirm; das Ergebnis bleiben die Zahlen. Tippen oder eine Taste drücken überspringt.",
-    "dice3dReduced": "Aus, solange dein System reduzierte Bewegung wünscht.",
+    "dice3dReduced": "Aus, solange Animationen reduziert sind – hier unter Darstellung oder durch dein System.",
     "dice3dUnsupported": "Dieser Browser kann keine 3D-Grafik (WebGL) zeichnen, daher zeigen Würfe sofort ihre Zahlen.",
     "diceSkin": "Würfel",
     "diceTable": "Unterlage",
@@ -541,6 +541,48 @@
     "storageMemory": "Speicher ist nicht verfügbar: Daten gehen beim Schließen verloren.",
     "storagePersisted": "Auf diesem Gerät gespeichert; der Browser behält die Daten.",
     "storageBestEffort": "Auf diesem Gerät gespeichert. Der Browser kann sie bei Platzmangel löschen – exportiere ab und zu."
+  },
+  "appearance": {
+    "style": "Stil",
+    "accent": "Akzentfarbe",
+    "grain": "Körnung",
+    "grainHelp": "Ein feines Filmkorn auf dem Hintergrund, wie bedrucktes Papier.",
+    "reduceMotion": "Animationen reduzieren",
+    "reduceMotionHelp": "Seitenwechsel, Jubeleffekte und wandernde Hintergründe bleiben ruhig. Die Einstellung deines Systems gilt ebenfalls.",
+    "alwaysDark": "{palette} ist immer dunkel; Hell und Dunkel gelten für Graphit und Mono.",
+    "alwaysLight": "{palette} ist immer hell; Hell und Dunkel gelten für Graphit und Mono.",
+    "selected": "Ausgewählt",
+    "palettes": {
+      "graphite": {
+        "name": "Graphit",
+        "description": "Neutrale Grautöne, feine Kanten."
+      },
+      "midnight": {
+        "name": "Mitternacht",
+        "description": "Blauschwarz und kühl. Nur dunkel."
+      },
+      "aurora": {
+        "name": "Aurora",
+        "description": "Langsam wanderndes Licht hinter der Seite. Nur dunkel."
+      },
+      "porcelain": {
+        "name": "Porzellan",
+        "description": "Hell, luftig, sanft abgehoben. Nur hell."
+      },
+      "mono": {
+        "name": "Mono",
+        "description": "Reines Schwarz und Weiß, schärfster Kontrast."
+      }
+    },
+    "accents": {
+      "indigo": "Indigo",
+      "violet": "Violett",
+      "sky": "Himmelblau",
+      "emerald": "Smaragd",
+      "amber": "Bernstein",
+      "rose": "Rosé",
+      "ink": "Tinte"
+    }
   },
   "features": {
     "title": "Funktionen",

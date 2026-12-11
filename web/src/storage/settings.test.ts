@@ -106,6 +106,49 @@ describe('withDefaults', () => {
   });
 });
 
+describe('withDefaults and the look', () => {
+  it('starts in Graphite with the indigo accent, no grain and the system motion', () => {
+    expect(DEFAULT_SETTINGS.appearance).toEqual({
+      palette: 'graphite',
+      accent: 'indigo',
+      grain: false,
+      reduceMotion: false,
+    });
+    expect(withDefaults({ sound: false }).appearance).toEqual(
+      DEFAULT_SETTINGS.appearance,
+    );
+  });
+
+  it('keeps a stored look and fills in what is missing', () => {
+    expect(
+      withDefaults({
+        appearance: { palette: 'aurora', grain: true } as never,
+      }).appearance,
+    ).toEqual({
+      palette: 'aurora',
+      accent: 'indigo',
+      grain: true,
+      reduceMotion: false,
+    });
+  });
+
+  it('falls back on a palette or accent this version does not know', () => {
+    expect(
+      withDefaults({
+        appearance: {
+          palette: 'vaporwave',
+          accent: 'chartreuse',
+          grain: 'yes',
+          reduceMotion: 1,
+        } as never,
+      }).appearance,
+    ).toEqual(DEFAULT_SETTINGS.appearance);
+    expect(withDefaults({ appearance: null as never }).appearance).toEqual(
+      DEFAULT_SETTINGS.appearance,
+    );
+  });
+});
+
 describe('lacksFeatures', () => {
   it('is true for settings stored before the switches, and for none at all', () => {
     expect(lacksFeatures(undefined)).toBe(true);

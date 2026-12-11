@@ -521,7 +521,7 @@
     "vibrationReduced": "Off while your system asks for reduced motion.",
     "dice3d": "3D dice",
     "dice3dHelp": "Rolls are thrown as 3D dice first; the numbers stay the result. Tap or press a key to skip.",
-    "dice3dReduced": "Off while your system asks for reduced motion.",
+    "dice3dReduced": "Off while animations are reduced, here under Appearance or by your system.",
     "dice3dUnsupported": "This browser cannot draw 3D graphics (WebGL), so rolls show their numbers right away.",
     "diceSkin": "Dice",
     "diceTable": "Surface",
@@ -541,6 +541,48 @@
     "storageMemory": "Storage is not available: data is lost when the page closes.",
     "storagePersisted": "Stored on this device; the browser will keep it.",
     "storageBestEffort": "Stored on this device. The browser may clear it when space runs low – export now and then."
+  },
+  "appearance": {
+    "style": "Style",
+    "accent": "Accent colour",
+    "grain": "Grain",
+    "grainHelp": "A faint film grain on the background, like printed paper.",
+    "reduceMotion": "Reduce animations",
+    "reduceMotionHelp": "Page transitions, celebrations and drifting backgrounds hold still. Your system's setting counts as well.",
+    "alwaysDark": "{palette} is always dark; light and dark apply to Graphite and Mono.",
+    "alwaysLight": "{palette} is always light; light and dark apply to Graphite and Mono.",
+    "selected": "Selected",
+    "palettes": {
+      "graphite": {
+        "name": "Graphite",
+        "description": "Neutral greys, hairline edges."
+      },
+      "midnight": {
+        "name": "Midnight",
+        "description": "Blue-black and cool. Dark only."
+      },
+      "aurora": {
+        "name": "Aurora",
+        "description": "Slow light drifting behind the page. Dark only."
+      },
+      "porcelain": {
+        "name": "Porcelain",
+        "description": "Bright, airy, softly lifted. Light only."
+      },
+      "mono": {
+        "name": "Mono",
+        "description": "Pure black and white, sharpest contrast."
+      }
+    },
+    "accents": {
+      "indigo": "Indigo",
+      "violet": "Violet",
+      "sky": "Sky",
+      "emerald": "Emerald",
+      "amber": "Amber",
+      "rose": "Rose",
+      "ink": "Ink"
+    }
   },
   "features": {
     "title": "Features",

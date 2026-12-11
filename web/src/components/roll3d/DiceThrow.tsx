@@ -50,9 +50,14 @@ export function lookOf(settings: Settings): Look {
   };
 }
 
+/** Whether motion is held back: by the system, or by Settings → Appearance → Reduce animations. */
+function motionReduced(settings: Settings): boolean {
+  return prefersReducedMotion() || settings.appearance.reduceMotion;
+}
+
 /** Whether rolls are thrown as 3D dice here: switched on, motion welcome and WebGL at hand. */
 export function canThrow(settings: Settings): boolean {
-  return settings.dice3d && !prefersReducedMotion() && diceContext() !== null;
+  return settings.dice3d && !motionReduced(settings) && diceContext() !== null;
 }
 
 interface Current {
@@ -84,7 +89,7 @@ export function useDiceThrow() {
 
   // Fetch three.js and compile the shaders while the visitor builds a pool, so the first throw starts at once.
   useEffect(() => {
-    if (!enabled || prefersReducedMotion()) return;
+    if (!enabled || motionReduced(settingsRef.current)) return;
     let cancelled = false;
     const warm = () => {
       if (cancelled || diceContext() === null) return;

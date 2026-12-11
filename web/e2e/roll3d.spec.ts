@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import { enableFeature, expect, test } from './fixture';
+import { enableFeature, expect, storedRecords, test } from './fixture';
 
 // The rest of the suite rolls under reduced motion (playwright.config.ts); here the dice fly.
 test.use({ reducedMotion: 'no-preference' });
@@ -24,6 +24,21 @@ async function announcedFaces(page: Page): Promise<string[]> {
  * no question until it is done, not even whether the dice are there.
  */
 const CANVAS = { timeout: 15_000 };
+
+/** Waits until the settings, which save in the background, hold what the test just chose: a reload could cut the write short. */
+async function settingsStored(
+  page: Page,
+  check: (settings: Record<string, unknown>) => boolean,
+) {
+  await expect
+    .poll(async () => {
+      const [record] = await storedRecords<{
+        value?: Record<string, unknown>;
+      }>(page, 'settings');
+      return record?.value !== undefined && check(record.value);
+    })
+    .toBe(true);
+}
 
 /**
  * Takes over the page's clock, so that freeze() can later hold it still, timers and animation frames included: a throw
@@ -228,6 +243,11 @@ test.describe('3D dice', () => {
         .getByTestId('setting-dice-table')
         .getByText('Slate', { exact: true })
         .click();
+      await settingsStored(
+        page,
+        (settings) =>
+          settings.diceSkin === 'glass' && settings.diceTable === 'slate',
+      );
       await expect(
         page.getByTestId('dice-preview').locator('canvas'),
       ).toHaveCount(1);
@@ -241,11 +261,33 @@ test.describe('3D dice', () => {
     }
     await toggle.uncheck();
     await expect(page.getByTestId('dice3d-options')).toHaveCount(0);
+    await settingsStored(page, (settings) => settings.dice3d === false);
     await page.goto('./');
     await page.getByTestId('roll-button').click();
     await expect(page.getByTestId('roll-total')).toBeVisible();
     await expect(page.getByTestId('dice-3d')).toHaveCount(0);
   });
+});
+
+test('Reduce animations under Appearance keeps the dice still too', async ({
+  page,
+}) => {
+  await page.goto('settings/');
+  await page.getByTestId('setting-reduce-motion').check();
+  await expect(page.getByTestId('setting-dice3d')).toHaveAccessibleDescription(
+    'Off while animations are reduced, here under Appearance or by your system.',
+  );
+  await expect(page.getByTestId('dice3d-options')).toHaveCount(0);
+  await settingsStored(
+    page,
+    (settings) =>
+      (settings.appearance as { reduceMotion?: boolean } | undefined)
+        ?.reduceMotion === true,
+  );
+  await page.goto('./');
+  await page.getByTestId('roll-button').click();
+  await expect(page.getByTestId('roll-total')).toBeVisible();
+  await expect(page.getByTestId('dice-3d')).toHaveCount(0);
 });
 
 test.describe('3D dice under reduced motion', () => {
@@ -266,7 +308,7 @@ test.describe('3D dice under reduced motion', () => {
     await expect(
       page.getByTestId('setting-dice3d'),
     ).toHaveAccessibleDescription(
-      'Off while your system asks for reduced motion.',
+      'Off while animations are reduced, here under Appearance or by your system.',
     );
     await expect(page.getByTestId('dice3d-options')).toHaveCount(0);
   });

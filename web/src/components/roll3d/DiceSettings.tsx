@@ -7,7 +7,8 @@ import { secondaryButton } from '@/components/ui/classes';
 import { Switch } from '@/components/ui/Switch';
 import { standardDie, type Die } from '@/engine/dice';
 import { useI18n } from '@/i18n/useI18n';
-import { useClientValue, useMediaQuery } from '@/lib/useClientValue';
+import { useClientValue } from '@/lib/useClientValue';
+import { useReducedMotion } from '@/lib/useMotion';
 import { useTheme } from '@/lib/useTheme';
 import { useAppState } from '@/state/AppState';
 import { DICE_SKINS, DICE_TABLES, type DiceSkin } from '@/storage/schema';
@@ -64,7 +65,7 @@ export function DiceSettings() {
   const { t } = useI18n();
   const app = useAppState();
   const settings = app.settings;
-  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const reducedMotion = useReducedMotion();
   const { resolved } = useTheme();
   const supported = useClientValue(() => diceContext() !== null, true);
   const look: Look = {

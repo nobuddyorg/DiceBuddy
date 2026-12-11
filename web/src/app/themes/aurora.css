@@ -1,0 +1,104 @@
+/*
+ * Aurora's own stylesheet, for what its tokens (lib/themes.ts) cannot say: the moving background and its still
+ * preview. Every rule is scoped by [data-palette='aurora'], so it can be split out and loaded with the theme.
+ */
+
+/*
+ * The mesh: three soft discs of light drifting behind the page (AuroraLayer in Ambient.tsx). Transform-only, so the
+ * compositor runs it with no main-thread work; paused while the tab is hidden, still under reduced motion.
+ */
+[data-palette='aurora'] .aurora {
+  position: absolute;
+  width: 95vmax;
+  height: 95vmax;
+  border-radius: 9999px;
+  will-change: transform;
+  animation: aurora-drift-a 38s ease-in-out infinite alternate;
+}
+
+[data-palette='aurora'] .aurora-1 {
+  left: -40vmax;
+  top: -48vmax;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--aurora-1) 50%, transparent),
+    transparent
+  );
+}
+
+[data-palette='aurora'] .aurora-2 {
+  right: -48vmax;
+  top: 4vmax;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--aurora-2) 30%, transparent),
+    transparent
+  );
+  animation-name: aurora-drift-b;
+  animation-duration: 46s;
+}
+
+[data-palette='aurora'] .aurora-3 {
+  left: -30vmax;
+  bottom: -55vmax;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--aurora-3) 30%, transparent),
+    transparent
+  );
+  animation-name: aurora-drift-c;
+  animation-duration: 54s;
+}
+
+[data-palette='aurora'] .ambient[data-paused] .aurora {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-palette='aurora'] .aurora {
+    animation: none;
+  }
+}
+
+[data-palette='aurora'][data-motion='reduce'] .aurora {
+  animation: none;
+}
+
+@keyframes aurora-drift-a {
+  to {
+    transform: translate3d(20vmax, 16vmax, 0) scale(1.15);
+  }
+}
+
+@keyframes aurora-drift-b {
+  to {
+    transform: translate3d(-18vmax, 20vmax, 0) scale(0.9);
+  }
+}
+
+@keyframes aurora-drift-c {
+  to {
+    transform: translate3d(16vmax, -18vmax, 0) scale(1.1);
+  }
+}
+
+/* The preview in Settings → Appearance: the mesh, still. */
+.swatch[data-palette='aurora'] {
+  background:
+    radial-gradient(
+      80% 70% at 20% 10%,
+      color-mix(in oklab, var(--aurora-1) 40%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      70% 60% at 90% 90%,
+      color-mix(in oklab, var(--aurora-2) 30%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      60% 50% at 90% 10%,
+      color-mix(in oklab, var(--aurora-3) 25%, transparent),
+      transparent 70%
+    ),
+    var(--background);
+}
