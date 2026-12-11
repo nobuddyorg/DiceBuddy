@@ -659,7 +659,9 @@
     "skinSetsDice": "El aspecto {skin} trae sus propios dados y mesa; los tuyos vuelven al quitarlo.",
     "skinSetsSound": "El aspecto {skin} trae su propio sonido; el tuyo vuelve al quitarlo.",
     "diceUntilTap": "Dejar los dados hasta que los toque",
-    "diceUntilTapHelp": "Los dados lanzados se quedan en pantalla hasta que tocas o pulsas una tecla. Si no, dejan paso a los números al poco rato."
+    "diceUntilTapHelp": "Los dados lanzados se quedan en pantalla hasta que tocas o pulsas una tecla. Si no, dejan paso a los números al poco rato.",
+    "skinTable": "Mesa del aspecto",
+    "skinTableHelp": "Los dados caen sobre la mesa propia del aspecto. Si lo desactivas, caen sobre el fondo y solo proyectan sombras."
   },
   "appearance": {
     "style": "Estilo",

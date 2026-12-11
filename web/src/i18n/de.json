@@ -659,7 +659,9 @@
     "skinSetsDice": "Der Skin {skin} bringt eigene Würfel und einen eigenen Tisch mit; deine kommen zurück, wenn der Skin aus ist.",
     "skinSetsSound": "Der Skin {skin} bringt seinen eigenen Klang mit; deiner kommt zurück, wenn der Skin aus ist.",
     "diceUntilTap": "Würfel bis zum Tippen zeigen",
-    "diceUntilTapHelp": "Die geworfenen Würfel bleiben stehen, bis du tippst oder eine Taste drückst. Sonst machen sie nach einem Moment den Zahlen Platz."
+    "diceUntilTapHelp": "Die geworfenen Würfel bleiben stehen, bis du tippst oder eine Taste drückst. Sonst machen sie nach einem Moment den Zahlen Platz.",
+    "skinTable": "Skin-Tisch",
+    "skinTableHelp": "Die Würfel landen auf dem Tisch des Skins. Aus, landen sie auf dem bloßen Hintergrund und werfen nur Schatten."
   },
   "appearance": {
     "style": "Stil",

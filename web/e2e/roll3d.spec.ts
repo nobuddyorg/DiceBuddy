@@ -323,6 +323,58 @@ test.describe('3D dice', () => {
     expect(elapsed).toBeLessThan(15_000);
   });
 
+  test("a world skin's table can be left out: its dice then land on the bare background", async ({
+    page,
+  }) => {
+    await page.goto('settings/');
+    test.skip(!(await hasWebGL(page)), 'This browser has no WebGL 2.');
+    await page.getByTestId('skin-western').click();
+    await expect(page.locator('html')).toHaveAttribute('data-skin', 'western');
+    const table = page.getByTestId('setting-skin-table');
+    await expect(table).toBeChecked();
+    await table.uncheck();
+    await settingsStored(page, (settings) => settings.skinTable === false);
+    await page.goto('./');
+    await page.getByTestId('roll-button').click();
+    const dice = page.getByTestId('dice-3d');
+    await expect(dice.locator('canvas')).toHaveCount(1, CANVAS);
+    await expect(dice).toHaveAttribute('data-table', 'none');
+  });
+
+  test('table mode steps aside while the dice are out: the skin shows behind the veil, the controls come back after', async ({
+    page,
+  }) => {
+    await enableFeature(page, 'tableMode');
+    test.skip(!(await hasWebGL(page)), 'This browser has no WebGL 2.');
+    await page.getByTestId('skin-dragon').click();
+    await page.getByTestId('setting-dice-until-tap').click();
+    await settingsStored(page, (settings) => settings.diceUntilTap === true);
+    await page.goto('table/');
+    const tableMode = page.getByTestId('table-mode');
+    const opaque = await tableMode.evaluate(
+      (node) => getComputedStyle(node).backgroundColor,
+    );
+    expect(opaque).not.toBe('rgba(0, 0, 0, 0)');
+    await page.getByTestId('table-dice3d').click();
+    const roll = page.getByTestId('table-roll');
+    await roll.click();
+    const dice = page.getByTestId('dice-3d');
+    await expect(dice).toHaveAttribute('data-state', 'resting', CANVAS);
+
+    await expect(tableMode).toHaveAttribute('data-backdrop', 'true');
+    await expect(tableMode).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    // The controls fade out of sight, and the veil stays between the skin's backdrop and the dice.
+    await expect(roll.locator('..')).toHaveCSS('opacity', '0');
+    await expect(dice).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+
+    await dice.click();
+    await expect(dice).toHaveCount(0);
+    await expect(tableMode).not.toHaveAttribute('data-backdrop');
+    await expect(tableMode).toHaveCSS('background-color', opaque);
+    await expect(roll.locator('..')).toHaveCSS('opacity', '1');
+    await expect(page.getByTestId('table-total').last()).toBeVisible();
+  });
+
   test('can be switched off in Settings, and the skin choice is kept', async ({
     page,
   }) => {

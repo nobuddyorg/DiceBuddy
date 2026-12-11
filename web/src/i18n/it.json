@@ -659,7 +659,9 @@
     "skinSetsDice": "La skin {skin} porta i suoi dadi e il suo tavolo; i tuoi tornano quando la skin è spenta.",
     "skinSetsSound": "La skin {skin} porta il suo suono; il tuo torna quando la skin è spenta.",
     "diceUntilTap": "Tieni i dadi finché non tocco",
-    "diceUntilTapHelp": "I dadi lanciati restano sullo schermo finché non tocchi o premi un tasto. Altrimenti, dopo un attimo lasciano il posto ai numeri."
+    "diceUntilTapHelp": "I dadi lanciati restano sullo schermo finché non tocchi o premi un tasto. Altrimenti, dopo un attimo lasciano il posto ai numeri.",
+    "skinTable": "Tavolo della skin",
+    "skinTableHelp": "I dadi cadono sul tavolo della skin. Se è spento, cadono sullo sfondo e proiettano solo le loro ombre."
   },
   "appearance": {
     "style": "Stile",

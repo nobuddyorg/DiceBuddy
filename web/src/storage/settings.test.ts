@@ -148,6 +148,15 @@ describe('withDefaults, how the 3D dice stay', () => {
       }),
     ).toMatchObject({ diceUntilTap: false, tableDice3d: false });
   });
+
+  it("throws a world skin's dice on its own table unless that was switched off", () => {
+    expect(DEFAULT_SETTINGS.skinTable).toBe(true);
+    expect(withDefaults({ sound: false }).skinTable).toBe(true);
+    expect(withDefaults({ skinTable: false }).skinTable).toBe(false);
+    expect(withDefaults({ skinTable: true }).skinTable).toBe(true);
+    // Only a stored "off" turns it off: a value of the wrong kind keeps the table.
+    expect(withDefaults({ skinTable: 0 as never }).skinTable).toBe(true);
+  });
 });
 
 describe('withDefaults, reading aloud', () => {

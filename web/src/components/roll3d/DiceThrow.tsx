@@ -228,6 +228,8 @@ export function useDiceThrow(tilt?: () => Tilt | undefined) {
     start,
     overlay,
     hidesResult: phase === 'throwing',
+    /** Dice are on screen (thrown or held at rest), until they start to give way. */
+    shown: current !== null && phase !== 'fading',
     /** The result card fades in after a throw; without one it shows as it always did. */
     resultClass:
       phase === 'throwing' ? 'invisible' : thrown ? 'fade-up' : undefined,
@@ -354,6 +356,7 @@ function DiceOverlay({
       data-showing={current.plan.bodies
         .map((body) => (body.slot === undefined ? '?' : body.labels[body.slot]))
         .join(' ')}
+      data-table={current.look.table}
       className={`fixed inset-0 z-[60] cursor-pointer bg-background/70 transition-opacity duration-150 ease-out ${fading ? 'opacity-0' : 'opacity-100'}`}
     >
       <div ref={host} className="absolute inset-0" />

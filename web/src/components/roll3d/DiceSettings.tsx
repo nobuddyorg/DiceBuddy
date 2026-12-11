@@ -104,14 +104,23 @@ export function DiceSettings() {
             testId="setting-dice-until-tap"
           />
           {world !== 'none' && (
-            <p
-              className="text-sm text-muted-foreground"
-              data-testid="dice-set-by-skin"
-            >
-              {t('settings.skinSetsDice', {
-                skin: skinName(t, world),
-              })}
-            </p>
+            <>
+              <p
+                className="text-sm text-muted-foreground"
+                data-testid="dice-set-by-skin"
+              >
+                {t('settings.skinSetsDice', {
+                  skin: skinName(t, world),
+                })}
+              </p>
+              <Switch
+                label={t('settings.skinTable')}
+                description={t('settings.skinTableHelp')}
+                checked={settings.skinTable}
+                onChange={(skinTable) => app.updateSettings({ skinTable })}
+                testId="setting-skin-table"
+              />
+            </>
           )}
           {world === 'none' && (
             <fieldset>

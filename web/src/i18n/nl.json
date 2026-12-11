@@ -659,7 +659,9 @@
     "skinSetsDice": "De skin {skin} heeft eigen dobbelstenen en een eigen tafel; die van jou komen terug als de skin uit staat.",
     "skinSetsSound": "De skin {skin} heeft een eigen geluid; dat van jou komt terug als de skin uit staat.",
     "diceUntilTap": "Dobbelstenen tonen tot ik tik",
-    "diceUntilTapHelp": "De gegooide dobbelstenen blijven in beeld tot je tikt of op een toets drukt. Anders maken ze na een moment plaats voor de getallen."
+    "diceUntilTapHelp": "De gegooide dobbelstenen blijven in beeld tot je tikt of op een toets drukt. Anders maken ze na een moment plaats voor de getallen.",
+    "skinTable": "Tafel van de skin",
+    "skinTableHelp": "De dobbelstenen landen op de eigen tafel van de skin. Uit landen ze op de kale achtergrond en werpen ze alleen schaduwen."
   },
   "appearance": {
     "style": "Stijl",

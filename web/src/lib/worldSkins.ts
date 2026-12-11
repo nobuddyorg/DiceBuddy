@@ -631,14 +631,15 @@ export function worldSkin(id: string): WorldSkin | undefined {
 /** The settings the feedback reads, as far as a skin decides them. */
 type FeedbackSettings = Pick<
   Settings,
-  'soundPack' | 'diceSkin' | 'diceTable'
+  'soundPack' | 'diceSkin' | 'diceTable' | 'skinTable'
 > & {
   readonly appearance: { readonly skin: SkinChoice };
 };
 
 /**
  * The sound pack and 3D dice actually used: while a skin is on, its own; with none, the visitor's choices, which a
- * skin never overwrites, so they are all still there when the skin goes.
+ * skin never overwrites, so they are all still there when the skin goes. A skin's table can be left out, so its dice
+ * land on the bare background.
  */
 export function skinFeedback(settings: FeedbackSettings): {
   readonly soundPack: SoundPackId;
@@ -650,7 +651,7 @@ export function skinFeedback(settings: FeedbackSettings): {
     ? {
         soundPack: skin.sound,
         diceSkin: skin.dice.material,
-        diceTable: skin.dice.table,
+        diceTable: settings.skinTable ? skin.dice.table : 'none',
       }
     : {
         soundPack: settings.soundPack,

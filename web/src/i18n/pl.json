@@ -659,7 +659,9 @@
     "skinSetsDice": "Skórka {skin} ma własne kości i stół; twoje wrócą, gdy ją wyłączysz.",
     "skinSetsSound": "Skórka {skin} ma własny dźwięk; twój wróci, gdy ją wyłączysz.",
     "diceUntilTap": "Pokazuj kości do dotknięcia",
-    "diceUntilTapHelp": "Rzucone kości zostają na ekranie, dopóki nie dotkniesz ekranu lub nie naciśniesz klawisza. W przeciwnym razie po chwili ustępują miejsca liczbom."
+    "diceUntilTapHelp": "Rzucone kości zostają na ekranie, dopóki nie dotkniesz ekranu lub nie naciśniesz klawisza. W przeciwnym razie po chwili ustępują miejsca liczbom.",
+    "skinTable": "Stół skórki",
+    "skinTableHelp": "Kości lądują na własnym stole skórki. Po wyłączeniu lądują na samym tle i rzucają tylko cienie."
   },
   "appearance": {
     "style": "Styl",

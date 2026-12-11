@@ -237,6 +237,8 @@ export interface Settings {
   readonly diceUntilTap: boolean;
   /** Table mode throws 3D dice too (where they can be thrown at all). */
   readonly tableDice3d: boolean;
+  /** A world skin's dice land on its own table; off, they land on the bare background (only shadows). */
+  readonly skinTable: boolean;
   readonly diceSkin: DiceSkin;
   readonly diceTable: DiceTable;
   /** Roll clips: how the phone is held tilts the 3D table before a throw (never under reduced motion). */
@@ -279,6 +281,7 @@ export const DEFAULT_SETTINGS: Settings = {
   dice3d: true,
   diceUntilTap: false,
   tableDice3d: false,
+  skinTable: true,
   diceSkin: 'auto',
   diceTable: 'mat',
   trayTilt: false,
