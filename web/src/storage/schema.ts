@@ -5,9 +5,16 @@ import type { CustomSkin } from '@/lib/customSkin';
 import { DEFAULT_QUIZ, type QuizProgress } from '@/state/quiz';
 
 /** The version of the stored data and of the export format; every change comes with a migration (migrations.ts). */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export type RollSource = 'digital' | 'manual' | 'shared';
+
+/**
+ * How a roll of physical dice (source 'manual') reached the app when nobody tapped it in: from a smart die over
+ * Bluetooth, or read by the camera. Such a roll is a manual one in every statistic and fairness test; this only says
+ * where it came from.
+ */
+export type RollInput = 'bluetooth' | 'camera';
 
 /** One die of a roll: the face it showed and the definition of the die it came from. */
 export interface DieOutcome {
@@ -38,6 +45,8 @@ export interface RollRecord {
    */
   readonly total?: number;
   readonly source: RollSource;
+  /** Set for a physical roll that came from a device; absent for those entered by hand (and in data written before). */
+  readonly via?: RollInput;
   readonly hidden: boolean;
   /** The roll's number in a provably fair shared session. */
   readonly rollNumber?: number;
@@ -79,6 +88,40 @@ export interface NamedDieRecord {
   readonly jailed: boolean;
   /** A loaded die: how much each face weighs (engine/steer.ts). Absent for a fair die, and on records from before. */
   readonly weights?: readonly number[];
+  /** The collection (schema 3): what it is made of, where it came from, and the set it belongs to, if any. */
+  readonly material?: string;
+  readonly origin?: string;
+  readonly setId?: string;
+}
+
+/** A set of physical dice in the collection, grouping named dice (their `setId`). Its id is `set:<uuid>`. */
+export interface DiceSetRecord {
+  readonly id: string;
+  readonly name: string;
+  readonly colour: string;
+  readonly material?: string;
+  readonly origin?: string;
+  readonly createdAt: number;
+}
+
+/**
+ * A photo of a die or a set, keyed by its owner's id: taken or chosen on the device, downscaled there and stored as a
+ * Blob in IndexedDB. Never uploaded.
+ */
+export interface PhotoRecord {
+  readonly id: string;
+  readonly blob: Blob;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** A photo in an export file: the image as base64, so the JSON holds it. */
+export interface ExportedPhoto {
+  readonly id: string;
+  readonly type: string;
+  readonly width: number;
+  readonly height: number;
+  readonly data: string;
 }
 
 export interface SavedPoolRecord {
@@ -110,6 +153,8 @@ export const FEATURES = [
   'gameMaster',
   'cheatSheets',
   'trophies',
+  'smartDice',
+  'cameraReader',
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 export type Features = Readonly<Record<Feature, boolean>>;
@@ -132,6 +177,8 @@ export const DEFAULT_FEATURES: Features = {
   gameMaster: false,
   cheatSheets: false,
   trophies: false,
+  smartDice: false,
+  cameraReader: false,
 };
 
 /** What a game master set up for one pool: results to force, and a range limit. */
@@ -200,6 +247,8 @@ export interface Settings {
   readonly features: Features;
   /** The look: palette, accent, grain and motion (Settings → Appearance); see lib/appearance.ts. */
   readonly appearance: Appearance;
+  /** Smart dice linked to named dice: the browser's device id to the named die's id (smartdice/dice.ts). */
+  readonly smartDiceLinks: Readonly<Record<string, string>>;
   /** Forced results and range limits; they only apply while the game master extra is on. */
   readonly gameMaster: GameMasterSetup;
   /** The pools on the printable cheat sheet (Calculator → Cheat sheet), as notation, in the order they are printed. */
@@ -235,6 +284,7 @@ export const DEFAULT_SETTINGS: Settings = {
   sheetPools: ['2d6'],
   features: DEFAULT_FEATURES,
   appearance: DEFAULT_APPEARANCE,
+  smartDiceLinks: {},
   gameMaster: { pools: {} },
   quiz: DEFAULT_QUIZ,
 };
@@ -265,6 +315,9 @@ export interface ExportData {
   readonly players: readonly PlayerRecord[];
   /** Skins made on the device; an export from before them has none. */
   readonly skins: readonly ExportedSkin[];
+  readonly sets: readonly DiceSetRecord[];
+  /** Only when the export was asked to include them. */
+  readonly photos?: readonly ExportedPhoto[];
 }
 
 export const STORE_NAMES = [
@@ -275,5 +328,7 @@ export const STORE_NAMES = [
   'dice',
   'players',
   'skins',
+  'sets',
+  'photos',
 ] as const;
 export type StoreName = (typeof STORE_NAMES)[number];

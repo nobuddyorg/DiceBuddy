@@ -21,6 +21,8 @@ export function DataManagement() {
   const [status, setStatus] = useState('');
   const [confirming, setConfirming] = useState(false);
   const [images, setImages] = useState(true);
+  // Photos of the dice collection make the file much larger, so they go along only when asked.
+  const [withPhotos, setWithPhotos] = useState(false);
   const store = app.store;
   if (!store) return null;
   const skinImages = app.customSkins.some((skin) => skin.image);
@@ -28,6 +30,7 @@ export function DataManagement() {
   const exportJson = async (sessionOnly: boolean) => {
     const data = await store.exportAll(Date.now(), {
       images: images && !sessionOnly,
+      photos: withPhotos && !sessionOnly,
     });
     const sessionId = app.session?.id;
     const content =
@@ -39,6 +42,7 @@ export function DataManagement() {
             players: data.players.filter((p) => p.sessionId === sessionId),
             pools: [],
             skins: [],
+            sets: [],
           }
         : data;
     download(
@@ -130,6 +134,19 @@ export function DataManagement() {
               data-testid="export-skin-images"
             />
             {t('data.includeImages')}
+          </label>
+        )}
+        {/* The collection's photos: off unless asked, as they make the file much larger. */}
+        {app.settings.features.diceWorkshop && (
+          <label className="flex min-h-11 items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              className="h-4 w-4 accent-accent"
+              checked={withPhotos}
+              onChange={(event) => setWithPhotos(event.target.checked)}
+              data-testid="export-photos"
+            />
+            {t('data.withPhotos')}
           </label>
         )}
       </div>

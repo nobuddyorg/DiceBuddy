@@ -21,6 +21,8 @@ export const FEATURE_GROUPS: readonly {
       'favourites',
       'hiddenRolls',
       'manualEntry',
+      'cameraReader',
+      'smartDice',
       'tableMode',
       'streamOverlay',
       'gameMaster',

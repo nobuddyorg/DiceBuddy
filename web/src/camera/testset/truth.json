@@ -1,0 +1,970 @@
+[
+  {
+    "file": "scene-01.png",
+    "seed": 1000,
+    "surface": "mat",
+    "colours": "green",
+    "noise": 6.5,
+    "blur": 3,
+    "dice": [
+      {
+        "x": 244.1,
+        "y": 52,
+        "side": 49.5,
+        "value": 2
+      }
+    ]
+  },
+  {
+    "file": "scene-02.png",
+    "seed": 1001,
+    "surface": "felt",
+    "colours": "ivory",
+    "noise": 6.7,
+    "blur": 2,
+    "dice": [
+      {
+        "x": 116.5,
+        "y": 148.3,
+        "side": 29.8,
+        "value": 4
+      },
+      {
+        "x": 241.2,
+        "y": 147.5,
+        "side": 43.1,
+        "value": 3
+      }
+    ]
+  },
+  {
+    "file": "scene-03.png",
+    "seed": 1002,
+    "surface": "paper",
+    "colours": "blue",
+    "noise": 8.7,
+    "blur": 1,
+    "dice": [
+      {
+        "x": 134.8,
+        "y": 119.8,
+        "side": 40.1,
+        "value": 3
+      },
+      {
+        "x": 87.4,
+        "y": 41.6,
+        "side": 37.9,
+        "value": 1
+      },
+      {
+        "x": 256.5,
+        "y": 96.5,
+        "side": 35.3,
+        "value": 4
+      }
+    ]
+  },
+  {
+    "file": "scene-04.png",
+    "seed": 1003,
+    "surface": "wood",
+    "colours": "ivory",
+    "noise": 2.7,
+    "blur": 0,
+    "dice": [
+      {
+        "x": 251.2,
+        "y": 125.1,
+        "side": 57.2,
+        "value": 3
+      },
+      {
+        "x": 93.1,
+        "y": 107.3,
+        "side": 59.8,
+        "value": 3
+      },
+      {
+        "x": 170.6,
+        "y": 187.4,
+        "side": 34,
+        "value": 1
+      },
+      {
+        "x": 35.2,
+        "y": 196.1,
+        "side": 32.4,
+        "value": 2
+      }
+    ]
+  },
+  {
+    "file": "scene-05.png",
+    "seed": 1004,
+    "surface": "felt",
+    "colours": "ivory",
+    "noise": 4.6,
+    "blur": 3,
+    "dice": [
+      {
+        "x": 192.1,
+        "y": 128.6,
+        "side": 41.9,
+        "value": 4
+      },
+      {
+        "x": 79.3,
+        "y": 120.7,
+        "side": 28.8,
+        "value": 2
+      },
+      {
+        "x": 240,
+        "y": 54.3,
+        "side": 37.5,
+        "value": 5
+      },
+      {
+        "x": 135.7,
+        "y": 65.9,
+        "side": 55.5,
+        "value": 4
+      },
+      {
+        "x": 147.9,
+        "y": 183.9,
+        "side": 39.1,
+        "value": 4
+      }
+    ]
+  },
+  {
+    "file": "scene-06.png",
+    "seed": 1005,
+    "surface": "paper",
+    "colours": "blue",
+    "noise": 6.8,
+    "blur": 2,
+    "dice": [
+      {
+        "x": 175.5,
+        "y": 149.3,
+        "side": 44.6,
+        "value": 2
+      },
+      {
+        "x": 268.7,
+        "y": 56.2,
+        "side": 37.4,
+        "value": 4
+      },
+      {
+        "x": 282.3,
+        "y": 190.7,
+        "side": 33.6,
+        "value": 3
+      },
+      {
+        "x": 135.2,
+        "y": 68.1,
+        "side": 30.2,
+        "value": 3
+      },
+      {
+        "x": 83,
+        "y": 132.4,
+        "side": 28.5,
+        "value": 6
+      },
+      {
+        "x": 109.8,
+        "y": 191.1,
+        "side": 43.1,
+        "value": 2
+      }
+    ]
+  },
+  {
+    "file": "scene-07.png",
+    "seed": 1006,
+    "surface": "wood",
+    "colours": "ivory",
+    "noise": 6.5,
+    "blur": 2,
+    "dice": [
+      {
+        "x": 255.3,
+        "y": 167.5,
+        "side": 57.7,
+        "value": 2
+      }
+    ]
+  },
+  {
+    "file": "scene-08.png",
+    "seed": 1007,
+    "surface": "cloth",
+    "colours": "white",
+    "noise": 7.6,
+    "blur": 3,
+    "dice": [
+      {
+        "x": 140.8,
+        "y": 57.9,
+        "side": 29.4,
+        "value": 1
+      },
+      {
+        "x": 178.5,
+        "y": 168.9,
+        "side": 53.5,
+        "value": 4
+      }
+    ]
+  },
+  {
+    "file": "scene-09.png",
+    "seed": 1008,
+    "surface": "mat",
+    "colours": "blue",
+    "noise": 2.9,
+    "blur": 3,
+    "dice": [
+      {
+        "x": 242.6,
+        "y": 113.8,
+        "side": 43,
+        "value": 1
+      },
+      {
+        "x": 117.4,
+        "y": 178.2,
+        "side": 58,
+        "value": 6
+      },
+      {
+        "x": 54,
+        "y": 99,
+        "side": 49.4,
+        "value": 3
+      }
+    ]
+  },
+  {
+    "file": "scene-10.png",
+    "seed": 1009,
+    "surface": "mat",
+    "colours": "blue",
+    "noise": 7.3,
+    "blur": 1,
+    "dice": [
+      {
+        "x": 142.1,
+        "y": 153.6,
+        "side": 40,
+        "value": 4
+      },
+      {
+        "x": 71.3,
+        "y": 157.9,
+        "side": 37.3,
+        "value": 2
+      },
+      {
+        "x": 215.1,
+        "y": 186.2,
+        "side": 38.3,
+        "value": 3
+      },
+      {
+        "x": 180,
+        "y": 86,
+        "side": 35.2,
+        "value": 1
+      }
+    ]
+  },
+  {
+    "file": "scene-11.png",
+    "seed": 1010,
+    "surface": "paper",
+    "colours": "green",
+    "noise": 5.1,
+    "blur": 0,
+    "dice": [
+      {
+        "x": 128.2,
+        "y": 83.7,
+        "side": 56.2,
+        "value": 1
+      },
+      {
+        "x": 240.6,
+        "y": 70.5,
+        "side": 44.2,
+        "value": 4
+      },
+      {
+        "x": 114.9,
+        "y": 194.4,
+        "side": 39.7,
+        "value": 6
+      },
+      {
+        "x": 240,
+        "y": 159,
+        "side": 50.1,
+        "value": 4
+      },
+      {
+        "x": 48.4,
+        "y": 62.7,
+        "side": 31.7,
+        "value": 3
+      }
+    ]
+  },
+  {
+    "file": "scene-12.png",
+    "seed": 1011,
+    "surface": "cloth",
+    "colours": "red",
+    "noise": 8.4,
+    "blur": 2,
+    "dice": [
+      {
+        "x": 224,
+        "y": 92.6,
+        "side": 56.9,
+        "value": 2
+      },
+      {
+        "x": 65.9,
+        "y": 176,
+        "side": 52.9,
+        "value": 1
+      },
+      {
+        "x": 282.5,
+        "y": 199.5,
+        "side": 30.4,
+        "value": 1
+      },
+      {
+        "x": 180.9,
+        "y": 179,
+        "side": 37.4,
+        "value": 4
+      },
+      {
+        "x": 99.3,
+        "y": 37.1,
+        "side": 33.4,
+        "value": 5
+      },
+      {
+        "x": 47.2,
+        "y": 82.1,
+        "side": 42.6,
+        "value": 5
+      }
+    ]
+  },
+  {
+    "file": "scene-13.png",
+    "seed": 1012,
+    "surface": "wood",
+    "colours": "black",
+    "noise": 5.2,
+    "blur": 2,
+    "dice": [
+      {
+        "x": 199.9,
+        "y": 174.8,
+        "side": 42.4,
+        "value": 2
+      }
+    ]
+  },
+  {
+    "file": "scene-14.png",
+    "seed": 1013,
+    "surface": "felt",
+    "colours": "white",
+    "noise": 6.8,
+    "blur": 2,
+    "dice": [
+      {
+        "x": 216.3,
+        "y": 68.6,
+        "side": 49.6,
+        "value": 3
+      },
+      {
+        "x": 87.6,
+        "y": 60.3,
+        "side": 29.9,
+        "value": 3
+      }
+    ]
+  },
+  {
+    "file": "scene-15.png",
+    "seed": 1014,
+    "surface": "felt",
+    "colours": "blue",
+    "noise": 8.5,
+    "blur": 1,
+    "dice": [
+      {
+        "x": 249.2,
+        "y": 135.4,
+        "side": 55.8,
+        "value": 3
+      },
+      {
+        "x": 67.8,
+        "y": 67,
+        "side": 49.6,
+        "value": 6
+      },
+      {
+        "x": 152.1,
+        "y": 109.1,
+        "side": 40.9,
+        "value": 3
+      }
+    ]
+  },
+  {
+    "file": "scene-16.png",
+    "seed": 1015,
+    "surface": "wood",
+    "colours": "green",
+    "noise": 5.5,
+    "blur": 0,
+    "dice": [
+      {
+        "x": 230.5,
+        "y": 82.1,
+        "side": 39.2,
+        "value": 2
+      },
+      {
+        "x": 96.9,
+        "y": 93.8,
+        "side": 43.3,
+        "value": 6
+      },
+      {
+        "x": 284.8,
+        "y": 109.3,
+        "side": 31.3,
+        "value": 3
+      },
+      {
+        "x": 86,
+        "y": 187.2,
+        "side": 28.4,
+        "value": 6
+      }
+    ]
+  },
+  {
+    "file": "scene-17.png",
+    "seed": 1016,
+    "surface": "cloth",
+    "colours": "black",
+    "noise": 7.6,
+    "blur": 1,
+    "dice": [
+      {
+        "x": 100.9,
+        "y": 84.5,
+        "side": 35.3,
+        "value": 5
+      },
+      {
+        "x": 169.6,
+        "y": 155.1,
+        "side": 32.7,
+        "value": 6
+      },
+      {
+        "x": 160,
+        "y": 38.4,
+        "side": 26.3,
+        "value": 3
+      },
+      {
+        "x": 99.8,
+        "y": 160.2,
+        "side": 49.3,
+        "value": 5
+      },
+      {
+        "x": 270.8,
+        "y": 121.9,
+        "side": 46.7,
+        "value": 4
+      }
+    ]
+  },
+  {
+    "file": "scene-18.png",
+    "seed": 1017,
+    "surface": "wood",
+    "colours": "white",
+    "noise": 2.2,
+    "blur": 0,
+    "dice": [
+      {
+        "x": 271.1,
+        "y": 107.5,
+        "side": 27.5,
+        "value": 3
+      },
+      {
+        "x": 171,
+        "y": 44.8,
+        "side": 37.1,
+        "value": 5
+      },
+      {
+        "x": 78.5,
+        "y": 82.2,
+        "side": 58.3,
+        "value": 3
+      },
+      {
+        "x": 83,
+        "y": 193.3,
+        "side": 26.5,
+        "value": 5
+      },
+      {
+        "x": 204.7,
+        "y": 161.2,
+        "side": 58.7,
+        "value": 5
+      },
+      {
+        "x": 281.1,
+        "y": 55.2,
+        "side": 27.6,
+        "value": 1
+      }
+    ]
+  },
+  {
+    "file": "scene-19.png",
+    "seed": 1018,
+    "surface": "mat",
+    "colours": "green",
+    "noise": 8.8,
+    "blur": 3,
+    "dice": [
+      {
+        "x": 182.4,
+        "y": 174,
+        "side": 38.8,
+        "value": 3
+      }
+    ]
+  },
+  {
+    "file": "scene-20.png",
+    "seed": 1019,
+    "surface": "felt",
+    "colours": "blue",
+    "noise": 2.1,
+    "blur": 2,
+    "dice": [
+      {
+        "x": 115.7,
+        "y": 65.7,
+        "side": 51.7,
+        "value": 2
+      },
+      {
+        "x": 241.9,
+        "y": 132.8,
+        "side": 28.7,
+        "value": 6
+      }
+    ]
+  },
+  {
+    "file": "scene-21.png",
+    "seed": 1020,
+    "surface": "felt",
+    "colours": "blue",
+    "noise": 9.6,
+    "blur": 2,
+    "dice": [
+      {
+        "x": 56.3,
+        "y": 63.4,
+        "side": 45.1,
+        "value": 1
+      },
+      {
+        "x": 190.3,
+        "y": 94.6,
+        "side": 51.6,
+        "value": 6
+      },
+      {
+        "x": 148,
+        "y": 181.4,
+        "side": 48.5,
+        "value": 1
+      }
+    ]
+  },
+  {
+    "file": "scene-22.png",
+    "seed": 1021,
+    "surface": "cloth",
+    "colours": "black",
+    "noise": 7.2,
+    "blur": 2,
+    "dice": [
+      {
+        "x": 244.8,
+        "y": 181.9,
+        "side": 34.6,
+        "value": 5
+      },
+      {
+        "x": 106.8,
+        "y": 68.2,
+        "side": 56.2,
+        "value": 4
+      },
+      {
+        "x": 89.9,
+        "y": 173.3,
+        "side": 55.4,
+        "value": 6
+      },
+      {
+        "x": 220.9,
+        "y": 83.8,
+        "side": 47.4,
+        "value": 3
+      }
+    ]
+  },
+  {
+    "file": "scene-23.png",
+    "seed": 1022,
+    "surface": "cloth",
+    "colours": "ivory",
+    "noise": 6,
+    "blur": 2,
+    "dice": [
+      {
+        "x": 252.5,
+        "y": 153.9,
+        "side": 48.5,
+        "value": 5
+      },
+      {
+        "x": 172.4,
+        "y": 198.7,
+        "side": 31.7,
+        "value": 3
+      },
+      {
+        "x": 254.2,
+        "y": 79.8,
+        "side": 32.6,
+        "value": 4
+      },
+      {
+        "x": 91.3,
+        "y": 148.6,
+        "side": 53.6,
+        "value": 6
+      },
+      {
+        "x": 146.4,
+        "y": 87.3,
+        "side": 37.4,
+        "value": 2
+      }
+    ]
+  },
+  {
+    "file": "scene-24.png",
+    "seed": 1023,
+    "surface": "paper",
+    "colours": "green",
+    "noise": 8.7,
+    "blur": 1,
+    "dice": [
+      {
+        "x": 147,
+        "y": 148.6,
+        "side": 34.5,
+        "value": 2
+      },
+      {
+        "x": 270.9,
+        "y": 101.2,
+        "side": 32.2,
+        "value": 3
+      },
+      {
+        "x": 112.2,
+        "y": 55.9,
+        "side": 46.7,
+        "value": 1
+      },
+      {
+        "x": 245.8,
+        "y": 198.5,
+        "side": 40.6,
+        "value": 1
+      },
+      {
+        "x": 258.6,
+        "y": 37.5,
+        "side": 26.7,
+        "value": 4
+      },
+      {
+        "x": 50.5,
+        "y": 161.1,
+        "side": 33.2,
+        "value": 1
+      }
+    ]
+  },
+  {
+    "file": "scene-25.png",
+    "seed": 1024,
+    "surface": "wood",
+    "colours": "ivory",
+    "noise": 7.2,
+    "blur": 3,
+    "dice": [
+      {
+        "x": 135.2,
+        "y": 154.7,
+        "side": 54.2,
+        "value": 3
+      }
+    ]
+  },
+  {
+    "file": "scene-26.png",
+    "seed": 1025,
+    "surface": "cloth",
+    "colours": "red",
+    "noise": 3.3,
+    "blur": 0,
+    "dice": [
+      {
+        "x": 194.7,
+        "y": 50.4,
+        "side": 38.8,
+        "value": 4
+      },
+      {
+        "x": 87.2,
+        "y": 157,
+        "side": 28.9,
+        "value": 5
+      }
+    ]
+  },
+  {
+    "file": "scene-27.png",
+    "seed": 1026,
+    "surface": "wood",
+    "colours": "blue",
+    "noise": 7.6,
+    "blur": 0,
+    "dice": [
+      {
+        "x": 209.2,
+        "y": 58.9,
+        "side": 48.5,
+        "value": 1
+      },
+      {
+        "x": 116.3,
+        "y": 137.8,
+        "side": 38.8,
+        "value": 4
+      },
+      {
+        "x": 230.5,
+        "y": 201.3,
+        "side": 26.6,
+        "value": 5
+      }
+    ]
+  },
+  {
+    "file": "scene-28.png",
+    "seed": 1027,
+    "surface": "paper",
+    "colours": "green",
+    "noise": 4.2,
+    "blur": 2,
+    "dice": [
+      {
+        "x": 257.8,
+        "y": 164.7,
+        "side": 29.3,
+        "value": 4
+      },
+      {
+        "x": 56,
+        "y": 127.9,
+        "side": 41.7,
+        "value": 4
+      },
+      {
+        "x": 258.6,
+        "y": 80.6,
+        "side": 59.9,
+        "value": 3
+      },
+      {
+        "x": 173.5,
+        "y": 115.9,
+        "side": 38.2,
+        "value": 2
+      }
+    ]
+  },
+  {
+    "file": "scene-29.png",
+    "seed": 1028,
+    "surface": "felt",
+    "colours": "white",
+    "noise": 4.8,
+    "blur": 0,
+    "dice": [
+      {
+        "x": 145.1,
+        "y": 84.8,
+        "side": 57.7,
+        "value": 6
+      },
+      {
+        "x": 109.2,
+        "y": 174.5,
+        "side": 49.8,
+        "value": 1
+      },
+      {
+        "x": 183.2,
+        "y": 162.1,
+        "side": 33.6,
+        "value": 1
+      },
+      {
+        "x": 267.4,
+        "y": 194.5,
+        "side": 36.5,
+        "value": 2
+      },
+      {
+        "x": 251.7,
+        "y": 47.1,
+        "side": 43.7,
+        "value": 4
+      }
+    ]
+  },
+  {
+    "file": "scene-30.png",
+    "seed": 1029,
+    "surface": "felt",
+    "colours": "ivory",
+    "noise": 8.1,
+    "blur": 3,
+    "dice": [
+      {
+        "x": 177,
+        "y": 178.8,
+        "side": 54.3,
+        "value": 6
+      },
+      {
+        "x": 110,
+        "y": 68.2,
+        "side": 38.2,
+        "value": 2
+      },
+      {
+        "x": 236.6,
+        "y": 59.6,
+        "side": 57.1,
+        "value": 6
+      },
+      {
+        "x": 76.2,
+        "y": 150.1,
+        "side": 54.8,
+        "value": 2
+      },
+      {
+        "x": 240.6,
+        "y": 134.5,
+        "side": 28,
+        "value": 3
+      },
+      {
+        "x": 243.5,
+        "y": 211.5,
+        "side": 26.8,
+        "value": 1
+      }
+    ]
+  },
+  {
+    "file": "scene-31.png",
+    "seed": 1030,
+    "surface": "mat",
+    "colours": "ivory",
+    "noise": 4.4,
+    "blur": 2,
+    "dice": [
+      {
+        "x": 85.2,
+        "y": 178,
+        "side": 59,
+        "value": 2
+      }
+    ]
+  },
+  {
+    "file": "scene-32.png",
+    "seed": 1031,
+    "surface": "cloth",
+    "colours": "black",
+    "noise": 9.9,
+    "blur": 3,
+    "dice": [
+      {
+        "x": 256.2,
+        "y": 63.8,
+        "side": 44.3,
+        "value": 6
+      },
+      {
+        "x": 32.8,
+        "y": 61.1,
+        "side": 28.6,
+        "value": 4
+      }
+    ]
+  }
+]

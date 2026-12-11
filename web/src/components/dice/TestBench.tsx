@@ -2,6 +2,8 @@
 
 import { useId, useMemo, useRef, useState } from 'react';
 
+import { readsAsD6 } from '@/camera/roll';
+import { CameraReader } from '@/components/camera/CameraReader';
 import { BarChart } from '@/components/charts/BarChart';
 import {
   goodnessOfFit,
@@ -57,11 +59,11 @@ export function benchCounts(
  * keep rolling, looks fair or likely biased – with the faces' intervals, the die unfolded, its behaviour over time, a
  * report card, and the classic fixed-size chi-square test alongside.
  */
-export function TestBench() {
+export function TestBench({ initialDie }: { initialDie?: string }) {
   const { t } = useI18n();
   const app = useAppState();
   const selectId = useId();
-  const [choice, setChoice] = useState('d6');
+  const [choice, setChoice] = useState(initialDie ?? 'd6');
   const named = app.namedDice.find((die) => die.id === choice);
   const die: Die = named
     ? namedDie(named)
@@ -239,6 +241,21 @@ function Lab({
           </button>
         )}
       </Card>
+
+      {app.settings.features.cameraReader && readsAsD6(die) && (
+        <Card
+          title={t('camera.benchTitle')}
+          headingLevel={3}
+          testId="bench-camera"
+        >
+          <CameraReader
+            saveLabel={t('camera.saveBench')}
+            onSave={(values) =>
+              values.forEach((value) => enter(die.faces.indexOf(value)))
+            }
+          />
+        </Card>
+      )}
 
       <LiveVerdict
         faces={die.faces}

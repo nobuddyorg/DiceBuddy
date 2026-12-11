@@ -110,6 +110,8 @@
     "rareLow": "Rare! A result this low or lower comes up about 1 in {n} rolls.",
     "source": "Random source: {source}",
     "sourceManual": "Entered by hand",
+    "sourceCamera": "Read with the camera",
+    "sourceBluetooth": "From a smart die",
     "sourceTitle": "Where do the numbers come from?",
     "groups": "Dice by kind",
     "groupAtLeast": "{value} or more: {percent}"
@@ -201,6 +203,53 @@
     "die": "Die {number} ({die})",
     "save": "Save roll"
   },
+  "camera": {
+    "title": "Read dice with the camera",
+    "benchTitle": "Read with the camera",
+    "intro": "Point the camera at your rolled dice: standard d6 with pips, lying apart on a plain surface that contrasts with them. The picture is read on this device and not stored.",
+    "start": "Start camera",
+    "read": "Read the dice",
+    "retry": "Read again",
+    "stop": "Stop camera",
+    "saveRoll": "Save roll",
+    "saveBench": "Add the results",
+    "found": "Read: {values}. Tap a die to change it.",
+    "none": "No dice found. Lay them apart on a plain, contrasting surface and try again.",
+    "unsure": "Dice with a dashed outline were hard to read: check them.",
+    "die": "Die {number}: {value}. Tap to change.",
+    "dieUnknown": "Die {number}: not read. Tap to set it.",
+    "problem": {
+      "denied": "Camera access was refused. Allow the camera for this site in your browser's settings, then try again.",
+      "noCamera": "No camera found on this device.",
+      "busy": "The camera is in use by another app. Close it and try again.",
+      "unsupported": "This browser can't use the camera here.",
+      "insecure": "The camera needs a secure page (https).",
+      "failed": "The camera didn't start. Try again."
+    }
+  },
+  "smart": {
+    "title": "Smart dice",
+    "intro": "Connect Bluetooth smart dice: every roll lands in your session as a real-dice roll, with its odds.",
+    "connect": "Connect a smart die",
+    "vendors": "Works with Pixels dice. Wake a die with a shake before you connect it.",
+    "privacy": "The die talks to this device directly: no account, no vendor app, nothing goes online.",
+    "unsupported": "This browser can't connect Bluetooth dice. Use Chrome or Edge on Android or a computer – Safari on iPhone and iPad and Firefox don't offer Web Bluetooth.",
+    "insecure": "Bluetooth dice need a secure page (https).",
+    "failed": "The die didn't connect. Wake it with a shake, bring it closer and try again.",
+    "status": {
+      "connecting": "Connecting …",
+      "connected": "Connected",
+      "reconnecting": "Reconnecting …",
+      "disconnected": "Disconnected"
+    },
+    "battery": "Battery {percent}",
+    "charging": "Battery {percent}, charging",
+    "countsAs": "Counts as",
+    "unknownType": "DiceBuddy can't count this kind of die yet.",
+    "reconnect": "Reconnect",
+    "disconnect": "Disconnect",
+    "rolled": "{die} rolled {value}"
+  },
   "fallacy": {
     "label": "Gambler's fallacy hint",
     "text": "{value} hasn't come up for {missing} rolls. It is still {chance} on the next roll – dice have no memory.",
@@ -213,7 +262,9 @@
   "source": {
     "digital": "digital",
     "manual": "by hand",
-    "shared": "shared"
+    "shared": "shared",
+    "camera": "camera",
+    "bluetooth": "smart die"
   },
   "players": {
     "title": "Players",
@@ -399,7 +450,7 @@
       "bench": "Test bench",
       "compare": "Compare"
     },
-    "none": "No named dice yet. Name a die to follow its luck and test it.",
+    "none": "No dice yet. Name a die or add a set to follow their luck and test them.",
     "add": "Name a die",
     "addTitle": "New named die",
     "editTitle": "Edit {name}",
@@ -552,9 +603,9 @@
       "glass": "Glass",
       "metal": "Metal dice",
       "stone": "Stone",
+      "silent": "Silent",
       "bone": "Dragon bone",
-      "abyss": "Abyss",
-      "silent": "Silent"
+      "abyss": "Abyss"
     },
     "soundPackHelp": {
       "classic": "The original clatter.",
@@ -563,9 +614,9 @@
       "glass": "Glass on glass, bright and ringing.",
       "metal": "Heavy metal dice that ring on.",
       "stone": "Stone on stone, heavy and dull.",
+      "silent": "No roll sound.",
       "bone": "Bone dice clacking on a hoard, dry and hollow.",
-      "abyss": "Something sinking into deep water, with a low echo.",
-      "silent": "No roll sound."
+      "abyss": "Something sinking into deep water, with a low echo."
     },
     "soundPreview": "Preview",
     "soundVolume": "Volume",
@@ -597,8 +648,6 @@
     "storageMemory": "Storage is not available: data is lost when the page closes.",
     "storagePersisted": "Stored on this device; the browser will keep it.",
     "storageBestEffort": "Stored on this device. The browser may clear it when space runs low – export now and then.",
-    "skinSetsDice": "The {skin} skin brings its own dice and table; yours come back when the skin is off.",
-    "skinSetsSound": "The {skin} skin brings its own sound; yours comes back when the skin is off.",
     "readAloud": "Read results aloud",
     "readAloudHelp": "After each roll a voice on this device reads the total and how likely it was; nothing leaves the device. Hidden rolls are never read. With a screen reader, keep this off: it already reads every result, and both would say it twice.",
     "readAloudUnsupported": "This browser cannot read text aloud.",
@@ -610,6 +659,8 @@
     "readAloudRate": "Speed",
     "readAloudRateValue": "{rate}×",
     "readAloudPreview": "Listen",
+    "skinSetsDice": "The {skin} skin brings its own dice and table; yours come back when the skin is off.",
+    "skinSetsSound": "The {skin} skin brings its own sound; yours comes back when the skin is off.",
     "diceUntilTap": "Keep the dice until I tap",
     "diceUntilTapHelp": "The thrown dice stay on screen until you tap or press a key. Otherwise they give way to the numbers after a moment."
   },
@@ -678,13 +729,17 @@
       "label": "Real dice",
       "help": "Roll your own dice and enter what they show, with the same odds and statistics."
     },
+    "cameraReader": {
+      "label": "Camera dice reader",
+      "help": "Read real d6 dice with your camera. It all happens on this device: nothing is uploaded or stored."
+    },
+    "smartDice": {
+      "label": "Smart dice",
+      "help": "Connect Bluetooth smart dice (Pixels): their rolls arrive by themselves, as real-dice rolls."
+    },
     "tableMode": {
       "label": "Table mode",
       "help": "A big result for the middle of the table, readable from both sides."
-    },
-    "streamOverlay": {
-      "label": "Stream overlay",
-      "help": "A transparent page for OBS that shows each roll with its odds, its luck and a highlight for a rare one. Rolls reach it inside this browser only; set it up in Settings."
     },
     "players": {
       "label": "Players and turns",
@@ -708,7 +763,7 @@
     },
     "diceWorkshop": {
       "label": "Dice workshop",
-      "help": "Name your real dice, follow their luck and test them for fairness. Adds the Dice tab."
+      "help": "Name your real dice, collect them in sets with photos, follow their luck and test them for fairness. Adds the Dice tab."
     },
     "learn": {
       "label": "Learn",
@@ -740,6 +795,10 @@
     "gameMaster": {
       "label": "Game master",
       "help": "Quiet tools behind a small button on the Roll page: fudge a hidden roll before you reveal it, set the next result and limit the range – and load named dice in the workshop. Steered rolls look like any other roll and stay out of your statistics."
+    },
+    "streamOverlay": {
+      "label": "Stream overlay",
+      "help": "A transparent page for OBS that shows each roll with its odds, its luck and a highlight for a rare one. Rolls reach it inside this browser only; set it up in Settings."
     }
   },
   "data": {
@@ -748,6 +807,7 @@
     "allCsv": "Everything (CSV)",
     "sessionJson": "This session (JSON)",
     "sessionCsv": "This session (CSV)",
+    "withPhotos": "Include photos of my dice (makes the file larger)",
     "import": "Import",
     "importMode": "When importing",
     "merge": "Add to my data",
@@ -776,28 +836,6 @@
     "exitFullscreen": "Leave full screen",
     "exit": "Exit",
     "dice3d": "3D dice"
-  },
-  "overlay": {
-    "title": "Stream overlay",
-    "intro": "Add the address below to OBS as a browser source. Every roll you make here appears on it; a hidden roll only once you uncover it. Rolls go to the overlay within this browser only, never over the internet.",
-    "layout": "Layout",
-    "layouts": {
-      "lower-third": "Lower third",
-      "corner": "Corner badge",
-      "centre": "Big in the middle"
-    },
-    "placeholder": "Show hidden rolls as a placeholder",
-    "placeholderHelp": "Off: the overlay stays empty until a hidden roll is uncovered. On: it shows “Hidden roll” in the meantime. The result is never sent before you uncover it.",
-    "url": "Address for OBS",
-    "copy": "Copy address",
-    "open": "Open overlay",
-    "obs": "In OBS, open DiceBuddy as a custom browser dock (Docks → Custom Browser Docks) and roll there: the dock and the browser source share OBS's browser, so the rolls reach the overlay. The address carries your current look; copy it again after changing it.",
-    "byPlayer": "{player} · {notation}",
-    "hidden": "Hidden roll",
-    "chance": "Chance {chance}",
-    "luck": "Luckier than {percent} of rolls",
-    "rareHigh": "Rare! This or more: 1 in {n}",
-    "rareLow": "Rare! This or less: 1 in {n}"
   },
   "pick": {
     "title": "Who starts?",
@@ -956,14 +994,6 @@
       "title": "Table mode",
       "text": "Large dice for the middle of the table. Tap anywhere to roll."
     },
-    "timer": {
-      "title": "Turn timer",
-      "text": "A chess clock for game night: one big tap passes the turn, and the round counts on after the last player. Set a time per turn for a gentle warning when a fifth is left. Undo takes a mistaken tap back. Start it from the start player picker to keep the order you drew; it keeps running in table mode and after a reload."
-    },
-    "overlay": {
-      "title": "Stream overlay",
-      "text": "For streamed games: switch on the stream overlay, pick a layout in Settings and add the address shown there to OBS as a browser source. Each roll appears on the stream with its chance, its luck and a highlight when it is rare; a hidden roll only once you uncover it. The rolls travel inside the browser (a BroadcastChannel), never over the internet, so roll in the same browser – in OBS, in a custom browser dock."
-    },
     "share": {
       "title": "Shared sessions",
       "text": "Connect devices by scanning codes. The host rolls for everyone with a commit-reveal scheme, so guests can check at the end that no roll was changed."
@@ -979,6 +1009,14 @@
     "offline": {
       "title": "Offline and installing",
       "text": "After the first visit DiceBuddy works without a network. Add it to your home screen to use it like an app."
+    },
+    "timer": {
+      "title": "Turn timer",
+      "text": "A chess clock for game night: one big tap passes the turn, and the round counts on after the last player. Set a time per turn for a gentle warning when a fifth is left. Undo takes a mistaken tap back. Start it from the start player picker to keep the order you drew; it keeps running in table mode and after a reload."
+    },
+    "overlay": {
+      "title": "Stream overlay",
+      "text": "For streamed games: switch on the stream overlay, pick a layout in Settings and add the address shown there to OBS as a browser source. Each roll appears on the stream with its chance, its luck and a highlight when it is rare; a hidden roll only once you uncover it. The rolls travel inside the browser (a BroadcastChannel), never over the internet, so roll in the same browser – in OBS, in a custom browser dock."
     }
   },
   "privacy": {
@@ -990,7 +1028,7 @@
     },
     "stored": {
       "title": "What is stored",
-      "text": "Your sessions, rolls, players, named dice, favourites and settings."
+      "text": "Your sessions, rolls, players, named dice and dice sets with their photos, favourites and settings."
     },
     "where": {
       "title": "Where",
@@ -1007,6 +1045,14 @@
     "stun": {
       "title": "STUN server",
       "text": "To find a path between devices, a public STUN server by Google may be asked for your public IP address. It sees no rolls or names. Turn it off in Settings; then only devices on the same network can connect."
+    },
+    "camera": {
+      "title": "Camera",
+      "text": "The camera dice reader looks at the picture on this device only. It is not uploaded or stored, and the camera turns off when you stop it or leave the page."
+    },
+    "bluetooth": {
+      "title": "Smart dice",
+      "text": "Smart dice talk to this device directly over Bluetooth: the browser asks you which die to connect, and the app hears only its rolls and battery. No vendor app, account or server is involved."
     }
   },
   "diceSkin": {
@@ -1427,32 +1473,6 @@
       "total": "Total"
     }
   },
-  "skins": {
-    "none": {
-      "name": "None",
-      "description": "DiceBuddy's own look."
-    },
-    "dwarf": {
-      "name": "Dwarf",
-      "description": "Hewn stone, runes and forge glow. Runestone dice, a stone clatter, sparks from the forge."
-    },
-    "elven": {
-      "name": "Elven",
-      "description": "Leaf filigree in moonlight. Moonstone dice, glassy chimes, falling leaves."
-    },
-    "dragon": {
-      "name": "Dragon",
-      "description": "Scales and embers. Dragon-scale dice, a bone clatter, a burst of dragonfire."
-    },
-    "cosmic-horror": {
-      "name": "Cosmic horror",
-      "description": "Deep-sea greens, tentacles and something that moves. Abyssal dice, sounds from the deep, a rift opening."
-    },
-    "western": {
-      "name": "Western",
-      "description": "Wood, leather and wanted-poster type. Oak dice on planks, a puff of gunsmoke."
-    }
-  },
   "sheet": {
     "title": "Cheat sheet",
     "open": "Cheat sheet",
@@ -1541,82 +1561,97 @@
       "expected": "Expected"
     }
   },
-  "skinEditor": {
-    "title": "Your skins",
-    "intro": "Start from a world skin and make it your own: colours, type, artwork, dice, sound and a background image. Your skins and images stay on this device.",
-    "makeYourOwn": "Make your own skin",
-    "manage": "Your skins: make, edit, share",
-    "yours": "Your own skin.",
-    "previewOf": "Preview of {name}",
-    "previewText": "How the page looks in this skin.",
-    "previewTotal": "Total",
-    "previewLink": "Show the odds",
-    "previewButton": "Roll",
-    "newTitle": "New skin",
-    "editTitle": "Edit skin",
-    "name": "Name",
-    "scheme": "Colours for",
-    "colours": "Colours, {scheme}",
-    "colour": {
-      "accent": "Accent",
-      "background": "Page",
-      "card": "Cards",
-      "foreground": "Text"
+  "collection": {
+    "photo": "Photo",
+    "photoOf": "Photo of {name}",
+    "noPhoto": "No photo yet.",
+    "takePhoto": "Take a photo",
+    "choosePhoto": "Choose a picture",
+    "removePhoto": "Remove photo",
+    "photoWorking": "Shrinking the photo…",
+    "photoProblem": "This picture could not be read. Try another one.",
+    "photoPrivacy": "The photo is shrunk to at most 512 pixels and stays on this device.",
+    "singles": "Single dice",
+    "addSet": "Add a set",
+    "highlights": "Your collection",
+    "luckiest": "Your luckiest die",
+    "luckiestFigure": "luck {luck} over {rolls} rolls",
+    "mostTested": "Most tested set",
+    "testedFigure": "{count} test rolls",
+    "madeOf": "Made of {material}",
+    "from": "From {origin}",
+    "setLabel": "Set {name}",
+    "setSummary": "Dice: {dice} · Rolls: {rolls} · Test rolls: {tested}",
+    "addToSet": "Add a die to this set",
+    "addStandard": "Add a d{sides} to this set",
+    "addOther": "Other die",
+    "editSet": "Edit set",
+    "deleteSet": "Delete set",
+    "tested": "Tested with {count} rolls: {verdict}",
+    "untested": "Not tested yet.",
+    "test": "Test",
+    "material": "Material",
+    "origin": "Origin",
+    "originPlaceholder": "Shop, gift, convention…",
+    "materials": {
+      "resin": "resin",
+      "acrylic": "acrylic",
+      "metal": "metal",
+      "wood": "wood",
+      "glass": "glass",
+      "stone": "stone",
+      "bone": "bone"
     },
-    "contrastMoved": "Adjusted so everything stays readable (WCAG AA):",
-    "contrastChange": "{colour}: {from} became {to}",
-    "font": "Font",
-    "pattern": "Pattern",
-    "ornament": "Ornaments",
-    "noArt": "None",
-    "material": "Dice",
-    "table": "Table",
-    "sound": "Sound",
-    "image": "Background image",
-    "imageHelp": "A picture of your own behind the page. It stays on this device, made smaller (at most 1600 px) and never uploaded.",
-    "imageChoose": "Choose an image",
-    "imageReplace": "Choose another image",
-    "imageRemove": "Remove the image",
-    "imageProblem": "That image could not be read. Try a JPEG, PNG or WebP.",
-    "scrim": "Veil over the image: {value}",
-    "scrimHelp": "At least {value}, so text stays readable over any part of the picture.",
-    "untitled": "My skin",
-    "invalid": "This skin can't be saved as it is. Change a colour and try again.",
-    "save": "Save skin",
-    "saved": "{name} is saved. Pick it under Settings → Appearance, or with Use here.",
-    "copyName": "My {name}",
-    "yourSkins": "Your skins",
-    "inUse": "In use",
-    "use": "Use",
-    "edit": "Edit",
-    "editNamed": "Edit {name}",
-    "copy": "Copy",
-    "copyNamed": "Copy {name}",
-    "share": "Share",
-    "shareNamed": "Share {name}",
-    "delete": "Delete",
-    "deleteNamed": "Delete {name}",
-    "deleteTitle": "Delete {name}?",
-    "deleteConfirm": "The skin and its image are deleted from this device. If it is in use, the look goes back to no skin.",
-    "startTitle": "New skin",
-    "startHelp": "Pick a world to start from. You get a copy to change; the world itself stays as it is.",
-    "importTitle": "Add a shared skin",
-    "importHelp": "From a skin file, or from a friend's QR code or its text. Only colours and the app's own fonts, patterns, dice and sounds come in: nothing else is taken.",
-    "importFile": "Choose a skin file",
-    "importCode": "Scan or paste a skin code",
-    "imported": "{name} is added to your skins.",
-    "importError": {
-      "size": "That is too big to be a skin.",
-      "format": "That is not a DiceBuddy skin.",
-      "invalid": "This skin can't be used: something in it is missing, unknown or hard to read.",
-      "image": "The skin's image could not be read."
-    },
-    "shareTitle": "Share {name}",
-    "shareFile": "Save as a file",
-    "shareFileHelp": "A small file to send however you like. Nothing goes through a server.",
-    "shareFileImage": "The file carries the background image too. The QR code below carries everything else.",
-    "shareCode": "Or let a friend scan this",
-    "back": "Back to Settings"
+    "editSetTitle": "Edit {name}",
+    "addSetTitle": "New dice set",
+    "setPlaceholder": "e.g. Red dragon set",
+    "set": "Set",
+    "noSet": "No set (single die)",
+    "pick": "From my dice",
+    "pickNone": "Choose a set or die…",
+    "sets": "Sets",
+    "dice": "Single dice"
+  },
+  "timer": {
+    "title": "Turn timer",
+    "open": "Turn timer",
+    "exit": "Back",
+    "setup": "New game",
+    "intro": "A clock per player, as in chess: tap the big button to pass the turn. The round counts on after the last player.",
+    "sessionPlayers": "The session's players, in this order",
+    "pickedPlayers": "In the order just picked",
+    "dropPick": "Use the session's players instead",
+    "orderHint": "Want a different order? Let the start player picker decide it, then start the timer from there.",
+    "count": "Number of players",
+    "addPlayers": "Add players to the session to see their names here.",
+    "playersOff": "With “Players and turns” switched on, the session's players appear here by name.",
+    "playerN": "Player {n}",
+    "limit": "Time per turn",
+    "limitNone": "No limit",
+    "seconds": "{count} s",
+    "minutes": "{count} min",
+    "signal": "Sound and vibration for the warning",
+    "signalHelp": "When a fifth of the time is left and when it is up; only as far as sound and vibration are on under Feedback, and no vibration with reduced motion.",
+    "start": "Start",
+    "round": "Round {round}",
+    "nextRound": "Next round",
+    "undo": "Undo",
+    "pause": "Pause",
+    "resume": "Resume",
+    "paused": "Paused",
+    "end": "End game",
+    "ended": "Game ended.",
+    "turnTime": "This turn",
+    "left": "Left this turn",
+    "warning": "Time is running out",
+    "over": "Time is up",
+    "tapToPass": "Tap to pass to {name}",
+    "pass": "Next player",
+    "totals": "Time per player",
+    "saidTurn": "{name}'s turn, round {round}.",
+    "saidRound": "Round {round}.",
+    "saidWarning": "{name}, time is running out.",
+    "saidOver": "{name}, time is up."
   },
   "quiz": {
     "title": "Odds quiz",
@@ -1702,47 +1737,6 @@
     "penalty": "Average penalty",
     "answers": "Answers"
   },
-  "timer": {
-    "title": "Turn timer",
-    "open": "Turn timer",
-    "exit": "Back",
-    "setup": "New game",
-    "intro": "A clock per player, as in chess: tap the big button to pass the turn. The round counts on after the last player.",
-    "sessionPlayers": "The session's players, in this order",
-    "pickedPlayers": "In the order just picked",
-    "dropPick": "Use the session's players instead",
-    "orderHint": "Want a different order? Let the start player picker decide it, then start the timer from there.",
-    "count": "Number of players",
-    "addPlayers": "Add players to the session to see their names here.",
-    "playersOff": "With “Players and turns” switched on, the session's players appear here by name.",
-    "playerN": "Player {n}",
-    "limit": "Time per turn",
-    "limitNone": "No limit",
-    "seconds": "{count} s",
-    "minutes": "{count} min",
-    "signal": "Sound and vibration for the warning",
-    "signalHelp": "When a fifth of the time is left and when it is up; only as far as sound and vibration are on under Feedback, and no vibration with reduced motion.",
-    "start": "Start",
-    "round": "Round {round}",
-    "nextRound": "Next round",
-    "undo": "Undo",
-    "pause": "Pause",
-    "resume": "Resume",
-    "paused": "Paused",
-    "end": "End game",
-    "ended": "Game ended.",
-    "turnTime": "This turn",
-    "left": "Left this turn",
-    "warning": "Time is running out",
-    "over": "Time is up",
-    "tapToPass": "Tap to pass to {name}",
-    "pass": "Next player",
-    "totals": "Time per player",
-    "saidTurn": "{name}'s turn, round {round}.",
-    "saidRound": "Round {round}.",
-    "saidWarning": "{name}, time is running out.",
-    "saidOver": "{name}, time is up."
-  },
   "speech": {
     "total": "Total {total}.",
     "symbols": "{list}.",
@@ -1797,5 +1791,130 @@
       "limited": "limited"
     },
     "markerLabel": "Steered by the game master: {how}"
+  },
+  "overlay": {
+    "title": "Stream overlay",
+    "intro": "Add the address below to OBS as a browser source. Every roll you make here appears on it; a hidden roll only once you uncover it. Rolls go to the overlay within this browser only, never over the internet.",
+    "layout": "Layout",
+    "layouts": {
+      "lower-third": "Lower third",
+      "corner": "Corner badge",
+      "centre": "Big in the middle"
+    },
+    "placeholder": "Show hidden rolls as a placeholder",
+    "placeholderHelp": "Off: the overlay stays empty until a hidden roll is uncovered. On: it shows “Hidden roll” in the meantime. The result is never sent before you uncover it.",
+    "url": "Address for OBS",
+    "copy": "Copy address",
+    "open": "Open overlay",
+    "obs": "In OBS, open DiceBuddy as a custom browser dock (Docks → Custom Browser Docks) and roll there: the dock and the browser source share OBS's browser, so the rolls reach the overlay. The address carries your current look; copy it again after changing it.",
+    "byPlayer": "{player} · {notation}",
+    "hidden": "Hidden roll",
+    "chance": "Chance {chance}",
+    "luck": "Luckier than {percent} of rolls",
+    "rareHigh": "Rare! This or more: 1 in {n}",
+    "rareLow": "Rare! This or less: 1 in {n}"
+  },
+  "skins": {
+    "none": {
+      "name": "None",
+      "description": "DiceBuddy's own look."
+    },
+    "dwarf": {
+      "name": "Dwarf",
+      "description": "Hewn stone, runes and forge glow. Runestone dice, a stone clatter, sparks from the forge."
+    },
+    "elven": {
+      "name": "Elven",
+      "description": "Leaf filigree in moonlight. Moonstone dice, glassy chimes, falling leaves."
+    },
+    "dragon": {
+      "name": "Dragon",
+      "description": "Scales and embers. Dragon-scale dice, a bone clatter, a burst of dragonfire."
+    },
+    "cosmic-horror": {
+      "name": "Cosmic horror",
+      "description": "Deep-sea greens, tentacles and something that moves. Abyssal dice, sounds from the deep, a rift opening."
+    },
+    "western": {
+      "name": "Western",
+      "description": "Wood, leather and wanted-poster type. Oak dice on planks, a puff of gunsmoke."
+    }
+  },
+  "skinEditor": {
+    "title": "Your skins",
+    "intro": "Start from a world skin and make it your own: colours, type, artwork, dice, sound and a background image. Your skins and images stay on this device.",
+    "makeYourOwn": "Make your own skin",
+    "manage": "Your skins: make, edit, share",
+    "yours": "Your own skin.",
+    "previewOf": "Preview of {name}",
+    "previewText": "How the page looks in this skin.",
+    "previewTotal": "Total",
+    "previewLink": "Show the odds",
+    "previewButton": "Roll",
+    "newTitle": "New skin",
+    "editTitle": "Edit skin",
+    "name": "Name",
+    "scheme": "Colours for",
+    "colours": "Colours, {scheme}",
+    "colour": {
+      "accent": "Accent",
+      "background": "Page",
+      "card": "Cards",
+      "foreground": "Text"
+    },
+    "contrastMoved": "Adjusted so everything stays readable (WCAG AA):",
+    "contrastChange": "{colour}: {from} became {to}",
+    "font": "Font",
+    "pattern": "Pattern",
+    "ornament": "Ornaments",
+    "noArt": "None",
+    "material": "Dice",
+    "table": "Table",
+    "sound": "Sound",
+    "image": "Background image",
+    "imageHelp": "A picture of your own behind the page. It stays on this device, made smaller (at most 1600 px) and never uploaded.",
+    "imageChoose": "Choose an image",
+    "imageReplace": "Choose another image",
+    "imageRemove": "Remove the image",
+    "imageProblem": "That image could not be read. Try a JPEG, PNG or WebP.",
+    "scrim": "Veil over the image: {value}",
+    "scrimHelp": "At least {value}, so text stays readable over any part of the picture.",
+    "untitled": "My skin",
+    "invalid": "This skin can't be saved as it is. Change a colour and try again.",
+    "save": "Save skin",
+    "saved": "{name} is saved. Pick it under Settings → Appearance, or with Use here.",
+    "copyName": "My {name}",
+    "yourSkins": "Your skins",
+    "inUse": "In use",
+    "use": "Use",
+    "edit": "Edit",
+    "editNamed": "Edit {name}",
+    "copy": "Copy",
+    "copyNamed": "Copy {name}",
+    "share": "Share",
+    "shareNamed": "Share {name}",
+    "delete": "Delete",
+    "deleteNamed": "Delete {name}",
+    "deleteTitle": "Delete {name}?",
+    "deleteConfirm": "The skin and its image are deleted from this device. If it is in use, the look goes back to no skin.",
+    "startTitle": "New skin",
+    "startHelp": "Pick a world to start from. You get a copy to change; the world itself stays as it is.",
+    "importTitle": "Add a shared skin",
+    "importHelp": "From a skin file, or from a friend's QR code or its text. Only colours and the app's own fonts, patterns, dice and sounds come in: nothing else is taken.",
+    "importFile": "Choose a skin file",
+    "importCode": "Scan or paste a skin code",
+    "imported": "{name} is added to your skins.",
+    "importError": {
+      "size": "That is too big to be a skin.",
+      "format": "That is not a DiceBuddy skin.",
+      "invalid": "This skin can't be used: something in it is missing, unknown or hard to read.",
+      "image": "The skin's image could not be read."
+    },
+    "shareTitle": "Share {name}",
+    "shareFile": "Save as a file",
+    "shareFileHelp": "A small file to send however you like. Nothing goes through a server.",
+    "shareFileImage": "The file carries the background image too. The QR code below carries everything else.",
+    "shareCode": "Or let a friend scan this",
+    "back": "Back to Settings"
   }
 }
