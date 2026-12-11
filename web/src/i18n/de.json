@@ -609,7 +609,9 @@
     "readAloudNoVoice": "Dieses Gerät hat keine eigene deutsche Stimme, daher wird nichts vorgelesen. Stimmen, die auf einem Server sprechen, werden nicht genutzt: Das Ergebnis würde das Gerät verlassen.",
     "readAloudRate": "Tempo",
     "readAloudRateValue": "{rate}×",
-    "readAloudPreview": "Anhören"
+    "readAloudPreview": "Anhören",
+    "diceUntilTap": "Würfel bis zum Tippen zeigen",
+    "diceUntilTapHelp": "Die geworfenen Würfel bleiben stehen, bis du tippst oder eine Taste drückst. Sonst machen sie nach einem Moment den Zahlen Platz."
   },
   "appearance": {
     "style": "Stil",
@@ -976,10 +978,6 @@
     "offline": {
       "title": "Offline und installieren",
       "text": "Nach dem ersten Besuch funktioniert DiceBuddy ohne Netz. Leg es auf den Startbildschirm, um es wie eine App zu nutzen."
-    },
-    "timer": {
-      "title": "Zug-Timer",
-      "text": "Eine Schachuhr für den Spieleabend: Ein großes Tippen gibt den Zug weiter, nach der letzten Person zählt die Runde weiter. Mit einer Zeit pro Zug kommt eine sanfte Warnung, wenn noch ein Fünftel übrig ist. Rückgängig nimmt ein versehentliches Tippen zurück. Starte ihn aus „Wer fängt an?“, um die ausgeloste Reihenfolge zu behalten; er läuft auch im Tischmodus und nach dem Neuladen weiter."
     }
   },
   "privacy": {
@@ -1032,7 +1030,8 @@
   },
   "roll3d": {
     "skip": "Tippen oder Taste drücken zum Überspringen",
-    "more": "+{count} weitere"
+    "more": "+{count} weitere",
+    "continue": "Tippen oder eine Taste drücken, um weiterzumachen"
   },
   "lab": {
     "heading": "Fairness-Labor",

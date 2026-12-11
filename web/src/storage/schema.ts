@@ -184,6 +184,8 @@ export interface Settings {
   readonly readAloudRate: number;
   /** Rolls are thrown as 3D dice first (never under reduced motion); the numbers stay the result. */
   readonly dice3d: boolean;
+  /** The thrown dice stay on screen until tapped, instead of giving way to the numbers by themselves. */
+  readonly diceUntilTap: boolean;
   readonly diceSkin: DiceSkin;
   readonly diceTable: DiceTable;
   readonly shake: boolean;
@@ -220,6 +222,7 @@ export const DEFAULT_SETTINGS: Settings = {
   readAloudVoice: '',
   readAloudRate: 1,
   dice3d: true,
+  diceUntilTap: false,
   diceSkin: 'auto',
   diceTable: 'mat',
   shake: false,

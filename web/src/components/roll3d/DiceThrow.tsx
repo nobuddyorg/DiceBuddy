@@ -249,18 +249,24 @@ function DiceOverlay({
         window.clearTimeout(late);
         if (cancelled) return;
         release = () => stage.releaseDice(element);
-        const handle = stage.throwDice(element, plan, look, {
-          onStart: () => {
-            if (handle)
-              stopFeedback = impactFeedback(
-                settingsRef.current,
-                handle.hits,
-                cue,
-              );
+        const handle = stage.throwDice(
+          element,
+          plan,
+          look,
+          {
+            onStart: () => {
+              if (handle)
+                stopFeedback = impactFeedback(
+                  settingsRef.current,
+                  handle.hits,
+                  cue,
+                );
+            },
+            onSettled: () => onSettled(key),
+            onDone: () => onDone(key),
           },
-          onSettled: () => onSettled(key),
-          onDone: () => onDone(key),
-        });
+          { stay: settingsRef.current.diceUntilTap },
+        );
         if (!handle) return fallBack();
         skip = () => handle.skip();
       })
@@ -317,7 +323,7 @@ function DiceOverlay({
         </span>
       )}
       <span className="absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] text-center text-xs font-medium text-muted-foreground">
-        {t('roll3d.skip')}
+        {t(settings.diceUntilTap ? 'roll3d.continue' : 'roll3d.skip')}
       </span>
     </div>
   );

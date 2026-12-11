@@ -609,7 +609,9 @@
     "readAloudNoVoice": "This device has no voice of its own for English, so nothing is read. Voices that read on a server are not used: the result would leave the device.",
     "readAloudRate": "Speed",
     "readAloudRateValue": "{rate}×",
-    "readAloudPreview": "Listen"
+    "readAloudPreview": "Listen",
+    "diceUntilTap": "Keep the dice until I tap",
+    "diceUntilTapHelp": "The thrown dice stay on screen until you tap or press a key. Otherwise they give way to the numbers after a moment."
   },
   "appearance": {
     "style": "Style",
@@ -976,10 +978,6 @@
     "offline": {
       "title": "Offline and installing",
       "text": "After the first visit DiceBuddy works without a network. Add it to your home screen to use it like an app."
-    },
-    "timer": {
-      "title": "Turn timer",
-      "text": "A chess clock for game night: one big tap passes the turn, and the round counts on after the last player. Set a time per turn for a gentle warning when a fifth is left. Undo takes a mistaken tap back. Start it from the start player picker to keep the order you drew; it keeps running in table mode and after a reload."
     }
   },
   "privacy": {
@@ -1032,7 +1030,8 @@
   },
   "roll3d": {
     "skip": "Tap or press any key to skip",
-    "more": "+{count} more"
+    "more": "+{count} more",
+    "continue": "Tap or press any key to continue"
   },
   "lab": {
     "heading": "Fairness lab",

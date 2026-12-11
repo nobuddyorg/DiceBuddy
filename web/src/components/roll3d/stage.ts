@@ -91,6 +91,11 @@ export interface ThrowEvents {
   onDone?(): void;
 }
 
+export interface ThrowOptions {
+  /** The settled dice stay until a tap or a key (`skip`), instead of giving way after the hold. */
+  readonly stay?: boolean;
+}
+
 /** A die's material: the landing glow drives its emissive intensity, where it has one. */
 type DieMaterial = Material & { emissiveIntensity?: number };
 
@@ -449,6 +454,7 @@ class Stage {
     look: Look,
     events: ThrowEvents,
     still = false,
+    options: ThrowOptions = {},
   ): Throw {
     this.finish();
     this.attach(host);
@@ -569,6 +575,11 @@ class Stage {
       }
       last = now;
       this.draw(run, elapsed);
+      if (options.stay) {
+        // At rest and done glowing, the picture holds still: nothing more is drawn until the tap ends it (skip).
+        if (elapsed < SETTLED + HOLD) run.frame = requestAnimationFrame(tick);
+        return;
+      }
       if (!run.settled && elapsed >= SETTLED + HOLD) {
         run.settled = true;
         run.events.onSettled?.();
@@ -721,8 +732,9 @@ export function throwDice(
   plan: ThrowPlan,
   look: Look,
   events: ThrowEvents = {},
+  options: ThrowOptions = {},
 ): Throw | null {
-  return theStage()?.throw(host, plan, look, events) ?? null;
+  return theStage()?.throw(host, plan, look, events, false, options) ?? null;
 }
 
 /** Shows the plan's dice at rest in `host`, drawn once. */
