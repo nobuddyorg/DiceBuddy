@@ -23,6 +23,22 @@ describe('chart scales', () => {
     expect(niceTicks(0, Infinity)).toEqual([]);
   });
 
+  it('stops for a range narrower than a number can tell apart', () => {
+    // Two simulated deviations one rounding step apart (seed 549615 in the law of large numbers) froze the page.
+    const [low, high] = [0.28888888888888886, 0.2888888888888889];
+    const ticks = niceTicks(low, high, 5);
+    expect(ticks.length).toBeGreaterThan(0);
+    expect(ticks.length).toBeLessThanOrEqual(2);
+    expect(new Set(ticks).size).toBe(ticks.length);
+    expect(niceTicks(1e15, 1e15 + 0.25, 5).length).toBeLessThanOrEqual(2);
+  });
+
+  it('widens values a number cannot tell apart like a single value', () => {
+    const [min, max] = extent([0.28888888888888886, 0.2888888888888889], [], 0);
+    expect(max - min).toBeCloseTo(2, 9);
+    expect(niceTicks(min, max, 5)).toEqual([-0.5, 0, 0.5, 1]);
+  });
+
   it('pads the extent and includes required values', () => {
     expect(extent([2, 4], [0], 0)).toEqual([0, 4]);
     expect(extent([], [])).toEqual([0, 1]);
