@@ -89,6 +89,8 @@ export interface ThrowEvents {
   onSettled?(): void;
   /** The animation is over; the canvas can go. */
   onDone?(): void;
+  /** With `stay`: the dice are at rest and the picture holds, waiting for the tap. */
+  onRest?(): void;
 }
 
 export interface ThrowOptions {
@@ -578,6 +580,7 @@ class Stage {
       if (options.stay) {
         // At rest and done glowing, the picture holds still: nothing more is drawn until the tap ends it (skip).
         if (elapsed < SETTLED + HOLD) run.frame = requestAnimationFrame(tick);
+        else run.events.onRest?.();
         return;
       }
       if (!run.settled && elapsed >= SETTLED + HOLD) {

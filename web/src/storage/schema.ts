@@ -186,6 +186,8 @@ export interface Settings {
   readonly dice3d: boolean;
   /** The thrown dice stay on screen until tapped, instead of giving way to the numbers by themselves. */
   readonly diceUntilTap: boolean;
+  /** Table mode throws 3D dice too (where they can be thrown at all). */
+  readonly tableDice3d: boolean;
   readonly diceSkin: DiceSkin;
   readonly diceTable: DiceTable;
   readonly shake: boolean;
@@ -223,6 +225,7 @@ export const DEFAULT_SETTINGS: Settings = {
   readAloudRate: 1,
   dice3d: true,
   diceUntilTap: false,
+  tableDice3d: false,
   diceSkin: 'auto',
   diceTable: 'mat',
   shake: false,

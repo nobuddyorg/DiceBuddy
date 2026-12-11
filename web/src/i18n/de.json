@@ -774,7 +774,8 @@
     "chance": "Chance {chance}",
     "fullscreen": "Vollbild",
     "exitFullscreen": "Vollbild beenden",
-    "exit": "Beenden"
+    "exit": "Beenden",
+    "dice3d": "3D-Würfel"
   },
   "overlay": {
     "title": "Stream-Overlay",

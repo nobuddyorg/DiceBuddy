@@ -167,6 +167,63 @@ test.describe('3D dice', () => {
     await expect(page.getByTestId('roll-total')).toBeVisible();
   });
 
+  test('with "keep the dice until I tap" they wait at rest, the numbers held back, until the tap', async ({
+    page,
+  }) => {
+    await page.goto('settings/');
+    test.skip(!(await hasWebGL(page)), 'This browser has no WebGL 2.');
+    await page.getByTestId('setting-dice-until-tap').click();
+    await settingsStored(page, (settings) => settings.diceUntilTap === true);
+    await page.goto('./');
+    await page.getByTestId('roll-button').click();
+    const dice = page.getByTestId('dice-3d');
+    await expect(dice.locator('canvas')).toHaveCount(1, CANVAS);
+    await expect(dice).toContainText(/continue/);
+    // At rest, the throw does not end by itself: long past the whole animation (2.6 s) the dice are still there.
+    await expect(dice).toHaveAttribute('data-state', 'resting', CANVAS);
+    await page.waitForTimeout(3_000);
+    await expect(dice).toHaveAttribute('data-state', 'resting');
+    await expect(page.getByTestId('roll-total')).not.toBeVisible();
+    await dice.click();
+    await expect(dice).toHaveCount(0);
+    await expect(page.getByTestId('roll-total')).toBeVisible();
+  });
+
+  test('table mode throws 3D dice once switched on there, and not before', async ({
+    page,
+  }) => {
+    await enableFeature(page, 'tableMode');
+    await page.goto('table/');
+    test.skip(!(await hasWebGL(page)), 'This browser has no WebGL 2.');
+    const toggle = page.getByTestId('table-dice3d');
+    await expect(toggle).not.toBeChecked();
+    // The table shows the result twice, the far side's copy upside down: the near one is the last.
+    const total = page.getByTestId('table-total').last();
+    await page.getByTestId('table-roll').click();
+    await expect(total).toBeVisible();
+    await expect(page.getByTestId('dice-3d')).toHaveCount(0);
+
+    await toggle.click();
+    await expect(toggle).toBeChecked();
+    await page.getByTestId('table-roll').click();
+    await expect(page.getByTestId('dice-3d').locator('canvas')).toHaveCount(
+      1,
+      CANVAS,
+    );
+    // What the dice land showing is the roll the table then shows: a tap gives way to it.
+    const showing = await page
+      .getByTestId('dice-3d')
+      .getAttribute('data-showing');
+    await page.getByTestId('dice-3d').click();
+    await expect(page.getByTestId('dice-3d')).toHaveCount(0);
+    await expect(total).toBeVisible();
+    const sum = showing!
+      .split(' ')
+      .map(Number)
+      .reduce((a, b) => a + b, 0);
+    await expect(total).toHaveText(new Intl.NumberFormat('en').format(sum));
+  });
+
   test('a hidden roll tumbles with blank question marks: no value reaches the dice', async ({
     page,
   }) => {

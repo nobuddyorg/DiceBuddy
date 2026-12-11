@@ -774,7 +774,8 @@
     "chance": "Chance {chance}",
     "fullscreen": "Full screen",
     "exitFullscreen": "Leave full screen",
-    "exit": "Exit"
+    "exit": "Exit",
+    "dice3d": "3D dice"
   },
   "overlay": {
     "title": "Stream overlay",

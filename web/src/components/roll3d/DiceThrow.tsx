@@ -168,13 +168,21 @@ export function useDiceThrow() {
     [colourOf, release],
   );
 
-  const onSettled = useCallback((key: string) => {
+  // Once landed (read aloud), whether the dice then give way or are held at rest for the tap.
+  const onLanded = useCallback((key: string) => {
     if (active.current !== key) return;
-    setPhase('fading');
     const landed = landing.current;
     landing.current = undefined;
     landed?.();
   }, []);
+  const onSettled = useCallback(
+    (key: string) => {
+      if (active.current !== key) return;
+      setPhase('fading');
+      onLanded(key);
+    },
+    [onLanded],
+  );
   const onDone = useCallback((key: string) => {
     if (active.current !== key) return;
     active.current = null;
@@ -190,6 +198,7 @@ export function useDiceThrow() {
             current={current}
             fading={phase === 'fading'}
             onSettled={onSettled}
+            onLanded={onLanded}
             onDone={onDone}
             settings={settings}
           />,
@@ -214,12 +223,14 @@ function DiceOverlay({
   current,
   fading,
   onSettled,
+  onLanded,
   onDone,
   settings,
 }: {
   current: Current;
   fading: boolean;
   onSettled: (key: string) => void;
+  onLanded: (key: string) => void;
   onDone: (key: string) => void;
   settings: Settings;
 }) {
@@ -227,6 +238,8 @@ function DiceOverlay({
   const layer = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const settingsRef = useRef(settings);
+  // Held at rest until the tap ("Keep the dice until I tap"): the e2e suite waits for it rather than for the clock.
+  const [resting, setResting] = useState(false);
 
   useEffect(() => {
     const element = host.current!;
@@ -264,6 +277,10 @@ function DiceOverlay({
             },
             onSettled: () => onSettled(key),
             onDone: () => onDone(key),
+            onRest: () => {
+              setResting(true);
+              onLanded(key);
+            },
           },
           { stay: settingsRef.current.diceUntilTap },
         );
@@ -302,14 +319,14 @@ function DiceOverlay({
       skip?.();
       release?.();
     };
-  }, [current, onSettled, onDone]);
+  }, [current, onSettled, onLanded, onDone]);
 
   return (
     <div
       ref={layer}
       aria-hidden="true"
       data-testid="dice-3d"
-      data-state={fading ? 'fading' : 'throwing'}
+      data-state={fading ? 'fading' : resting ? 'resting' : 'throwing'}
       // What the dice land showing, as the plan has it: the e2e suite checks it against the result (or '?' when hidden).
       data-showing={current.plan.bodies
         .map((body) => (body.slot === undefined ? '?' : body.labels[body.slot]))
