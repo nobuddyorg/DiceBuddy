@@ -68,7 +68,11 @@ test('rapid entry of a loaded die reaches “likely biased”, and undo takes en
   await page.getByTestId('bench-face-6').focus();
   await page.keyboard.press('Backspace');
   await expect(page.getByTestId('lab-count-5')).toHaveText('23');
-  // Stored: after a reload the record is the same.
+  // Stored: after a reload the record is the same. The undo is saved in the background, so wait for the database
+  // first, or the reload can cut the save short.
+  await expect
+    .poll(async () => (await storedRecords(page, 'rolls')).length)
+    .toBe(23);
   await page.reload();
   await page.getByTestId('lab-count-5').waitFor();
   await expect(page.getByTestId('lab-count-5')).toHaveText('23');
