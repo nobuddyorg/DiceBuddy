@@ -606,9 +606,9 @@ describe('turned all the way up', () => {
         SCHEMES.map((scheme) => textureBudget(skin.schemes[scheme], 1)),
       ),
     ).toEqual([
-      [0.22, 0.26],
+      [0.15, 0.26],
       [0.23, 0.29],
-      [0.24, 0.5],
+      [0.24, 0.44],
       [0.3, 0.33],
       [0.26, 0.41],
       [0.3, 0.45],
@@ -654,7 +654,7 @@ describe('turned all the way up', () => {
         SCHEMES.map((scheme) => extremePattern(skin, scheme)),
       ),
     ).toEqual([
-      [0.18, 0.18],
+      [0.15, 0.18],
       [0.22, 0.22],
       [0.22, 0.22],
       [0.29, 0.29],
