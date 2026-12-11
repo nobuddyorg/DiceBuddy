@@ -63,6 +63,37 @@ for (const theme of ['light', 'dark'] as const) {
       await expectNoViolations(page);
     });
 
+    test('the game master panel and a loaded die have no WCAG violations', async ({
+      page,
+    }) => {
+      await enableFeature(page, ['gameMaster', 'hiddenRolls', 'diceWorkshop']);
+      await page.goto('dice/');
+      await page.getByTestId('die-new').click();
+      await page.getByTestId('die-name').fill('Lucky');
+      await page
+        .getByTestId('die-weights')
+        .fill('1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 5');
+      await expectNoViolations(page);
+      await page.getByTestId('die-save').click();
+      await expect(page.getByTestId('loaded-odds')).toBeVisible();
+      await expectNoViolations(page);
+      // A hidden roll to fudge, a result waiting and a limit: every part of the panel shows.
+      await page.goto('./');
+      await page.getByTestId('pool-builder-input').fill('2d6');
+      await page.getByTestId('hidden-switch').check();
+      await page.getByTestId('roll-button').click();
+      await expect(page.getByTestId('hidden-result')).toBeVisible();
+      await page.getByTestId('gm-open').click();
+      await page.getByTestId('gm-next-add').click();
+      await page.getByTestId('gm-open').click();
+      await page.getByTestId('gm-limit-min').fill('13');
+      await page.getByTestId('gm-limit-apply').click();
+      await expect(page.getByTestId('gm-limit-problem')).toBeVisible();
+      await expect(page.getByTestId('gm-fudge')).toBeVisible();
+      await expect(page.getByTestId('gm-queue')).toBeVisible();
+      await expectNoViolations(page);
+    });
+
     test('a switched-off page and the extras off have no WCAG violations', async ({
       page,
     }) => {

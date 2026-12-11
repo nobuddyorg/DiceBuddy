@@ -13,6 +13,7 @@ import {
 import {
   featuresInUse,
   lacksFeatures,
+  normalizeGameMaster,
   withDefaults,
   type DataInUse,
 } from './settings';
@@ -301,5 +302,54 @@ describe('the 3D dice settings', () => {
         diceTable: 'felt',
       } as never),
     ).toMatchObject({ dice3d: true, diceSkin: 'auto', diceTable: 'mat' });
+  });
+});
+
+describe('the game master set-up', () => {
+  it('starts empty, also for settings stored before it existed', () => {
+    expect(DEFAULT_SETTINGS.gameMaster).toEqual({ pools: {} });
+    expect(DEFAULT_FEATURES.gameMaster).toBe(false);
+    expect(withDefaults({ sound: false }).gameMaster).toEqual({ pools: {} });
+  });
+
+  it('keeps a stored set-up', () => {
+    const gameMaster = {
+      pools: {
+        '2×d6': { next: [[5, 5]], allowed: { d6: [1, 2] }, min: 4, max: 9 },
+        '1×d20': { next: [], min: 2 },
+        '1×d8': { next: [], max: 7 },
+        '1×d4': { next: [], allowed: { d4: [3] } },
+      },
+    };
+    expect(withDefaults({ gameMaster }).gameMaster).toEqual(gameMaster);
+  });
+
+  it('drops what does not have the stored shape', () => {
+    expect(normalizeGameMaster(undefined)).toEqual({ pools: {} });
+    expect(normalizeGameMaster('x')).toEqual({ pools: {} });
+    expect(normalizeGameMaster({ pools: [] })).toEqual({ pools: {} });
+    expect(normalizeGameMaster({ pools: null })).toEqual({ pools: {} });
+    expect(
+      normalizeGameMaster({
+        pools: {
+          a: 'nonsense',
+          b: null,
+          c: { next: 'x' },
+          d: { next: [] },
+          e: { next: [[1, -1], [1.5], 'x', [2]] },
+          f: { allowed: { d6: [0, 1], d8: 'x', d4: [-1] }, min: 1.5, max: 'x' },
+          g: { allowed: [], min: 3 },
+          h: { allowed: { d6: 'x' } },
+          i: { max: -4 },
+        },
+      }),
+    ).toEqual({
+      pools: {
+        e: { next: [[2]] },
+        f: { next: [], allowed: { d6: [0, 1] } },
+        g: { next: [], min: 3 },
+        i: { next: [], max: -4 },
+      },
+    });
   });
 });

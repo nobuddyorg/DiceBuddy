@@ -6,6 +6,9 @@ import {
   parseGuestMessage,
   parseHostMessage,
   resolveRoll,
+  sharedRollOf,
+  type HostMessage,
+  type SharedRoll,
 } from './protocol';
 
 const SDP = [
@@ -308,5 +311,45 @@ describe('protocol validation', () => {
   it('refuses a reveal of anything but a seed', () => {
     for (const seed of badHex)
       expect(host({ type: 'reveal', seed })).toBe(undefined);
+  });
+});
+
+describe('what a shared roll carries', () => {
+  const roll: SharedRoll = {
+    rollNumber: 3,
+    playerId: 'p',
+    notation: '2d6',
+    faceIndices: [5, 5],
+    guestSeeds: [SEED],
+    time: 1,
+  };
+
+  it('sends a steered roll byte for byte like a fair one: the result and nothing else', () => {
+    // What the host's own record of a steered roll may hold beside the shared fields.
+    const steered = {
+      ...roll,
+      cheat: 'fudge',
+      fudgedFrom: [{ dieId: 'd6', faceIndex: 0, face: 1 }],
+      hidden: true,
+    } as SharedRoll;
+    const message = (r: SharedRoll): string =>
+      JSON.stringify({
+        type: 'roll',
+        roll: sharedRollOf(r),
+      } satisfies HostMessage);
+    expect(message(steered)).toBe(message(roll));
+    expect(message(steered)).toBe(
+      '{"type":"roll","roll":{"rollNumber":3,"playerId":"p","notation":"2d6","faceIndices":[5,5],"guestSeeds":["' +
+        SEED +
+        '"],"time":1}}',
+    );
+    expect(Object.keys(sharedRollOf(steered))).toEqual([
+      'rollNumber',
+      'playerId',
+      'notation',
+      'faceIndices',
+      'guestSeeds',
+      'time',
+    ]);
   });
 });

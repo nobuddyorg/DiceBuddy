@@ -16,6 +16,9 @@ const COLUMNS = [
   'total',
   'source',
   'hidden',
+  // A game master's steered roll (issue #74): how it was steered, and for a fudged one the face the die really showed.
+  'cheat',
+  'original_face',
 ];
 
 /** One CSV field, quoted when it holds a separator, quote or line break; a leading =+-@ is defused against formula injection. */
@@ -57,6 +60,8 @@ export function toCsv(
           roll.total,
           roll.source,
           roll.hidden,
+          roll.cheat,
+          roll.fudgedFrom?.[index].face,
         ]
           .map(csvField)
           .join(','),

@@ -162,6 +162,43 @@ describe('roll records', () => {
     ]);
     expect(groups.map((group) => group.key)).toEqual(['1×d6', '1×d8', '1×d20']);
   });
+
+  it('carries a game master’s flag into the record', async () => {
+    const { rollRecord } = await freshRolls();
+    const d6 = standardDie(6);
+    const record = rollRecord({
+      ...base,
+      pool: pool(6),
+      results: [{ die: d6, faceIndex: 5, face: 6 }],
+      cheat: 'forced',
+    });
+    expect(record.cheat).toBe('forced');
+  });
+
+  it('leaves steered rolls out of luck and the groups by pool', async () => {
+    const { honestRolls, isCheated, rollsByPool, scoredRolls } =
+      await freshRolls();
+    const record = (id: string, cheat?: RollRecord['cheat']): RollRecord => ({
+      ...base,
+      id,
+      pool: pool(6),
+      dice: [{ dieId: 'd6', faceIndex: 5, face: 6 }],
+      total: 6,
+      ...(cheat ? { cheat } : {}),
+    });
+    const rolls = [
+      record('a'),
+      record('b', 'fudge'),
+      record('c', 'forced'),
+      record('d', 'loaded'),
+      record('e', 'limited'),
+    ];
+    expect(rolls.map(isCheated)).toEqual([false, true, true, true, true]);
+    expect(honestRolls(rolls).map((r) => r.id)).toEqual(['a']);
+    expect(scoredRolls(rolls).map((s) => s.roll.id)).toEqual(['a']);
+    expect(rollsByPool(rolls)[0].rolls.map((r) => r.id)).toEqual(['a']);
+    expect(rollsByPool(rolls.slice(1))).toEqual([]);
+  });
 });
 
 function record(pool: Pool, faces: (number | string)[]) {

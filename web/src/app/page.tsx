@@ -7,6 +7,7 @@ import { RareCelebration } from '@/components/fx/RareCelebration';
 import { CopyLinkButton } from '@/components/palette/CopyLinkButton';
 import { usePageShortcut } from '@/components/palette/PowerTools';
 import { FallacyHint } from '@/components/roll/FallacyHint';
+import { GameMasterButton } from '@/components/roll/GameMaster';
 import { ManualEntry } from '@/components/roll/ManualEntry';
 import { PoolBuilder } from '@/components/roll/PoolBuilder';
 import { useDiceThrow } from '@/components/roll3d/DiceThrow';
@@ -86,7 +87,20 @@ export default function RollPage() {
       <Card
         title={t('roll.yourDice')}
         testId="pool-card"
-        actions={canRoll && <CopyLinkButton dice={app.settings.lastPool} />}
+        actions={
+          (canRoll || features.gameMaster) && (
+            <div className="flex items-center gap-1">
+              {canRoll && <CopyLinkButton dice={app.settings.lastPool} />}
+              {features.gameMaster && (
+                <GameMasterButton
+                  pool={
+                    canRoll && roller.parsed.ok ? roller.parsed.pool : undefined
+                  }
+                />
+              )}
+            </div>
+          )
+        }
       >
         <PoolBuilder
           notation={app.settings.lastPool}

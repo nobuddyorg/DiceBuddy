@@ -94,6 +94,8 @@ export interface AppState {
     },
   ): Promise<RollRecord>;
   deleteRoll(id: string, options?: DeleteOptions): Promise<void>;
+  /** Stores a changed roll in place of the one with its id: a game master's fudge of a hidden roll. */
+  replaceRoll(roll: RollRecord): Promise<void>;
   readonly lastRoll: RollRecord | undefined;
   /** Hidden rolls uncovered in this visit; the stored roll does not change when it is revealed. */
   readonly revealed: ReadonlySet<string>;
@@ -489,6 +491,12 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
               );
             await persist((s) => s.saveRoll(removed));
           });
+      },
+      async replaceRoll(changed) {
+        setRolls((list) =>
+          list.map((roll) => (roll.id === changed.id ? changed : roll)),
+        );
+        await persist((s) => s.saveRoll(changed));
       },
       players,
       activePlayer,

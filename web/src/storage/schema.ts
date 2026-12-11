@@ -14,6 +14,13 @@ export interface DieOutcome {
   readonly face: Face;
 }
 
+/**
+ * How a game master steered a roll (issue #74): fudged after a hidden roll, forced to set faces, drawn from a loaded
+ * die or within a range limit. Such rolls stay out of luck, statistics, fairness tests and long-term figures.
+ */
+export const CHEATS = ['fudge', 'forced', 'loaded', 'limited'] as const;
+export type Cheat = (typeof CHEATS)[number];
+
 export interface RollRecord {
   readonly id: string;
   readonly sessionId: string;
@@ -29,6 +36,10 @@ export interface RollRecord {
   readonly hidden: boolean;
   /** The roll's number in a provably fair shared session. */
   readonly rollNumber?: number;
+  /** Set only on this device's own record of a steered roll; never shared. */
+  readonly cheat?: Cheat;
+  /** For a fudged roll: the dice as they really fell. */
+  readonly fudgedFrom?: readonly DieOutcome[];
 }
 
 export type SessionKind = 'play' | 'bench';
@@ -61,6 +72,8 @@ export interface NamedDieRecord {
   readonly faces: readonly Face[];
   readonly createdAt: number;
   readonly jailed: boolean;
+  /** A loaded die: how much each face weighs (engine/steer.ts). Absent for a fair die, and on records from before. */
+  readonly weights?: readonly number[];
 }
 
 export interface SavedPoolRecord {
@@ -87,6 +100,7 @@ export const FEATURES = [
   'diceWorkshop',
   'learn',
   'oddsLab',
+  'gameMaster',
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 export type Features = Readonly<Record<Feature, boolean>>;
@@ -104,7 +118,23 @@ export const DEFAULT_FEATURES: Features = {
   diceWorkshop: false,
   learn: false,
   oddsLab: false,
+  gameMaster: false,
 };
+
+/** What a game master set up for one pool: results to force, and a range limit. */
+export interface PoolSteering {
+  /** Results the next rolls show, oldest first: each the face index of every die, in dice order. */
+  readonly next: readonly (readonly number[])[];
+  /** Per kind of die (its id), the face indices it may show; absent for a die that may show any. */
+  readonly allowed?: Readonly<Record<string, readonly number[]>>;
+  readonly min?: number;
+  readonly max?: number;
+}
+
+/** The game master's set-up, per pool (state/rolls.ts poolKey). */
+export interface GameMasterSetup {
+  readonly pools: Readonly<Record<string, PoolSteering>>;
+}
 
 /** The looks of the 3D dice; 'auto' follows the theme (ivory on light, graphite on dark). */
 export const DICE_SKINS = [
@@ -145,6 +175,8 @@ export interface Settings {
   readonly features: Features;
   /** The look: palette, accent, grain and motion (Settings → Appearance); see lib/appearance.ts. */
   readonly appearance: Appearance;
+  /** Forced results and range limits; they only apply while the game master extra is on. */
+  readonly gameMaster: GameMasterSetup;
   /** The Roll page's "Save this set? Switch on favourites" hint was waved away: it does not come back. */
   readonly favouritesHintDismissed?: boolean;
 }
@@ -164,6 +196,7 @@ export const DEFAULT_SETTINGS: Settings = {
   lastPool: '2d6',
   features: DEFAULT_FEATURES,
   appearance: DEFAULT_APPEARANCE,
+  gameMaster: { pools: {} },
 };
 
 /** The complete data, as exported and imported; the field names are the stores'. */
