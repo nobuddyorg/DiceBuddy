@@ -3,89 +3,32 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-/** The theme tokens as globals.css declares them, so the palette is checked where it is defined. */
-const css = readFileSync(
-  fileURLToPath(new URL('../app/globals.css', import.meta.url)),
-  'utf8',
+import { checkTokens, contrast, resolveTokens } from './themeCheck';
+import { schemesOf } from './themeCss';
+import { ACCENT_DEFINITIONS, THEMES, type ThemeDefinition } from './themes';
+
+/** Every look someone can pick: each theme in each scheme it comes in, with each accent. */
+const LOOKS = THEMES.flatMap((theme) =>
+  schemesOf(theme).flatMap((scheme) =>
+    ACCENT_DEFINITIONS.map((accent) => ({
+      title: `${theme.id} ${scheme} with ${accent.id}`,
+      tokens: resolveTokens(
+        (theme as ThemeDefinition).schemes[scheme]!,
+        accent[scheme],
+      ),
+    })),
+  ),
 );
 
-function tokens(selector: string): Record<string, string> {
-  const start = css.indexOf(`${selector} {`);
-  if (start === -1) throw new Error(`no ${selector} block in globals.css`);
-  const body = css.slice(start, css.indexOf('}', start));
-  return Object.fromEntries(
-    [...body.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})\s*;/gi)].map(
-      ([, name, value]) => [name, value.toLowerCase()],
-    ),
-  );
-}
-
-/** WCAG 2.x relative luminance of a #rrggbb colour. */
-function luminance(hex: string): number {
-  const channel = (offset: number) => {
-    const c = parseInt(hex.slice(offset, offset + 2), 16) / 255;
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
-}
-
-function contrast(a: string, b: string): number {
-  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (light + 0.05) / (dark + 0.05);
-}
-
-const SURFACES = ['background', 'card', 'muted'] as const;
-
-/** Text the app sets on these surfaces: 4.5:1 (WCAG 1.4.3). */
-const TEXT: readonly (readonly [string, string])[] = [
-  ...['foreground', 'muted-foreground', 'accent', 'danger'].flatMap((text) =>
-    SURFACES.map((surface) => [text, surface] as const),
-  ),
-  ['accent-foreground', 'accent'],
-  ['accent-foreground', 'accent-hover'],
-  // A selected segment or chip is the page inverted.
-  ['background', 'foreground'],
-];
-
-/** Control edges, focus rings, the switch thumb and chart marks: 3:1 (WCAG 1.4.11). */
-const NON_TEXT: readonly (readonly [string, string])[] = [
-  ...['control-border', 'accent'].flatMap((edge) =>
-    SURFACES.map((surface) => [edge, surface] as const),
-  ),
-  ...[
-    'chart-bar',
-    'chart-highlight',
-    'chart-expected',
-    'series-1',
-    'series-2',
-    'series-3',
-    'series-4',
-    'series-5',
-    'series-6',
-  ].map((mark) => [mark, 'card'] as const),
-];
-
-const THEMES = {
-  light: tokens(':root'),
-  dark: tokens("[data-theme='dark']"),
-};
-
-describe.each(Object.entries(THEMES))('the %s theme', (_, palette) => {
-  it('declares every token it is checked for', () => {
-    for (const [a, b] of [...TEXT, ...NON_TEXT]) {
-      expect(palette[a], a).toMatch(/^#[0-9a-f]{6}$/);
-      expect(palette[b], b).toMatch(/^#[0-9a-f]{6}$/);
-    }
+describe('the looks', () => {
+  it('are every theme in its schemes with every accent', () => {
+    // Graphite and Mono come in both schemes, Midnight, Aurora and Porcelain in one: 7 × 7 accents.
+    expect(LOOKS).toHaveLength(7 * ACCENT_DEFINITIONS.length);
   });
 
-  it.each(TEXT)('%s on %s reaches 4.5:1', (text, surface) => {
-    expect(contrast(palette[text], palette[surface])).toBeGreaterThanOrEqual(
-      4.5,
-    );
-  });
-
-  it.each(NON_TEXT)('%s on %s reaches 3:1', (mark, surface) => {
-    expect(contrast(palette[mark], palette[surface])).toBeGreaterThanOrEqual(3);
+  // WCAG 4.5:1 for text on every surface it sits on, 3:1 for control edges, focus rings and chart marks.
+  it.each(LOOKS)('$title clears every contrast minimum', ({ tokens }) => {
+    expect(checkTokens(tokens)).toEqual([]);
   });
 });
 
@@ -100,20 +43,64 @@ describe('contrast', () => {
 describe('browser chrome', () => {
   const read = (path: string) =>
     readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
+  const [graphite] = THEMES;
 
   it('paints the address bar and splash screen in the page background', () => {
     const layout = read('../app/layout.tsx');
     expect(layout).toContain(
-      `{ media: '(prefers-color-scheme: light)', color: '${THEMES.light.background}' }`,
+      `{ media: '(prefers-color-scheme: light)', color: '${graphite.schemes.light.background}' }`,
     );
     expect(layout).toContain(
-      `{ media: '(prefers-color-scheme: dark)', color: '${THEMES.dark.background}' }`,
+      `{ media: '(prefers-color-scheme: dark)', color: '${graphite.schemes.dark.background}' }`,
     );
     const manifest = JSON.parse(read('../../public/site.webmanifest')) as {
       background_color: string;
       theme_color: string;
     };
-    expect(manifest.background_color).toBe(THEMES.dark.background);
-    expect(manifest.theme_color).toBe(THEMES.dark.background);
+    expect(manifest.background_color).toBe(graphite.schemes.dark.background);
+    expect(manifest.theme_color).toBe(graphite.schemes.dark.background);
+  });
+});
+
+describe('theme stylesheets', () => {
+  const themesDirectory = new URL('../app/themes/', import.meta.url);
+  const globals = readFileSync(
+    fileURLToPath(new URL('../app/globals.css', import.meta.url)),
+    'utf8',
+  );
+
+  it('leave the tokens to the registry: no hand-written stylesheet sets a colour token', () => {
+    const extra = THEMES.map((theme) => theme.id).filter((id) =>
+      globals.includes(`@import './themes/${id}.css'`),
+    );
+    for (const source of [
+      globals,
+      ...extra.map((id) =>
+        readFileSync(
+          fileURLToPath(new URL(`${id}.css`, themesDirectory)),
+          'utf8',
+        ),
+      ),
+    ])
+      expect(source).not.toMatch(
+        /--(background|foreground|card|muted|accent|border|danger):\s*#/,
+      );
+  });
+
+  it("scope every rule of a theme's own stylesheet to that theme", () => {
+    for (const theme of THEMES) {
+      if (!globals.includes(`@import './themes/${theme.id}.css'`)) continue;
+      const css = readFileSync(
+        fileURLToPath(new URL(`${theme.id}.css`, themesDirectory)),
+        'utf8',
+      ).replace(/\/\*[\s\S]*?\*\//g, '');
+      const selectors = [...css.matchAll(/(^|\})\s*([^{}@]+?)\s*\{/g)]
+        .map((match) => match[2].trim())
+        .filter((selector) => !/^(from|to|\d+%)$/.test(selector));
+      expect(selectors.length).toBeGreaterThan(0);
+      for (const selector of selectors)
+        for (const part of selector.split(','))
+          expect(part).toContain(`[data-palette='${theme.id}']`);
+    }
   });
 });

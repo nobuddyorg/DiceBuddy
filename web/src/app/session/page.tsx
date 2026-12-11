@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 
+import { AnimatedNumber } from '@/components/fx/AnimatedNumber';
 import { Evaluation } from '@/components/session/Evaluation';
 import { JailSuggestions } from '@/components/session/JailSuggestions';
 import { PlayersPanel } from '@/components/session/PlayersPanel';
@@ -34,8 +35,11 @@ export default function SessionPage() {
       <Card
         title={t('session.log')}
         actions={
-          <span className="text-sm text-muted-foreground tabular">
-            {t('session.rollCount', { count: app.rolls.length })}
+          <span className="text-sm text-muted-foreground">
+            <AnimatedNumber
+              value={app.rolls.length}
+              format={(count) => t('session.rollCount', { count })}
+            />
           </span>
         }
       >

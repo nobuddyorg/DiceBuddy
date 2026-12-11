@@ -558,6 +558,48 @@
     "storagePersisted": "Stored on this device; the browser will keep it.",
     "storageBestEffort": "Stored on this device. The browser may clear it when space runs low – export now and then."
   },
+  "appearance": {
+    "style": "Style",
+    "accent": "Accent colour",
+    "grain": "Grain",
+    "grainHelp": "A faint film grain on the background, like printed paper.",
+    "reduceMotion": "Reduce animations",
+    "reduceMotionHelp": "Page transitions, celebrations and drifting backgrounds hold still. Your system's setting counts as well.",
+    "alwaysDark": "{palette} is always dark; light and dark apply to Graphite and Mono.",
+    "alwaysLight": "{palette} is always light; light and dark apply to Graphite and Mono.",
+    "selected": "Selected",
+    "palettes": {
+      "graphite": {
+        "name": "Graphite",
+        "description": "Neutral greys, hairline edges."
+      },
+      "midnight": {
+        "name": "Midnight",
+        "description": "Blue-black and cool. Dark only."
+      },
+      "aurora": {
+        "name": "Aurora",
+        "description": "Slow light drifting behind the page. Dark only."
+      },
+      "porcelain": {
+        "name": "Porcelain",
+        "description": "Bright, airy, softly lifted. Light only."
+      },
+      "mono": {
+        "name": "Mono",
+        "description": "Pure black and white, sharpest contrast."
+      }
+    },
+    "accents": {
+      "indigo": "Indigo",
+      "violet": "Violet",
+      "sky": "Sky",
+      "emerald": "Emerald",
+      "amber": "Amber",
+      "rose": "Rose",
+      "ink": "Ink"
+    }
+  },
   "features": {
     "title": "Features",
     "intro": "DiceBuddy starts with the essentials. Switch on the extras you want; your data stays either way.",
