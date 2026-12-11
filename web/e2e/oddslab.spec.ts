@@ -8,6 +8,7 @@ const LAB = [
   'oddslab-fewest',
   'oddslab-reach',
   'oddslab-tries',
+  'oddslab-fingerprint',
 ];
 
 /** Every figure inside `section` has its explanation, and the first one opens with its formula. */
@@ -108,6 +109,82 @@ test.describe('odds lab', () => {
     const loss = await versus.getByTestId('oddslab-versus-loss').innerText();
     expect(win.split('\n').at(-1)).toBe(loss.split('\n').at(-1));
     await expect(versus.getByTestId('oddslab-versus-chart')).toBeVisible();
+  });
+
+  test("draws a pool's fingerprint and lays pools over each other", async ({
+    page,
+  }) => {
+    await enableFeature(page, 'oddsLab');
+    await page.goto('calculator/');
+    await page.getByTestId('calc-builder-0-input').fill('3d6');
+    const card = page.getByTestId('oddslab-fingerprint');
+    const cell = (row: string, pool: number) =>
+      card.getByTestId(`fingerprint-${row}-${pool}`);
+    // 3d6: mean 3 · 3.5, variance 3 · 35/12, symmetric, kurtosis −6 · 37 / (5 · 3 · 35), 10 and 11 both 27/216.
+    await expect(cell('mean', 0)).toHaveText('10.5');
+    await expect(cell('sd', 0)).toHaveText('2.96');
+    await expect(cell('skewness', 0)).toHaveText('0');
+    await expect(cell('kurtosis', 0)).toHaveText('−0.423');
+    await expect(cell('entropy', 0)).toHaveText('3.6 bits');
+    await expect(cell('mode', 0)).toHaveText('10–11');
+    await expect(cell('median', 0)).toHaveText('10');
+    // P(X ≤ 5) = 10/216 < 5 % ≤ P(X ≤ 6) = 20/216; P(X ≤ 14) = 196/216 < 95 % ≤ P(X ≤ 15) = 206/216.
+    await expect(cell('p5', 0)).toHaveText('6');
+    await expect(cell('p95', 0)).toHaveText('15');
+    // One pool: nothing to lay over it.
+    await expect(card.getByTestId('fingerprint-chart')).toHaveCount(0);
+    await expectExplained(page, 'oddslab-fingerprint');
+    await card
+      .getByTestId('fingerprint-kurtosis')
+      .locator('[data-info]')
+      .click();
+    const dialog = page.locator('dialog[open]');
+    await expect(dialog).toContainText('σ⁴ − 3');
+    await expect(dialog).toContainText('Pool A (3d6)');
+    await page.keyboard.press('Escape');
+
+    await page.getByTestId('calc-add-pool').click();
+    await page.getByTestId('calc-builder-1-input').fill('2d10');
+    await expect(cell('mean', 1)).toHaveText('11');
+    await expect(cell('mode', 1)).toHaveText('11');
+    await expect(cell('kurtosis', 1)).toHaveText('−0.612');
+    await expect(card.getByTestId('fingerprint-chart')).toBeVisible();
+    await expect(card.getByTestId('fingerprint-chart')).toContainText(
+      'Pool B: 2d10',
+    );
+    await card.getByTestId('fingerprint-chart-table-toggle').click();
+    // 2 to 20, a row per total: 2d6's 20 is 1 in 100 for 2d10 and impossible for 3d6.
+    const lastRow = card
+      .getByTestId('fingerprint-chart')
+      .locator('tbody tr')
+      .last();
+    await expect(lastRow).toContainText('20');
+    await expect(lastRow).toContainText('1.0%');
+    await expect(lastRow).toContainText('–');
+
+    // A symbol pool has no total: it is left out, with a note.
+    await page.getByTestId('calc-add-pool').click();
+    await page.getByTestId('calc-builder-2-input').fill('2d[★,☐]');
+    await expect(card).toContainText('left out');
+    await expect(cell('mean', 2)).toHaveCount(0);
+  });
+
+  test('fingerprints a big mixed set exactly', async ({ page }) => {
+    await enableFeature(page, 'oddsLab');
+    await page.goto('calculator/?vs=5d6%2B22d100%2B20d20:3d6');
+    const card = page.getByTestId('oddslab-fingerprint');
+    // Symmetric around 17.5 + 1,111 + 210: the two middle totals tie.
+    await expect(card.getByTestId('fingerprint-mean-0')).toHaveText('1,338.5');
+    await expect(card.getByTestId('fingerprint-mode-0')).toHaveText(
+      '1,338–1,339',
+    );
+    await expect(card.getByTestId('fingerprint-median-0')).toHaveText('1,338');
+    await expect(card.getByTestId('fingerprint-skewness-0')).toHaveText('0');
+    const chart = card.getByTestId('fingerprint-chart');
+    await expect(chart).toBeVisible();
+    await chart.getByTestId('fingerprint-chart-table-toggle').click();
+    // Ranges of fifty totals from 0, so 3d6 is a point too, not a spike off the scale.
+    await expect(chart.locator('tbody tr').first()).toContainText('0–49');
   });
 
   test('finds the fewest dice and the reachable total', async ({ page }) => {
@@ -254,6 +331,7 @@ test.describe('odds lab', () => {
         ['calculator/?vs=3d6:2d10', 'oddslab-versus'],
         ['calculator/?tries=1d6&exactly=6&n=10&k=2', 'oddslab-tries'],
         ['calculator/?goal=d6&atLeast=20&chance=90&reach=3d6', 'oddslab-reach'],
+        ['calculator/?vs=3d6:2d10', 'oddslab-fingerprint'],
       ])
         test(`${section} has no WCAG violations`, async ({ page }) => {
           await enableFeature(page, 'oddsLab');

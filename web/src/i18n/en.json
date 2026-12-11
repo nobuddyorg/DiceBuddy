@@ -175,7 +175,17 @@
     "triesExactly": "The binomial chance of exactly k hits in n rolls.",
     "triesHits": "On average, n · p of the n rolls are hits.",
     "triesRolls": "On average, the k-th hit comes after k / p rolls.",
-    "triesFor": "The fewest rolls n for which at least k hits have the target chance. The k-th hit lands on roll n with the negative binomial chance; these are added up roll by roll."
+    "triesFor": "The fewest rolls n for which at least k hits have the target chance. The k-th hit lands on roll n with the negative binomial chance; these are added up roll by roll.",
+    "fingerprint": {
+      "mean": "The expected value: each total times its chance, summed up. Over many rolls, the average lands here.",
+      "sd": "How far a total typically lies from the mean: the square root of the average squared distance. About two thirds of the rolls of a big pool land within one standard deviation of the mean.",
+      "skewness": "Which way the distribution leans. 0 is symmetric, like any number of the same standard die; positive means a longer tail towards high totals, negative towards low ones.",
+      "kurtosis": "How heavy the tails are compared with a bell curve, which has 0. Negative means fewer extreme totals than a bell curve (a single die is flat: −1.2 for a d6); positive means more.",
+      "entropy": "How hard the total is to guess, in bits: a coin flip is 1 bit, a d20 about 4.32. The more totals with similar chances, the higher it is.",
+      "mode": "The total with the largest chance. Several totals can tie: on a single die every face is the most likely.",
+      "median": "The value that half of all rolls reach or stay below.",
+      "percentile": "The p-th percentile is the smallest total that a share p of all rolls stays at or below: at 5 % only one roll in twenty is lower, at 95 % one in twenty is higher."
+    }
   },
   "manual": {
     "title": "Enter real dice",
@@ -669,7 +679,7 @@
     "shareOff": "Shared sessions are switched off, so the Session page does not link here. Hosting and joining work all the same.",
     "oddsLab": {
       "label": "Odds lab",
-      "help": "More exact maths in the Calculator: two pools head to head with the margin, the fewest dice for a goal, the total a pool reaches with a chance, and several hits over many rolls."
+      "help": "More exact maths in the Calculator: two pools head to head with the margin, the fewest dice for a goal, the total a pool reaches with a chance, several hits over many rolls, and each pool's fingerprint: skewness, kurtosis, entropy and percentiles."
     }
   },
   "data": {
@@ -1292,6 +1302,28 @@
       "more": "over {max}",
       "chart": "Hits in {n} rolls",
       "chartDescription": "How many of the rolls are hits. Hatched bars have at least the hits you want."
+    },
+    "fingerprint": {
+      "title": "Pool fingerprint",
+      "intro": "The shape of each pool's total in a few exact figures: where it centres, how far it spreads, which way it leans and how hard it is to guess. Tap the i for the formula.",
+      "skipped": "Pools with symbol dice have no total and are left out.",
+      "symbols": "The fingerprint describes totals, and a pool with symbol dice has none.",
+      "shape": "Shape figures of each pool",
+      "figure": "Figure",
+      "mean": "Mean",
+      "sd": "Standard deviation",
+      "skewness": "Skewness",
+      "kurtosis": "Excess kurtosis",
+      "entropy": "Entropy",
+      "mode": "Most likely",
+      "median": "Median",
+      "bits": "{value} bits",
+      "percentiles": "Percentiles",
+      "percentile": "Percentile",
+      "chart": "Distributions laid over each other",
+      "chartDescription": "The chance of each total, one line per pool.",
+      "chartRanges": "The chance of each total, one line per pool. The totals are taken in ranges, each point the average chance of a total in its range; the far ends, together under 0.01 %, are left out.",
+      "total": "Total"
     }
   }
 }
