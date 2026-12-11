@@ -25,6 +25,38 @@ const placeholders = (text: string) =>
 
 const english = new Map(entries(en));
 
+/**
+ * The keys a JSON text names twice in one object, as dotted paths. JSON.parse keeps the last quietly, so a merge that
+ * doubles a block would otherwise go unseen until the copies drift apart.
+ */
+function duplicateKeys(text: string): string[] {
+  const objects: { path: string; keys: Set<string> }[] = [];
+  const duplicates: string[] = [];
+  let key: string | undefined;
+  for (let index = 0; index < text.length; index++) {
+    const char = text[index];
+    if (char === '"') {
+      let end = index + 1;
+      while (text[end] !== '"') end += text[end] === '\\' ? 2 : 1;
+      const value = JSON.parse(text.slice(index, end + 1)) as string;
+      const top = objects.at(-1);
+      if (top && /^\s*:/.test(text.slice(end + 1))) {
+        if (top.keys.has(value)) duplicates.push(top.path + value);
+        top.keys.add(value);
+        key = value;
+      }
+      index = end;
+    } else if (char === '{') {
+      const parent = objects.at(-1);
+      objects.push({
+        path: parent && key !== undefined ? `${parent.path}${key}.` : '',
+        keys: new Set(),
+      });
+    } else if (char === '}') objects.pop();
+  }
+  return duplicates;
+}
+
 /** The counted strings: each key en.json gives a plural variant of (`palette.count` for `palette.count_one`). */
 const counted = new Set(
   [...english.keys()].flatMap((key) => {
@@ -76,6 +108,24 @@ describe('the language registry', () => {
           readFileSync(`${import.meta.dirname}/${code}.json`, 'utf8'),
         ) as unknown,
       ).toEqual(dictionary);
+  });
+
+  it('names no key twice in a dictionary file', () => {
+    for (const { code } of LANGUAGE_REGISTRY)
+      expect({
+        code,
+        duplicates: duplicateKeys(
+          readFileSync(`${import.meta.dirname}/${code}.json`, 'utf8'),
+        ),
+      }).toEqual({ code, duplicates: [] });
+  });
+
+  it('finds a key named twice, wherever it is', () => {
+    expect(
+      duplicateKeys(
+        '{"a": {"b": "x", "c": {"d": "\\"}"}}, "b": "y", "e": [{"f": 1}], "a": {"b": "z", "b": "w"}}',
+      ),
+    ).toEqual(['a', 'a.b']);
   });
 });
 

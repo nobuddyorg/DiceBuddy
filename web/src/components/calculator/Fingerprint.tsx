@@ -300,7 +300,10 @@ function Overlay({
           : 'oddsLab.fingerprint.chartDescription',
       )}
       series={profiles.map((profile, position) => ({
-        name: `${name(profile)}: ${profile.notation}`,
+        name: t('common.labelled', {
+          label: name(profile),
+          value: profile.notation,
+        }),
         style: profile.index,
         points: curves[position].flatMap((y, index) =>
           y === undefined ? [] : [{ x: middle(index), y }],

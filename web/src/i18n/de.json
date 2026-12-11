@@ -31,7 +31,8 @@
   },
   "common": {
     "cancel": "Abbrechen",
-    "close": "Schließen"
+    "close": "Schließen",
+    "labelled": "{label}: {value}"
   },
   "info": {
     "open": "Wie wird „{title}“ berechnet?"
@@ -801,10 +802,6 @@
     "gameMaster": {
       "label": "Spielleitung",
       "help": "Unauffällige Werkzeuge hinter einem kleinen Knopf auf der Würfelseite: einen verdeckten Wurf vor dem Aufdecken ändern, das nächste Ergebnis festlegen und den Bereich begrenzen – und benannte Würfel in der Werkstatt zinken. Gelenkte Würfe sehen aus wie alle anderen und bleiben aus deiner Statistik raus."
-    },
-    "streamOverlay": {
-      "label": "Stream-Overlay",
-      "help": "Eine transparente Seite für OBS, die jeden Wurf mit seiner Wahrscheinlichkeit, seinem Glück und einem Hinweis bei seltenen Würfen zeigt. Würfe erreichen sie nur innerhalb dieses Browsers; eingerichtet wird sie in den Einstellungen."
     }
   },
   "data": {
@@ -1691,47 +1688,6 @@
     "sets": "Sets",
     "dice": "Einzelne Würfel"
   },
-  "timer": {
-    "title": "Zug-Timer",
-    "open": "Zug-Timer",
-    "exit": "Zurück",
-    "setup": "Neues Spiel",
-    "intro": "Eine Uhr pro Person, wie beim Schach: Tippe auf den großen Knopf, um den Zug weiterzugeben. Nach der letzten Person beginnt die nächste Runde.",
-    "sessionPlayers": "Die Spielenden der Runde, in dieser Reihenfolge",
-    "pickedPlayers": "In der eben ausgelosten Reihenfolge",
-    "dropPick": "Stattdessen die Spielenden der Runde nehmen",
-    "orderHint": "Lieber eine andere Reihenfolge? Lass sie unter „Wer fängt an?“ auslosen und starte den Timer von dort.",
-    "count": "Anzahl Spielende",
-    "addPlayers": "Füge der Runde Spielende hinzu, dann stehen hier ihre Namen.",
-    "playersOff": "Mit „Spielende und Reihenfolge“ eingeschaltet stehen hier die Spielenden der Runde mit Namen.",
-    "playerN": "Person {n}",
-    "limit": "Zeit pro Zug",
-    "limitNone": "Kein Limit",
-    "seconds": "{count} s",
-    "minutes": "{count} min",
-    "signal": "Ton und Vibration für die Warnung",
-    "signalHelp": "Wenn noch ein Fünftel der Zeit übrig ist und wenn sie um ist; nur soweit Ton und Vibration unter Rückmeldung an sind, und ohne Vibration bei reduzierter Bewegung.",
-    "start": "Starten",
-    "round": "Runde {round}",
-    "nextRound": "Nächste Runde",
-    "undo": "Rückgängig",
-    "pause": "Pause",
-    "resume": "Weiter",
-    "paused": "Pausiert",
-    "end": "Spiel beenden",
-    "ended": "Spiel beendet.",
-    "turnTime": "Dieser Zug",
-    "left": "Übrig in diesem Zug",
-    "warning": "Die Zeit wird knapp",
-    "over": "Die Zeit ist um",
-    "tapToPass": "Tippen: {name} ist dran",
-    "pass": "Nächste Person",
-    "totals": "Zeit pro Person",
-    "saidTurn": "{name} ist dran, Runde {round}.",
-    "saidRound": "Runde {round}.",
-    "saidWarning": "{name}, die Zeit wird knapp.",
-    "saidOver": "{name}, die Zeit ist um."
-  },
   "quiz": {
     "title": "Chancenquiz",
     "intro": "Schätz die Chance und sieh dann die exakte Antwort. Fünf Fragen am Tag, für alle dieselben und auf diesem Gerät berechnet – oder üb, so lange du magst.",
@@ -1892,28 +1848,6 @@
       "limited": "begrenzt"
     },
     "markerLabel": "Von der Spielleitung gelenkt: {how}"
-  },
-  "overlay": {
-    "title": "Stream-Overlay",
-    "intro": "Füge die Adresse unten in OBS als Browserquelle hinzu. Jeder Wurf von hier erscheint dort; ein verdeckter erst, wenn du ihn aufdeckst. Die Würfe gehen nur innerhalb dieses Browsers ans Overlay, nie übers Internet.",
-    "layout": "Anordnung",
-    "layouts": {
-      "lower-third": "Bauchbinde",
-      "corner": "Ecke",
-      "centre": "Groß in der Mitte"
-    },
-    "placeholder": "Verdeckte Würfe als Platzhalter zeigen",
-    "placeholderHelp": "Aus: Das Overlay bleibt leer, bis ein verdeckter Wurf aufgedeckt ist. An: Es zeigt so lange „Verdeckter Wurf“. Das Ergebnis wird nie gesendet, bevor du es aufdeckst.",
-    "url": "Adresse für OBS",
-    "copy": "Adresse kopieren",
-    "open": "Overlay öffnen",
-    "obs": "Öffne DiceBuddy in OBS als benutzerdefiniertes Browser-Dock (Docks → Benutzerdefinierte Browser-Docks) und würfle dort: Dock und Browserquelle teilen sich den Browser von OBS, so erreichen die Würfe das Overlay. Die Adresse enthält dein aktuelles Aussehen; kopiere sie nach einer Änderung neu.",
-    "byPlayer": "{player} · {notation}",
-    "hidden": "Verdeckter Wurf",
-    "chance": "Chance {chance}",
-    "luck": "Mehr Glück als {percent} der Würfe",
-    "rareHigh": "Selten! So viel oder mehr: 1 von {n}",
-    "rareLow": "Selten! So wenig oder weniger: 1 von {n}"
   },
   "skins": {
     "none": {
