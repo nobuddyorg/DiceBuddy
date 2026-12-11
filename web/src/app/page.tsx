@@ -105,7 +105,8 @@ export default function RollPage() {
         testId="pool-card"
         actions={
           (canRoll || features.gameMaster) && (
-            <div className="flex items-center gap-1">
+            // Wide enough a gap for the link button's pull to the card's edge (-mr-2) not to reach the next button.
+            <div className="flex items-center gap-3">
               {canRoll && <CopyLinkButton dice={app.settings.lastPool} />}
               {features.gameMaster && (
                 <GameMasterButton

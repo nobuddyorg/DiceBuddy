@@ -38,28 +38,30 @@ export function OddsFigures({
   const { t, locale } = useI18n();
   const kinds = ['exactly', 'atLeast', 'atMost'] as const;
   return (
-    <div
-      className="grid grid-cols-3 divide-x divide-border rounded-lg border border-border [&>*]:px-2.5 [&>*]:py-2.5"
-      data-testid="roll-odds"
-    >
-      {kinds.map((kind) => (
-        <Figure
-          key={kind}
-          label={t(`odds.${kind}`)}
-          value={formatPercent(odds[kind], locale)}
-          infoTitle={t(`odds.${kind}Title`, { what, value: odds.value })}
-          info={
-            <OddsExplanation
-              pool={roll.pool}
-              odds={odds}
-              kind={kind}
-              what={what}
-            />
-          }
-          testId={`odds-${kind}`}
-          large={large}
-        />
-      ))}
+    <div className="@container/figures">
+      <div
+        className="grid grid-cols-3 divide-x divide-border rounded-lg border border-border @max-md/figures:grid-cols-1 @max-md/figures:divide-x-0 @max-md/figures:divide-y [&>*]:px-2.5 [&>*]:py-2.5"
+        data-testid="roll-odds"
+      >
+        {kinds.map((kind) => (
+          <Figure
+            key={kind}
+            label={t(`odds.${kind}`)}
+            value={formatPercent(odds[kind], locale)}
+            infoTitle={t(`odds.${kind}Title`, { what, value: odds.value })}
+            info={
+              <OddsExplanation
+                pool={roll.pool}
+                odds={odds}
+                kind={kind}
+                what={what}
+              />
+            }
+            testId={`odds-${kind}`}
+            large={large}
+          />
+        ))}
+      </div>
     </div>
   );
 }
