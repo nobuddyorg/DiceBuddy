@@ -35,7 +35,7 @@
     "labelled": "{label}: {value}"
   },
   "info": {
-    "open": "Jak jest liczone „{title}”?"
+    "open": "Jak liczy się „{title}”?"
   },
   "chart": {
     "showTable": "Pokaż jako tabelę",
@@ -54,7 +54,7 @@
     "clear": "Wyczyść",
     "diceCount": "Kości: {count}",
     "customTitle": "Własna kość",
-    "customHelp": "Wypisz ścianki, oddzielając je przecinkami. Liczby są sumowane, a słowa i symbole, takie jak ★, liczone.",
+    "customHelp": "Wypisz ścianki, oddzielając je przecinkami. Liczby są sumowane, a słowa i symbole (np. ★) zliczane.",
     "faces": "Ścianki",
     "count": "Ile",
     "addCustom": "Dodaj do puli",
@@ -80,8 +80,8 @@
     "tooManyFaces": "Własna kość może mieć najwyżej 100 ścianek.",
     "fraction": "Liczby na ściankach muszą być całkowite (pozycja {position}).",
     "unknownDie": "Nie ma kości o nazwie „{text}”.",
-    "jailedDie": "„{text}” siedzi w więzieniu dla kości. Najpierw ją uwolnij na stronie Kości.",
-    "modifier": "Liczba dodana do kości może wynosić najwyżej 1000, w górę lub w dół.",
+    "jailedDie": "„{text}” siedzi w więzieniu dla kości. Najpierw uwolnij ją na stronie Kości.",
+    "modifier": "Liczba dodawana do kości może wynosić najwyżej ±1000.",
     "subtractDice": "Kości można tylko dodawać, odjąć da się tylko liczbę (pozycja {position}).",
     "modifierSymbols": "Kości z symbolami nie mają sumy, więc nie można do nich dodać liczby (pozycja {position})."
   },
@@ -100,7 +100,7 @@
     "hidden": "Rzuć w ukryciu",
     "hiddenBadge": "ukryty",
     "hiddenHelp": "Wynik pozostaje zakryty, dopóki go nie dotkniesz.",
-    "hiddenAnnouncement": "Rzut w ukryciu. Dotknij, by odkryć.",
+    "hiddenAnnouncement": "Ukryty rzut. Dotknij, by odkryć.",
     "tapToReveal": "Dotknij, by odkryć",
     "rareTitle": "Dlaczego to rzadkie?",
     "rareHigh": "Rzadkość! Tak wysoki lub wyższy wynik wypada średnio w 1 rzucie na {n}.",
@@ -131,14 +131,14 @@
     "length": "Długość",
     "oneIn": "Około 1 na",
     "rare": "Rzut jest rzadki, gdy jego ogon – ten wynik lub wszystko jeszcze bardziej skrajne w tę samą stronę – ma szansę poniżej 5 %.",
-    "source": "Każda kość pochodzi z {source}, kryptograficznego generatora liczb losowych przeglądarki.",
-    "rejection": "Losowe liczby 32-bitowe, które faworyzowałyby niektóre ścianki (błąd modulo), są odrzucane i losowane od nowa, więc każda ścianka jest dokładnie tak samo prawdopodobna.",
+    "source": "Wynik każdej kości pochodzi z {source}, kryptograficznego generatora liczb losowych przeglądarki.",
+    "rejection": "Losowe liczby 32-bitowe, które faworyzowałyby niektóre ścianki (obciążenie modulo), są odrzucane i losowane od nowa, więc każda ścianka jest dokładnie tak samo prawdopodobna.",
     "luck": "Każdy rzut dostaje swój percentyl środkowy: szansę na niższy wynik plus połowę szansy na dokładnie ten. 50 % to idealnie przeciętny rzut.",
     "luckMeaning": "Percentyle są zamieniane na wartości z i łączone (metoda Stouffera). Wynik mówi, jak często sesja co najmniej tak szczęśliwa zdarza się przypadkiem. Nic nie mówi o następnym rzucie.",
     "deviation": "Średnia z (wynik − wartość oczekiwana) w punktach i to samo w odchyleniach standardowych: odchylenie każdego rzutu podzielone przez odchylenie standardowe jego własnej puli, potem uśrednione. Punkty mówią, jak bardzo sumy odbiegały; odchylenia standardowe – jak nietypowe to jest, więc da się porównać pule dowolnej wielkości.",
     "luckyOne": "Gracz z najwyższym łącznym percentylem szczęścia spośród tych, którzy rzucali. Przy niewielu rzutach to głównie przypadek.",
-    "curve": "Bieżąca suma odchyleń każdego rzutu od jego wartości oczekiwanej, w punktach (jednostkach samych kości). Pasma pokazują, gdzie mieści się 68 % i 95 % czysto losowych sesji: jedno i dwa odchylenia standardowe tej bieżącej sumy.",
-    "streak": "Najdłuższa seria tego samego wyniku pod rząd i jak rzadka jest seria tej długości w jednym ciągu rzutów.",
+    "curve": "Skumulowana suma odchyleń każdego rzutu od jego wartości oczekiwanej, w punktach (jednostkach samych kości). Pasma pokazują, gdzie mieści się 68 % i 95 % czysto losowych sesji: jedno i dwa odchylenia standardowe tej skumulowanej sumy.",
+    "streak": "Najdłuższa seria tego samego wyniku z rzędu oraz to, jak rzadka jest seria tej długości w jednym ciągu rzutów.",
     "frequency": "Jak często wypadła dana wartość w porównaniu z oczekiwaniem: liczba rzutów razy jej szansa.",
     "drought": "Najdłuższy ciąg bez wartości, która ma co najmniej 5 % szansy w każdym rzucie. Wcześniejsze rzuty nie zwiększają jej szansy następnym razem.",
     "mean": "Wartość oczekiwana: każdy wynik razy jego szansa, wszystko zsumowane.",
@@ -149,13 +149,13 @@
     "untilWithin": "Szansa na co najmniej jeden sukces w n rzutach wynosi 1 − (1 − p)ⁿ.",
     "untilFor": "Najmniejsze n, dla którego 1 − (1 − p)ⁿ osiąga docelową szansę.",
     "untilP": "Szansa w jednym rzucie",
-    "reverse": "Każda pula złożona z maksymalnie dziesięciu jednakowych kości (od d4 do d20, plus mieszane pary) jest sprawdzana dokładnie, a najbliższe szanse trafiają na listę.",
+    "reverse": "Każda pula złożona z maksymalnie dziesięciu jednakowych kości (od d4 do d20 oraz mieszane pary) jest sprawdzana dokładnie, a najbliższe szanse trafiają na listę.",
     "chiSquare": "Test chi-kwadrat sumuje (obserwowane − oczekiwane)² / oczekiwane po wszystkich ściankach. Mała wartość p oznacza, że uczciwa kość rzadko wyglądałaby tak nierówno.",
     "power": "Ile rzutów potrzeba, by w 80 % przypadków wykryć ściankę, która wypada {factor} razy częściej, niż powinna.",
     "residual": "Reszta standaryzowana (obserwowane − oczekiwane) / √oczekiwane. Ścianka z największą resztą odbiega najbardziej.",
     "dieRolls": "Szczęście tej nazwanej kości we wszystkich sesjach, w których nią rzucano.",
     "jail": "Nazwana kość trafia na listę kandydatów do więzienia, gdy rzucono nią co najmniej 10 razy, a jej percentyl szczęścia jest poniżej 10 %. To żart: uczciwa kość też miewa złe sesje.",
-    "tvd": "Odległość całkowitej zmienności: połowa sumy |symulowane − dokładne| po wszystkich wartościach. Maleje do 0 wraz ze wzrostem liczby rzutów.",
+    "tvd": "Odległość całkowitej zmienności: połowa sumy |symulowane − dokładne| po wszystkich wartościach. Dąży do 0 wraz ze wzrostem liczby rzutów.",
     "simulatedRolls": "Symulowane generatorem z ziarnem ({seed}), więc to samo ziarno odtwarza ten sam przebieg.",
     "bellMean": "Średnia z n kości to n razy średnia jednej kości.",
     "bellSd": "Odchylenie standardowe rośnie jak √n, więc krzywa staje się względnie węższa.",
@@ -166,8 +166,8 @@
     "inPoints": "W punktach",
     "inSd": "W odchyleniach standardowych",
     "boardRolls": "Rzuty pulą {pool}, które do tej pory trafiły do przegródki. Każdy jest losowany z tego samego bezpiecznego źródła co prawdziwy rzut ({source}); droga przez kołki to tylko pokaz, przegródkę wyznacza rzut. Nic nie jest zapisywane. Od 1000 naraz kulki pomijają spadanie.",
-    "boardDistance": "Odległość całkowitej zmienności między udziałem rzutów w każdej przegródce a jej dokładną szansą: połowa sumy |wyrzucone − dokładne| po wszystkich przegródkach. 0 % oznacza, że słupki idealnie pokrywają się z linią. Maleje, im więcej rzutów zrzucisz, ale przypadek trzyma ją trochę powyżej 0.",
-    "boardLast": "Suma ostatniej kulki, która wylądowała, i przegródka, w której wylądowała.",
+    "boardDistance": "Odległość całkowitej zmienności między udziałem rzutów w każdej przegródce a jej dokładną szansą: połowa sumy |wyrzucone − dokładne| po wszystkich przegródkach. 0 % oznacza, że słupki idealnie pokrywają się z linią. Maleje, im więcej kulek zrzucisz, ale przypadek utrzymuje ją nieco powyżej 0.",
+    "boardLast": "Suma ostatniej kulki, która spadła, i przegródka, do której trafiła.",
     "versusWin": "Każdą sumę a pierwszej puli łączy się z szansą, że druga pozostanie poniżej niej, i sumuje się to po wszystkich sumach: liczone dokładnie, nie symulowane.",
     "versusTie": "Szansa, że obie pule pokażą tę samą sumę: dla każdej sumy jej szansa w jednej puli razy szansa w drugiej.",
     "versusLoss": "Każdą sumę a pierwszej puli łączy się z szansą, że druga ją przekroczy.",
@@ -177,33 +177,33 @@
     "triesAtLeast": "Każdy rzut trafia z szansą p, niezależnie od pozostałych, więc liczba trafień K w n rzutach ma rozkład dwumianowy. Sumowane są szanse od k trafień w górę.",
     "triesExactly": "Dwumianowa szansa na dokładnie k trafień w n rzutach.",
     "triesHits": "Średnio n · p spośród n rzutów to trafienia.",
-    "triesRolls": "Średnio k-te trafienie przychodzi po k / p rzutach.",
+    "triesRolls": "Średnio k-te trafienie następuje po k / p rzutach.",
     "triesFor": "Najmniejsza liczba rzutów n, przy której co najmniej k trafień ma docelową szansę. k-te trafienie wypada dokładnie w rzucie n z szansą z ujemnego rozkładu dwumianowego; te szanse są sumowane rzut po rzucie.",
     "modifier": "Modyfikator {modifier} jest dodawany do każdej sumy: przesuwa sumy, a ich szanse pozostają takie jak dla kości.",
     "sheet": "Każdy wiersz sumuje szanse sum, które obejmuje: dokładnie tej sumy, tej lub większej, tej lub mniejszej. Pochodzą z dokładnego rozkładu sumy, nie z symulacji.",
     "fingerprint": {
       "mean": "Wartość oczekiwana: każda suma razy jej szansa, wszystko zsumowane. Przy wielu rzutach średnia ląduje właśnie tu.",
-      "sd": "Jak daleko suma zwykle leży od średniej: pierwiastek ze średniej kwadratów odległości. Przy dużej puli około dwóch trzecich rzutów ląduje w odległości jednego odchylenia standardowego od średniej.",
+      "sd": "Jak daleko suma zwykle leży od średniej: pierwiastek ze średniej kwadratów odległości. Przy dużej puli około dwóch trzecich rzutów mieści się w granicach jednego odchylenia standardowego od średniej.",
       "skewness": "W którą stronę przechyla się rozkład. 0 to symetria, jak przy dowolnej liczbie takich samych standardowych kości; dodatnia oznacza dłuższy ogon w stronę wysokich sum, ujemna – niskich.",
       "kurtosis": "Jak ciężkie są ogony w porównaniu z krzywą dzwonową, która ma 0. Ujemna oznacza mniej skrajnych sum niż w krzywej dzwonowej (pojedyncza kość jest płaska: −1,2 dla d6); dodatnia – więcej.",
-      "entropy": "Jak trudno zgadnąć sumę, w bitach: rzut monetą to 1 bit, d20 około 4,32. Im więcej sum o podobnych szansach, tym jest wyższa.",
+      "entropy": "Jak trudno zgadnąć sumę, w bitach: rzut monetą to 1 bit, d20 około 4,32. Im więcej sum o podobnych szansach, tym jest większa.",
       "mode": "Suma z największą szansą. Kilka sum może remisować: na pojedynczej kości każda ścianka jest najbardziej prawdopodobna.",
       "median": "Wartość, którą osiąga lub której nie przekracza połowa wszystkich rzutów.",
       "percentile": "p-ty percentyl to najmniejsza suma, której nie przekracza część p wszystkich rzutów: przy 5 % tylko jeden rzut na dwadzieścia jest niższy, przy 95 % jeden na dwadzieścia jest wyższy."
     }
   },
   "manual": {
-    "title": "Wpisz prawdziwe kości",
+    "title": "Wpisz wyniki prawdziwych kości",
     "switch": "Rzucam prawdziwymi kośćmi",
     "switchHelp": "Wpisz, co pokazują twoje fizyczne kości, a dostaniesz te same szanse i statystyki.",
-    "help": "Wybierz ściankę, którą pokazuje każda kość, a potem zapisz.",
+    "help": "Dla każdej kości wybierz wyrzuconą ściankę i zapisz.",
     "die": "Kość {number} ({die})",
     "save": "Zapisz rzut"
   },
   "camera": {
     "title": "Odczytaj kości kamerą",
     "benchTitle": "Odczytaj kamerą",
-    "intro": "Skieruj kamerę na rzucone kości: standardowe d6 z oczkami, leżące osobno na jednolitej powierzchni, która się od nich odróżnia. Obraz jest odczytywany na tym urządzeniu i nie jest zapisywany.",
+    "intro": "Skieruj kamerę na rzucone kości: standardowe d6 z oczkami, leżące osobno na jednolitej powierzchni kontrastującej z nimi. Obraz jest analizowany na tym urządzeniu i nie jest zapisywany.",
     "start": "Włącz kamerę",
     "read": "Odczytaj kości",
     "retry": "Odczytaj ponownie",
@@ -214,7 +214,7 @@
     "none": "Nie znaleziono kości. Rozłóż je osobno na jednolitej, kontrastowej powierzchni i spróbuj ponownie.",
     "unsure": "Kości z przerywanym obrysem były trudne do odczytania: sprawdź je.",
     "die": "Kość {number}: {value}. Dotknij, by zmienić.",
-    "dieUnknown": "Kość {number}: nie odczytano. Dotknij, by ustawić.",
+    "dieUnknown": "Kość {number}: nieodczytana. Dotknij, by ustawić.",
     "problem": {
       "denied": "Odmówiono dostępu do kamery. Zezwól tej stronie na kamerę w ustawieniach przeglądarki i spróbuj ponownie.",
       "noCamera": "Na tym urządzeniu nie znaleziono kamery.",
@@ -228,7 +228,7 @@
     "title": "Inteligentne kości",
     "intro": "Połącz inteligentne kości Bluetooth: każdy rzut trafi do twojej sesji jako rzut prawdziwymi kośćmi, razem z szansami.",
     "connect": "Połącz inteligentną kość",
-    "vendors": "Działa z kośćmi Pixels. Obudź kość, potrząsając nią, zanim ją połączysz.",
+    "vendors": "Działa z kośćmi Pixels. Przed połączeniem obudź kość, potrząsając nią.",
     "privacy": "Kość łączy się bezpośrednio z tym urządzeniem: bez konta, bez aplikacji producenta, nic nie trafia do sieci.",
     "unsupported": "Ta przeglądarka nie potrafi połączyć kości Bluetooth. Użyj Chrome lub Edge na Androidzie albo komputerze – Safari na iPhonie i iPadzie oraz Firefox nie obsługują Web Bluetooth.",
     "insecure": "Kości Bluetooth wymagają bezpiecznej strony (https).",
@@ -242,7 +242,7 @@
     "battery": "Bateria {percent}",
     "charging": "Bateria {percent}, ładowanie",
     "countsAs": "Liczy się jako",
-    "unknownType": "DiceBuddy nie umie jeszcze liczyć tego rodzaju kości.",
+    "unknownType": "DiceBuddy nie obsługuje jeszcze tego rodzaju kości.",
     "reconnect": "Połącz ponownie",
     "disconnect": "Rozłącz",
     "rolled": "{die}: wypadło {value}"
@@ -251,8 +251,8 @@
     "label": "Wskazówka o błędzie hazardzisty",
     "text": "Wynik {value} nie wypadł od {missing} rzutów. Szansa w następnym rzucie to nadal {chance} – kości nie mają pamięci.",
     "infoTitle": "Błąd hazardzisty",
-    "explain": "Każdy rzut jest niezależny. Długie czekanie sprawia, że wartość wydaje się „należna”, ale jej szansa nigdy się nie zmienia.",
-    "missing": "Rzuty bez niej",
+    "explain": "Każdy rzut jest niezależny. Po długim czekaniu wydaje się, że wartość „musi już wypaść”, ale jej szansa nigdy się nie zmienia.",
+    "missing": "Rzuty bez tego wyniku",
     "threshold": "Pokazywane, gdy szansa na taką posuchę jest poniżej",
     "dismiss": "Rozumiem"
   },
@@ -268,11 +268,11 @@
     "none": "Brak graczy. Rzuty liczą się dla całego stołu.",
     "name": "Imię",
     "add": "Dodaj gracza",
-    "remove": "Usuń: {name}",
+    "remove": "Usuń gracza {name}",
     "passAndPlay": "Rzucanie po kolei",
     "passAndPlayHelp": "Po każdym rzucie zaczyna się tura następnego gracza.",
     "turn": "Kto rzuca?",
-    "passAndPlayTurn": "Czyja tura",
+    "passAndPlayTurn": "Czyja kolej",
     "luckTitle": "Gracze",
     "luckyOne": "Jak dotąd najwięcej szczęścia: {name} ({percent})",
     "luckyOneTitle": "Kto ma najwięcej szczęścia?",
@@ -323,7 +323,7 @@
     "least": "Najrzadsze",
     "frequencyValue": "{value}: {count} × (oczekiwano {expected})",
     "drought": "Najdłuższa posucha",
-    "droughtValue": "Brak {value} w ciągu {missing} rzutów",
+    "droughtValue": "Rzuty z rzędu bez {value}: {missing}",
     "mean": "Średnia suma",
     "mostRange": "Najczęstszy przedział",
     "leastRange": "Najrzadszy przedział",
@@ -351,7 +351,7 @@
   },
   "jail": {
     "jailed": "W więzieniu",
-    "lockUp": "Zamknij",
+    "lockUp": "Uwięź",
     "release": "Uwolnij",
     "note": "Kości w więzieniu nie mogą trafić do puli, dopóki ich nie uwolnisz.",
     "suggest": "{name} ma pecha ({percent}). Do więzienia?",
@@ -387,7 +387,7 @@
     "question": "Pytanie",
     "questionKind": "Rodzaj pytania",
     "sum": "Suma",
-    "count": "Liczba kości",
+    "count": "Zliczanie kości",
     "comparison": "Porównanie",
     "exactly": "dokładnie",
     "atLeast": "co najmniej",
@@ -414,7 +414,7 @@
     "sd": "Odchylenie standardowe",
     "chartSum": "Rozkład sumy puli {pool}",
     "chartCount": "Rozkład pasujących kości w puli {pool}",
-    "chartDescription": "Kreskowane słupki to wyniki, o które pytasz. Szeroka pula jest pokazana w przedziałach sum; przedział przecięty przez pytanie jest zakreskowany w części, która się w nim mieści.",
+    "chartDescription": "Kreskowane słupki to wyniki, o które pytasz. Szeroka pula jest pokazana w przedziałach sum; przedział, który pytanie przecina, jest zakreskowany proporcjonalnie do części objętej pytaniem.",
     "symbolsNoSum": "Te kości mają symbole, więc nie mają sumy. Zapytaj zamiast tego, ile kości pokazuje daną ściankę.",
     "compare": "Porównanie",
     "best": "najlepsza"
@@ -425,7 +425,7 @@
     "target": "Docelowa szansa",
     "results": "Do sukcesu: {success}",
     "perRoll": "Szansa w jednym rzucie",
-    "average": "Średnio rzutów",
+    "average": "Średnia liczba rzutów",
     "withinLabel": "Dozwolone rzuty",
     "within": "Limit rzutów: {n}",
     "forChance": "Rzuty dla szansy {chance}"
@@ -473,7 +473,7 @@
     "trueMean": "Średni rzut",
     "trueMeanValue": "{value} (uczciwa: {fair})",
     "trueMeanTitle": "Średni rzut: {name}",
-    "trueMeanExplain": "Średnia ze ścianek, każda ważona swoją szansą: suma ścianka × waga podzielona przez sumę wag.",
+    "trueMeanExplain": "Średnia ze ścianek, każda ważona swoją szansą: suma iloczynów ścianka × waga podzielona przez sumę wag.",
     "chance": "Szansa",
     "fairChance": "Uczciwa"
   },
@@ -612,7 +612,7 @@
       "metal": "Ciężkie metalowe kości, które długo dźwięczą.",
       "stone": "Kamień o kamień, ciężko i głucho.",
       "silent": "Bez dźwięku rzutu.",
-      "bone": "Kościane kości stukające o smoczy skarb, sucho i pusto.",
+      "bone": "Kościane kostki stukające o smoczy skarb – suchy, pusty dźwięk.",
       "abyss": "Coś tonie w głębokiej wodzie, z niskim echem."
     },
     "soundPreview": "Odsłuchaj",
@@ -637,14 +637,14 @@
     "shakeDenied": "Odmówiono dostępu do czujników ruchu.",
     "hints": "Podpowiedzi",
     "fallacy": "Wskazówki o błędzie hazardzisty",
-    "fallacyHelp": "Wyjaśnij, gdy długo niewidziana wartość wydaje się „należna”.",
+    "fallacyHelp": "Wyjaśnia złudzenie, że dawno niewidziany wynik „musi już wypaść”.",
     "sharing": "Wspólne sesje",
     "stun": "Używaj serwera STUN",
     "stunHelp": "Pomaga urządzeniom w różnych sieciach się odnaleźć. Widzi twój adres IP, nigdy twoich rzutów. Wyłączone: połączą się tylko urządzenia w tej samej sieci.",
     "data": "Twoje dane",
     "storageMemory": "Pamięć niedostępna: dane znikną po zamknięciu strony.",
     "storagePersisted": "Zapisane na tym urządzeniu; przeglądarka je zachowa.",
-    "storageBestEffort": "Zapisane na tym urządzeniu. Przeglądarka może je usunąć, gdy zabraknie miejsca – co jakiś czas rób eksport.",
+    "storageBestEffort": "Zapisane na tym urządzeniu. Przeglądarka może je usunąć, gdy zabraknie miejsca – co jakiś czas eksportuj dane.",
     "readAloud": "Czytaj wyniki na głos",
     "readAloudHelp": "Po każdym rzucie głos na tym urządzeniu odczytuje sumę i jej prawdopodobieństwo; nic nie opuszcza urządzenia. Ukryte rzuty nigdy nie są czytane. Jeśli używasz czytnika ekranu, zostaw to wyłączone: on już czyta każdy wynik, a razem powiedziałyby go dwa razy.",
     "readAloudUnsupported": "Ta przeglądarka nie potrafi czytać tekstu na głos.",
@@ -746,7 +746,7 @@
     },
     "players": {
       "label": "Gracze i tury",
-      "help": "Dodaj graczy do sesji: każdy rzut liczy się dla tego, czyja jest tura, a ocena porównuje ich szczęście."
+      "help": "Dodaj graczy do sesji: każdy rzut liczy się temu, czyja jest kolej, a ocena porównuje ich szczęście."
     },
     "sessionCard": {
       "label": "Karta sesji",
@@ -774,11 +774,11 @@
     },
     "off": {
       "title": "Wyłączone",
-      "text": "Ten dodatek jest wyłączony. Włącz go, by używać go tutaj; w każdej chwili możesz go znowu wyłączyć w Ustawieniach.",
+      "text": "Ten dodatek jest wyłączony. Włącz go, by z niego tu korzystać; w każdej chwili możesz go znowu wyłączyć w Ustawieniach.",
       "enable": "Włącz",
       "settings": "Wszystkie funkcje"
     },
-    "shareOff": "Wspólne sesje są wyłączone, więc strona Sesja tu nie prowadzi. Tworzenie i dołączanie działa mimo to.",
+    "shareOff": "Wspólne sesje są wyłączone, więc strona Sesja tu nie prowadzi. Zakładanie i dołączanie działają mimo to.",
     "oddsLab": {
       "label": "Laboratorium szans",
       "help": "Więcej dokładnej matematyki w Kalkulatorze: dwie pule łeb w łeb z przewagą, najmniej kości do celu, suma, jaką pula osiąga z daną szansą, kilka trafień w wielu rzutach oraz odcisk palca każdej puli: skośność, kurtoza, entropia i percentyle."
@@ -789,11 +789,11 @@
     },
     "cheatSheets": {
       "label": "Ściągi",
-      "help": "Drukuj szanse swoich pul lub zapisz je jako PDF: dokładnie, co najmniej i co najwyżej dla każdej sumy, z małym wykresem. Dodaje przycisk w Kalkulatorze."
+      "help": "Wydrukuj szanse swoich pul lub zapisz je jako PDF: dokładnie, co najmniej i co najwyżej dla każdej sumy, z małym wykresem. Dodaje przycisk w Kalkulatorze."
     },
     "trophies": {
       "label": "Gablota trofeów",
-      "help": "Twoje najrzadsze chwile, odnalezione w twoich rzutach, z dokładnymi szansami – rzadkie sumy, serie, sesja daleko ponad oczekiwania – każda z kartą do udostępnienia."
+      "help": "Twoje najrzadsze chwile odnalezione w rzutach, z dokładnymi szansami – rzadkie sumy, serie, sesja daleko ponad oczekiwania – każda z kartą do udostępnienia."
     },
     "streamOverlay": {
       "label": "Nakładka do streamu",
@@ -836,7 +836,7 @@
     "empty": "Dotknij, by rzucić",
     "chance": "Szansa {chance}",
     "fullscreen": "Pełny ekran",
-    "exitFullscreen": "Zamknij pełny ekran",
+    "exitFullscreen": "Wyjdź z pełnego ekranu",
     "exit": "Wyjdź",
     "dice3d": "Kości 3D"
   },
@@ -851,7 +851,7 @@
       "teams": "Drużyny"
     },
     "teamCount": "Drużyny",
-    "howTo": "Każdy kładzie palec na ekranie i trzyma go nieruchomo. Myszką: kliknij, by postawić palec, i kliknij go ponownie, by go zdjąć.",
+    "howTo": "Każdy kładzie palec na ekranie i trzyma go nieruchomo. Myszką: kliknij, by położyć palec, i kliknij go ponownie, by go zdjąć.",
     "status": {
       "place": "Wszyscy: jeden palec na ekran",
       "more": "Czekam na więcej palców…",
@@ -905,7 +905,7 @@
   "fair": {
     "title": "Uczciwe rzuty",
     "commitment": "Zobowiązanie",
-    "explain": "Przed pierwszym rzutem gospodarz zobowiązuje się do tajnego ziarna, publikując jego skrót SHA-256. Każdy rzut miesza to ziarno z ziarnami wszystkich gości. Na koniec ziarno zostaje ujawnione, a każdy gość sprawdza skrót i przelicza każdy rzut.",
+    "explain": "Przed pierwszym rzutem gospodarz ustala tajne ziarno i jako zobowiązanie publikuje jego skrót SHA-256. Każdy rzut miesza to ziarno z ziarnami wszystkich gości. Na koniec ziarno zostaje ujawnione, a każdy gość sprawdza skrót i przelicza każdy rzut.",
     "end": "Zakończ sesję",
     "endHelp": "Ujawnienie ziarna pozwala każdemu gościowi zweryfikować wszystkie rzuty. Potem nie można już rzucać.",
     "reveal": "Zakończ i ujawnij",
@@ -1003,7 +1003,7 @@
     },
     "power": {
       "title": "Narzędzia zaawansowane",
-      "text": "Naciśnij Ctrl+K (⌘K na Macu) lub przycisk wyszukiwania, by otworzyć paletę poleceń: znajduje każdą stronę, ustawienie, sesję i ulubiony zestaw, rzuca wpisanymi kośćmi (3d6+1d8) i od razu odpowiada na pytania takie jak 3d6 >= 15 czy „co najmniej 15 z 3d6”.\nNaciśnij Q lub przytrzymaj kartę Rzut, by szybko rzucić z dowolnej strony: suma, szanse i krzywa bez przerywania tego, co robisz.\nUsunięty przez pomyłkę rzut, sesja lub ulubiony zestaw? Cofnij to w komunikacie na dole albo skrótem Ctrl+Z."
+      "text": "Naciśnij Ctrl+K (⌘K na Macu) lub przycisk wyszukiwania, by otworzyć paletę poleceń: znajduje każdą stronę, ustawienie, sesję i ulubiony zestaw, rzuca wpisanymi kośćmi (3d6+1d8) i od razu odpowiada na pytania takie jak 3d6 >= 15 czy „co najmniej 15 z 3d6”.\nNaciśnij Q lub przytrzymaj kartę Rzut, by szybko rzucić z dowolnej strony: suma, szanse i krzywa bez przerywania tego, co robisz.\nPrzez pomyłkę usunięto rzut, sesję lub ulubiony zestaw? Cofnij to w komunikacie na dole albo skrótem Ctrl+Z."
     },
     "links": {
       "title": "Linki i ekran główny",
@@ -1015,7 +1015,7 @@
     },
     "timer": {
       "title": "Zegar tur",
-      "text": "Zegar szachowy na wieczór gier: jedno duże dotknięcie przekazuje turę, a po ostatnim graczu licznik rund idzie dalej. Ustaw czas na turę, by dostać łagodne ostrzeżenie, gdy zostanie jedna piąta. Cofnij odwraca przypadkowe dotknięcie. Uruchom go z „Kto zaczyna?”, by zachować wylosowaną kolejność; działa dalej w trybie stołu i po przeładowaniu strony."
+      "text": "Zegar szachowy na wieczór gier: jedno duże dotknięcie przekazuje turę, a po ostatnim graczu licznik rund idzie dalej. Ustaw czas na turę, by dostać łagodne ostrzeżenie, gdy zostanie jedna piąta czasu. „Cofnij” odwraca przypadkowe dotknięcie. Uruchom go z „Kto zaczyna?”, by zachować wylosowaną kolejność; działa dalej w trybie stołu i po przeładowaniu strony."
     },
     "overlay": {
       "title": "Nakładka do streamu",
@@ -1085,7 +1085,7 @@
   },
   "lab": {
     "heading": "Laboratorium uczciwości",
-    "intro": "Rzucaj swoją fizyczną kością i wpisuj, co pokazuje. Test na żywo możesz sprawdzać po każdym rzucie: powie ci, kiedy przestać, i nie twierdzi więcej, niż pokazują dane.",
+    "intro": "Rzucaj swoją fizyczną kością i wpisuj, co pokazuje. Test na żywo możesz sprawdzać po każdym rzucie: powie ci, kiedy przestać, i nie wyciąga zbyt daleko idących wniosków.",
     "title": "Test na żywo",
     "myDice": "Moje kości",
     "rollsSoFar": "Rzuty: {rolls}",
@@ -1104,9 +1104,9 @@
     "sentence": {
       "start": "Wpisz pierwsze rzuty. Możesz przestać, gdy tylko test wyda werdykt.",
       "keepRolling": "Na razie bez werdyktu: siła dowodów przeciw uczciwej kości wynosi {evidence}; by uznać ją za nieuczciwą, potrzeba {needed} : 1.",
-      "looksFair": "Brak dowodów nieuczciwości: szansa każdej ścianki mieści się w ±{tolerance} od uczciwej (ufność 95 %, najwyżej ±{bound}). To nie dowód, że kość jest idealna.",
-      "biased": "Siła dowodów przeciw uczciwej kości osiągnęła {evidence} (powyżej 20 : 1 w rzucie {roll}). Uczciwa kość dochodzi do tego w mniej niż 1 teście na 20, niezależnie od tego, jak długo rzucasz.",
-      "slightlyBiased": "Kość wyraźnie odbiega od uczciwej (siła dowodów {evidence}, powyżej 20 : 1 w rzucie {roll}), ale każda ścianka mieści się w ±{tolerance} od uczciwej.",
+      "looksFair": "Brak dowodów nieuczciwości: szansa każdej ścianki mieści się w ±{tolerance} od uczciwej (przy ufności 95 %: najwyżej ±{bound}). To nie dowód, że kość jest idealna.",
+      "biased": "Siła dowodów przeciw uczciwej kości osiągnęła {evidence} (próg 20 : 1 przekroczony w rzucie {roll}). Uczciwa kość dochodzi do tego w mniej niż 1 teście na 20, niezależnie od tego, jak długo rzucasz.",
+      "slightlyBiased": "Kość mierzalnie odbiega od uczciwej (siła dowodów {evidence}, próg 20 : 1 przekroczony w rzucie {roll}), ale każda ścianka mieści się w ±{tolerance} od uczciwej.",
       "often": "Wypada za często: {faces}.",
       "rarely": "Wypada za rzadko: {faces}."
     },
@@ -1119,7 +1119,7 @@
     "evidence": "Siła dowodów",
     "pValue": "Wartość p w każdej chwili",
     "pValueInfo": "Wartość p, która pozostaje ważna, niezależnie od tego, jak często patrzysz: jeden przez najwyższą dotychczasową siłę dowodów. Może tylko maleć. Poniżej 0,05 kość zostaje uznana za nieuczciwą.",
-    "peak": "Najsilniejsze dowody",
+    "peak": "Najwyższa siła dowodów",
     "peakAt": "Osiągnięte w rzucie",
     "bias": "Największe odchylenie",
     "biasValue": "{lower} – {upper}",
@@ -1130,7 +1130,7 @@
     "upperBound": "Co najwyżej",
     "outlook": "Pozostałe rzuty",
     "outlookToFair": "do „wygląda uczciwie”, jeśli jest tak uczciwa, jak wygląda",
-    "outlookToBiased": "do „pewnie nieuczciwa”, jeśli odchylenie jest prawdziwe",
+    "outlookToBiased": "do „pewnie nieuczciwa”, jeśli odchylenie jest rzeczywiste",
     "outlookDone": "Werdykt wydany",
     "outlookLong": "Bardzo długo",
     "outlookFair": "Do „wygląda uczciwie”",
@@ -1140,10 +1140,10 @@
     "toleranceNote": "Możesz to bezpiecznie zmienić w każdej chwili: wszystkie trzy są odczytywane z tych samych przedziałów, które obowiązują naraz dla każdej tolerancji.",
     "method": {
       "title": "Jak działa test na żywo",
-      "why": "Klasyczny test (chi-kwadrat) jest ważny tylko wtedy, gdy spojrzysz raz, przy liczbie rzutów ustalonej z góry. Sprawdzanie go po każdym rzucie i zatrzymanie się na pierwszym „istotnym” wyniku podnosi liczbę fałszywych alarmów daleko ponad 5 %. Ten test jest zbudowany do obserwowania: pozostaje ważny, niezależnie od tego, jak często patrzysz i kiedy przestaniesz.",
-      "how": "Dla każdej ścianki śledzi wynik zakładu przeciw „ta ścianka wypada 1 na k”: iloraz wiarygodności mieszaniny beta-dwumianowej, z rozkładem a priori wyśrodkowanym na uczciwości i wartym czterech rzutów każdej ścianki. Siła dowodów to średnia po ściankach – jedna ścianka za ciężka albo za lekka podbija ją w górę.",
+      "why": "Klasyczny test (chi-kwadrat) jest ważny tylko wtedy, gdy spojrzysz raz, przy liczbie rzutów ustalonej z góry. Sprawdzanie go po każdym rzucie i zatrzymanie się na pierwszym „istotnym” wyniku podnosi odsetek fałszywych alarmów daleko ponad 5 %. Ten test jest zbudowany do obserwowania: pozostaje ważny, niezależnie od tego, jak często patrzysz i kiedy przestaniesz.",
+      "how": "Dla każdej ścianki śledzi wynik zakładu przeciw „ta ścianka wypada 1 na k”: iloraz wiarygodności mieszaniny beta-dwumianowej, z rozkładem a priori wyśrodkowanym na uczciwości i wartym czterech rzutów każdej ścianki. Siła dowodów to średnia po ściankach – jedna ścianka za ciężka albo za lekka ją podbija.",
       "stop": "Dla uczciwej kości siła dowodów pozostaje średnio na poziomie 1, cokolwiek wypadło wcześniej, więc szansa, że kiedykolwiek osiągnie {odds} : 1, wynosi najwyżej 1 na 20 (nierówność Ville'a). Wtedy kość zostaje uznana za nieuczciwą.",
-      "fair": "„Wygląda uczciwie” działa w drugą stronę: te same wyniki, odwrócone, dają dla szansy każdej ścianki przedział, który obowiązuje w każdej chwili dla wszystkich ścianek łącznie z 95 %. Gdy wszystkie mieszczą się w tolerancji, odchylenie tej wielkości jest wykluczone.",
+      "fair": "„Wygląda uczciwie” działa w drugą stronę: te same wyniki, odwrócone, dają dla szansy każdej ścianki przedział, który obowiązuje w każdej chwili dla wszystkich ścianek łącznie z ufnością 95 %. Gdy wszystkie mieszczą się w tolerancji, odchylenie tej wielkości jest wykluczone.",
       "references": "Metoda według:"
     },
     "rapid": "Tryb szybki",
@@ -1177,11 +1177,11 @@
         "anytime": "W każdej chwili (werdykt)",
         "wilson": "Wilson (jedno spojrzenie)"
       },
-      "legend": "Linia przerywana: uczciwa szansa. Zacienione pasmo: w granicach ±{tolerance} od uczciwej. Ścianka, której przedział mija linię przerywaną, zostaje oznaczona.",
+      "legend": "Linia przerywana: uczciwa szansa. Zacienione pasmo: w granicach ±{tolerance} od uczciwej. Ścianka, której przedział nie obejmuje linii przerywanej, zostaje oznaczona.",
       "info": "Punkt: udział rzutów, w których wypadła ta ścianka. Słupek: zakres, w którym leży jej prawdziwa szansa.",
       "infoKind": {
-        "anytime": "Przedziały ważne w każdej chwili obowiązują dla wszystkich ścianek naraz i przy każdej liczbie rzutów, z 95 %: na nich opiera się werdykt. Są szersze od klasycznych – to cena za to, że możesz patrzeć cały czas.",
-        "wilson": "Przedziały Wilsona to klasyczny przedział 95 % dla jednej ścianki przy jednym, ustalonym spojrzeniu. Węższe, ale nie do oglądania na żywo i nie dla wszystkich ścianek naraz: przy 20 ściankach średnio jedna mija się przez sam przypadek."
+        "anytime": "Przedziały ważne w każdej chwili obowiązują dla wszystkich ścianek naraz i przy każdej liczbie rzutów, z ufnością 95 %: na nich opiera się werdykt. Są szersze od klasycznych – to cena za to, że możesz patrzeć cały czas.",
+        "wilson": "Przedziały Wilsona to klasyczny przedział 95 % dla jednej ścianki przy jednym, ustalonym spojrzeniu. Węższe, ale nie do oglądania na żywo i nie dla wszystkich ścianek naraz: przy 20 ściankach średnio jeden przedział chybia przez sam przypadek."
       },
       "detail": "{face}: wypadła {count} × ({share}) – jej szansa leży między {lower} a {upper}."
     },
@@ -1216,12 +1216,12 @@
       "series": "Okno {window} rzutów",
       "band1": "±1 (uczciwa, przez większość czasu)",
       "band2": "±2 (uczciwa, prawie zawsze)",
-      "info": "Szuka kości, która zmienia się w trakcie testu – zużycie, wyszczerbiona krawędź albo rzut, który się rozgrzewa. Każdy punkt ocenia przesuwające się okno rzutów; uczciwa kość mieści się głównie w ±2. Porównywanych jest wiele punktów, więc pojedyncze wyskoki od czasu do czasu są normalne.",
-      "notYet": "Dryf pojawi się po {window} rzutach.",
+      "info": "Szuka kości, która zmienia się w trakcie testu – zużycie, wyszczerbiona krawędź albo ręka, która się rozgrzewa. Każdy punkt ocenia przesuwające się okno rzutów; uczciwa kość mieści się głównie w ±2. Porównywanych jest wiele punktów, więc pojedyncze wyskoki od czasu do czasu są normalne.",
+      "notYet": "Dryf pojawi się, gdy liczba rzutów osiągnie {window}.",
       "window": "Okno",
       "points": "Okna",
       "outside": "Poza ±2",
-      "summary": "{outside} z {total} okien poza ±2 – dla uczciwej kości około 1 na 20, a sąsiednie okna dzielą rzuty, więc pojawiają się seriami."
+      "summary": "Okna poza ±2: {outside} z {total} – dla uczciwej kości około 1 na 20, a sąsiednie okna dzielą rzuty, więc pojawiają się seriami."
     },
     "split": {
       "label": "Pierwsza połowa a druga połowa",
@@ -1238,7 +1238,7 @@
       "heading": "Raport uczciwości DiceBuddy",
       "bound": "Największe odchylenie",
       "chart": "Udział każdej ścianki z przedziałem 95 % ważnym w każdej chwili",
-      "footer": "Test sekwencyjny ważny w każdej chwili (mieszanina beta-dwumianowa, α = {alpha}); uczciwa oznacza każdą ściankę w granicach ±{tolerance}. Utworzono na tym urządzeniu.",
+      "footer": "Test sekwencyjny ważny w każdej chwili (mieszanina beta-dwumianowa, α = {alpha}); uczciwa = każda ścianka w granicach ±{tolerance}. Utworzono na tym urządzeniu.",
       "alt": "Raport uczciwości kości {name}: {verdict}"
     },
     "export": {
@@ -1263,8 +1263,8 @@
     },
     "classic": {
       "title": "Test klasyczny (stała liczba rzutów)",
-      "help": "Test chi-kwadrat planuje liczbę rzutów z góry i odczytuje się go raz, na końcu. Pokazany dla porównania.",
-      "peeking": "Odczytaj ten test raz, gdy zbierzesz zaplanowane rzuty. Sprawdzany po każdym rzucie daje fałszywe alarmy znacznie powyżej 5 % – do tego służy test na żywo powyżej."
+      "help": "W teście chi-kwadrat liczbę rzutów planuje się z góry, a wynik odczytuje raz, na końcu. Pokazany dla porównania.",
+      "peeking": "Odczytaj ten test raz, gdy zbierzesz zaplanowane rzuty. Sprawdzany po każdym rzucie daje fałszywe alarmy znacznie częściej niż w 5 % przypadków – do tego służy test na żywo powyżej."
     }
   },
   "compare": {
@@ -1277,7 +1277,7 @@
     "estimate": "Oszacowanie",
     "interval": "Przedział 95 %",
     "contender": "Może być pierwsza",
-    "bonferroni": "Porównujesz naraz {count} kości, więc każdy przedział jest rysowany na poziomie {alpha} zamiast 5 % (Bonferroni): razem nadal obowiązują z 95 %.",
+    "bonferroni": "Porównujesz naraz {count} kości, więc każdy przedział jest rysowany na poziomie {alpha} zamiast 5 % (Bonferroni): razem nadal obowiązują z ufnością 95 %.",
     "fairest": {
       "title": "Najuczciwsza",
       "description": "Największe odchylenie ścianki każdej kości z przedziałem; mniejsze znaczy uczciwsza.",
@@ -1288,8 +1288,8 @@
     },
     "luckiest": {
       "title": "Najszczęśliwsza",
-      "description": "Średnie szczęście każdej kości w odchyleniach standardowych z przedziałem; wyżej znaczy szczęśliwsza.",
-      "info": "Szczęście to średnia ścianka w odchyleniach standardowych kości: 0 to średnia uczciwej kości, +0,2 to jedna piąta odchylenia standardowego wyżej. Przedział jest ważny w każdej chwili (granica mieszaniny normalnej), więc możesz go sprawdzać, ile razy chcesz.",
+      "description": "Średnie szczęście każdej kości w odchyleniach standardowych z przedziałem; wyższe znaczy szczęśliwsza.",
+      "info": "Szczęście to średni wynik wyrażony w odchyleniach standardowych kości: 0 to średnia uczciwej kości, +0,2 to jedna piąta odchylenia standardowego wyżej. Przedział jest ważny w każdej chwili (granica mieszaniny normalnej), więc możesz go sprawdzać, ile razy chcesz.",
       "clear": "{name} to najszczęśliwsza z tych kości, z ufnością 95 %.",
       "unclear": "Jeszcze nie wiadomo: prowadzi {name}, ale szczęśliwsza może się jeszcze okazać: {others}. Więcej rzutów je rozdzieli.",
       "chart": "Średnie szczęście każdej kości w odchyleniach standardowych z przedziałem"
@@ -1307,7 +1307,7 @@
     "count_one": "{count} wynik",
     "count_few": "{count} wyniki",
     "count_many": "{count} wyników",
-    "none": "Nic nie znaleziono. Spróbuj kości, np. 2d6+1d8, albo pytania, np. 3d6 >= 15.",
+    "none": "Nic nie znaleziono. Wpisz kości, np. 2d6+1d8, albo pytanie, np. 3d6 >= 15.",
     "navigate": "przejdź",
     "select": "wybierz",
     "group": {
@@ -1444,15 +1444,15 @@
       "infoTitle": "Osiągalna suma {pool}"
     },
     "tries": {
-      "title": "Kilka trafień w {n} rzutach",
+      "title": "Kilka trafień – rzuty: {n}",
       "hits": "Ile trafień",
       "atLeast": "Trafienia: co najmniej {k}",
       "exactly": "Trafienia: dokładnie {k}",
-      "expectedHits": "Średnio trafień",
-      "expectedRolls": "Średnio rzutów do {k}. trafienia",
+      "expectedHits": "Średnia liczba trafień",
+      "expectedRolls": "Średnia liczba rzutów do {k}. trafienia",
       "forChance": "Rzuty do {k}. trafienia z szansą {chance}",
       "more": "ponad {max}",
-      "chart": "Trafienia w {n} rzutach",
+      "chart": "Trafienia – rzuty: {n}",
       "chartDescription": "Ile rzutów to trafienia. Kreskowane słupki mają co najmniej tyle trafień, ile chcesz."
     },
     "fingerprint": {
@@ -1503,7 +1503,7 @@
     "tiltHelp": "Trzymaj telefon pod kątem, a stół przechyli się razem z nim przed każdym rzutem.",
     "tiltDenied": "Nie zezwolono na czujniki ruchu, więc tacka zostaje pozioma.",
     "card": {
-      "hidden": "Rzut w ukryciu – wynik pozostaje tajemnicą.",
+      "hidden": "Ukryty rzut – wynik pozostaje tajemnicą.",
       "exactly": "Dokładnie to: {chance}",
       "atLeast": "To lub więcej: {chance}",
       "rareHigh": "Rzadkość! Tak wysoko: ok. 1 na {n}",
@@ -1543,7 +1543,7 @@
     "left": "Zostało w tej turze",
     "warning": "Czas się kończy",
     "over": "Koniec czasu",
-    "tapToPass": "Dotknij, by przekazać: {name}",
+    "tapToPass": "Dotknij, by przekazać turę: {name}",
     "pass": "Następny gracz",
     "totals": "Czas graczy",
     "saidTurn": "Tura: {name}, runda {round}.",
@@ -1624,7 +1624,7 @@
     "milestone": {
       "rolls": "Rzuty: {count}",
       "sessions": "Sesje: {count}",
-      "fairDie": "{die} wygląda uczciwie po {results} wynikach"
+      "fairDie": "{die}: wygląda uczciwie (wyniki: {results})"
     },
     "inCabinet": "W twojej gablocie trofeów",
     "allMoments": "Wszystkie twoje rzadkie chwile",
@@ -1665,7 +1665,7 @@
     "addOther": "Inna kość",
     "editSet": "Edytuj zestaw",
     "deleteSet": "Usuń zestaw",
-    "tested": "Przetestowano w {count} rzutach: {verdict}",
+    "tested": "Rzuty testowe: {count} – {verdict}",
     "untested": "Jeszcze nie przetestowano.",
     "test": "Testuj",
     "material": "Materiał",
@@ -1678,7 +1678,7 @@
       "wood": "drewno",
       "glass": "szkło",
       "stone": "kamień",
-      "bone": "kość"
+      "bone": "kość zwierzęca"
     },
     "editSetTitle": "Edytuj: {name}",
     "addSetTitle": "Nowy zestaw kości",
@@ -1712,7 +1712,7 @@
       "a": "{event}",
       "b": "{event}",
       "equal": "Tak samo prawdopodobne",
-      "higher": "wyższa – już się należy",
+      "higher": "wyższa – już musi wypaść",
       "same": "taka sama jak zawsze",
       "lower": "niższa – kość wystygła"
     },
@@ -1743,9 +1743,9 @@
     "fallacyHint": "Włącz wskazówki o błędzie hazardzisty podczas rzucania",
     "chart": {
       "total": "Szansa każdej sumy {pool}",
-      "totalDescription": "Słupki: dokładna szansa każdej sumy. Wyróżnione: sumy, o które pyta pytanie.",
+      "totalDescription": "Słupki: dokładna szansa każdej sumy. Wyróżnione: sumy, o które chodzi w pytaniu.",
       "hits": "Szansa każdej liczby wyników {face} w {rolls} rzutach",
-      "hitsDescription": "Słupki: dokładna szansa każdej liczby. Wyróżnione: liczby, o które pyta pytanie.",
+      "hitsDescription": "Słupki: dokładna szansa każdej liczby. Wyróżnione: liczby, o które chodzi w pytaniu.",
       "compare": "Obie szanse obok siebie",
       "compareDescription": "Dokładna szansa każdej z dwóch sum. Wyróżniona: bardziej prawdopodobna.",
       "fallacy": "Szansa każdej ścianki w następnym rzucie",
@@ -1753,7 +1753,7 @@
       "chance": "Szansa",
       "count": "{count} ×"
     },
-    "dayDone": "Dzisiejsza piątka zrobiona. Nowa jutro.",
+    "dayDone": "Dzisiejsza piątka za tobą. Nowe pytania jutro.",
     "dayScore": "Dzisiejszy wynik",
     "dayAnswers": "Dzisiejsze odpowiedzi",
     "resultRight": "dobrze",
@@ -1763,7 +1763,7 @@
     "calibrationEmpty": "Odpowiedz na kilka pytań, by zobaczyć, jak dobrze twoje wyczucie szans zgadza się z dokładnymi liczbami.",
     "score": "Wynik kalibracji",
     "scoreValue": "{score} na 100",
-    "estimatesOff": "Pomyłka oszacowań",
+    "estimatesOff": "Błąd oszacowań",
     "points": "średnio {points} pkt",
     "choicesRight": "Trafne wybory",
     "ofCount": "{right} z {count}",
@@ -1817,7 +1817,7 @@
     "die": "Kość {n}: {die}",
     "total": "Suma",
     "pick": "Wybierz ścianki",
-    "pickHelp": "Ścianki dające tę sumę, tak jak wypadłby uczciwy rzut.",
+    "pickHelp": "Ścianki dające tę sumę, dobrane tak, jak wypadłyby w uczciwym rzucie.",
     "noTotal": "Żadne ścianki tych kości nie dają sumy {total}.",
     "fudge": {
       "title": "Podkręć ukryty rzut",
@@ -1843,7 +1843,7 @@
       "active": "Te kości mają włączony limit.",
       "impossible": "W tym limicie nie da się nic wyrzucić.",
       "tooLarge": "Za dużo kości, by dokładnie ograniczyć ich sumę. Ogranicz zamiast tego pojedyncze ścianki.",
-      "manyFaces": "Kości z więcej niż {n} ściankami nie da się ograniczać ścianka po ściance."
+      "manyFaces": "Kości mających ponad {n} ścianek nie da się ograniczać ścianka po ściance."
     },
     "marker": {
       "fudge": "podkręcony",
@@ -1921,7 +1921,7 @@
     "untitled": "Moja skórka",
     "invalid": "Tej skórki nie da się zapisać w obecnej postaci. Zmień jakiś kolor i spróbuj ponownie.",
     "save": "Zapisz skórkę",
-    "saved": "Zapisano: {name}. Wybierzesz ją w Ustawienia → Wygląd albo tutaj przyciskiem „Użyj”.",
+    "saved": "Zapisano: {name}. Wybierzesz ją w Ustawieniach → Wygląd albo tutaj przyciskiem „Użyj”.",
     "copyName": "{name} – moja wersja",
     "yourSkins": "Twoje skórki",
     "inUse": "W użyciu",
@@ -1944,14 +1944,14 @@
     "importCode": "Zeskanuj lub wklej kod skórki",
     "imported": "Dodano do twoich skórek: {name}.",
     "importError": {
-      "size": "To za dużo jak na skórkę.",
+      "size": "Ten plik jest za duży jak na skórkę.",
       "format": "To nie jest skórka DiceBuddy.",
       "invalid": "Nie można użyć tej skórki: czegoś w niej brakuje, coś jest nieznane albo nieczytelne.",
       "image": "Nie udało się odczytać obrazu skórki."
     },
     "shareTitle": "Udostępnij: {name}",
     "shareFile": "Zapisz jako plik",
-    "shareFileHelp": "Mały plik do wysłania, jak tylko chcesz. Nic nie przechodzi przez serwer.",
+    "shareFileHelp": "Mały plik do wysłania w dowolny sposób. Nic nie przechodzi przez serwer.",
     "shareFileImage": "Plik zawiera też obraz tła. Kod QR poniżej zawiera całą resztę.",
     "shareCode": "Albo daj to zeskanować znajomemu",
     "back": "Wróć do Ustawień"
