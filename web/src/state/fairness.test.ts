@@ -1,0 +1,308 @@
+import { describe, expect, it } from 'vitest';
+
+import { customDie, standardDie, type Die } from '@/engine/dice';
+import { upgradeExport } from '@/storage/migrations';
+import {
+  DEFAULT_SETTINGS,
+  type ExportData,
+  type RollRecord,
+  type SessionRecord,
+} from '@/storage/schema';
+
+import {
+  benchSessionOf,
+  dieExport,
+  entriesCsv,
+  entryCounts,
+  labEntries,
+  parseCsv,
+  parseEntries,
+} from './fairness';
+import { rollRecord } from './rolls';
+
+const red: Die = { id: 'named:red', name: 'Red d6', faces: [1, 2, 3, 4, 5, 6] };
+const d6 = standardDie(6);
+
+const session = (
+  id: string,
+  kind: SessionRecord['kind'],
+  benchDieId?: string,
+): SessionRecord => ({
+  id,
+  name: `Session ${id}`,
+  createdAt: 0,
+  kind,
+  passAndPlay: false,
+  ...(benchDieId ? { benchDieId } : {}),
+});
+
+function roll(
+  id: string,
+  sessionId: string,
+  time: number,
+  dice: readonly [Die, number][],
+  source: RollRecord['source'] = 'manual',
+  playerId?: string,
+): RollRecord {
+  return rollRecord({
+    id,
+    sessionId,
+    time,
+    pool: { entries: dice.map(([die]) => ({ die, count: 1 })) },
+    results: dice.map(([die, faceIndex]) => ({
+      die,
+      faceIndex,
+      face: die.faces[faceIndex],
+    })),
+    source,
+    hidden: false,
+    ...(playerId ? { playerId } : {}),
+  });
+}
+
+const sessions = [
+  session('play', 'play'),
+  session('bench-red', 'bench', red.id),
+  session('bench-d6', 'bench', 'd6'),
+];
+const rolls = [
+  roll('r1', 'bench-red', 3, [[red, 0]]),
+  roll('r2', 'play', 1, [
+    [red, 5],
+    [d6, 2],
+  ]),
+  roll('r3', 'play', 2, [[red, 1]], 'digital'),
+  roll('r4', 'bench-d6', 4, [[d6, 3]]),
+  roll('r5', 'play', 5, [[d6, 4]]),
+];
+
+describe('lab entries', () => {
+  it('finds a die’s bench session', () => {
+    expect(benchSessionOf(red.id, sessions)?.id).toBe('bench-red');
+    expect(benchSessionOf('d20', sessions)).toBeUndefined();
+  });
+
+  it('take every manual result of a named die, oldest first', () => {
+    expect(labEntries(red, rolls, sessions)).toEqual([
+      { rollId: 'r2', sessionId: 'play', time: 1, faceIndex: 5, bench: false },
+      {
+        rollId: 'r1',
+        sessionId: 'bench-red',
+        time: 3,
+        faceIndex: 0,
+        bench: true,
+      },
+    ]);
+  });
+
+  it('take only the bench run of a standard die', () => {
+    expect(labEntries(d6, rolls, sessions).map((e) => e.rollId)).toEqual([
+      'r4',
+    ]);
+    expect(labEntries(standardDie(20), rolls, sessions)).toEqual([]);
+  });
+
+  it('count faces', () => {
+    expect(entryCounts([{ faceIndex: 1 }, { faceIndex: 1 }], 3)).toEqual([
+      0, 2, 0,
+    ]);
+  });
+});
+
+describe('per-die export', () => {
+  const data: ExportData = {
+    app: 'DiceBuddy',
+    schemaVersion: 1,
+    exportedAt: 9,
+    settings: DEFAULT_SETTINGS,
+    pools: [{ id: 'p', name: 'p', notation: '2d6', createdAt: 0 }],
+    sessions,
+    rolls: [...rolls, roll('r6', 'play', 6, [[red, 2]], 'manual', 'ann')],
+    dice: [
+      {
+        id: red.id,
+        name: 'Red d6',
+        faces: red.faces,
+        colour: '#c0392b',
+        createdAt: 0,
+        jailed: false,
+      },
+      {
+        id: 'named:blue',
+        name: 'Blue',
+        colour: '#2563eb',
+        faces: [1, 2],
+        createdAt: 0,
+        jailed: false,
+      },
+    ],
+    players: [
+      { id: 'ann', sessionId: 'play', name: 'Ann', colour: '#000', order: 1 },
+      { id: 'bob', sessionId: 'x', name: 'Bob', colour: '#000', order: 1 },
+    ],
+  };
+
+  it('holds the die, its results, their sessions and players – and imports as it is', () => {
+    const exported = dieExport(data, red);
+    expect(exported.dice.map((d) => d.id)).toEqual([red.id]);
+    expect(exported.rolls.map((r) => r.id).sort()).toEqual(['r1', 'r2', 'r6']);
+    expect(exported.sessions.map((s) => s.id).sort()).toEqual([
+      'bench-red',
+      'play',
+    ]);
+    expect(exported.players.map((p) => p.id)).toEqual(['ann']);
+    expect(exported.pools).toEqual([]);
+    const reread = upgradeExport(JSON.parse(JSON.stringify(exported)));
+    expect(labEntries(red, reread.rolls, reread.sessions)).toEqual(
+      labEntries(red, exported.rolls, exported.sessions),
+    );
+  });
+
+  it('holds no die record for a standard die', () => {
+    const exported = dieExport(data, d6);
+    expect(exported.dice).toEqual([]);
+    expect(exported.rolls.map((r) => r.id)).toEqual(['r4']);
+  });
+});
+
+describe('entries CSV', () => {
+  it('writes one row per result and reads back to the same faces', () => {
+    const entries = labEntries(red, rolls, sessions);
+    const csv = entriesCsv(red, entries, sessions);
+    const lines = csv.trimEnd().split('\r\n');
+    expect(lines[0]).toBe(
+      'entry,time,die,die_id,face,face_index,session,session_id',
+    );
+    expect(lines[1]).toBe(
+      '1,1970-01-01T00:00:00.001Z,{Red d6},named:red,6,5,Session play,play',
+    );
+    const parsed = parseEntries(csv, red.faces);
+    expect(parsed).toEqual({
+      ok: true,
+      entries: [
+        { faceIndex: 5, time: 1 },
+        { faceIndex: 0, time: 3 },
+      ],
+    });
+  });
+
+  it('leaves out the session name of a session that is gone', () => {
+    const csv = entriesCsv(red, labEntries(red, rolls, sessions), []);
+    expect(csv.split('\r\n')[1].endsWith(',,play')).toBe(true);
+  });
+
+  it('parses quoted fields, doubled quotes and both line endings', () => {
+    expect(parseCsv('a,"b,c","say ""hi"""\r\n1,2,3\n\n4,5,6')).toEqual([
+      ['a', 'b,c', 'say "hi"'],
+      ['1', '2', '3'],
+      ['4', '5', '6'],
+    ]);
+    expect(parseCsv('x,\n')).toEqual([['x', '']]);
+    expect(parseCsv('')).toEqual([]);
+  });
+
+  it('reads a face column by label, with defused negatives', () => {
+    const fudge = customDie([-1, 0, 1]);
+    expect(parseEntries("face\n'-1\n0\n1\n", fudge.faces)).toEqual({
+      ok: true,
+      entries: [{ faceIndex: 0 }, { faceIndex: 1 }, { faceIndex: 2 }],
+    });
+    expect(parseEntries('face,time\n1,yesterday', fudge.faces)).toEqual({
+      ok: true,
+      entries: [{ faceIndex: 2 }],
+    });
+  });
+
+  it('reads plain lists of faces', () => {
+    expect(parseEntries('6 6, 1;2\n3', d6.faces)).toEqual({
+      ok: true,
+      entries: [5, 5, 0, 1, 2].map((faceIndex) => ({ faceIndex })),
+    });
+    expect(parseEntries('★ ☐ ★', ['★', '☐'])).toEqual({
+      ok: true,
+      entries: [{ faceIndex: 0 }, { faceIndex: 1 }, { faceIndex: 0 }],
+    });
+  });
+
+  it('refuses faces not on the die, empty input and labels that do not say which face', () => {
+    expect(parseEntries('', d6.faces)).toEqual({ ok: false, reason: 'empty' });
+    expect(parseEntries('face\n', d6.faces)).toEqual({
+      ok: false,
+      reason: 'empty',
+    });
+    expect(parseEntries('1 7', d6.faces)).toEqual({
+      ok: false,
+      reason: 'unknownFace',
+      value: '7',
+    });
+    expect(parseEntries('face\n9', d6.faces)).toEqual({
+      ok: false,
+      reason: 'unknownFace',
+      value: '9',
+    });
+    expect(parseEntries('face_index\n6', d6.faces)).toEqual({
+      ok: false,
+      reason: 'unknownFace',
+      value: '6',
+    });
+    expect(parseEntries('face_index\n1.5', d6.faces)).toMatchObject({
+      reason: 'unknownFace',
+    });
+    expect(parseEntries('face_index,face\n,3', d6.faces)).toMatchObject({
+      reason: 'unknownFace',
+      value: '',
+    });
+    expect(parseEntries('face_index\n-1', d6.faces)).toMatchObject({
+      reason: 'unknownFace',
+    });
+    expect(parseEntries('face,x\n', d6.faces)).toMatchObject({
+      reason: 'empty',
+    });
+    const averaging = [2, 3, 3, 4, 4, 5];
+    expect(parseEntries('3', averaging)).toEqual({
+      ok: false,
+      reason: 'ambiguous',
+      value: '3',
+    });
+    expect(parseEntries('face\n4', averaging)).toEqual({
+      ok: false,
+      reason: 'ambiguous',
+      value: '4',
+    });
+    expect(parseEntries('2 5', averaging)).toEqual({
+      ok: true,
+      entries: [{ faceIndex: 0 }, { faceIndex: 5 }],
+    });
+    expect(parseEntries('face_index\n2', averaging)).toEqual({
+      ok: true,
+      entries: [{ faceIndex: 2 }],
+    });
+    expect(parseEntries('face_index\n2\n', averaging)).toMatchObject({
+      ok: true,
+    });
+    expect(parseEntries('face\n', averaging)).toMatchObject({ ok: false });
+    expect(parseEntries('face\n7', averaging)).toMatchObject({
+      reason: 'unknownFace',
+    });
+    expect(parseEntries('face,face_index\n', averaging)).toMatchObject({
+      reason: 'empty',
+    });
+    expect(
+      parseEntries('a,face\n1', averaging) as { ok: false; value: string },
+    ).toMatchObject({ ok: false, reason: 'unknownFace' });
+    expect(parseEntries('a,face\n1,2', averaging)).toMatchObject({
+      ok: true,
+    });
+  });
+
+  it('treats a short row as missing its face', () => {
+    expect(parseEntries('x,face\n2', d6.faces)).toMatchObject({
+      reason: 'unknownFace',
+      value: '',
+    });
+    expect(parseEntries('x,face_index\n2', d6.faces)).toMatchObject({
+      reason: 'unknownFace',
+      value: '',
+    });
+  });
+});
