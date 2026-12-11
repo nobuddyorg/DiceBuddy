@@ -69,7 +69,7 @@ test.describe('rolling', () => {
     await expect(page.getByTestId('roll-total')).toBeVisible();
   });
 
-  // Pages also serves the site over plain http, where crypto.randomUUID and service workers do not exist.
+  // Pages also serves the site over plain http, where crypto.randomUUID, the clipboard and service workers do not exist.
   test('rolling works on a plain-http page too', async ({
     browser,
     baseURL,
@@ -88,6 +88,12 @@ test.describe('rolling', () => {
     expect(await page.evaluate(() => window.isSecureContext)).toBe(false);
     await page.getByTestId('roll-button').click();
     await expect(page.getByTestId('roll-total')).toBeVisible();
+    // No clipboard: the link is shown to copy by hand.
+    await page.getByTestId('pool-builder-input').fill('4d6+2d10');
+    await page.getByTestId('copy-link').click();
+    await expect(page.getByTestId('toast')).toContainText(
+      `Copying was not allowed. The link: ${insecure.href}?dice=4d6%2B2d10`,
+    );
     await page.goto(`${insecure.href}dice/`);
     await whenReady(page);
     await page.getByTestId('feature-enable').click();

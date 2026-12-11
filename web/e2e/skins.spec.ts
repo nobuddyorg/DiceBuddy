@@ -134,10 +134,6 @@ test.describe('world skins', () => {
       'Service workers under test automation are reliable in Chromium only.',
     );
     await page.goto('./');
-    test.skip(
-      !(await page.evaluate(() => window.isSecureContext)),
-      'No service worker outside a secure context.',
-    );
     await page.evaluate(() =>
       navigator.serviceWorker.ready.then(() => undefined),
     );
