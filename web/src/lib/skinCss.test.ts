@@ -294,6 +294,7 @@ describe('fonts', () => {
         "normal 600 1em 'Cormorant Garamond'",
       ],
       western: ["normal 400 1em 'Rye'"],
+      desert: ["normal 600 1em 'El Messiri'"],
     });
   });
 
@@ -323,6 +324,10 @@ describe('fonts', () => {
       [
         "'Rye', Rockwell, 'Courier New', Georgia, serif",
         "'Rye', Rockwell, 'Courier New', Georgia, serif",
+      ],
+      [
+        "'El Messiri', Optima, Candara, 'Palatino Linotype', Georgia, serif",
+        "'El Messiri', Optima, Candara, 'Palatino Linotype', Georgia, serif",
       ],
     ]);
   });
@@ -588,6 +593,7 @@ describe('turned all the way up', () => {
       [0.24, 0.5],
       [0.3, 0.33],
       [0.26, 0.41],
+      [0.13, 0.33],
     ]);
     const colours = DWARF.schemes.dark;
     // No more than asked for, in hundredths.
@@ -632,6 +638,7 @@ describe('turned all the way up', () => {
       [0.22, 0.22],
       [0.29, 0.29],
       [0.19, 0.19],
+      [0.13, 0.18],
     ]);
     // A scheme with no room left keeps its pattern as it is.
     const tight = variant({

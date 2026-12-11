@@ -343,6 +343,25 @@ function paintMotif(
         }
       }
       break;
+    case 'strata':
+      // Sandstone: broad soft bands laid down layer on layer, gently tilted, and the speckle of its sand.
+      for (let y = 0; y < height; y += cell * (0.08 + random() * 0.16)) {
+        const band = cell * (0.03 + random() * 0.09);
+        const tilt = (random() - 0.5) * 0.12;
+        context.globalAlpha = 0.12 + random() * 0.3;
+        context.beginPath();
+        context.moveTo(0, y);
+        context.lineTo(size, y + size * tilt);
+        context.lineTo(size, y + size * tilt + band);
+        context.lineTo(0, y + band);
+        context.closePath();
+        context.fill();
+      }
+      for (let i = 0; i < (size * height) / 900; i++) {
+        context.globalAlpha = 0.2 + random() * 0.4;
+        context.fillRect(random() * size, random() * height, 1.2, 1.2);
+      }
+      break;
   }
   context.restore();
 }

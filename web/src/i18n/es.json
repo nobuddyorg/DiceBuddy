@@ -602,7 +602,8 @@
       "stone": "Piedra",
       "silent": "Silencio",
       "bone": "Hueso de dragón",
-      "abyss": "Abismo"
+      "abyss": "Abismo",
+      "clay": "Arcilla sobre arenisca"
     },
     "soundPackHelp": {
       "classic": "El repiqueteo original.",
@@ -613,7 +614,8 @@
       "stone": "Piedra contra piedra, pesada y sorda.",
       "silent": "Sin sonido al tirar.",
       "bone": "Dados de hueso chocando sobre un tesoro, secos y huecos.",
-      "abyss": "Algo que se hunde en aguas profundas, con un eco grave."
+      "abyss": "Algo que se hunde en aguas profundas, con un eco grave.",
+      "clay": "Arcilla cocida sobre arenisca, seca y breve, con un siseo de arena."
     },
     "soundPreview": "Escuchar",
     "soundVolume": "Volumen",
@@ -1072,13 +1074,15 @@
     "moonstone": "Piedra lunar",
     "dragonscale": "Escama de dragón",
     "abyssal": "Abisal",
-    "oak": "Roble"
+    "oak": "Roble",
+    "lapis": "Lapislázuli"
   },
   "diceTable": {
     "none": "Ninguna",
     "mat": "Tapete",
     "slate": "Pizarra",
-    "wood": "Madera"
+    "wood": "Madera",
+    "sandstone": "Arenisca"
   },
   "roll3d": {
     "skip": "Toca o pulsa una tecla para saltar",
@@ -1877,6 +1881,10 @@
     "western": {
       "name": "Lejano Oeste",
       "description": "Madera, cuero y letras de cartel de «Se busca». Dados de roble sobre tablones, una nube de humo de pólvora."
+    },
+    "desert": {
+      "name": "Desierto",
+      "description": "Dunas, relieves de arenisca y un sol abrasador. Dados de lapislázuli sobre una losa de arenisca, un repiqueteo seco de arcilla, un remolino de arena."
     }
   },
   "skinEditor": {

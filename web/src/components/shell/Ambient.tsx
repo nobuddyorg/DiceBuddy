@@ -44,6 +44,7 @@ const SKIN_LAYERS: Record<SkinMotion, (props: LayerProps) => React.ReactNode> =
     embers: EmberLayer,
     abyss: AbyssLayer,
     dust: DustLayer,
+    heat: HeatLayer,
   };
 
 /**
@@ -237,6 +238,42 @@ function DustLayer({ extreme }: LayerProps) {
           </svg>
         </div>
       )}
+    </div>
+  );
+}
+
+// Sand blowing across the page, low and fast: here `x` is the height of a grain's path (% from the top), `drift` how
+// far it rises or falls on the way.
+const GRAINS: readonly Particle[] = [
+  [58, 9.4, 1.2, -14],
+  [64, 11.8, 6.3, 10],
+  [71, 8.6, 3.7, -8],
+  [77, 12.4, 9.1, 16],
+  [83, 10.2, 0.4, -12],
+  [88, 9.8, 7.6, 6],
+  [93, 11.1, 4.8, -10],
+];
+
+// Turned all the way up: a gust's worth more, higher up the page too.
+const MORE_GRAINS: readonly Particle[] = [
+  [42, 7.9, 2.6, 18],
+  [50, 8.8, 5.4, -16],
+  [61, 7.3, 8.2, 12],
+  [68, 9.1, 1.9, -20],
+  [74, 7.7, 6.9, 14],
+  [86, 8.3, 3.3, -6],
+];
+
+/** Desert: the sun's glare breathing high on the page, the air wavering with heat over the sand, grains blown across. */
+function HeatLayer({ extreme }: LayerProps) {
+  return (
+    <div className="ambient-layer skin-layer skin-heat">
+      <div className="sun-glare" />
+      <div className="heat-haze" />
+      {(extreme ? [...GRAINS, ...MORE_GRAINS] : GRAINS).map((grain) => (
+        <span key={grain[0]} className="grain" style={particleStyle(grain)} />
+      ))}
+      {extreme && <div className="sand-gust" />}
     </div>
   );
 }

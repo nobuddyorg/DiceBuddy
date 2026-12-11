@@ -602,7 +602,8 @@
       "stone": "Pierre",
       "silent": "Silencieux",
       "bone": "Os de dragon",
-      "abyss": "Abysses"
+      "abyss": "Abysses",
+      "clay": "Argile sur grès"
     },
     "soundPackHelp": {
       "classic": "Le cliquetis d’origine.",
@@ -613,7 +614,8 @@
       "stone": "De la pierre sur de la pierre, lourd et mat.",
       "silent": "Aucun son de lancer.",
       "bone": "Des dés en os qui claquent sur un trésor, sec et creux.",
-      "abyss": "Quelque chose qui sombre en eau profonde, avec un écho grave."
+      "abyss": "Quelque chose qui sombre en eau profonde, avec un écho grave.",
+      "clay": "De l’argile cuite sur du grès, sèche et brève, avec un souffle de sable."
     },
     "soundPreview": "Écouter",
     "soundVolume": "Volume",
@@ -1072,13 +1074,15 @@
     "moonstone": "Pierre de lune",
     "dragonscale": "Écaille de dragon",
     "abyssal": "Abyssal",
-    "oak": "Chêne"
+    "oak": "Chêne",
+    "lapis": "Lapis-lazuli"
   },
   "diceTable": {
     "none": "Aucune",
     "mat": "Tapis",
     "slate": "Ardoise",
-    "wood": "Bois"
+    "wood": "Bois",
+    "sandstone": "Grès"
   },
   "roll3d": {
     "skip": "Appuie sur l’écran ou une touche pour passer",
@@ -1877,6 +1881,10 @@
     "western": {
       "name": "Western",
       "description": "Bois, cuir et lettres d’avis de recherche. Dés en chêne sur des planches, une bouffée de poudre."
+    },
+    "desert": {
+      "name": "Désert",
+      "description": "Dunes, reliefs dans le grès et soleil de plomb. Dés en lapis-lazuli sur une dalle de grès, un claquement sec d’argile, une tempête de sable."
     }
   },
   "skinEditor": {

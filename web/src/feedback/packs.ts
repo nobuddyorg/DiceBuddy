@@ -66,6 +66,7 @@ export const SOUND_PACK_IDS = [
   'stone',
   'bone',
   'abyss',
+  'clay',
   'silent',
 ] as const;
 export type SoundPackId = (typeof SOUND_PACK_IDS)[number];
@@ -298,6 +299,34 @@ export const SOUND_PACKS: Readonly<Record<SoundPackId, SoundPack>> = {
     },
     brightness: 1400,
     gain: 0.34,
+  },
+  // Fired clay on sandstone, for the desert world: a dry, short tock, a hiss of sand under it, and a low, dead bounce.
+  clay: {
+    id: 'clay',
+    synth: 'modal',
+    fundamental: 940,
+    modes: [
+      { ratio: 1, decay: 0.022, gain: 1 },
+      { ratio: 1.87, decay: 0.015, gain: 0.5 },
+      { ratio: 3.26, decay: 0.009, gain: 0.3 },
+      { ratio: 4.71, decay: 0.005, gain: 0.18 },
+    ],
+    spread: 0.07,
+    surface: {
+      filter: 'highpass',
+      frequency: 2600,
+      q: 0.6,
+      decay: 0.016,
+      gain: 0.85,
+    },
+    bounce: {
+      restitution: 0.34,
+      firstGap: 0.07,
+      maxBounces: 4,
+      minVelocity: 0.1,
+    },
+    brightness: 6000,
+    gain: 0.3,
   },
   // Nothing to hear; the bounce model still paces the haptics.
   silent: {

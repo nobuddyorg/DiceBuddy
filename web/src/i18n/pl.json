@@ -602,7 +602,8 @@
       "stone": "Kamień",
       "silent": "Cisza",
       "bone": "Smocza kość",
-      "abyss": "Otchłań"
+      "abyss": "Otchłań",
+      "clay": "Glina na piaskowcu"
     },
     "soundPackHelp": {
       "classic": "Oryginalny stukot.",
@@ -613,7 +614,8 @@
       "stone": "Kamień o kamień, ciężko i głucho.",
       "silent": "Bez dźwięku rzutu.",
       "bone": "Kościane kostki stukające o smoczy skarb – suchy, pusty dźwięk.",
-      "abyss": "Coś tonie w głębokiej wodzie, z niskim echem."
+      "abyss": "Coś tonie w głębokiej wodzie, z niskim echem.",
+      "clay": "Wypalana glina na piaskowcu, sucho i krótko, z szelestem piasku."
     },
     "soundPreview": "Odsłuchaj",
     "soundVolume": "Głośność",
@@ -1072,13 +1074,15 @@
     "moonstone": "Kamień księżycowy",
     "dragonscale": "Smocza łuska",
     "abyssal": "Otchłań",
-    "oak": "Dąb"
+    "oak": "Dąb",
+    "lapis": "Lapis lazuli"
   },
   "diceTable": {
     "none": "Brak",
     "mat": "Mata",
     "slate": "Łupek",
-    "wood": "Drewno"
+    "wood": "Drewno",
+    "sandstone": "Piaskowiec"
   },
   "roll3d": {
     "skip": "Dotknij lub naciśnij dowolny klawisz, by pominąć",
@@ -1879,6 +1883,10 @@
     "western": {
       "name": "Western",
       "description": "Drewno, skóra i czcionka z listów gończych. Dębowe kości na deskach, obłok prochowego dymu."
+    },
+    "desert": {
+      "name": "Pustynia",
+      "description": "Wydmy, płaskorzeźby w piaskowcu i palące słońce. Kości z lapis lazuli na płycie z piaskowca, suchy stukot gliny, wirująca burza piaskowa."
     }
   },
   "skinEditor": {

@@ -341,6 +341,23 @@ test.describe('3D dice', () => {
     await expect(dice).toHaveAttribute('data-table', 'none');
   });
 
+  test('the desert throws its own dice onto a slab of sandstone', async ({
+    page,
+  }) => {
+    await page.goto('settings/');
+    test.skip(!(await hasWebGL(page)), 'This browser has no WebGL 2.');
+    await page.getByTestId('skin-desert').click();
+    await expect(page.locator('html')).toHaveAttribute('data-skin', 'desert');
+    await expect
+      .poll(() => page.evaluate(() => localStorage.getItem('appearance') ?? ''))
+      .toContain('"skin":"desert"');
+    await page.goto('./');
+    await page.getByTestId('roll-button').click();
+    const dice = page.getByTestId('dice-3d');
+    await expect(dice.locator('canvas')).toHaveCount(1, CANVAS);
+    await expect(dice).toHaveAttribute('data-table', 'sandstone');
+  });
+
   test('table mode steps aside while the dice are out: the skin shows behind the veil, the controls come back after', async ({
     page,
   }) => {
