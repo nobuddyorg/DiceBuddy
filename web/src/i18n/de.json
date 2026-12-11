@@ -176,7 +176,17 @@
     "triesHits": "Im Mittel sind n · p der n Würfe Treffer.",
     "triesRolls": "Im Mittel kommt der k-te Treffer nach k / p Würfen.",
     "triesFor": "Die wenigsten Würfe n, bei denen mindestens k Treffer die Zielchance haben. Der k-te Treffer fällt mit der negativen Binomial-Chance genau auf Wurf n; diese Chancen werden Wurf für Wurf addiert.",
-    "sheet": "Jede Zeile addiert die Chancen der Summen, die sie abdeckt: genau diese Summe, diese oder mehr, diese oder weniger. Sie stammen aus der exakten Verteilung der Summe, nicht aus einer Simulation."
+    "sheet": "Jede Zeile addiert die Chancen der Summen, die sie abdeckt: genau diese Summe, diese oder mehr, diese oder weniger. Sie stammen aus der exakten Verteilung der Summe, nicht aus einer Simulation.",
+    "fingerprint": {
+      "mean": "Der Erwartungswert: jede Summe mal ihre Chance, aufsummiert. Über viele Würfe landet der Durchschnitt hier.",
+      "sd": "Wie weit eine Summe typischerweise vom Mittelwert entfernt liegt: die Wurzel aus dem durchschnittlichen quadrierten Abstand. Bei einem großen Pool landen etwa zwei Drittel der Würfe innerhalb einer Standardabweichung um den Mittelwert.",
+      "skewness": "Wohin die Verteilung kippt. 0 ist symmetrisch, wie bei beliebig vielen gleichen Standardwürfeln; positiv heißt ein längerer Ausläufer zu hohen Summen, negativ zu niedrigen.",
+      "kurtosis": "Wie schwer die Ränder im Vergleich zu einer Glockenkurve sind, die 0 hat. Negativ heißt weniger extreme Summen als bei einer Glockenkurve (ein einzelner Würfel ist flach: −1,2 beim W6); positiv heißt mehr.",
+      "entropy": "Wie schwer die Summe zu erraten ist, in Bit: ein Münzwurf hat 1 Bit, ein W20 etwa 4,32. Je mehr Summen ähnliche Chancen haben, desto höher ist sie.",
+      "mode": "Die Summe mit der größten Chance. Mehrere Summen können gleichauf liegen: bei einem einzelnen Würfel ist jede Seite die wahrscheinlichste.",
+      "median": "Der Wert, den die Hälfte aller Würfe erreicht oder unterschreitet.",
+      "percentile": "Das p-te Perzentil ist die kleinste Summe, die ein Anteil p aller Würfe erreicht oder unterschreitet: bei 5 % liegt nur jeder zwanzigste Wurf darunter, bei 95 % jeder zwanzigste darüber."
+    }
   },
   "manual": {
     "title": "Echte Würfel eintragen",
@@ -670,7 +680,7 @@
     "shareOff": "Geteilte Runden sind ausgeschaltet, deshalb verlinkt die Seite „Runde“ nicht hierher. Hosten und Beitreten klappt trotzdem.",
     "oddsLab": {
       "label": "Chancenlabor",
-      "help": "Mehr exakte Mathematik im Rechner: zwei Pools im direkten Duell mit dem Vorsprung, die wenigsten Würfel für ein Ziel, die Summe, die ein Pool mit einer Chance erreicht, und mehrere Treffer über viele Würfe."
+      "help": "Mehr exakte Mathematik im Rechner: zwei Pools im direkten Duell mit dem Vorsprung, die wenigsten Würfel für ein Ziel, die Summe, die ein Pool mit einer Chance erreicht, mehrere Treffer über viele Würfe und der Fingerabdruck jedes Pools: Schiefe, Kurtosis, Entropie und Perzentile."
     },
     "cheatSheets": {
       "label": "Spickzettel",
@@ -1301,6 +1311,28 @@
       "more": "über {max}",
       "chart": "Treffer in {n} Würfen",
       "chartDescription": "Wie viele der Würfe Treffer sind. Schraffierte Balken haben mindestens so viele Treffer, wie du willst."
+    },
+    "fingerprint": {
+      "title": "Fingerabdruck eines Pools",
+      "intro": "Die Form der Summe jedes Pools in wenigen exakten Zahlen: wo sie liegt, wie weit sie streut, wohin sie kippt und wie schwer sie zu erraten ist. Tipp auf das i für die Formel.",
+      "skipped": "Pools mit Symbolwürfeln haben keine Summe und fehlen hier.",
+      "symbols": "Der Fingerabdruck beschreibt Summen, und ein Pool mit Symbolwürfeln hat keine.",
+      "shape": "Kennzahlen der Form jedes Pools",
+      "figure": "Kennzahl",
+      "mean": "Mittelwert",
+      "sd": "Standardabweichung",
+      "skewness": "Schiefe",
+      "kurtosis": "Exzess-Kurtosis",
+      "entropy": "Entropie",
+      "mode": "Am wahrscheinlichsten",
+      "median": "Median",
+      "bits": "{value} Bit",
+      "percentiles": "Perzentile",
+      "percentile": "Perzentil",
+      "chart": "Verteilungen übereinandergelegt",
+      "chartDescription": "Die Chance jeder Summe, eine Linie pro Pool.",
+      "chartRanges": "Die Chance jeder Summe, eine Linie pro Pool. Die Summen sind in Bereiche zusammengefasst, jeder Punkt ist die durchschnittliche Chance einer Summe darin; die äußersten Enden, zusammen unter 0,01 %, fehlen.",
+      "total": "Summe"
     }
   },
   "sheet": {
