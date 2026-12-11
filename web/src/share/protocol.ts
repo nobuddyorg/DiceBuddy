@@ -77,6 +77,16 @@ export function isSharedRoll(value: unknown): value is SharedRoll {
   );
 }
 
+/**
+ * A roll as it goes over the wire: these six fields and nothing else, whatever the object carries on this device. A
+ * shared roll shows its result and no more – in particular nothing a game master's own record of a roll may hold.
+ */
+export function sharedRollOf(roll: SharedRoll): SharedRoll {
+  const { rollNumber, playerId, notation, faceIndices, guestSeeds, time } =
+    roll;
+  return { rollNumber, playerId, notation, faceIndices, guestSeeds, time };
+}
+
 export function parseGuestMessage(raw: string): GuestMessage | undefined {
   let value: unknown;
   try {

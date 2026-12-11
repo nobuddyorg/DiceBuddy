@@ -416,7 +416,18 @@
     "luckTitle": "Glück von {name}",
     "rolls": "Würfe",
     "frequencies": "Gewürfelte Seiten von {name}",
-    "frequenciesDescription": "Wie oft jede Seite kam, verglichen mit der Erwartung."
+    "frequenciesDescription": "Wie oft jede Seite kam, verglichen mit der Erwartung.",
+    "weights": "Gewichte",
+    "weightsHelp": "Ein gezinkter Würfel: eine ganze Zahl von 0 bis 1000 pro Seite – wie oft sie im Vergleich zu den anderen fällt. Leer lassen für einen fairen Würfel.",
+    "weightsProblem": "Eine ganze Zahl von 0 bis 1000 für jede Seite, nicht alle 0.",
+    "trueOdds": "Echte Chancen von {name}",
+    "trueOddsDescription": "Die Chance jeder Seite mit ihren Gewichten, verglichen mit einem fairen Würfel.",
+    "trueMean": "Durchschnittlicher Wurf",
+    "trueMeanValue": "{value} (fair {fair})",
+    "trueMeanTitle": "Durchschnittlicher Wurf von {name}",
+    "trueMeanExplain": "Der Durchschnitt der Seiten, jede gewichtet mit ihrer Chance: die Summe aus Seite × Gewicht geteilt durch die Summe der Gewichte.",
+    "chance": "Chance",
+    "fairChance": "Fair"
   },
   "bench": {
     "pick": "Welcher Würfel?",
@@ -699,6 +710,10 @@
     "trophies": {
       "label": "Trophäenschrank",
       "help": "Deine seltensten Momente, gefunden in deinen Würfen, mit ihren exakten Chancen – seltene Summen, Serien, eine Runde weit über der Erwartung – jeweils mit einer Karte zum Teilen."
+    },
+    "gameMaster": {
+      "label": "Spielleitung",
+      "help": "Unauffällige Werkzeuge hinter einem kleinen Knopf auf der Würfelseite: einen verdeckten Wurf vor dem Aufdecken ändern, das nächste Ergebnis festlegen und den Bereich begrenzen – und benannte Würfel in der Werkstatt zinken. Gelenkte Würfe sehen aus wie alle anderen und bleiben aus deiner Statistik raus."
     }
   },
   "data": {
@@ -1562,5 +1577,49 @@
     "explainRight": "Wie viele deiner Auswahlen unter deinen letzten 50 Antworten richtig waren.",
     "penalty": "Durchschnittliche Strafe",
     "answers": "Antworten"
+  },
+  "gm": {
+    "open": "Werkzeuge der Spielleitung",
+    "title": "Spielleitung",
+    "intro": "Das siehst nur du. Für den Tisch sieht ein gelenkter Wurf aus wie jeder andere, und er zählt nicht für Glück und Statistik.",
+    "forPool": "Für {pool}",
+    "die": "Würfel {n}: {die}",
+    "total": "Summe",
+    "pick": "Seiten wählen",
+    "pickHelp": "Seiten für diese Summe, so wie ein fairer Wurf darauf landen würde.",
+    "noTotal": "Keine Seiten dieser Würfel ergeben {total}.",
+    "fudge": {
+      "title": "Verdeckten Wurf ändern",
+      "help": "Ändere, was der verdeckte Wurf zeigt, bevor du ihn aufdeckst.",
+      "save": "Diese Seiten zeigen"
+    },
+    "next": {
+      "title": "Nächstes Ergebnis festlegen",
+      "help": "Der nächste Wurf dieser Würfel zeigt diese Seiten, und die 3D-Würfel landen darauf.",
+      "add": "Als nächstes Ergebnis festlegen",
+      "waiting": "Wartende Ergebnisse",
+      "clear": "Leeren",
+      "full": "Mehr als {n} Ergebnisse können nicht warten."
+    },
+    "limit": {
+      "title": "Bereich begrenzen",
+      "help": "Würfe bleiben zufällig, aber nur innerhalb dieser Grenzen – gezogen aus den exakten Chancen, die übrig bleiben.",
+      "faces": "Seiten, die {die} zeigen darf",
+      "min": "Kleinste Summe",
+      "max": "Größte Summe",
+      "apply": "Grenze setzen",
+      "remove": "Grenze aufheben",
+      "active": "Für diese Würfel gilt eine Grenze.",
+      "impossible": "Innerhalb dieser Grenze lässt sich nichts würfeln.",
+      "tooLarge": "Das sind zu viele Würfel, um ihre Summe exakt zu begrenzen. Begrenze stattdessen einzelne Seiten.",
+      "manyFaces": "Würfel mit mehr als {n} Seiten lassen sich nicht Seite für Seite begrenzen."
+    },
+    "marker": {
+      "fudge": "geändert",
+      "forced": "festgelegt",
+      "loaded": "gezinkt",
+      "limited": "begrenzt"
+    },
+    "markerLabel": "Von der Spielleitung gelenkt: {how}"
   }
 }

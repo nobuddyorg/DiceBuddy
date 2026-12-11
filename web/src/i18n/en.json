@@ -416,7 +416,18 @@
     "luckTitle": "Luck of {name}",
     "rolls": "Rolls",
     "frequencies": "Faces rolled with {name}",
-    "frequenciesDescription": "How often each face came up against how often it should."
+    "frequenciesDescription": "How often each face came up against how often it should.",
+    "weights": "Weights",
+    "weightsHelp": "A loaded die: one whole number from 0 to 1000 per face, how often it comes up compared with the others. Leave empty for a fair die.",
+    "weightsProblem": "One whole number from 0 to 1000 for each face, not all 0.",
+    "trueOdds": "True odds of {name}",
+    "trueOddsDescription": "The chance of each face with its weights, against a fair die.",
+    "trueMean": "Average roll",
+    "trueMeanValue": "{value} (fair {fair})",
+    "trueMeanTitle": "Average roll of {name}",
+    "trueMeanExplain": "The average of the faces, each weighted by its chance: the sum of face × weight over the sum of the weights.",
+    "chance": "Chance",
+    "fairChance": "Fair"
   },
   "bench": {
     "pick": "Which die?",
@@ -699,6 +710,10 @@
     "trophies": {
       "label": "Trophy cabinet",
       "help": "Your rarest moments, found in your rolls with their exact odds – rare totals, streaks, a session far above expectation – each with a card to share."
+    },
+    "gameMaster": {
+      "label": "Game master",
+      "help": "Quiet tools behind a small button on the Roll page: fudge a hidden roll before you reveal it, set the next result and limit the range – and load named dice in the workshop. Steered rolls look like any other roll and stay out of your statistics."
     }
   },
   "data": {
@@ -1562,5 +1577,49 @@
     "explainRight": "How many of your picks among your last 50 answers were right.",
     "penalty": "Average penalty",
     "answers": "Answers"
+  },
+  "gm": {
+    "open": "Game master tools",
+    "title": "Game master",
+    "intro": "Only you see this. To the table a steered roll looks like any other, and it stays out of luck and statistics.",
+    "forPool": "For {pool}",
+    "die": "Die {n}: {die}",
+    "total": "Total",
+    "pick": "Pick faces",
+    "pickHelp": "Faces for this total, as a fair roll would land on it.",
+    "noTotal": "No faces of these dice make {total}.",
+    "fudge": {
+      "title": "Fudge the hidden roll",
+      "help": "Change what the hidden roll shows before you reveal it.",
+      "save": "Show these faces"
+    },
+    "next": {
+      "title": "Set the next result",
+      "help": "The next roll of these dice shows these faces, and the 3D dice land on them.",
+      "add": "Set as next result",
+      "waiting": "Results waiting",
+      "clear": "Clear",
+      "full": "No more than {n} results can wait."
+    },
+    "limit": {
+      "title": "Limit the range",
+      "help": "Rolls stay random but only within these limits, drawn from the exact odds that remain.",
+      "faces": "Faces {die} may show",
+      "min": "Lowest total",
+      "max": "Highest total",
+      "apply": "Apply limit",
+      "remove": "Remove limit",
+      "active": "A limit is on for these dice.",
+      "impossible": "Nothing can be rolled within this limit.",
+      "tooLarge": "These are too many dice to limit their total exactly. Limit single faces instead.",
+      "manyFaces": "Dice with more than {n} faces cannot be limited face by face."
+    },
+    "marker": {
+      "fudge": "fudged",
+      "forced": "set",
+      "loaded": "loaded",
+      "limited": "limited"
+    },
+    "markerLabel": "Steered by the game master: {how}"
   }
 }

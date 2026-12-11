@@ -4,7 +4,7 @@ import { tailProbability, totalOdds } from '@/engine/odds';
 import type { PlayerRecord, RollRecord } from '@/storage/schema';
 
 import { curves, luckyOne, playerLuck } from './evaluation';
-import { scoredRolls } from './rolls';
+import { honestRolls, scoredRolls } from './rolls';
 
 export interface RarestRoll {
   readonly roll: RollRecord;
@@ -50,7 +50,7 @@ export function cardData(
   const rarest = rarestRoll(rolls);
   const { all } = curves(rolls, players);
   return {
-    rolls: rolls.length,
+    rolls: honestRolls(rolls).length,
     luck: sessionLuck(scoredRolls(rolls)),
     ...(lucky
       ? {
