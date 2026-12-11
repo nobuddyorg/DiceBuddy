@@ -64,6 +64,10 @@ function fakeCameraFile(): string {
 
 const executablePath = process.env.CHROMIUM_EXECUTABLE_PATH;
 test.use({
+  // The full Chromium, not the headless shell Playwright runs headless by default: the shell has no camera permission
+  // of its own and turns every getUserMedia down with NotSupportedError, so no camera would ever start, and none
+  // would be refused for want of permission either. `npx playwright install chromium` fetches both.
+  channel: 'chromium',
   launchOptions: {
     args: [
       '--use-fake-device-for-media-stream',
