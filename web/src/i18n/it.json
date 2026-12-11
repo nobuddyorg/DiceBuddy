@@ -603,7 +603,8 @@
       "silent": "Silenzioso",
       "bone": "Osso di drago",
       "abyss": "Abisso",
-      "surf": "Risacca"
+      "surf": "Risacca",
+      "clay": "Argilla su arenaria"
     },
     "soundPackHelp": {
       "classic": "Il rumore originale.",
@@ -615,7 +616,8 @@
       "silent": "Nessun suono al tiro.",
       "bone": "Dadi d’osso che schioccano su un tesoro, secchi e cavi.",
       "abyss": "Qualcosa che sprofonda in acque profonde, con un’eco cupa.",
-      "surf": "Dadi di madreperla sulla sabbia bagnata: un tintinnio vitreo e acquoso e il fruscio della schiuma."
+      "surf": "Dadi di madreperla sulla sabbia bagnata: un tintinnio vitreo e acquoso e il fruscio della schiuma.",
+      "clay": "Argilla cotta sull’arenaria, secca e breve, con un fruscio di sabbia."
     },
     "soundPreview": "Ascolta",
     "soundVolume": "Volume",
@@ -1075,14 +1077,16 @@
     "dragonscale": "Scaglia di drago",
     "abyssal": "Abissale",
     "oak": "Quercia",
-    "nacre": "Madreperla"
+    "nacre": "Madreperla",
+    "lapis": "Lapislazzuli"
   },
   "diceTable": {
     "none": "Nessuna",
     "mat": "Tappetino",
     "slate": "Ardesia",
     "wood": "Legno",
-    "sand": "Sabbia"
+    "sand": "Sabbia",
+    "sandstone": "Arenaria"
   },
   "roll3d": {
     "skip": "Tocca o premi un tasto per saltare",
@@ -1885,6 +1889,10 @@
     "ocean": {
       "name": "Oceano",
       "description": "Onde, perle e una città sommersa nel blu profondo. Dadi di madreperla sulla sabbia bagnata, uno spruzzo di schiuma."
+    },
+    "desert": {
+      "name": "Deserto",
+      "description": "Dune, rilievi nell’arenaria e un sole cocente. Dadi di lapislazzuli su una lastra di arenaria, un secco ticchettio d’argilla, una tempesta di sabbia."
     }
   },
   "skinEditor": {

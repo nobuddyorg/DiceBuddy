@@ -21,7 +21,7 @@ import {
 } from './worldSkins';
 
 describe('the world skins', () => {
-  it('are dwarf, elven, dragon, cosmic horror, western and ocean, with none first among the choices', () => {
+  it('are dwarf, elven, dragon, cosmic horror, western, ocean and desert, with none first among the choices', () => {
     // And no skin made on the device before the app has set any.
     expect(listCustomSkins()).toEqual([]);
     expect(SKIN_IDS).toEqual([
@@ -31,6 +31,7 @@ describe('the world skins', () => {
       'cosmic-horror',
       'western',
       'ocean',
+      'desert',
     ]);
     expect(NO_SKIN).toBe('none');
     expect(SKIN_CHOICES).toEqual(['none', ...SKIN_IDS]);
@@ -41,6 +42,7 @@ describe('the world skins', () => {
       'abyss',
       'dust',
       'tide',
+      'heat',
     ]);
   });
 
@@ -65,6 +67,7 @@ describe('the world skins', () => {
       'cosmic-horror': ['abyssal', 'none', 'abyss', 'rift', 'abyss'],
       western: ['oak', 'wood', 'wood', 'gunsmoke', 'dust'],
       ocean: ['nacre', 'sand', 'surf', 'splash', 'tide'],
+      desert: ['lapis', 'sandstone', 'clay', 'sandstorm', 'heat'],
     });
   });
 
@@ -154,6 +157,7 @@ describe('skins made on the device', () => {
       'fell',
       'rye',
       'marcellus',
+      'messiri',
     ]);
   });
 
@@ -172,6 +176,7 @@ describe('skins made on the device', () => {
       fell: 106,
       rye: undefined,
       marcellus: undefined,
+      messiri: undefined,
     });
   });
 });

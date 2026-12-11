@@ -603,7 +603,8 @@
       "silent": "Silencieux",
       "bone": "Os de dragon",
       "abyss": "Abysses",
-      "surf": "Ressac"
+      "surf": "Ressac",
+      "clay": "Argile sur grès"
     },
     "soundPackHelp": {
       "classic": "Le cliquetis d’origine.",
@@ -615,7 +616,8 @@
       "silent": "Aucun son de lancer.",
       "bone": "Des dés en os qui claquent sur un trésor, sec et creux.",
       "abyss": "Quelque chose qui sombre en eau profonde, avec un écho grave.",
-      "surf": "Des dés de nacre sur le sable mouillé : un tintement cristallin et liquide, et le murmure de l’écume."
+      "surf": "Des dés de nacre sur le sable mouillé : un tintement cristallin et liquide, et le murmure de l’écume.",
+      "clay": "De l’argile cuite sur du grès, sèche et brève, avec un souffle de sable."
     },
     "soundPreview": "Écouter",
     "soundVolume": "Volume",
@@ -1075,14 +1077,16 @@
     "dragonscale": "Écaille de dragon",
     "abyssal": "Abyssal",
     "oak": "Chêne",
-    "nacre": "Nacre"
+    "nacre": "Nacre",
+    "lapis": "Lapis-lazuli"
   },
   "diceTable": {
     "none": "Aucune",
     "mat": "Tapis",
     "slate": "Ardoise",
     "wood": "Bois",
-    "sand": "Sable"
+    "sand": "Sable",
+    "sandstone": "Grès"
   },
   "roll3d": {
     "skip": "Appuie sur l’écran ou une touche pour passer",
@@ -1885,6 +1889,10 @@
     "ocean": {
       "name": "Océan",
       "description": "Vagues, perles et une cité engloutie dans un bleu profond. Dés de nacre sur le sable mouillé, une gerbe d’écume."
+    },
+    "desert": {
+      "name": "Désert",
+      "description": "Dunes, reliefs dans le grès et soleil de plomb. Dés en lapis-lazuli sur une dalle de grès, un claquement sec d’argile, une tempête de sable."
     }
   },
   "skinEditor": {

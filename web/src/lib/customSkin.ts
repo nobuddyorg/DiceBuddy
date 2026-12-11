@@ -42,8 +42,13 @@ export const FONT_IDS = Object.keys(FONT_FILES) as FontId[];
 /** The die materials a skin can throw: the everyday ones and the worlds'. */
 export const SKIN_MATERIALS: readonly string[] = [...DICE_SKINS, ...WORLD_DICE];
 
-/** The tables a skin can throw on: the everyday ones, the saloon's planks and the shore's wet sand. */
-export const SKIN_TABLES: readonly string[] = [...DICE_TABLES, 'wood', 'sand'];
+/** The tables a skin can throw on: the everyday ones, the saloon's planks, the shore's wet sand and the desert's sandstone. */
+export const SKIN_TABLES: readonly string[] = [
+  ...DICE_TABLES,
+  'wood',
+  'sand',
+  'sandstone',
+];
 
 /** No artwork at all: a world's pattern or ornament can be left out. */
 export const NO_ART = 'none';

@@ -452,6 +452,91 @@
 }
 
 /*
+ * Desert: the sun's glare high on the page, slowly pulsing; the air over the sand wavering with heat; grains of sand
+ * blown low across the page, each at its own height and pace.
+ */
+[data-skin] .sun-glare {
+  top: -26vmax;
+  right: -14vmax;
+  width: 56vmax;
+  height: 56vmax;
+  border-radius: 9999px;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--skin-glow) 34%, transparent),
+    transparent
+  );
+  animation: glare-pulse 9s ease-in-out infinite alternate;
+}
+
+[data-skin] .heat-haze {
+  left: -5%;
+  right: -5%;
+  bottom: 0;
+  height: 32vh;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 16px,
+    color-mix(in oklab, var(--skin-glow) 8%, transparent) 16px 19px,
+    transparent 19px 32px
+  );
+  mask-image: linear-gradient(to top, black, transparent);
+  transform-origin: 50% 100%;
+  animation: haze-waver 3.4s ease-in-out infinite alternate;
+}
+
+[data-skin] .grain {
+  top: var(--x);
+  left: -2vw;
+  width: 3px;
+  height: 2px;
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--skin-glow) 55%, var(--foreground));
+  opacity: 0;
+  animation: grain-blow var(--s) linear var(--t) infinite;
+}
+
+@keyframes glare-pulse {
+  from {
+    opacity: 0.75;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes haze-waver {
+  from {
+    transform: translateX(0) scaleY(1) skewX(0deg);
+  }
+  to {
+    transform: translateX(1.5vw) scaleY(1.05) skewX(1.5deg);
+  }
+}
+
+@keyframes grain-blow {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  8% {
+    opacity: 0.7;
+  }
+  50% {
+    transform: translate3d(52vw, calc(var(--drift) * -1), 0);
+  }
+  92% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(106vw, var(--drift), 0);
+  }
+}
+
+/*
  * Turned all the way up (appearance.ts `extreme`; <html data-extreme>, only ever with a skin on). Everything here is
  * drawn with the skin's own tokens, so a skin made on the device goes all the way too; the built-in worlds add their
  * own frame and strike. Text keeps its colours and the surfaces they were checked on: the stronger pattern stays within
@@ -594,6 +679,15 @@
     0 0 52px -18px color-mix(in oklab, var(--skin-glow) 55%, transparent);
 }
 
+/* Desert: a groove cut into sandstone, and the sun's warmth round the card. */
+[data-skin='desert'][data-extreme] .card {
+  outline: 3px groove color-mix(in oklab, var(--skin-ornament) 60%, transparent);
+  box-shadow:
+    inset 0 1px 0 var(--highlight),
+    var(--card-shadow),
+    0 0 52px -18px color-mix(in oklab, var(--skin-glow) 70%, transparent);
+}
+
 /* Titles larger, their flourish larger and heavier; a page's own title glows in the dark. */
 [data-skin][data-extreme] h1.text-2xl {
   font-size: clamp(1.875rem, 1.45rem + 1.8vw, 2.625rem);
@@ -693,6 +787,11 @@
     .roll-total.struck {
     animation: tide-surface 850ms cubic-bezier(0.25, 0.8, 0.25, 1) backwards;
   }
+
+  [data-skin='desert'][data-extreme]:not([data-motion='reduce'])
+    .roll-total.struck {
+    animation: sun-rise 800ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
 }
 
 @keyframes strike {
@@ -788,6 +887,19 @@
   }
 }
 
+@keyframes sun-rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.92);
+    filter: brightness(2) blur(3px);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.04);
+    filter: brightness(1.4) blur(0);
+  }
+}
+
 /* The light behind the page reaches further. */
 [data-skin][data-extreme] .forge-glow {
   bottom: -34vh;
@@ -809,6 +921,11 @@
 
 [data-skin][data-extreme] .tide-ray {
   scale: 1.4 1.15;
+}
+
+[data-skin][data-extreme] .sun-glare {
+  width: 72vmax;
+  height: 72vmax;
 }
 
 /* Elven, turned up: leaves falling through the moonlight. */
@@ -999,6 +1116,43 @@
   100% {
     opacity: 0;
     transform: translate3d(calc(100vw + 160px), 0, 0);
+  }
+}
+
+/* Desert, turned up: now and then a gust sweeps a cloud of sand across the foot of the page. */
+[data-skin] .sand-gust {
+  left: -70vw;
+  bottom: 2vh;
+  width: 64vw;
+  height: 26vh;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--skin-glow) 22%, transparent),
+    transparent
+  );
+  opacity: 0;
+  animation: gust-across 19s ease-in-out infinite;
+}
+
+@keyframes gust-across {
+  0%,
+  50% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scaleY(0.8);
+  }
+  58% {
+    opacity: 1;
+  }
+  80% {
+    transform: translate3d(85vw, -2vh, 0) scaleY(1.1);
+  }
+  92% {
+    opacity: 0.8;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(150vw, 0, 0) scaleY(0.9);
   }
 }
 

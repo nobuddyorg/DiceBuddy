@@ -603,7 +603,8 @@
       "silent": "Stumm",
       "bone": "Drachenknochen",
       "abyss": "Abgrund",
-      "surf": "Brandung"
+      "surf": "Brandung",
+      "clay": "Ton auf Sandstein"
     },
     "soundPackHelp": {
       "classic": "Das ursprüngliche Klappern.",
@@ -615,7 +616,8 @@
       "silent": "Kein Würfelgeräusch.",
       "bone": "Knochenwürfel, die auf einen Hort klacken, trocken und hohl.",
       "abyss": "Etwas sinkt in tiefes Wasser, mit dumpfem Nachhall.",
-      "surf": "Perlmuttwürfel auf nassem Sand: ein gläserner, wässriger Klang und das Rauschen der Gischt."
+      "surf": "Perlmuttwürfel auf nassem Sand: ein gläserner, wässriger Klang und das Rauschen der Gischt.",
+      "clay": "Gebrannter Ton auf Sandstein, trocken und kurz, mit rieselndem Sand."
     },
     "soundPreview": "Probehören",
     "soundVolume": "Lautstärke",
@@ -1075,14 +1077,16 @@
     "dragonscale": "Drachenschuppe",
     "abyssal": "Abgrund",
     "oak": "Eiche",
-    "nacre": "Perlmutt"
+    "nacre": "Perlmutt",
+    "lapis": "Lapislazuli"
   },
   "diceTable": {
     "none": "Keine",
     "mat": "Matte",
     "slate": "Schiefer",
     "wood": "Holz",
-    "sand": "Sand"
+    "sand": "Sand",
+    "sandstone": "Sandstein"
   },
   "roll3d": {
     "skip": "Tippen oder Taste drücken zum Überspringen",
@@ -1883,6 +1887,10 @@
     "ocean": {
       "name": "Ozean",
       "description": "Wellen, Perlen und eine versunkene Stadt in tiefem Blau. Perlmuttwürfel auf nassem Sand, ein Spritzer Gischt."
+    },
+    "desert": {
+      "name": "Wüste",
+      "description": "Dünen, Reliefs in Sandstein und eine glühende Sonne. Lapislazuli-Würfel auf Sandstein, trockenes Tonklappern, ein wirbelnder Sandsturm."
     }
   },
   "skinEditor": {

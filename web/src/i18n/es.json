@@ -603,7 +603,8 @@
       "silent": "Silencio",
       "bone": "Hueso de dragón",
       "abyss": "Abismo",
-      "surf": "Oleaje"
+      "surf": "Oleaje",
+      "clay": "Arcilla sobre arenisca"
     },
     "soundPackHelp": {
       "classic": "El repiqueteo original.",
@@ -615,7 +616,8 @@
       "silent": "Sin sonido al tirar.",
       "bone": "Dados de hueso chocando sobre un tesoro, secos y huecos.",
       "abyss": "Algo que se hunde en aguas profundas, con un eco grave.",
-      "surf": "Dados de nácar sobre arena mojada: un tintineo cristalino y acuoso y el susurro de la espuma."
+      "surf": "Dados de nácar sobre arena mojada: un tintineo cristalino y acuoso y el susurro de la espuma.",
+      "clay": "Arcilla cocida sobre arenisca, seca y breve, con un siseo de arena."
     },
     "soundPreview": "Escuchar",
     "soundVolume": "Volumen",
@@ -1075,14 +1077,16 @@
     "dragonscale": "Escama de dragón",
     "abyssal": "Abisal",
     "oak": "Roble",
-    "nacre": "Nácar"
+    "nacre": "Nácar",
+    "lapis": "Lapislázuli"
   },
   "diceTable": {
     "none": "Ninguna",
     "mat": "Tapete",
     "slate": "Pizarra",
     "wood": "Madera",
-    "sand": "Arena"
+    "sand": "Arena",
+    "sandstone": "Arenisca"
   },
   "roll3d": {
     "skip": "Toca o pulsa una tecla para saltar",
@@ -1885,6 +1889,10 @@
     "ocean": {
       "name": "Océano",
       "description": "Olas, perlas y una ciudad sumergida en azul profundo. Dados de nácar sobre arena mojada, un chapoteo de espuma."
+    },
+    "desert": {
+      "name": "Desierto",
+      "description": "Dunas, relieves de arenisca y un sol abrasador. Dados de lapislázuli sobre una losa de arenisca, un repiqueteo seco de arcilla, un remolino de arena."
     }
   },
   "skinEditor": {

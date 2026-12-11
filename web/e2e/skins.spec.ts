@@ -318,6 +318,7 @@ test.describe('going all the way', () => {
       'cosmic-horror': 'dotted',
       western: 'dashed',
       ocean: 'groove',
+      desert: 'groove',
     });
   });
 
@@ -362,6 +363,38 @@ test.describe('going all the way', () => {
       'animation-name',
       'none',
     );
+  });
+
+  test.describe('in the desert, with motion welcome', () => {
+    test.use({ reducedMotion: 'no-preference' });
+
+    test('blows more sand across the page and raises each total like the sun, and holds still once animations are reduced', async ({
+      page,
+    }) => {
+      await chooseSkin(page, 'desert');
+      await expect(page.locator('.skin-heat .grain')).toHaveCount(7);
+      await expect(page.locator('.sand-gust')).toHaveCount(0);
+      await goAllTheWay(page);
+      await expect(page.locator('.skin-heat .grain')).toHaveCount(13);
+      await expect(page.locator('.sand-gust')).toHaveCount(1);
+      await expect(page.locator('.heat-haze')).toHaveCSS(
+        'animation-name',
+        'haze-waver',
+      );
+      await page.goto('./');
+      await page.getByTestId('roll-button').click();
+      const total = page.getByTestId('roll-total');
+      await expect(total).toBeVisible({ timeout: 15_000 });
+      await expect(total).toHaveCSS('animation-name', 'sun-rise');
+
+      await page.goto('settings/');
+      await page.getByTestId('setting-reduce-motion').check();
+      await expect(page.locator('.sand-gust')).toHaveCount(0);
+      await expect(page.locator('.heat-haze')).toHaveCSS(
+        'animation-name',
+        'none',
+      );
+    });
   });
 
   test('draws no scenery when the system asks for less transparency', async ({

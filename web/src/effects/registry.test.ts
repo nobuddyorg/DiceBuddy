@@ -44,6 +44,7 @@ describe('choosing the effect', () => {
     expect(resolveEffect({ skin: 'cosmic-horror' })).toBe('rift');
     expect(resolveEffect({ skin: 'Western' })).toBe('gunsmoke');
     expect(resolveEffect({ skin: 'ocean' })).toBe('splash');
+    expect(resolveEffect({ skin: 'desert' })).toBe('sandstorm');
   });
 
   it('lets an explicit effect win over the skin, and the skin over the palette', () => {
@@ -131,6 +132,7 @@ describe('choosing the effect', () => {
       rift: '#6d28d9',
       gunsmoke: '#92400e',
       splash: '#1e5aa8',
+      sandstorm: '#a16207',
     });
   });
 

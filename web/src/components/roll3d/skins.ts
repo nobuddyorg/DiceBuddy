@@ -48,6 +48,7 @@ export const MOTIFS = [
   'swirl',
   'grain',
   'nacre',
+  'strata',
 ] as const;
 
 export interface Motif {
@@ -407,6 +408,40 @@ const nacre: DiceSkinDefinition = {
   }),
 };
 
+const LAPIS: SkinLook = {
+  ...base,
+  finish: 'lapis',
+  body: '#1d3a7a',
+  ink: '#f0c75e',
+  accent: '#fff0b8',
+  roughness: 0.3,
+  inkRoughness: 0.25,
+  clearcoat: 0.7,
+  clearcoatRoughness: 0.2,
+  motif: { kind: 'veins', colour: '#d4a93c' },
+  label: {
+    fontFamily: "'El Messiri', Optima, Georgia, serif",
+    fontWeight: 600,
+  },
+};
+
+/** Desert: polished lapis flecked with gold, the numbers gilded. */
+const lapis: DiceSkinDefinition = {
+  id: 'lapis',
+  look: () => LAPIS,
+  // Sandstone beside the lapis, its layers showing, the numbers cut dark.
+  tens: () => ({
+    ...LAPIS,
+    body: '#dcbc82',
+    ink: '#2a1a05',
+    accent: '#7a1f0f',
+    roughness: 0.82,
+    inkRoughness: 0.9,
+    clearcoat: 0,
+    motif: { kind: 'strata', colour: '#a77d45' },
+  }),
+};
+
 /** The world skins' dice, by id. */
 export const WORLD_DICE = [
   'runestone',
@@ -415,6 +450,7 @@ export const WORLD_DICE = [
   'abyssal',
   'oak',
   'nacre',
+  'lapis',
 ] as const;
 
 for (const definition of [
@@ -430,6 +466,7 @@ for (const definition of [
   abyssal,
   oak,
   nacre,
+  lapis,
 ])
   registerDiceSkin(definition.id, definition);
 
@@ -541,7 +578,19 @@ const sand: SurfaceDefinition = {
   }),
 };
 
-for (const definition of [none, mat, slate, wood, sand])
+/** A slab of sandstone, for the desert world. */
+const sandstone: SurfaceDefinition = {
+  id: 'sandstone',
+  look: (theme) => ({
+    surface: 'sandstone',
+    colour: theme === 'light' ? '#b8925a' : '#5c4526',
+    roughness: 0.9,
+    grain: 0.14,
+    shadow: 1,
+  }),
+};
+
+for (const definition of [none, mat, slate, wood, sand, sandstone])
   registerSurface(definition.id, definition);
 
 /** Whether a surface (or a loader for one) is registered under this id. */

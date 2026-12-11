@@ -603,7 +603,8 @@
       "silent": "Stil",
       "bone": "Drakenbot",
       "abyss": "Afgrond",
-      "surf": "Branding"
+      "surf": "Branding",
+      "clay": "Klei op zandsteen"
     },
     "soundPackHelp": {
       "classic": "Het oorspronkelijke gerammel.",
@@ -615,7 +616,8 @@
       "silent": "Geen werpgeluid.",
       "bone": "Dobbelstenen van bot die op een schat kletteren, droog en hol.",
       "abyss": "Iets dat in diep water zinkt, met een lage echo.",
-      "surf": "Parelmoeren dobbelstenen op nat zand: een glazige, waterige klank en het ruisen van schuim."
+      "surf": "Parelmoeren dobbelstenen op nat zand: een glazige, waterige klank en het ruisen van schuim.",
+      "clay": "Gebakken klei op zandsteen, droog en kort, met ruisend zand."
     },
     "soundPreview": "Beluisteren",
     "soundVolume": "Volume",
@@ -1075,14 +1077,16 @@
     "dragonscale": "Drakenschub",
     "abyssal": "Afgrond",
     "oak": "Eiken",
-    "nacre": "Parelmoer"
+    "nacre": "Parelmoer",
+    "lapis": "Lapis lazuli"
   },
   "diceTable": {
     "none": "Geen",
     "mat": "Speelmat",
     "slate": "Leisteen",
     "wood": "Hout",
-    "sand": "Zand"
+    "sand": "Zand",
+    "sandstone": "Zandsteen"
   },
   "roll3d": {
     "skip": "Tik of druk op een toets om over te slaan",
@@ -1883,6 +1887,10 @@
     "ocean": {
       "name": "Oceaan",
       "description": "Golven, parels en een verzonken stad in diep blauw. Parelmoeren dobbelstenen op nat zand, een plons schuim."
+    },
+    "desert": {
+      "name": "Woestijn",
+      "description": "Duinen, reliëfs in zandsteen en een brandende zon. Dobbelstenen van lapis lazuli op een zandstenen plaat, droog geratel van klei, een wervelende zandstorm."
     }
   },
   "skinEditor": {

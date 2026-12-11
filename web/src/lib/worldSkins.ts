@@ -70,6 +70,7 @@ export const SKIN_MOTIONS = [
   'abyss',
   'dust',
   'tide',
+  'heat',
 ] as const;
 export type SkinMotion = (typeof SKIN_MOTIONS)[number];
 
@@ -156,6 +157,13 @@ export const FONT_FILES = {
     family: 'Marcellus',
     file: 'marcellus-latin-400-normal.woff2',
     weight: 400,
+    style: 'normal',
+    fallback: "Optima, Candara, 'Palatino Linotype', Georgia, serif",
+  },
+  messiri: {
+    family: 'El Messiri',
+    file: 'el-messiri-latin-600-normal.woff2',
+    weight: 600,
     style: 'normal',
     fallback: "Optima, Candara, 'Palatino Linotype', Georgia, serif",
   },
@@ -645,6 +653,86 @@ const OCEAN = {
   effect: 'splash',
 } as const satisfies WorldSkin;
 
+/** Desert: sun-baked sand and sandstone, carvings in lapis, gold by day and gold under a night of deep blue. */
+const DESERT = {
+  id: 'desert',
+  schemes: {
+    light: {
+      background: '#f3e7c9',
+      foreground: '#2a1d08',
+      card: '#fbf5e4',
+      muted: '#ecdcb4',
+      'muted-foreground': '#5e4920',
+      border: '#dfca98',
+      'control-border': '#8e7440',
+      danger: '#a1231b',
+      accent: '#7a5600',
+      'accent-hover': '#634500',
+      'accent-foreground': '#ffffff',
+      'chart-bar': '#a48b55',
+      ornament: '#2d5a9e',
+      glow: '#ffc23d',
+    },
+    dark: {
+      background: '#0d1222',
+      foreground: '#f4ead0',
+      card: '#141a2e',
+      muted: '#1b2240',
+      'muted-foreground': '#b8ad92',
+      border: '#273056',
+      'control-border': '#6f7aa6',
+      danger: '#ff8a80',
+      accent: '#f2c14e',
+      'accent-hover': '#f7d47e',
+      'accent-foreground': '#1a1300',
+      'chart-bar': '#7d84a3',
+      ornament: '#c79a3a',
+      glow: '#ffb33a',
+    },
+  },
+  font: {
+    display: FONT_FILES.messiri,
+    numeral: FONT_FILES.messiri,
+    case: 'none',
+    tracking: '0.03em',
+  },
+  radius: '0.5rem',
+  ambient:
+    'radial-gradient(45% 32% at 82% -6%, color-mix(in oklab, var(--skin-glow) 36%, transparent), transparent 70%), linear-gradient(to top, color-mix(in oklab, var(--skin-glow) 12%, transparent), transparent 45%)',
+  pattern: {
+    width: 96,
+    height: 96,
+    opacity: 0.11,
+    markup:
+      "<g fill='none' stroke='currentColor' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'><path d='M.6 0V96M48.6 0V96'/><circle cx='24' cy='13' r='5'/><path d='M13 37l5-4 5 4 5-4 5 4M16 67l8-14 8 14zM20 60h8M24 77v15M24 77c5 2 6 7 1 10M58 27c6-7 18-7 24 0-6 7-18 7-24 0zM58 49c4-3 8 3 12 0s8 3 12 0M58 55c4-3 8 3 12 0s8 3 12 0M58 87h24v-5h-5v-5h-5v-5h-4v5h-5v5h-5z'/></g><g fill='currentColor'><circle cx='24' cy='13' r='1.6'/><circle cx='70' cy='27' r='2.2'/></g>",
+  },
+  ornament: {
+    width: 44,
+    height: 44,
+    opacity: 0.75,
+    markup:
+      "<g fill='none' stroke='currentColor' stroke-width='1.5' stroke-linejoin='miter'><path d='M3 41V3h38M9 35V17h4v-4h4V9h18'/></g><circle fill='currentColor' cx='22' cy='22' r='3.2'/><path fill='none' stroke='currentColor' stroke-width='1.2' stroke-linecap='round' d='M22 14.5v-2.5M22 29.5v2.5M14.5 22h-2.5M29.5 22h2.5M16.7 16.7l-1.8-1.8M27.3 27.3l1.8 1.8'/>",
+  },
+  divider: {
+    width: 168,
+    height: 16,
+    opacity: 0.8,
+    markup:
+      "<path fill='none' stroke='currentColor' stroke-width='1.3' d='M0 8H52M116 8H168'/><path fill='currentColor' d='M78 8c-7-6-17-7-26-4 5 0 9 1 12 2-5 0-10 1-14 3 5 0 10 0 13 1-4 1-7 2-9 4 9 1 17-1 24-6zM90 8c7-6 17-7 26-4-5 0-9 1-12 2 5 0 10 1 14 3-5 0-10 0-13 1 4 1 7 2 9 4-9 1-17-1-24-6z'/><circle fill='currentColor' cx='84' cy='8' r='5'/>",
+  },
+  scenery: {
+    width: 480,
+    height: 120,
+    opacity: 1,
+    markup:
+      "<circle fill='currentColor' fill-opacity='0.4' cx='262' cy='44' r='16'/><path fill='currentColor' d='M0 120V100q60-18 120-4t120 2 120-8 120 6v24zM292 98l63-68 65 68zM402 96l30-32 30 32zM58 99l7-47h40l7 47zM118 99l7-47h40l7 47zM62 52v-5h46v5zM122 52v-5h46v5zM103 66v-9h24v9zM268 99l3-42 3-6 3 6 3 42zM211 100c2-14 0-28-4-40l3-1c5 12 7 26 5 41zM208 60c-8-6-18-6-24 0 8-2 16-1 24 0zM208 60c6-8 16-9 22-4-8 0-15 1-22 4zM208 60c-4-8-12-12-20-10 8 2 14 6 20 10zM208 60c2-8 10-12 18-10-8 2-13 6-18 10zM208 60c-2 8-8 14-14 16 4-6 8-11 14-16zM208 60c4 6 6 14 4 20-1-7-2-13-4-20zM239 98c1-10 0-20-3-28l2-1c4 9 5 19 4 29zM237 70c-6-4-13-4-17 0 6-1 11-1 17 0zM237 70c4-6 11-7 16-3-6 0-11 1-16 3zM237 70c-3-6-9-8-14-7 6 1 10 4 14 7zM237 70c2-6 7-8 12-7-5 1-9 4-12 7z'/>",
+  },
+  motion: 'heat',
+  dice: { material: 'lapis', table: 'sandstone' },
+  sound: 'clay',
+  effect: 'sandstorm',
+} as const satisfies WorldSkin;
+
 /** The built-in world skins, in the order the picker shows them. */
 export const WORLD_SKINS = [
   DWARF,
@@ -653,6 +741,7 @@ export const WORLD_SKINS = [
   COSMIC_HORROR,
   WESTERN,
   OCEAN,
+  DESERT,
 ] as const satisfies readonly WorldSkin[];
 
 export type SkinId = (typeof WORLD_SKINS)[number]['id'];
