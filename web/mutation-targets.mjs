@@ -17,6 +17,8 @@ export const LOGIC_INCLUDE = [
   'src/lib/themeCheck.ts',
   'src/lib/worldSkins.ts',
   'src/lib/skinCss.ts',
+  // A skin of one's own: its recipe and checks, the contrast guard, the file and QR codec, the image's downscale sums.
+  'src/lib/{colourFit,skinColours,customSkin,skinCodec,imageFit}.ts',
   'src/lib/deepLink.ts',
   'src/lib/paletteQuery.ts',
   'src/lib/shortcuts.ts',

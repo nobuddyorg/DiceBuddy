@@ -175,6 +175,32 @@ for (const look of LOOKS) {
   });
 }
 
+/** The skin editor open, its contrast warning showing, with a skin of one's own on the page and its share dialog. */
+for (const scheme of ['light', 'dark'] as const)
+  test.describe(`accessibility, the skin editor, ${scheme}`, () => {
+    test.use({ colorScheme: scheme, reducedMotion: 'reduce' });
+
+    test('the editor, a skin of ones own and its share dialog have no WCAG violations', async ({
+      page,
+    }) => {
+      await page.goto('settings/skins/');
+      await page.getByTestId('skin-start-elven').click();
+      // An accent too faint for the scheme's page, so the warning shows: yellow on light, navy on dark.
+      await page
+        .getByTestId('skin-colour-accent')
+        .fill(scheme === 'light' ? '#ffff00' : '#000080');
+      await expect(page.getByTestId('contrast-notice')).not.toBeEmpty();
+      await expectNoViolations(page);
+      await page.getByTestId('skin-save').click();
+      await page.getByTestId('custom-skin-use').click();
+      await expect(page.locator('html')).toHaveAttribute('data-skin', /^my-/);
+      await expectNoViolations(page);
+      await page.getByTestId('custom-skin-share').click();
+      await expect(page.getByTestId('qr-code')).toBeVisible();
+      await expectNoViolations(page);
+    });
+  });
+
 /** Every world skin in both schemes, on the page a roll lands on and on Settings, where every skin is previewed. */
 // One test per page: a skin, a roll and three pages checked in one test came near the 30 s test timeout.
 for (const skin of WORLD_SKINS)

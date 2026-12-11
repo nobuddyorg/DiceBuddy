@@ -116,77 +116,87 @@ export function Chances({ initial }: { initial?: CalculatorLink } = {}) {
             )}
             {reply?.kind === 'answer' && result.ok && (
               <div className="mt-4 space-y-4">
-                <div className="grid grid-cols-3 gap-3">
-                  <Figure
-                    label={questionText(question)}
-                    value={formatPercent(reply.probability, locale)}
-                    infoTitle={t('calculator.probabilityTitle')}
-                    large
-                    testId={`calc-probability-${index}`}
-                    info={
-                      <>
-                        <p>
-                          {t(
-                            question.kind === 'sum'
-                              ? 'explain.calcSum'
-                              : 'explain.calcCount',
-                          )}
-                        </p>
-                        <Formula>
-                          {question.kind === 'sum'
-                            ? 'Σ P(X = x) over the asked range'
-                            : 'P(K ≥ k), K ~ Poisson-binomial(p₁ … pₙ)'}
-                        </Formula>
-                        <Inputs
-                          rows={[
-                            [t('explain.pool'), formatPool(result.pool)],
-                            [t('calculator.question'), questionText(question)],
-                            [
-                              t('explain.result'),
-                              formatPercent(reply.probability, locale),
-                            ],
-                          ]}
-                        />
-                      </>
-                    }
-                  />
-                  <Figure
-                    label={t('calculator.mean')}
-                    value={formatNumber(reply.summary.mean, locale)}
-                    infoTitle={t('calculator.mean')}
-                    info={
-                      <>
-                        <p>{t('explain.mean')}</p>
-                        <Formula>{'E[X] = Σ x · P(X = x)'}</Formula>
-                        <Inputs
-                          rows={[
-                            [t('explain.pool'), formatPool(result.pool)],
-                            [
-                              t('calculator.sd'),
-                              formatNumber(
-                                reply.summary.standardDeviation,
-                                locale,
-                              ),
-                            ],
-                          ]}
-                        />
-                      </>
-                    }
-                  />
-                  <Figure
-                    label={t('calculator.median')}
-                    value={formatNumber(reply.summary.median, locale)}
-                    infoTitle={t('calculator.median')}
-                    info={
-                      <>
-                        <p>{t('explain.median')}</p>
-                        <Formula>{'median = min { x : P(X ≤ x) ≥ ½ }'}</Formula>
-                        <Inputs
-                          rows={[[t('explain.pool'), formatPool(result.pool)]]}
-                        />
-                      </>
-                    }
-                  />
+                {/* Side by side where there is room, one figure a row on a phone (see Figure). */}
+                <div className="@container/figures">
+                  <div className="grid grid-cols-3 gap-3 @max-md/figures:grid-cols-1">
+                    <Figure
+                      label={questionText(question)}
+                      value={formatPercent(reply.probability, locale)}
+                      infoTitle={t('calculator.probabilityTitle')}
+                      large
+                      testId={`calc-probability-${index}`}
+                      info={
+                        <>
+                          <p>
+                            {t(
+                              question.kind === 'sum'
+                                ? 'explain.calcSum'
+                                : 'explain.calcCount',
+                            )}
+                          </p>
+                          <Formula>
+                            {question.kind === 'sum'
+                              ? 'Σ P(X = x) over the asked range'
+                              : 'P(K ≥ k), K ~ Poisson-binomial(p₁ … pₙ)'}
+                          </Formula>
+                          <Inputs
+                            rows={[
+                              [t('explain.pool'), formatPool(result.pool)],
+                              [
+                                t('calculator.question'),
+                                questionText(question),
+                              ],
+                              [
+                                t('explain.result'),
+                                formatPercent(reply.probability, locale),
+                              ],
+                            ]}
+                          />
+                        </>
+                      }
+                    />
+                    <Figure
+                      label={t('calculator.mean')}
+                      value={formatNumber(reply.summary.mean, locale)}
+                      infoTitle={t('calculator.mean')}
+                      info={
+                        <>
+                          <p>{t('explain.mean')}</p>
+                          <Formula>{'E[X] = Σ x · P(X = x)'}</Formula>
+                          <Inputs
+                            rows={[
+                              [t('explain.pool'), formatPool(result.pool)],
+                              [
+                                t('calculator.sd'),
+                                formatNumber(
+                                  reply.summary.standardDeviation,
+                                  locale,
+                                ),
+                              ],
+                            ]}
+                          />
+                        </>
+                      }
+                    />
+                    <Figure
+                      label={t('calculator.median')}
+                      value={formatNumber(reply.summary.median, locale)}
+                      infoTitle={t('calculator.median')}
+                      info={
+                        <>
+                          <p>{t('explain.median')}</p>
+                          <Formula>
+                            {'median = min { x : P(X ≤ x) ≥ ½ }'}
+                          </Formula>
+                          <Inputs
+                            rows={[
+                              [t('explain.pool'), formatPool(result.pool)],
+                            ]}
+                          />
+                        </>
+                      }
+                    />
+                  </div>
                 </div>
                 <BarChart
                   title={t(

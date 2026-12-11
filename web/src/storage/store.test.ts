@@ -2,6 +2,8 @@ import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { standardDie } from '@/engine/dice';
+import { copySkin } from '@/lib/customSkin';
+import { WORLD_SKINS } from '@/lib/worldSkins';
 
 import { openDatabase } from './backend';
 import {
@@ -16,6 +18,7 @@ import {
   type RollRecord,
   type SessionRecord,
   type Settings,
+  type SkinRecord,
 } from './schema';
 import {
   isQuotaError,
@@ -30,6 +33,17 @@ const session = (id: string, createdAt = 1): SessionRecord => ({
   createdAt,
   kind: 'play',
   passAndPlay: false,
+});
+
+/** A skin made on the device, a copy of the dwarf skin; with an image, its veil drawn all the way. */
+const skin = (
+  id: `my-${string}`,
+  createdAt: number,
+  image?: Blob,
+): SkinRecord => ({
+  ...copySkin(WORLD_SKINS[0], id, `Skin ${id}`),
+  createdAt,
+  ...(image ? { image, scrim: 1 } : {}),
 });
 
 const roll = (id: string, sessionId: string, time: number): RollRecord => ({
@@ -111,6 +125,21 @@ async function exercise(store: Store) {
   });
   expect((await store.listPools())[0].notation).toBe('8d6');
 
+  // Skins in the order they were made, an image kept with its type.
+  await store.saveSkin(
+    skin(
+      'my-b',
+      2,
+      new Blob([new Uint8Array([1, 2, 3])], { type: 'image/webp' }),
+    ),
+  );
+  await store.saveSkin(skin('my-a', 1));
+  await store.saveSkin(skin('my-x', 3));
+  await store.deleteSkin('my-x');
+  const skins = await store.listSkins();
+  expect(skins.map((s) => s.id)).toEqual(['my-a', 'my-b']);
+  expect(skins[1].image?.type).toBe('image/webp');
+
   await store.deleteRoll('r2');
   await store.deleteSession('a');
   expect((await store.listSessions()).map((s) => s.id)).toEqual(['b']);
@@ -120,9 +149,17 @@ async function exercise(store: Store) {
   const exported = await store.exportAll(99);
   expect(exported).toMatchObject({
     app: 'DiceBuddy',
-    schemaVersion: 1,
+    schemaVersion: 2,
     exportedAt: 99,
   });
+  // The image as a data URL, unless images are left out.
+  expect(exported.skins.map((s) => s.image)).toEqual([
+    undefined,
+    'data:image/webp;base64,AQID',
+  ]);
+  expect(
+    (await store.exportAll(99, { images: false })).skins.map((s) => s.image),
+  ).toEqual([undefined, undefined]);
   await store.deleteDie('named:red');
   await store.deletePool('fav');
   await store.clearAll();
@@ -170,7 +207,7 @@ describe('store', () => {
     const first = await openDatabase(factory, 'blocked', MIGRATIONS);
     first.onversionchange = () => undefined;
     const next: Migration = {
-      version: 2,
+      version: 3,
       upgrade: () => undefined,
       upgradeExport: (data) => data,
     };
@@ -189,9 +226,9 @@ describe('store', () => {
   });
 });
 
-/** A test-only version 2: sessions gain a `note` (empty for old ones) and an index by kind. */
-const version2: Migration = {
-  version: 2,
+/** A test-only next version: sessions gain a `note` (empty for old ones) and an index by kind. */
+const nextVersion: Migration = {
+  version: 3,
   upgrade(_database, transaction) {
     const sessions = transaction.objectStore('sessions');
     sessions.createIndex('kind', 'kind');
@@ -210,14 +247,31 @@ const version2: Migration = {
 };
 
 describe('migrations', () => {
-  it('migrates a version 1 database to version 2 without losing data', async () => {
+  it('migrates a version 1 database to version 2: a store for skins, nothing lost', async () => {
+    const factory = new IDBFactory();
+    const v1 = await openStore({
+      indexedDB: factory,
+      name: 'skins',
+      migrations: [MIGRATIONS[0]],
+    });
+    await v1.saveSession(session('old'));
+    v1.close();
+    const v2 = await openStore({ indexedDB: factory, name: 'skins' });
+    expect(await v2.listSessions()).toEqual([session('old')]);
+    expect(await v2.listSkins()).toEqual([]);
+    await v2.saveSkin(skin('my-new', 1));
+    expect(await v2.listSkins()).toEqual([skin('my-new', 1)]);
+    v2.close();
+  });
+
+  it('migrates a database to a newer version without losing data', async () => {
     const factory = new IDBFactory();
     const v1 = await openStore({ indexedDB: factory, name: 'migrate' });
     await v1.saveSession(session('old'));
     await v1.saveRoll(roll('r', 'old', 1));
     v1.close();
 
-    const migrations = [...MIGRATIONS, version2];
+    const migrations = [...MIGRATIONS, nextVersion];
     const v2 = await openStore({
       indexedDB: factory,
       name: 'migrate',
@@ -228,7 +282,7 @@ describe('migrations', () => {
     v2.close();
 
     const database = await openDatabase(factory, 'migrate', migrations);
-    expect(database.version).toBe(2);
+    expect(database.version).toBe(3);
     expect([
       ...database.transaction('sessions').objectStore('sessions').indexNames,
     ]).toContain('kind');
@@ -241,10 +295,10 @@ describe('migrations', () => {
     const exported = await v1.exportAll(1);
     const v2 = await openStore({
       indexedDB: new IDBFactory(),
-      migrations: [...MIGRATIONS, version2],
+      migrations: [...MIGRATIONS, nextVersion],
     });
     const imported = await v2.importAll(exported, 'replace');
-    expect(imported.schemaVersion).toBe(2);
+    expect(imported.schemaVersion).toBe(3);
     expect(await v2.listSessions()).toEqual([{ ...session('s'), note: '' }]);
   });
 
@@ -464,6 +518,37 @@ describe('store details', () => {
     store.close();
   });
 
+  it('imports the skins that pass their checks, leaves the rest out, and says which it took', async () => {
+    const store = await openStore({ indexedDB: new IDBFactory() });
+    await store.saveSkin(skin('my-kept', 1));
+    const exported = await store.exportAll(1);
+    const good = exported.skins[0];
+    const imported = await store.importAll(
+      {
+        ...exported,
+        skins: [
+          { ...good, id: 'my-new' },
+          { ...good, id: 'dwarf' },
+          { ...good, id: 'my-bad', pattern: '<svg onload="alert(1)"/>' },
+          {
+            ...good,
+            id: 'my-img',
+            image: 'data:image/svg+xml;base64,PHN2Zz4=',
+          },
+        ],
+      },
+      'merge',
+    );
+    expect(imported.skins.map((s) => s.id)).toEqual(['my-new']);
+    expect((await store.listSkins()).map((s) => s.id)).toEqual([
+      'my-kept',
+      'my-new',
+    ]);
+    await store.importAll({ ...exported, skins: [] }, 'replace');
+    expect(await store.listSkins()).toEqual([]);
+    store.close();
+  });
+
   it('saves several rolls in one write', async () => {
     const store = await openStore({ indexedDB: new IDBFactory() });
     await store.saveRolls([roll('r2', 's', 2), roll('r1', 's', 1)]);
@@ -568,8 +653,12 @@ describe('export validation details', () => {
     players: [],
   };
 
-  it('accepts a complete version 1 export as it is', () => {
-    expect(upgradeExport(valid)).toEqual(valid);
+  it('brings a complete version 1 export up to version 2, with no skins', () => {
+    expect(upgradeExport(valid)).toEqual({
+      ...valid,
+      schemaVersion: 2,
+      skins: [],
+    });
     // Version 1 is the first: there is nothing older to bring up to it.
     expect(MIGRATIONS[0].upgradeExport(valid)).toBe(valid);
   });
@@ -591,6 +680,9 @@ describe('export validation details', () => {
       expect(() => upgradeExport({ ...valid, [list]: {} })).toThrow(
         'malformed',
       );
+    expect(() =>
+      upgradeExport({ ...valid, schemaVersion: 2, skins: {} }),
+    ).toThrow('malformed');
     expect(() => upgradeExport({ ...valid, settings: null })).toThrow(
       'malformed',
     );
@@ -610,9 +702,12 @@ describe('export validation details', () => {
       },
     });
     const migrations = [MIGRATIONS[0], step(2), step(3)];
-    expect(upgradeExport({ ...valid, schemaVersion: 2 }, migrations)).toEqual({
+    expect(
+      upgradeExport({ ...valid, schemaVersion: 2, skins: [] }, migrations),
+    ).toEqual({
       ...valid,
       schemaVersion: 3,
+      skins: [],
     });
     expect(ran).toEqual([3]);
   });

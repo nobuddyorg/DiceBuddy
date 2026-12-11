@@ -1,20 +1,28 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { DEFAULT_SETTINGS } from '@/storage/schema';
 
 import {
+  CUSTOM_SKIN_PREFIX,
+  FONT_FILES,
+  isCustomSkinId,
   isSkinChoice,
+  listCustomSkins,
   NO_SKIN,
+  setCustomSkins,
   SKIN_CHOICES,
   SKIN_IDS,
   SKIN_MOTIONS,
   skinFeedback,
+  subscribeCustomSkins,
   WORLD_SKINS,
   worldSkin,
 } from './worldSkins';
 
 describe('the world skins', () => {
   it('are dwarf, elven, dragon, cosmic horror and western, with none first among the choices', () => {
+    // And no skin made on the device before the app has set any.
+    expect(listCustomSkins()).toEqual([]);
     expect(SKIN_IDS).toEqual([
       'dwarf',
       'elven',
@@ -64,6 +72,68 @@ describe('the world skins', () => {
     for (const choice of SKIN_CHOICES) expect(isSkinChoice(choice)).toBe(true);
     for (const value of ['pirate', 'Dwarf', '', null, undefined, 0])
       expect(isSkinChoice(value)).toBe(false);
+  });
+});
+
+describe('skins made on the device', () => {
+  afterEach(() => setCustomSkins([]));
+
+  const mine = { ...WORLD_SKINS[1], id: 'my-moon', name: 'Moon' };
+
+  it('have ids of the prefix and up to 24 lower-case letters and digits', () => {
+    expect(CUSTOM_SKIN_PREFIX).toBe('my-');
+    for (const id of ['my-a', 'my-0', `my-${'z9'.repeat(12)}`])
+      expect(isCustomSkinId(id)).toBe(true);
+    for (const id of [
+      'my-',
+      'my-A',
+      'my-a b',
+      'my-a-b',
+      'my-a"',
+      `my-${'a'.repeat(25)}`,
+      ' my-a',
+      'my-a\n',
+      'dwarf',
+      'xmy-a',
+      42,
+      null,
+      // Not a string, though it reads as one.
+      ['my-a'],
+    ])
+      expect(isCustomSkinId(id)).toBe(false);
+  });
+
+  it('are choices too, even before they are loaded', () => {
+    expect(isSkinChoice('my-moon')).toBe(true);
+    expect(isSkinChoice('my-')).toBe(false);
+    expect(SKIN_CHOICES).not.toContain('my-moon');
+  });
+
+  it('are found by id once set, after the built-ins, and are gone once set without them', () => {
+    expect(worldSkin('my-moon')).toBeUndefined();
+    expect(listCustomSkins()).toEqual([]);
+    const listener = vi.fn();
+    const stop = subscribeCustomSkins(listener);
+    setCustomSkins([mine, { ...mine, id: 'dwarf' }]);
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(worldSkin('my-moon')).toBe(mine);
+    expect(worldSkin('my-other')).toBeUndefined();
+    expect(worldSkin('dwarf')).toBe(WORLD_SKINS[0]);
+    expect(listCustomSkins()).toEqual([mine, { ...mine, id: 'dwarf' }]);
+    stop();
+    setCustomSkins([]);
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(worldSkin('my-moon')).toBeUndefined();
+  });
+
+  it('are set only in the bundled fonts', () => {
+    expect(Object.keys(FONT_FILES)).toEqual([
+      'cinzel',
+      'cormorant',
+      'grenze',
+      'fell',
+      'rye',
+    ]);
   });
 });
 

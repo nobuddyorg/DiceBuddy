@@ -2,9 +2,16 @@
 
 import { useSyncExternalStore, type CSSProperties } from 'react';
 
+import { objectUrl } from '@/lib/objectUrl';
 import { useTheme } from '@/lib/useTheme';
 import { theme, type ThemeDefinition } from '@/lib/themes';
-import { worldSkin, type SkinMotion } from '@/lib/worldSkins';
+import {
+  listCustomSkins,
+  subscribeCustomSkins,
+  worldSkin,
+  type SkinMotion,
+} from '@/lib/worldSkins';
+import { useAppState } from '@/state/AppState';
 
 /**
  * The background components a theme can draw behind the page (lib/themes.ts `layer`). Only the active theme's is
@@ -40,20 +47,44 @@ const SKIN_LAYERS: Record<SkinMotion, () => React.ReactNode> = {
 export function Ambient() {
   const hidden = usePageHidden();
   const { palette, grain, skin } = useTheme();
+  // A skin made on the device is known once the app has loaded it: render again then.
+  useSyncExternalStore(subscribeCustomSkins, listCustomSkins, listCustomSkins);
+  const { customSkins } = useAppState();
   const world = worldSkin(skin);
+  const own = customSkins.find((record) => record.id === world?.id);
   const layer = world ? undefined : theme(palette).layer;
   const Layer = world?.motion
     ? SKIN_LAYERS[world.motion]
     : layer && LAYERS[layer];
-  if (!Layer && !grain) return null;
+  if (!Layer && !grain && !own?.image) return null;
   return (
     <div
       className="ambient print:hidden"
       aria-hidden="true"
       data-paused={hidden || undefined}
     >
+      {own?.image && <SkinImage image={own.image} scrim={own.scrim} />}
       {Layer && <Layer />}
     </div>
+  );
+}
+
+/**
+ * A skin's own background image, behind everything, under a scrim of the page colour thick enough for the text over
+ * it (lib/skinColours.ts minScrim). Kept on the device: an object URL of the Blob from IndexedDB.
+ */
+function SkinImage({ image, scrim }: { image: Blob; scrim: number }) {
+  return (
+    <div
+      className="ambient-layer skin-image"
+      data-testid="skin-image"
+      style={
+        {
+          '--skin-image': `url("${objectUrl(image)}")`,
+          '--skin-scrim': scrim,
+        } as CSSProperties
+      }
+    />
   );
 }
 
