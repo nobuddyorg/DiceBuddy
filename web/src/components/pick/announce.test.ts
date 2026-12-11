@@ -56,6 +56,10 @@ describe('the announcement', () => {
     const state = pickAtOnce(4, size, { mode: 'teams', teams: 2 }, fixed(0), 0);
     const text = announcement(state, t);
     expect(text).toMatch(/^Teams: Team A \(red\): .+; Team B \(blue\): .+\.$/);
+    // Fisher–Yates with draws of 0 orders the four as [1, 2, 3, 0], dealt A, B, A, B.
+    expect(text).toBe(
+      'Teams: Team A (red): Player in blue, Player in green; Team B (blue): Player in red, Player in yellow.',
+    );
     for (const colour of ['red', 'blue', 'yellow', 'green'])
       expect(text).toContain(`Player in ${colour}`);
     expect(status(state, t)).toBe('The teams: same letter, same team.');
@@ -70,5 +74,24 @@ describe('the announcement', () => {
     expect(status(two, t)).toBe('2 fingers – keep still …');
     const countdown: PickState = { ...two, phase: 'countdown' };
     expect(status(countdown, t)).toBe('Get ready …');
+    // An outcome is only read out in the result phase, and a result without one says nothing.
+    const decided = pickAtOnce(
+      3,
+      size,
+      { mode: 'start', teams: 2 },
+      fixed(1),
+      0,
+    );
+    expect(announcement({ ...decided, phase: 'countdown' }, t)).toBe('');
+    const empty: PickState = { ...decided, outcome: undefined };
+    expect(status(empty, t)).toBe('');
+  });
+
+  it('treats a teams outcome without teams as one team with nobody in it', () => {
+    const state: PickState = {
+      ...pickAtOnce(2, size, { mode: 'teams', teams: 2 }, fixed(0), 0),
+      outcome: { mode: 'teams', order: [0, 1] },
+    };
+    expect(announcement(state, t)).toBe('Teams: Team A (red): .');
   });
 });

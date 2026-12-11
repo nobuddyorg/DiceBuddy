@@ -21,6 +21,15 @@ describe('dice', () => {
     expect(() => standardDie(0)).toThrow(RangeError);
     expect(() => standardDie(1.5)).toThrow(RangeError);
     expect(() => standardDie(1001)).toThrow(RangeError);
+    expect(() => standardDie(0)).toThrow('a standard die has 1 to 1000 sides');
+    expect(standardDie(1000).faces).toHaveLength(1000);
+  });
+
+  it('tells standard dice by their whole id', () => {
+    // A named die's id is a uuid, which can end in "d" and digits.
+    const named = { id: 'named:0f8e2c1a-77b4-4b1d42', faces: [1, 2] };
+    expect(isStandardDie(named)).toBe(false);
+    expect(isStandardDie({ id: 'd20x', faces: [1, 2] })).toBe(false);
   });
 
   it('derives custom ids from the faces', () => {
@@ -28,6 +37,7 @@ describe('dice', () => {
     expect(customDie(['★', '☐']).id).toBe(customDie(['★', '☐']).id);
     expect(isStandardDie(customDie([1, 2]))).toBe(false);
     expect(() => customDie([])).toThrow(RangeError);
+    expect(() => customDie([])).toThrow('a die needs at least one face');
     expect(faceList([1, '★'])).toBe('[1,★]');
   });
 
@@ -49,6 +59,11 @@ describe('dice', () => {
     expect(isNumericPool(pool)).toBe(false);
     expect(poolSymbols(pool)).toEqual(['★', '☐']);
     expect(poolNumericFaces(pool)).toEqual([1, 2, 3, 4]);
+    expect(
+      poolNumericFaces({
+        entries: [{ die: customDie([5, 1, 10, 2]), count: 1 }],
+      }),
+    ).toEqual([1, 2, 5, 10]);
   });
 
   it('merges duplicate entries and drops empty ones', () => {

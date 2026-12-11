@@ -48,22 +48,22 @@ export interface Polyhedron {
 
 const PHI = (1 + Math.sqrt(5)) / 2;
 
+/** `x` and `-x`, or just 0 (a set holds 0 and -0 once). */
+const signs = (x: number) => [...new Set([x, -x])];
+
 /** Every sign combination of `[a, b, c]`, then its two cyclic shifts: the coordinates of the Platonic solids. */
 function cyclic(a: number, b: number, c: number): Vec3[] {
   const points: Vec3[] = [];
-  for (const sa of a === 0 ? [1] : [1, -1])
-    for (const sb of b === 0 ? [1] : [1, -1])
-      for (const sc of c === 0 ? [1] : [1, -1]) {
-        const p: Vec3 = [a * sa, b * sb, c * sc];
-        points.push(p, [p[2], p[0], p[1]], [p[1], p[2], p[0]]);
-      }
+  for (const x of signs(a))
+    for (const y of signs(b))
+      for (const z of signs(c)) points.push([x, y, z], [z, x, y], [y, z, x]);
   return points;
 }
 
 function unique(points: Vec3[]): Vec3[] {
   const seen = new Set<string>();
   return points.filter((p) => {
-    const key = p.map((x) => x.toFixed(6)).join(',');
+    const key = String(p.map((x) => x.toFixed(6)));
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
@@ -71,7 +71,7 @@ function unique(points: Vec3[]): Vec3[] {
 }
 
 const CUBE = unique(cyclic(1, 1, 1));
-const OCTAHEDRON = unique(cyclic(1, 0, 0).concat(cyclic(-1, 0, 0)));
+const OCTAHEDRON = unique(cyclic(1, 0, 0));
 // Oriented as the dual of the dodecahedron below: each one's vertices are the other's face directions.
 const ICOSAHEDRON = unique(cyclic(0, PHI, 1));
 const DODECAHEDRON = unique(cyclic(1, 1, 1).concat(cyclic(0, 1 / PHI, PHI)));
@@ -108,7 +108,11 @@ function facesAlong(
     const furthest = Math.max(...vertices.map((v) => dot(v, unit)));
     const indices = vertices
       .map((v, index) => [dot(v, unit), index] as const)
-      .filter(([distance]) => distance > furthest - 1e-6)
+      .filter(
+        ([distance]) =>
+          // Stryker disable next-line EqualityOperator: a tolerance; nothing lies exactly 1e-6 short of the furthest
+          distance > furthest - 1e-6,
+      )
       .map(([, index]) => index);
     return wind(vertices, indices, unit);
   });
@@ -144,6 +148,7 @@ function d10Faces(): { vertices: Vec3[]; faces: number[][] } {
     faces: faces.map((face) => {
       const [a, b, c] = face.map((index) => vertices[index]);
       const outward =
+        // Stryker disable next-line EqualityOperator: no kite is edge-on to the centre
         dot(
           cross(sub(b, a), sub(c, a)),
           centroid(face.map((i) => vertices[i])),
@@ -160,9 +165,8 @@ function opposedSlots(normals: readonly Vec3[]): number[] {
   const n = normals.length;
   normals.forEach((normal, index) => {
     if (slots[index] !== -1) return;
-    const opposite = normals.findIndex(
-      (other, j) => j !== index && dot(other, normal) < -0.999,
-    );
+    // Stryker disable next-line EqualityOperator: a tolerance; opposite normals are -1 apart, never exactly -0.999
+    const opposite = normals.findIndex((other) => dot(other, normal) < -0.999);
     slots[index] = next;
     slots[opposite] = n - 1 - next;
     next++;
@@ -188,9 +192,7 @@ function build(
     const centre = centroid(points);
     // Squares read along an edge; every other face points its label at its first corner (the pole of a d10 kite).
     const towards =
-      face.length === 4 && shape === 'd6'
-        ? centroid([points[0], points[1]])
-        : points[0];
+      shape === 'd6' ? centroid([points[0], points[1]]) : points[0];
     return {
       vertices: face,
       normal: normals[index],

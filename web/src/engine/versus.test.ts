@@ -254,6 +254,53 @@ describe('margin', () => {
     );
   });
 
+  it('adds up the margin itself up to the direct budget, the budget included', () => {
+    // 1,000 × 2,000 totals: exactly DIRECT_MARGIN_WORK products.
+    const a = {
+      min: 0,
+      probabilities: Array.from({ length: 1000 }, () => 0.001),
+    };
+    const b = {
+      min: 0,
+      probabilities: Array.from({ length: 2000 }, () => 0.0005),
+    };
+    expect(a.probabilities.length * b.probabilities.length).toBe(
+      DIRECT_MARGIN_WORK,
+    );
+    const margin = difference(a, b);
+    const p = margin.probabilities;
+    const expected = binsFor(margin).map((bin) => {
+      let probability = 0;
+      let win = 0;
+      for (let x = bin.from; x <= bin.to; x++) {
+        probability += p[x - margin.min];
+        if (x > 0) win += p[x - margin.min];
+      }
+      return { bin, probability, win };
+    });
+    expect(marginBars(a, b)).toEqual(expected);
+  });
+
+  it('past the budget, takes every bar from the sums', () => {
+    const a = sum([100, 60]);
+    expect(marginBars(a, a)).toEqual(marginBarsFromSums(a, a));
+  });
+
+  it('from the sums, gives a single margin its exact chance and keeps a tiny upper tail precise', () => {
+    // A bar per margin: each one exactly the margin's own chance.
+    const d6 = sum([6, 1]);
+    const d4 = sum([4, 1]);
+    const margin = difference(d6, d4);
+    expect(marginBarsFromSums(d6, d4).map((bar) => bar.probability)).toEqual(
+      margin.probabilities,
+    );
+    // The top range of 60d100 against itself, summed from the top, to 14 digits.
+    const a = sum([100, 60]);
+    const top = marginBarsFromSums(a, a).at(-1)!;
+    const exact = between(difference(a, a), top.bin.from, top.bin.to);
+    expect(Math.abs(top.probability - exact) / exact).toBeLessThan(1e-13);
+  });
+
   it('leaves out margins that cannot come up', () => {
     const gaps = numericSumDistribution({
       entries: [{ die: customDie([0, 10]), count: 1 }],

@@ -87,7 +87,7 @@ export function verify(
   try {
     matches = commitment(revealedSeedHex) === committed;
   } catch {
-    matches = false;
+    // Not hex at all: it matches nothing, and matches stays false.
   }
   if (!matches) return { kind: 'badSeed' };
   for (const entry of log) {

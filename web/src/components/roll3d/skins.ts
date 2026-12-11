@@ -118,8 +118,6 @@ const STANDARD_LABEL: LabelStyle = {
   fontWeight: 650,
 };
 
-const ACCENT: Record<Theme, string> = { light: '#4f46e5', dark: '#818cf8' };
-
 const base = {
   inkRoughness: 0.75,
   metalness: 0,
@@ -154,7 +152,7 @@ const ivory: DiceSkinDefinition = {
     finish: 'ivory',
     body: '#f1eee7',
     ink: '#1d1d22',
-    accent: ACCENT.light,
+    accent: '#4f46e5',
     roughness: 0.42,
     clearcoat: 0.6,
     clearcoatRoughness: 0.22,
@@ -212,13 +210,14 @@ const metal: DiceSkinDefinition = {
   }),
 };
 
-for (const definition of [graphite, ivory, glass, metal, resin])
-  registerDiceSkin(definition.id, definition);
 // Auto follows the theme: ivory on light, graphite on dark.
-registerDiceSkin('auto', {
+const auto: DiceSkinDefinition = {
   id: 'auto',
   look: (theme) => (theme === 'light' ? ivory : graphite).look(theme),
-});
+};
+
+for (const definition of [graphite, ivory, glass, metal, resin, auto])
+  registerDiceSkin(definition.id, definition);
 
 /** A registered skin, or 'auto' while one that loads in its own chunk has not arrived (or is unknown). */
 function skinDefinition(id: string): DiceSkinDefinition {
@@ -246,6 +245,7 @@ export function skinMaterial(skin: string) {
 export function luminance(hex: string): number {
   const channel = (index: number) => {
     const c = parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16) / 255;
+    // Stryker disable next-line EqualityOperator: no 8-bit channel is exactly 0.04045 (10.31 / 255)
     return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   };
   return 0.2126 * channel(0) + 0.7152 * channel(1) + 0.0722 * channel(2);
@@ -261,13 +261,14 @@ export function tinted(look: SkinLook, colour: string | undefined): SkinLook {
   if (!colour || !/^#[0-9a-f]{6}$/i.test(colour)) return look;
   if (look.finish === 'glass') return { ...look, body: colour };
   const ink =
+    // Stryker disable next-line EqualityOperator: no colour is exactly as far from white as from the dark ink
     contrast(colour, '#ffffff') >= contrast(colour, '#141417')
       ? '#ffffff'
       : '#141417';
   return { ...look, body: colour, ink, accent: ink };
 }
 
-registerSurface('none', {
+const none: SurfaceDefinition = {
   id: 'none',
   look: (theme) => ({
     surface: 'none',
@@ -275,8 +276,8 @@ registerSurface('none', {
     grain: 0,
     shadow: theme === 'light' ? 0.2 : 0.55,
   }),
-});
-registerSurface('mat', {
+};
+const mat: SurfaceDefinition = {
   id: 'mat',
   look: (theme) => ({
     surface: 'mat',
@@ -285,8 +286,8 @@ registerSurface('mat', {
     grain: 0.04,
     shadow: 1,
   }),
-});
-registerSurface('slate', {
+};
+const slate: SurfaceDefinition = {
   id: 'slate',
   look: (theme) => ({
     surface: 'slate',
@@ -295,7 +296,10 @@ registerSurface('slate', {
     grain: 0.1,
     shadow: 1,
   }),
-});
+};
+
+for (const definition of [none, mat, slate])
+  registerSurface(definition.id, definition);
 
 function surfaceDefinition(id: string): SurfaceDefinition {
   const entry = surfaces.get(id);

@@ -9,6 +9,7 @@ import {
   verify,
   type LoggedRoll,
 } from './fair';
+import { fromHex, hmacSha256, utf8 } from './sha256';
 
 const pool = {
   entries: [
@@ -110,5 +111,65 @@ describe('provably fair rolling', () => {
   it('makes fresh 32-byte seeds', () => {
     expect(newSeed()).toMatch(/^[0-9a-f]{64}$/);
     expect(newSeed()).not.toBe(newSeed());
+  });
+});
+
+describe('the derivation every device recomputes', () => {
+  /** Word `index` of HMAC-SHA256(host seed, message), big-endian: what fairSource must hand out. */
+  function word(message: string, index: number) {
+    const digest = hmacSha256(fromHex(hostSeed), utf8(message));
+    return new DataView(digest.buffer).getUint32(index * 4);
+  }
+
+  it('keys each block on the sorted guest seeds, the roll number and the block number', () => {
+    const source = fairSource(hostSeed, ['b2', 'a1'], 7);
+    const words = Array.from({ length: 9 }, () => source.nextUint32());
+    expect(words).toEqual([
+      ...Array.from({ length: 8 }, (_, index) => word('a1:b2|7|0', index)),
+      word('a1:b2|7|1', 0),
+    ]);
+  });
+
+  it('keeps guest seeds apart', () => {
+    const first = (seeds: string[]) =>
+      fairSource(hostSeed, seeds, 1).nextUint32();
+    expect(first(['ab', 'cd'])).not.toBe(first(['abc', 'd']));
+    expect(first(['ab', 'cd'])).not.toBe(first([]));
+  });
+
+  it('refuses a revealed seed that is not hex', () => {
+    expect(verify(commitment(hostSeed), 'not hex', log(hostSeed, 3))).toEqual({
+      kind: 'badSeed',
+    });
+    expect(verify(commitment(hostSeed), 'not hex', [])).toEqual({
+      kind: 'badSeed',
+    });
+  });
+
+  it('names a roll with a die added or one die changed', () => {
+    const honest = log(hostSeed, 2);
+    const added = honest.map((entry) =>
+      entry.rollNumber === 2
+        ? { ...entry, faceIndices: [...entry.faceIndices, 0] }
+        : entry,
+    );
+    expect(verify(commitment(hostSeed), hostSeed, added)).toEqual({
+      kind: 'mismatch',
+      rollNumber: 2,
+    });
+    const changed = honest.map((entry) =>
+      entry.rollNumber === 1
+        ? {
+            ...entry,
+            faceIndices: entry.faceIndices.map((faceIndex, index) =>
+              index === 3 ? (faceIndex + 1) % 20 : faceIndex,
+            ),
+          }
+        : entry,
+    );
+    expect(verify(commitment(hostSeed), hostSeed, changed)).toEqual({
+      kind: 'mismatch',
+      rollNumber: 1,
+    });
   });
 });

@@ -10,6 +10,7 @@ import {
   percentileValue,
   planThrow,
   solidFor,
+  TENS_LABELS,
 } from './plan';
 
 const pool = (...entries: [Die, number][]): Pool => ({
@@ -168,5 +169,58 @@ describe('planning a throw', () => {
       expect(body.pips).toBe(false);
       expect(body.highlight).toEqual([]);
     }
+  });
+});
+
+describe('the details of a plan', () => {
+  it('labels the tens die 00 to 90', () => {
+    expect(TENS_LABELS).toEqual([
+      '00',
+      '10',
+      '20',
+      '30',
+      '40',
+      '50',
+      '60',
+      '70',
+      '80',
+      '90',
+    ]);
+  });
+
+  it('shows a d3 on a d6, the copy of the face picked by the random draw', () => {
+    const d3 = standardDie(3);
+    for (const [r, slot] of [
+      [0, 1],
+      [0.49, 1],
+      [0.5, 4],
+      [0.99, 4],
+    ]) {
+      const plan = planThrow(
+        pool([d3, 1]),
+        [{ dieId: d3.id, faceIndex: 1, face: 2 }],
+        { random: () => r },
+      )!;
+      expect({ r, body: plan.bodies[0] }).toEqual({
+        r,
+        body: {
+          shape: 'd6',
+          labels: ['1', '2', '3', '1', '2', '3'],
+          slot,
+          // The highest face of a d3 is on two sides of its d6: neither is the accent.
+          pips: false,
+          highlight: [],
+          tens: false,
+          colour: undefined,
+        },
+      });
+    }
+  });
+
+  it('fills the budget to the last solid', () => {
+    const p = pool([standardDie(6), 3]);
+    const plan = planThrow(p, firstFaces(p), { budget: 2 })!;
+    expect(plan.bodies).toHaveLength(2);
+    expect(plan.omitted).toBe(1);
   });
 });

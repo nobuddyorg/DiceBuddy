@@ -52,3 +52,21 @@ describe('sha256', () => {
     expect(() => fromHex('zz')).toThrow(TypeError);
   });
 });
+
+describe('sha256 details', () => {
+  it('uses a key of exactly one block as it is', () => {
+    const key = new Uint8Array(64).fill(9);
+    expect(toHex(hmacSha256(key, utf8('x')))).toBe(
+      createHmac('sha256', key).update('x').digest('hex'),
+    );
+  });
+
+  it('round-trips seeds of any length through hex', () => {
+    fc.assert(
+      fc.property(fc.uint8Array({ maxLength: 40 }), (bytes) => {
+        expect(fromHex(toHex(bytes))).toEqual(bytes);
+      }),
+    );
+    expect(() => fromHex('abc')).toThrow('not a hex string');
+  });
+});

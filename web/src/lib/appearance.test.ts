@@ -84,7 +84,10 @@ describe('parseAppearance', () => {
       ...DEFAULT_APPEARANCE,
       palette: 'midnight',
     });
-    expect(parseAppearance(null)).toEqual(DEFAULT_APPEARANCE);
+    expect(parseAppearance(null)).toBe(DEFAULT_APPEARANCE);
+    // The keys are stored on the device: changing one forgets everyone's choice.
+    expect(APPEARANCE_STORAGE_KEY).toBe('appearance');
+    expect(INTRO_STORAGE_KEY).toBe('intro-played');
     expect(parseAppearance('{oops')).toEqual(DEFAULT_APPEARANCE);
     expect(parseAppearance('null')).toEqual(DEFAULT_APPEARANCE);
   });

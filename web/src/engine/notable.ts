@@ -15,6 +15,7 @@ export function perValueMeaningful(distribution: Distribution): boolean {
     (best, p) => Math.max(best, p),
     0,
   );
+  // Stryker disable next-line EqualityOperator: no face probability is exactly 2 % − 10⁻¹², so >= and > agree.
   return likeliest >= PER_VALUE_MIN_PROBABILITY - 1e-12;
 }
 
@@ -36,6 +37,7 @@ export function longestStreak(
   let best: Streak | undefined;
   let start = 0;
   for (let index = 1; index <= totals.length; index++) {
+    // Stryker disable next-line ConditionalExpression,EqualityOperator: past the end totals[index] is undefined and equals no total either.
     if (index < totals.length && totals[index] === totals[start]) continue;
     const length = index - start;
     const value = totals[start];
@@ -141,7 +143,9 @@ export function notableDrought(
 ): Drought | undefined {
   return droughts(totals, distribution).find(
     (drought) =>
+      // Stryker disable next-line EqualityOperator: no face probability is exactly 5 % − 10⁻¹², so >= and > agree.
       drought.probability >= DROUGHT_MIN_PROBABILITY - 1e-12 &&
+      // Stryker disable next-line EqualityOperator: (1 − p)ⁿ never lands on exactly 0.1 in floating point (1 − 0.9 is 0.0999…98).
       drought.droughtProbability <= DROUGHT_THRESHOLD,
   );
 }

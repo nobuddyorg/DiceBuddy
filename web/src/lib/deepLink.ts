@@ -42,7 +42,7 @@ export interface CalculatorLink {
   readonly die?: string;
 }
 
-/** Each run of whitespace outside `[…]` and `{…}` (custom faces and named dice keep theirs) turned into `+`. */
+/** Each run of whitespace outside `[…]` and `{…}` (custom faces and named dice keep theirs) turned into `+`; `text` is trimmed. */
 function plusOutsideBrackets(text: string): string {
   let depth = 0;
   let out = '';
@@ -53,7 +53,7 @@ function plusOutsideBrackets(text: string): string {
       continue;
     }
     if (pendingSpace) {
-      out += out === '' || out.endsWith('+') || char === '+' ? '' : '+';
+      out += out.endsWith('+') || char === '+' ? '' : '+';
       pendingSpace = false;
     }
     if (char === '[' || char === '{') depth++;
@@ -83,7 +83,7 @@ const POOL_IN_TEXT = new RegExp(
 
 /** A pool as found in text, compact and with the German `W` as the `d` the engine reads; faces and names left alone. */
 function compactNotation(match: string): string {
-  return match.replace(/\[[^\]]*\]|\{[^}]*\}|\s+|[wW](?=\d|%|\[)/g, (whole) =>
+  return match.replace(/\[[^\]]*\]|\{[^}]*\}|\s|[wW](?=\d|%|\[)/g, (whole) =>
     whole.startsWith('[') || whole.startsWith('{')
       ? whole
       : /\s/.test(whole)
@@ -141,6 +141,7 @@ export function conditionParam(condition: FaceCondition): string {
 }
 
 function parseInteger(text: string | null): number | undefined {
+  // Stryker disable next-line ConditionalExpression: RegExp.test(null) reads "null", which is no integer either; the check is for the types.
   if (text === null || !/^\s*-?\d+\s*$/.test(text)) return undefined;
   const value = Number(text);
   return Number.isSafeInteger(value) ? value : undefined;
@@ -148,6 +149,7 @@ function parseInteger(text: string | null): number | undefined {
 
 export function parseCondition(text: string): FaceCondition | undefined {
   const colon = text.indexOf(':');
+  // Stryker disable next-line EqualityOperator: a colon first leaves an empty kind, which is none of the kinds either.
   if (colon < 0) return undefined;
   const kind = text.slice(0, colon);
   const rest = text.slice(colon + 1);
@@ -164,10 +166,11 @@ function parseQuestion(params: URLSearchParams): Question | undefined {
     const value = parseInteger(params.get(comparison));
     if (value !== undefined) return { kind: 'sum', comparison, value };
   }
-  const count = parseInteger(params.get('count'));
+  // No count reads as −1, which is no count of dice.
+  const count = parseInteger(params.get('count')) ?? -1;
   const showing = params.get('showing');
   const condition = showing === null ? undefined : parseCondition(showing);
-  if (count !== undefined && count >= 0 && condition !== undefined)
+  if (count >= 0 && condition !== undefined)
     return { kind: 'count', atLeast: count, condition };
   return undefined;
 }
@@ -175,6 +178,7 @@ function parseQuestion(params: URLSearchParams): Question | undefined {
 /** `text` split at its first `:` outside `[…]` and `{…}`, or undefined without one: `3d6:2d10` → `3d6`, `2d10`. */
 export function splitVersus(text: string): [string, string] | undefined {
   let depth = 0;
+  // Stryker disable next-line EqualityOperator: one step more reads undefined, which is no colon.
   for (let index = 0; index < text.length; index++) {
     const char = text[index];
     if (char === '[' || char === '{') depth++;
@@ -187,15 +191,15 @@ export function splitVersus(text: string): [string, string] | undefined {
 
 /** A whole number from 1 to MAX_LINK_ROLLS, or undefined. */
 function parseRolls(text: string | null): number | undefined {
-  const value = parseInteger(text);
-  return value !== undefined && value >= 1 && value <= MAX_LINK_ROLLS
-    ? value
-    : undefined;
+  // No number reads as 0, which is too few.
+  const value = parseInteger(text) ?? 0;
+  return value >= 1 && value <= MAX_LINK_ROLLS ? value : undefined;
 }
 
 /** A percentage from 0 to 100, decimals allowed (`chance=90`, `chance=12.5`). */
 function parseChance(text: string | null): number | undefined {
-  if (text === null || !/^\s*\d+(?:\.\d+)?\s*$/.test(text)) return undefined;
+  // Stryker disable next-line StringLiteral: a missing chance read as any text that is not a plain decimal fails the pattern the same way.
+  if (!/^\s*\d+(?:\.\d+)?\s*$/.test(text ?? '')) return undefined;
   const value = Number(text);
   return value <= 100 ? value : undefined;
 }

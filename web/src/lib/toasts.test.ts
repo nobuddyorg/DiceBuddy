@@ -56,3 +56,27 @@ describe('toast bus', () => {
     expect(bus.current()?.message).toBe('copied');
   });
 });
+
+describe('toast bus listeners and failing undos', () => {
+  it('tells its listeners when a toast is dismissed or undone', () => {
+    const bus = createToastBus();
+    const listener = vi.fn();
+    bus.subscribe(listener);
+    bus.show('one');
+    bus.dismiss();
+    expect(listener).toHaveBeenCalledTimes(2);
+    bus.show('two', () => undefined);
+    bus.undo();
+    expect(listener).toHaveBeenCalledTimes(4);
+  });
+
+  it('catches the promise a failing undo returns, at once', async () => {
+    const bus = createToastBus();
+    const rejected = Promise.reject(new Error('quota'));
+    const caught = vi.spyOn(rejected, 'catch');
+    bus.show('deleted', () => rejected);
+    bus.undo();
+    expect(caught).toHaveBeenCalledTimes(1);
+    await rejected.catch(() => undefined);
+  });
+});

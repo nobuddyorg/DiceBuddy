@@ -113,3 +113,30 @@ describe('rolling', () => {
     expect(rollDie(standardDie(4), scripted([3])).faceIndex).toBe(3);
   });
 });
+
+describe('reproducible sources', () => {
+  it('replays the reference xoshiro128** stream, seeded through splitmix32', () => {
+    // Cross-checked against an independent implementation of both algorithms; a change here changes every seeded run.
+    const first = (seed: number) => {
+      const source = seededSource(seed);
+      return Array.from({ length: 6 }, () => source.nextUint32());
+    };
+    expect(first(0)).toEqual([
+      3809008728, 1133695204, 53579671, 2891528803, 139681546, 2203266335,
+    ]);
+    expect(first(1)).toEqual([
+      2442144158, 3238099751, 3819917871, 2104621829, 2021136066, 4223536128,
+    ]);
+    expect(first(42)).toEqual([
+      2837322924, 544945897, 479756282, 3500138142, 339756180, 113173290,
+    ]);
+  });
+
+  it('draws from the full 32-bit range', () => {
+    const source = { name: 'fixed', nextUint32: () => 2 ** 32 - 1 };
+    expect(uniformInt(source, 2 ** 32)).toBe(2 ** 32 - 1);
+    expect(() => uniformInt(source, 2 ** 32 + 1)).toThrow(
+      'n must be an integer from 1 to 2^32',
+    );
+  });
+});

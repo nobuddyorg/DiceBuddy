@@ -306,3 +306,82 @@ describe('entries CSV', () => {
     });
   });
 });
+
+describe('lab entries and CSV, in detail', () => {
+  const blue: Die = {
+    id: 'named:blue',
+    name: 'Blue d6',
+    faces: [1, 2, 3, 4, 5, 6],
+  };
+
+  it('marks as bench entries only single results in the die’s own bench session', () => {
+    const more = [
+      roll('t1', 'play', 1, [[red, 2]]),
+      roll('t2', 'bench-red', 2, [
+        [red, 3],
+        [d6, 1],
+      ]),
+      roll('t3', 'bench-red', 3, [[red, 4]]),
+    ];
+    expect(
+      labEntries(red, more, sessions).map((entry) => [
+        entry.rollId,
+        entry.bench,
+      ]),
+    ).toEqual([
+      ['t1', false],
+      ['t2', false],
+      ['t3', true],
+    ]);
+  });
+
+  it('takes a named die without a bench session from the table alone', () => {
+    expect(
+      labEntries(blue, [roll('b1', 'play', 1, [[blue, 0]])], sessions),
+    ).toEqual([
+      { rollId: 'b1', sessionId: 'play', time: 1, faceIndex: 0, bench: false },
+    ]);
+  });
+
+  it('takes only a bench session as a die’s bench', () => {
+    expect(
+      benchSessionOf(red.id, [session('odd', 'play', red.id), ...sessions])?.id,
+    ).toBe('bench-red');
+  });
+
+  it('ends the CSV with a line end', () => {
+    expect(entriesCsv(red, [], sessions)).toBe(
+      'entry,time,die,die_id,face,face_index,session,session_id\r\n',
+    );
+  });
+
+  it('keeps a last row that ends in an empty field, and drops blank rows', () => {
+    expect(parseCsv('a,')).toEqual([['a', '']]);
+    expect(parseCsv('a\n  \nb')).toEqual([['a'], ['b']]);
+  });
+
+  it('undoes only a leading defusing quote', () => {
+    expect(parseEntries("a'-b", ["a'-b", 'c'])).toEqual({
+      ok: true,
+      entries: [{ faceIndex: 0 }],
+    });
+  });
+
+  it('trims header cells, face labels and face indices', () => {
+    expect(
+      parseEntries('time, face_index\n2024-01-02T00:00:00Z, 2', red.faces),
+    ).toEqual({
+      ok: true,
+      entries: [{ faceIndex: 2, time: Date.parse('2024-01-02T00:00:00Z') }],
+    });
+    expect(parseEntries('face\n 3 ', red.faces)).toEqual({
+      ok: true,
+      entries: [{ faceIndex: 2 }],
+    });
+    expect(parseEntries('face_index,time\n ,2024-01-02', red.faces)).toEqual({
+      ok: false,
+      reason: 'unknownFace',
+      value: '',
+    });
+  });
+});

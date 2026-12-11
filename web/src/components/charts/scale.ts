@@ -23,6 +23,7 @@ export function niceTicks(min: number, max: number, count = 5): number[] {
   const first = Math.ceil(min / step);
   const last = Math.floor(max / step + 1e-9);
   const ticks: number[] = [];
+  // Stryker disable next-line EqualityOperator: a step from count yields at most count + 2 ticks, so the cap of 4·count + 1 only stops a step below the precision, where < and <= agree.
   for (let offset = 0; offset <= count * 4; offset++) {
     const index = first + offset;
     if (index > last) break;
@@ -32,14 +33,10 @@ export function niceTicks(min: number, max: number, count = 5): number[] {
   return ticks.length > 0 ? ticks : [min];
 }
 
-/** Whether `a` and `b` are the same to within the precision of a 64-bit number, so no scale can tell them apart. */
-function indistinguishable(a: number, b: number): boolean {
-  return Math.abs(a - b) <= Math.max(Math.abs(a), Math.abs(b)) * 1e-12;
-}
-
 /** The extent of all values, padded so lines do not touch the frame; always includes `include` (e.g. zero). */
 export function extent(
   values: readonly number[],
+  // Stryker disable next-line ArrayDeclaration: a default holding anything but finite numbers is filtered out below.
   include: readonly number[] = [],
   padding = 0.05,
 ): [number, number] {
@@ -47,7 +44,8 @@ export function extent(
   if (all.length === 0) return [0, 1];
   let min = Math.min(...all);
   let max = Math.max(...all);
-  if (indistinguishable(min, max)) {
+  // Equal to within the precision of a 64-bit number, so no scale can tell them apart: widened like a single value.
+  if (max - min <= Math.abs(max) * 1e-12) {
     min -= 1;
     max += 1;
   }

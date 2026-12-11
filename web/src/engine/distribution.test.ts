@@ -259,3 +259,28 @@ describe('properties', () => {
     );
   });
 });
+
+describe('distribution edge cases', () => {
+  it('says why a sum is refused', () => {
+    expect(() => dieDistribution(customDie(['★', 1]))).toThrow(
+      'a die with symbol faces has no sum',
+    );
+    expect(() =>
+      numericSumDistribution({
+        entries: [{ die: customDie(['★']), count: 1 }],
+      }),
+    ).toThrow('the pool has symbol dice');
+  });
+
+  it('never compares a symbol with a number, even one that reads like a number', () => {
+    // parseFace keeps these as labels; JavaScript would compare them as 1000, Infinity and 16.
+    const labels = customDie(['1e3', 'Infinity', '0x10']);
+    for (const condition of [
+      { kind: 'atLeast', value: 1 },
+      { kind: 'atMost', value: 2000 },
+      { kind: 'equals', value: 16 },
+    ] as const) {
+      expect(successProbability(labels, condition)).toBe(0);
+    }
+  });
+});

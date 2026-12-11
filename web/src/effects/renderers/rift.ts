@@ -26,7 +26,9 @@ const hue = (base: number, t: number) =>
 
 /** How far open the rift is: quick to tear, holding, then closing. */
 function openness(t: number): number {
+  // Stryker disable next-line EqualityOperator: at 0.35 s the rift is fully open either way, easeOutCubic(1) being 1.
   if (t < 0.35) return easeOutCubic(t / 0.35);
+  // Stryker disable next-line EqualityOperator: at LIFE − 0.7 the closing starts from 1, the same openness.
   if (t < LIFE - 0.7) return 1;
   return Math.max(0, (LIFE - t) / 0.7);
 }
@@ -40,6 +42,7 @@ function tentaclePath(
   open: number,
 ): { x: number; y: number; width: number }[] {
   const reach = tentacle.length * easeOutCubic((t - 0.25) / 0.9) * open;
+  // Stryker disable next-line EqualityOperator,ArrayDeclaration: a reach of exactly 1 px is chance at floating-point resolution, and a path of fewer than two points draws no segment.
   if (reach <= 1) return [];
   const segments = 18;
   const points = [{ x, y, width: tentacle.width }];
@@ -101,6 +104,7 @@ export const create: EffectFactory = (random) => {
             mote.distance - mote.speed * rift.reach * dt,
           );
           mote.angle += dt * 1.5;
+          // Stryker disable next-line EqualityOperator: a mote exactly 2 px from the centre is chance at floating-point resolution, and a pixel either way.
           if (mote.distance <= 2) continue;
           const mx = x + Math.cos(mote.angle) * mote.distance;
           const my = y + Math.sin(mote.angle) * mote.distance;

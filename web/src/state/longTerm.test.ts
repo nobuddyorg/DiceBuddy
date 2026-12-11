@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { standardDie } from '@/engine/dice';
+import { customDie, standardDie } from '@/engine/dice';
 import type { PlayerRecord, RollRecord, SessionRecord } from '@/storage/schema';
 
 import {
@@ -93,5 +93,73 @@ describe('long-term statistics', () => {
     expect(extremes?.luckiest.session.id).toBe('s1');
     expect(extremes?.unluckiest.session.id).toBe('s2');
     expect(sessionExtremes(rolls, sessions, 2025)).toBeUndefined();
+  });
+});
+
+describe('long-term statistics details', () => {
+  const people: PlayerRecord[] = [
+    { id: 'q1', sessionId: 's1', name: 'Strauß', colour: '#000', order: 1 },
+    { id: 'q2', sessionId: 's2', name: 'STRAUSS', colour: '#000', order: 1 },
+    { id: 'q3', sessionId: 's2', name: 'Cy', colour: '#000', order: 2 },
+    { id: 'q4', sessionId: 's2', name: 'Di', colour: '#000', order: 3 },
+  ];
+  const star = customDie(['★', '☐']);
+  const symbolRoll = rollRecord({
+    id: 'sym',
+    sessionId: 's2',
+    time: mar,
+    pool: { entries: [{ die: star, count: 1 }] },
+    results: [{ die: star, faceIndex: 0, face: '★' }],
+    source: 'digital',
+    hidden: false,
+    playerId: 'q4',
+  });
+
+  it('merges names case-insensitively only, the luckiest first, without players who have no score', () => {
+    const list = luckByPlayerName(
+      [
+        roll('s2', 1, mar, 'q3'),
+        roll('s1', 6, jan, 'q1'),
+        roll('s2', 5, mar, 'q2'),
+        roll('s2', 3, mar),
+        symbolRoll,
+      ],
+      people,
+    );
+    expect(list.map((entry) => [entry.name, entry.luck.rolls])).toEqual([
+      ['Strauß', 1],
+      ['STRAUSS', 1],
+      ['Cy', 1],
+    ]);
+  });
+
+  it('scores each named die with its own luck', () => {
+    const [entry] = luckByDie(rolls, [{ id: 'd6', name: 'Six' }]);
+    expect(entry.die).toEqual({ id: 'd6', name: 'Six' });
+    expect(entry.luck.rolls).toBe(13);
+  });
+
+  it('lists the years newest first', () => {
+    expect(
+      years([
+        roll('s1', 1, Date.UTC(2024, 5, 1)),
+        roll('s1', 1, Date.UTC(2026, 5, 1)),
+        roll('s1', 1, Date.UTC(2025, 5, 1)),
+      ]),
+    ).toEqual([2026, 2025, 2024]);
+  });
+
+  it('ranks play sessions of the year by their own rolls only', () => {
+    // Unluckier than s2: a bench session that got in would be the unluckiest.
+    const benchRolls = [1, 1, 1, 1, 1].map((face) => roll('b', face, mar));
+    const extremes = sessionExtremes(
+      [...rolls, ...benchRolls],
+      [sessions[2], sessions[1], sessions[0]],
+      2026,
+    );
+    expect(extremes?.luckiest.session.id).toBe('s1');
+    expect(extremes?.luckiest.luck.rolls).toBe(5);
+    expect(extremes?.unluckiest.session.id).toBe('s2');
+    expect(extremes?.unluckiest.luck.rolls).toBe(6);
   });
 });

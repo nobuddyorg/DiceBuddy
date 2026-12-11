@@ -25,3 +25,28 @@ describe('normal distribution', () => {
     );
   });
 });
+
+describe('normal distribution details', () => {
+  it('scales the density by the standard deviation', () => {
+    expect(normalDensity(1)).toBeCloseTo(0.2419707245191434, 12);
+    expect(normalDensity(12, 10, 2)).toBeCloseTo(0.2419707245191434 / 2, 12);
+  });
+
+  it('has the quantile invert the CDF to within 1e-11 of the tail, far into it', () => {
+    fc.assert(
+      fc.property(
+        fc.double({ min: -12, max: -0.3, noNaN: true }),
+        fc.boolean(),
+        (exponent, upper) => {
+          const tail = 10 ** exponent;
+          const p = upper ? 1 - tail : tail;
+          const error = Math.abs(normalCdf(normalQuantile(p)) - p);
+          // Near 1 a double cannot resolve finer than Number.EPSILON.
+          expect(error).toBeLessThanOrEqual(
+            Math.max(1e-11 * tail, upper ? Number.EPSILON : 0),
+          );
+        },
+      ),
+    );
+  });
+});

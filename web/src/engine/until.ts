@@ -2,11 +2,13 @@
 
 /** On average, how many rolls until the first success: 1/p. */
 export function expectedAttempts(p: number): number {
+  // Stryker disable next-line EqualityOperator: at p = 0, 1/p is Infinity as well.
   return p > 0 ? 1 / p : Infinity;
 }
 
 /** P(at least one success within n rolls) = 1 − (1 − p)ⁿ. */
 export function successWithin(p: number, attempts: number): number {
+  // Stryker disable next-line EqualityOperator: at p = 1 exactly, 1 − 0ⁿ gives the same 1 or 0.
   if (p >= 1) return attempts >= 1 ? 1 : 0;
   return 1 - (1 - p) ** attempts;
 }

@@ -38,6 +38,23 @@ describe('parsePool', () => {
     expect(poolOf(parsePool('2 d 7')).entries).toEqual([
       { die: standardDie(7), count: 2 },
     ]);
+    expect(poolOf(parsePool(' 1d6 + 1d8 ')).entries).toEqual([
+      { die: standardDie(6), count: 1 },
+      { die: standardDie(8), count: 1 },
+    ]);
+  });
+
+  it('accepts everything up to the limits', () => {
+    expect(poolOf(parsePool('100d6')).entries[0].count).toBe(100);
+    expect(poolOf(parsePool('50d6+50d8')).entries).toHaveLength(2);
+    expect(poolOf(parsePool('d2')).entries[0].die).toEqual(standardDie(2));
+    expect(poolOf(parsePool('d1000')).entries[0].die).toEqual(
+      standardDie(1000),
+    );
+    const hundred = Array.from({ length: 100 }, (_, index) => index).join(',');
+    expect(
+      poolOf(parsePool(`d[${hundred}]`)).entries[0].die.faces,
+    ).toHaveLength(100);
   });
 
   it('reads custom numeric and symbol faces', () => {
@@ -92,7 +109,11 @@ describe('parsePool', () => {
       code: 'fraction',
       text: '1.5',
     });
-    expect(errorOf(parsePool('d[1,2'))).toMatchObject({ code: 'unexpected' });
+    expect(errorOf(parsePool('d[1,2'))).toEqual({
+      code: 'unexpected',
+      position: 5,
+      text: '',
+    });
     expect(
       errorOf(
         parsePool(`d[${Array.from({ length: 101 }, () => 1).join(',')}]`),
@@ -125,9 +146,12 @@ describe('parsePool', () => {
     expect(errorOf(parsePool('{Bad}', lookup))).toMatchObject({
       code: 'jailedDie',
     });
-    expect(errorOf(parsePool('{Red d20', lookup))).toMatchObject({
+    expect(errorOf(parsePool('{Red d20', lookup))).toEqual({
       code: 'unexpected',
+      position: 8,
+      text: '',
     });
+    expect(poolOf(parsePool('{ Red d20 }', lookup)).entries[0].die).toBe(red);
     expect(errorOf(parsePool('{Red d20}'))).toMatchObject({
       code: 'unknownDie',
     });
@@ -154,7 +178,8 @@ describe('formatPool', () => {
 
   it('round-trips through parsePool', () => {
     const die = fc.oneof(
-      fc.integer({ min: 1, max: 1000 }).map((sides) => standardDie(sides)),
+      // From 2: a one-sided die is no die, and parsePool refuses it.
+      fc.integer({ min: 2, max: 1000 }).map((sides) => standardDie(sides)),
       fc
         .array(
           fc.oneof(
@@ -184,6 +209,34 @@ describe('formatPool', () => {
 
   it('parses single faces', () => {
     expect(parseFace(' 7 ')).toBe(7);
+    expect(parseFace('12')).toBe(12);
+    expect(parseFace('-12')).toBe(-12);
+    // Only a whole word of digits is a number; digits with anything else are a label.
+    for (const label of [
+      'x5',
+      '5x',
+      'a1.5',
+      '1.5a',
+      '1.x',
+      'x.5',
+      '.x',
+      '12.5.',
+    ]) {
+      expect(parseFace(label)).toBe(label);
+    }
+    // Fractions are refused, whichever side of the separator the digits are on.
+    for (const fraction of [
+      '1.5',
+      '+1.5',
+      '-1,5',
+      '12.',
+      '12.5',
+      '.5',
+      ',25',
+      '.25',
+    ]) {
+      expect(() => parseFace(fraction)).toThrow('fraction');
+    }
     expect(parseFace('★')).toBe('★');
     expect(() => parseFace(' ')).toThrow();
   });

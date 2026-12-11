@@ -105,6 +105,7 @@ export const create: EffectFactory = (random) => {
           glow(ctx, x, y, shot.reach * 1.4, '#fbbf24', 0.8 * flash);
         }
         const crack = shot.t / 0.5;
+        // Stryker disable next-line ConditionalExpression,EqualityOperator: from 0.5 s on the crack's ring has no alpha left, and ring() draws nothing then.
         if (crack < 1)
           ring(
             ctx,
@@ -117,12 +118,19 @@ export const create: EffectFactory = (random) => {
           );
       }
       for (let index = shots.length - 1; index >= 0; index--)
+        // Stryker disable next-line EqualityOperator: a shot has nothing left to draw at 0.5 s, and its dust keeps the effect going.
         if (shots[index].t > 0.5) shots.splice(index, 1);
       sparks = step(sparks, dt, { drag: 4 });
       for (const spark of sparks)
         streak(ctx, spark, 3, spark.size, 1 - spark.age / spark.life);
       ctx.globalCompositeOperation = 'source-over';
-      return shots.length > 0 || dust.length > 0 || sparks.length > 0;
+      return (
+        // Stryker disable next-line ConditionalExpression: the dust (1.6–2.8 s) outlasts the shot (0.5 s).
+        shots.length > 0 ||
+        dust.length > 0 ||
+        // Stryker disable next-line ConditionalExpression: the dust (1.6–2.8 s) outlasts the sparks too (0.4 s at most).
+        sparks.length > 0
+      );
     },
   };
 };

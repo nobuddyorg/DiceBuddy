@@ -262,6 +262,8 @@ describe('odds lab links', () => {
     expect(splitVersus('1{a:b}:1d[x:y]')).toEqual(['1{a:b}', '1d[x:y]']);
     expect(splitVersus('3d6')).toBeUndefined();
     expect(splitVersus(':')).toEqual(['', '']);
+    // A closing bracket with none open counts for nothing.
+    expect(splitVersus('3d6]:2d10')).toEqual(['3d6]', '2d10']);
   });
 
   it('reads repeated tries for Until it works', () => {
@@ -309,6 +311,29 @@ describe('odds lab links', () => {
       die: 'd6',
     });
     expect(parseCalculatorLink('?chance=-5', valid)).toEqual({ dice: [] });
+    // Plain decimals only, with spaces around them allowed.
+    const chance = (text: string) =>
+      parseCalculatorLink(`?chance=${text}`, valid).chance;
+    expect(chance('12.55')).toBe(12.55);
+    expect(chance('%2012%20')).toBe(12);
+    expect(chance('50e-1')).toBeUndefined();
+    expect(chance('0x10')).toBeUndefined();
+  });
+
+  it('leaves out what a link does not give, rather than writing it as undefined', () => {
+    expect(
+      Object.keys(parseCalculatorLink('?tries=1d6', valid)).sort(),
+    ).toEqual(['dice', 'tab']);
+    expect(Object.keys(parseCalculatorLink('?goal=d6', valid)).sort()).toEqual([
+      'dice',
+      'die',
+      'tab',
+    ]);
+    expect(calculatorLinkSearch({ tab: 'until', dice: [] })).toBe('');
+    expect(calculatorLinkSearch({ tab: 'until', dice: ['1d6'] })).toBe(
+      '?tries=1d6',
+    );
+    expect(calculatorLinkSearch({ tab: 'reverse', dice: [] })).toBe('');
   });
 
   it('round-trips both tabs', () => {
@@ -412,6 +437,74 @@ describe('appUrl', () => {
     );
     expect(appUrl('https://x.test', '/DiceBuddy/', '/')).toBe(
       'https://x.test/DiceBuddy/',
+    );
+  });
+});
+
+describe('deep links, in detail', () => {
+  /** A check that takes exactly these notations, to see which text reaches it. */
+  const only =
+    (...accepted: string[]) =>
+    (text: string) =>
+      accepted.includes(text);
+
+  it('repairs a space next to a + that did arrive without doubling it', () => {
+    const check = only('2d6+1d8');
+    expect(notationFromParam('2d6 1d8', check)).toBe('2d6+1d8');
+    expect(notationFromParam('2d6+ 1d8', check)).toBe('2d6+1d8');
+    expect(notationFromParam('2d6 +1d8', check)).toBe('2d6+1d8');
+  });
+
+  it('keeps the spaces in a named die and counts brackets only once opened', () => {
+    expect(notationFromParam('1{Red d20} 2d6', only('1{Red d20}+2d6'))).toBe(
+      '1{Red d20}+2d6',
+    );
+    expect(notationFromParam('2d6] 1d8', only('2d6]+1d8'))).toBe('2d6]+1d8');
+  });
+
+  it('finds a named die in text with the spaces of its name', () => {
+    expect(extractNotation('cast 1{Red d20} now', only('1{Red d20}'))).toBe(
+      '1{Red d20}',
+    );
+  });
+
+  it('searches a shared title too', () => {
+    expect(parseRollLink('?title=Fireball%208d6', valid)).toEqual({
+      dice: '8d6',
+      roll: false,
+    });
+  });
+
+  it('reads a condition only with its colon', () => {
+    expect(parseCondition('symbolX')).toBeUndefined();
+    expect(parseCondition('equals6')).toBeUndefined();
+  });
+
+  it('skips empty pools and asks about at least 0 dice, but not without a count', () => {
+    expect(parseCalculatorLink('?dice=&dice=%20&dice=2d6', valid).dice).toEqual(
+      ['2d6'],
+    );
+    expect(
+      parseCalculatorLink('?dice=2d6&count=0&showing=equals:6', valid).question,
+    ).toEqual({
+      kind: 'count',
+      atLeast: 0,
+      condition: { kind: 'equals', value: 6 },
+    });
+    expect(
+      parseCalculatorLink('?dice=2d6&showing=equals:6', valid).question,
+    ).toBeUndefined();
+  });
+
+  it('writes at most three pools into a link', () => {
+    expect(calculatorLinkSearch({ dice: ['1d4', '1d6', '1d8', '1d10'] })).toBe(
+      '?dice=1d4&dice=1d6&dice=1d8',
+    );
+  });
+
+  it('drops every trailing slash of the base path', () => {
+    expect(appUrl('https://example.org', '/DiceBuddy//', '/')).toBe(
+      'https://example.org/DiceBuddy/',
     );
   });
 });

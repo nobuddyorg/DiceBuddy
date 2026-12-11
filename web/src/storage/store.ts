@@ -72,10 +72,11 @@ export function createStore(
         key: string;
         value: Partial<Settings>;
       }>('settings', SETTINGS_KEY);
-      if (!lacksFeatures(stored?.value)) return withDefaults(stored?.value);
+      const value = stored?.value;
+      if (!lacksFeatures(value)) return withDefaults(value);
       // Stored before the feature switches existed (or never stored): what is in use stays on, once and for all.
       const settings = withDefaults(
-        stored?.value,
+        value,
         featuresInUse({
           pools: await backend.getAll('pools'),
           dice: await backend.getAll('dice'),
@@ -202,6 +203,7 @@ export interface OpenOptions {
 export async function openStore(options: OpenOptions = {}): Promise<Store> {
   const factory = options.indexedDB ?? globalThis.indexedDB;
   const migrations = options.migrations ?? MIGRATIONS;
+  // Stryker disable next-line ConditionalExpression: without a factory openDatabase throws, and the catch below falls back to memory all the same.
   if (factory === undefined) return createStore(memoryBackend(), migrations);
   try {
     const database = await openDatabase(

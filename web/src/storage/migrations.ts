@@ -38,6 +38,11 @@ export class ImportError extends Error {
   }
 }
 
+/** A whole number from 1: what an export's `schemaVersion` must be. */
+function isSchemaVersion(value: unknown): value is number {
+  return Number.isInteger(value) && (value as number) >= 1;
+}
+
 /** Brings an export of any earlier schema version up to the latest one; refuses files from a newer app or another app. */
 export function upgradeExport(
   raw: unknown,
@@ -52,8 +57,7 @@ export function upgradeExport(
   }
   let data = raw as Record<string, unknown>;
   const from = data.schemaVersion;
-  if (typeof from !== 'number' || !Number.isInteger(from) || from < 1)
-    throw new ImportError('malformed');
+  if (!isSchemaVersion(from)) throw new ImportError('malformed');
   if (from > latestVersion(migrations)) throw new ImportError('tooNew');
   for (const migration of migrations) {
     if (migration.version > from)

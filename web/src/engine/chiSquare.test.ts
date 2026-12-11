@@ -104,3 +104,46 @@ describe('goodness of fit', () => {
     });
   });
 });
+
+describe('chi-square details', () => {
+  it('reflects ln Γ below ½', () => {
+    // Γ(¼) = 3.6256099082219083…
+    expect(logGamma(0.25)).toBeCloseTo(Math.log(3.6256099082219083), 12);
+    // Near 0, ln Γ(x) = −ln x − γx + π²x²/12 − …; the Lanczos sum alone is off by 5e-12 there.
+    const x = 1e-5;
+    const eulerGamma = 0.5772156649015329;
+    expect(logGamma(x)).toBeCloseTo(
+      -Math.log(x) - eulerGamma * x + (Math.PI ** 2 / 12) * x * x,
+      13,
+    );
+  });
+
+  it('switches from the series to the continued fraction at a + 1', () => {
+    // P(2, 1) = 1 − 2/e; the continued fraction would divide by zero at x = a − 1.
+    expect(regularizedGammaP(2, 1)).toBeCloseTo(1 - 2 / Math.E, 14);
+    // Far above a + 1 the series would overflow.
+    expect(regularizedGammaP(1, 2000)).toBe(1);
+    expect(regularizedGammaP(1, -1)).toBe(0);
+  });
+
+  it('measures each face in standard deviations of its count', () => {
+    const fit = goodnessOfFit([10, 30, 20]);
+    // Expected 20 each, standard deviation √(20 · ⅔).
+    const sd = Math.sqrt(20 * (2 / 3));
+    expect(fit.residuals[0]).toBeCloseTo(-10 / sd, 12);
+    expect(fit.residuals[1]).toBeCloseTo(10 / sd, 12);
+    expect(fit.residuals[2]).toBe(0);
+    // A tie in size goes to the first face.
+    expect(fit.mostDeviating).toBe(0);
+    expect(goodnessOfFit([5, 20, 20, 20, 20, 20]).mostDeviating).toBe(0);
+    expect(() => goodnessOfFit([5])).toThrow('a test needs at least two faces');
+  });
+
+  it('judges from exactly the minimum rolls, at exactly the significance level', () => {
+    const fit = goodnessOfFit([5, 5, 5, 5, 5, 5]);
+    expect(fit.rolls).toBe(minimumRolls(6));
+    expect(verdict(fit)).toEqual({ kind: 'fair' });
+    // Significant means p below α.
+    expect(verdict({ ...fit, pValue: 0.05 })).toEqual({ kind: 'fair' });
+  });
+});

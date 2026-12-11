@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -10,6 +12,8 @@ import {
   orientation,
   position,
   progress,
+  FADE,
+  HOLD,
   SETTLED,
   TOTAL,
 } from './motion';
@@ -98,5 +102,129 @@ describe('the resting layout', () => {
     expect(columnsFor(4, 1.45)).toBe(4);
     expect(columnsFor(5, 1.6)).toBe(3);
     expect(columnsFor(12, 1.78)).toBe(6);
+  });
+});
+
+/** Every number in `value`, close to the one in `expected`. */
+function expectClose(value: unknown, expected: unknown, path = ''): void {
+  if (typeof expected === 'number') {
+    expect({
+      path,
+      close: Math.abs((value as number) - expected) < 1e-12,
+    }).toEqual({
+      path,
+      close: true,
+    });
+    return;
+  }
+  if (Array.isArray(expected)) {
+    expect((value as unknown[]).length).toBe(expected.length);
+    expected.forEach((item, i) =>
+      expectClose((value as unknown[])[i], item, `${path}[${i}]`),
+    );
+    return;
+  }
+  const record = expected as Record<string, unknown>;
+  expect(Object.keys(value as object).sort()).toEqual(
+    Object.keys(record).sort(),
+  );
+  for (const key of Object.keys(record))
+    expectClose(
+      (value as Record<string, unknown>)[key],
+      record[key],
+      `${path}.${key}`,
+    );
+}
+
+describe('the throw, exactly', () => {
+  const rest = restingQuaternion(polyhedron('d8'), 3, -0.4);
+  const f = flight(
+    1,
+    [2, 0, -1],
+    rest,
+    sequence(0.1, 0.9, 0.3, 0.7, 0.2, 0.8, 0.4, 0.6, 0.05, 0.95),
+  );
+
+  it('adds up to the whole animation', () => {
+    expect(TOTAL).toBeCloseTo(SETTLED + HOLD + FADE, 12);
+    expect(TOTAL).toBeCloseTo(1.3, 12);
+  });
+
+  it('starts late by its place in the throw, from the viewer’s side, tumbling across its path', () => {
+    expectClose(f, {
+      delay: 0.025,
+      from: [1.7, 0, 5.45],
+      to: [2, 0, -1],
+      axis: [-0.9743410521049111, -0.1951023145383951, 0.1122256701688891],
+      spin: 12.817698026646356,
+      twist: 0.16,
+      rockAxis: [-Math.SQRT1_2, 0, Math.SQRT1_2],
+      rest,
+      land: 0.7399665362469875,
+    });
+    // Late dice wait at most 0.08 s.
+    expect(flight(9, [0, 0, 0], rest, () => 0.5).delay).toBe(0.08);
+  });
+
+  it('drops from its full height and bounces 0.4, 0.12 and 0.03 high, each touch-down softer', () => {
+    expect(height(f, f.delay - 0.05)).toBe(2.2);
+    const hits = impacts(f);
+    expectClose(hits, [
+      { time: 0.305, strength: 1 },
+      { time: 0.5437848023182837, strength: 0.5969620057957092 },
+      { time: 0.6745726249374195, strength: 0.3269695565478396 },
+      { time: 0.7399665362469875, strength: 0.1634847782739198 },
+    ]);
+    [0.4, 0.12, 0.03].forEach((peak, i) =>
+      expect(height(f, (hits[i].time + hits[i + 1].time) / 2)).toBeCloseTo(
+        peak,
+        12,
+      ),
+    );
+  });
+
+  it('follows the same path as before, rock and all', () => {
+    const samples: number[] = [];
+    for (let step = -5; step <= 100; step++) {
+      const time = step / 100;
+      samples.push(
+        ...position(f, time),
+        ...orientation(f, time),
+        height(f, time),
+        progress(f, time),
+      );
+    }
+    for (const offset of [-0.03, -0.01, 0.02, 0.05, 0.1])
+      samples.push(...orientation(f, f.land + offset));
+    const digest = createHash('sha256')
+      .update(samples.map((x) => x.toPrecision(8)).join(' '))
+      .digest('hex')
+      .slice(0, 16);
+    expect(digest).toBe('c5bc4b70ce02b280');
+  });
+});
+
+describe('the resting layout, exactly', () => {
+  it('spaces the dice 2.3 apart, rows a little closer, centred', () => {
+    expectClose(
+      layout(5, 3, () => 0.5),
+      [
+        [-2.3, 0, -1.058],
+        [0, 0, -1.058],
+        [2.3, 0, -1.058],
+        [-1.15, 0, 1.058],
+        [1.15, 0, 1.058],
+      ],
+    );
+  });
+
+  it('nudges each die by up to 0.175 across and 0.15 deep', () => {
+    expectClose(layout(5, 3, sequence(0, 1)), [
+      [-2.475, 0, -0.908],
+      [-0.175, 0, -0.908],
+      [2.125, 0, -0.908],
+      [-1.325, 0, 1.208],
+      [0.975, 0, 1.208],
+    ]);
   });
 });

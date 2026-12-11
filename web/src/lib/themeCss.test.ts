@@ -162,6 +162,8 @@ describe('applyProperties', () => {
       '--background': '#000000',
       '--card': 'red;}body{display:none',
       color: 'red',
+      'x--muted': 'red',
+      '--muted bad': 'red',
     });
     expect([...set.keys()]).toEqual(['--background']);
     remove();
