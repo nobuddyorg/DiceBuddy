@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 
 import { WORLD_SKINS } from '../src/lib/worldSkins';
 
-import { chooseLook, expect, test } from './fixture';
+import { chooseLook, expect, storedRecords, test } from './fixture';
 
 /** Picks a world skin in Settings → Appearance and waits until it is on the page and stored for the head script. */
 async function chooseSkin(page: Page, skin: string) {
@@ -14,6 +14,24 @@ async function chooseSkin(page: Page, skin: string) {
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem('appearance') ?? ''))
     .toContain(`"skin":"${skin}"`);
+}
+
+/**
+ * Turns the 3D dice off from Settings and waits until that is stored. A test of how a total appears need not pay for a
+ * throw, which on a phone's software renderer can take most of a test's time.
+ */
+async function withoutDice3d(page: Page) {
+  await page.getByTestId('setting-dice3d').uncheck();
+  // Saved in the background: the next page could otherwise load before it is stored.
+  await expect
+    .poll(async () => {
+      const [record] = await storedRecords<{ value?: { dice3d?: boolean } }>(
+        page,
+        'settings',
+      );
+      return record?.value?.dice3d;
+    })
+    .toBe(false);
 }
 
 /** What the page shows of a skin: its fonts loaded, its artwork on the cards, the page and under the title. */
@@ -486,10 +504,11 @@ test.describe('going all the way', () => {
         'animation-name',
         'haze-waver',
       );
+      await withoutDice3d(page);
       await page.goto('./');
       await page.getByTestId('roll-button').click();
       const total = page.getByTestId('roll-total');
-      await expect(total).toBeVisible({ timeout: 15_000 });
+      await expect(total).toBeVisible();
       await expect(total).toHaveCSS('animation-name', 'sun-rise');
 
       await page.goto('settings/');
@@ -556,11 +575,11 @@ test.describe('ocean’s motion', () => {
       'animation-name',
       'school-across',
     );
+    await withoutDice3d(page);
     await page.goto('./');
     await page.getByTestId('roll-button').click();
     const total = page.getByTestId('roll-total');
-    // The 3D dice land first (a few seconds on a software renderer), then the total surfaces.
-    await expect(total).toBeVisible({ timeout: 15_000 });
+    await expect(total).toBeVisible();
     await expect(total).toHaveCSS('animation-name', 'tide-surface');
 
     await page.goto('settings/');
