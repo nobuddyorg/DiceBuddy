@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 import { dieNotation } from '@/engine/notation';
 import { oneIn, rarity, type TotalOdds } from '@/engine/odds';
 import { useI18n } from '@/i18n/useI18n';
@@ -12,6 +14,7 @@ import {
   groupAtLeast,
   showGrouped,
 } from '@/state/rolls';
+import { rollMoment } from '@/state/trophies';
 import type { RollRecord } from '@/storage/schema';
 
 import { Figure, Formula, InfoButton, Inputs } from '../ui/Info';
@@ -59,7 +62,8 @@ export function OddsFigures({
   );
 }
 
-function RareCallout({ odds }: { odds: TotalOdds }) {
+/** The "Rare!" callout; `trophy` links a roll that made it into the trophy cabinet straight to its moment there. */
+function RareCallout({ odds, trophy }: { odds: TotalOdds; trophy?: string }) {
   const { t, locale } = useI18n();
   const rare = rarity(odds);
   if (!rare.rare) return null;
@@ -69,11 +73,22 @@ function RareCallout({ odds }: { odds: TotalOdds }) {
       data-figure
       data-testid="rare-callout"
     >
-      <p className="font-semibold">
-        {t(rare.direction === 'high' ? 'roll.rareHigh' : 'roll.rareLow', {
-          n: formatNumber(oneIn(rare.probability), locale),
-        })}
-      </p>
+      <div>
+        <p className="font-semibold">
+          {t(rare.direction === 'high' ? 'roll.rareHigh' : 'roll.rareLow', {
+            n: formatNumber(oneIn(rare.probability), locale),
+          })}
+        </p>
+        {trophy && (
+          <Link
+            href={`/trophies/#${trophy}`}
+            className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-accent underline"
+            data-testid="rare-trophy-link"
+          >
+            {t('trophies.inCabinet')}
+          </Link>
+        )}
+      </div>
       <RareInfo odds={odds} />
     </div>
   );
@@ -174,7 +189,12 @@ export function RollResult({
             odds={odds.total}
             what={t('roll.theTotal')}
           />
-          <RareCallout odds={odds.total} />
+          <RareCallout
+            odds={odds.total}
+            trophy={
+              app.settings.features.trophies ? rollMoment(roll)?.id : undefined
+            }
+          />
         </>
       ) : (
         odds.symbols.map((symbol) => (

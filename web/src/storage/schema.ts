@@ -87,6 +87,7 @@ export const FEATURES = [
   'diceWorkshop',
   'learn',
   'oddsLab',
+  'trophies',
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 export type Features = Readonly<Record<Feature, boolean>>;
@@ -104,6 +105,7 @@ export const DEFAULT_FEATURES: Features = {
   diceWorkshop: false,
   learn: false,
   oddsLab: false,
+  trophies: false,
 };
 
 /** The looks of the 3D dice; 'auto' follows the theme (ivory on light, graphite on dark). */

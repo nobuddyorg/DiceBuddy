@@ -71,6 +71,7 @@ test.describe('feature switches', () => {
     ['dice/', 'diceWorkshop', 'dice-tabs'],
     ['learn/', 'learn', 'learn-tabs'],
     ['stats/', 'stats', 'stats-all-time'],
+    ['trophies/', 'trophies', 'trophy-moments'],
     ['table/', 'tableMode', 'table-mode'],
     ['pick/', 'startPlayer', 'pick-stage'],
   ] as const) {
