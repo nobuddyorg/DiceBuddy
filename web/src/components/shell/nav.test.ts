@@ -32,11 +32,12 @@ describe('visibleAreas', () => {
 });
 
 describe('isInArea', () => {
-  it('puts table mode under Roll and statistics under Session', () => {
+  it('puts table mode under Roll, statistics and the start player picker under Session', () => {
     expect(isInArea('/', '/')).toBe(true);
     expect(isInArea('/table', '/')).toBe(true);
     expect(isInArea('/session', '/')).toBe(false);
     expect(isInArea('/stats/', '/session/')).toBe(true);
+    expect(isInArea('/pick/', '/session/')).toBe(true);
     expect(isInArea('/dice/', '/dice/')).toBe(true);
     expect(isInArea('/learn/', '/dice/')).toBe(false);
   });

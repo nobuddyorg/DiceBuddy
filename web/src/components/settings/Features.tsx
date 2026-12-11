@@ -20,7 +20,7 @@ export const FEATURE_GROUPS: readonly {
   },
   {
     group: 'sessions',
-    features: ['players', 'sessionCard', 'stats', 'share'],
+    features: ['players', 'sessionCard', 'stats', 'share', 'startPlayer'],
   },
   { group: 'explore', features: ['diceWorkshop', 'learn'] },
 ];
