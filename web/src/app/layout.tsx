@@ -5,6 +5,7 @@ import { PowerTools } from '@/components/palette/PowerTools';
 import { AppShell } from '@/components/shell/AppShell';
 import { I18nProvider } from '@/i18n/I18nProvider';
 import { appearanceInitScript } from '@/lib/appearance';
+import { bootScript } from '@/lib/boot';
 import { AppStateProvider } from '@/state/AppState';
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
@@ -22,6 +23,11 @@ const THEME_INIT_SCRIPT = appearanceInitScript(basePath);
 
 // Same pre-paint trick for `<html lang>`, kept in lockstep with I18nProvider's pickLanguage: stored, browser, else English.
 const LANG_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem('lang');var l=(s==='de'||s==='en')?s:(navigator.language||'').split('-')[0];document.documentElement.lang=(l==='de'||l==='en')?l:'en';}catch(e){}})();`;
+
+// The page is prerendered in English with nothing saved yet. Until the app has its language and the device's saved data
+// (AppShell), the content is not shown, so it opens as it will stay rather than in English and then changing. Should
+// the app never get there (a script failed to load), the content shows after a moment all the same.
+const BOOT_SCRIPT = bootScript();
 
 // The stream overlay is painted on nothing (globals.css `html[data-overlay]`), from the first frame: OBS shows every frame.
 const OVERLAY_INIT_SCRIPT = `if(/\\/overlay\\/?$/.test(location.pathname))document.documentElement.setAttribute('data-overlay','');`;
@@ -59,8 +65,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      // The pre-paint scripts write data-theme, data-palette, data-accent, data-intro and lang before React sees them, so server
-      // and client markup differ.
+      // The pre-paint scripts write data-theme, data-palette, data-accent, data-intro, data-booting and lang before React
+      // sees them, so server and client markup differ.
       suppressHydrationWarning
     >
       <head>
@@ -94,6 +100,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: FRAMEBUST_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: LANG_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: BOOT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: OVERLAY_INIT_SCRIPT }} />
       </head>
       <body className="antialiased">

@@ -3,8 +3,13 @@ import type { BrowserContext, Page } from '@playwright/test';
 
 import { enableFeature, expect, test, whenReady } from './fixture';
 
-/** WCAG 2.2 AA, as the shared accessibility suite checks every route. */
+/**
+ * WCAG 2.2 AA, as the shared accessibility suite checks every route. From the top of the page, as that suite does: after
+ * the test's clicks the page can sit where a control is half under the sticky header, which axe's target-size rule then
+ * counts as covered, and where that is depends on the fonts and the moment.
+ */
 async function expectNoViolations(page: Page) {
+  await page.evaluate(() => window.scrollTo(0, 0));
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
     .analyze();
