@@ -135,6 +135,14 @@ export interface Settings {
   readonly resultCues: boolean;
   /** Haptics: taps in time with the clatter, where the device can vibrate. */
   readonly vibration: boolean;
+  /** Each result read aloud by a voice on this device, after the dice land (feedback/speech.ts); never a hidden one. */
+  readonly readAloud: boolean;
+  /** Read each die as well as the total. */
+  readonly readAloudDice: boolean;
+  /** The chosen voice's `voiceURI`; '' lets the app pick an on-device voice for the language. */
+  readonly readAloudVoice: string;
+  /** How fast the voice reads, 0.5–2 times its normal speed. */
+  readonly readAloudRate: number;
   /** Rolls are thrown as 3D dice first (never under reduced motion); the numbers stay the result. */
   readonly dice3d: boolean;
   readonly diceSkin: DiceSkin;
@@ -164,6 +172,10 @@ export const DEFAULT_SETTINGS: Settings = {
   soundVolume: 0.8,
   resultCues: false,
   vibration: true,
+  readAloud: false,
+  readAloudDice: false,
+  readAloudVoice: '',
+  readAloudRate: 1,
   dice3d: true,
   diceSkin: 'auto',
   diceTable: 'mat',

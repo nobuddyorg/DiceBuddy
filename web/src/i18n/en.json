@@ -544,6 +544,17 @@
     "vibrationHelp": "Short taps in time with the dice bouncing, where the device supports it.",
     "vibrationReduced": "Off while your system asks for reduced motion.",
     "vibrationUnsupported": "This browser cannot vibrate, so this has no effect here.",
+    "readAloud": "Read results aloud",
+    "readAloudHelp": "After each roll a voice on this device reads the total and how likely it was; nothing leaves the device. Hidden rolls are never read. With a screen reader, keep this off: it already reads every result, and both would say it twice.",
+    "readAloudUnsupported": "This browser cannot read text aloud.",
+    "readAloudDice": "Read each die",
+    "readAloudDiceHelp": "Also reads what every die shows, for up to {max} dice.",
+    "readAloudVoice": "Voice",
+    "readAloudVoiceAuto": "Automatic",
+    "readAloudNoVoice": "This device has no voice of its own for English, so nothing is read. Voices that read on a server are not used: the result would leave the device.",
+    "readAloudRate": "Speed",
+    "readAloudRateValue": "{rate}×",
+    "readAloudPreview": "Listen",
     "dice3d": "3D dice",
     "dice3dHelp": "Rolls are thrown as 3D dice first; the numbers stay the result. Tap or press a key to skip.",
     "dice3dReduced": "Off while animations are reduced, here under Appearance or by your system.",
@@ -1390,5 +1401,14 @@
       "sum": "Sum",
       "expected": "Expected"
     }
+  },
+  "speech": {
+    "total": "Total {total}.",
+    "symbols": "{list}.",
+    "symbol": "{label}: {count}",
+    "dice": "{count} dice: {faces}.",
+    "dice_one": "{count} die: {faces}.",
+    "chance": "Chance of exactly this: {percent} percent.",
+    "chanceUnder": "Chance of exactly this: under {percent} percent."
   }
 }

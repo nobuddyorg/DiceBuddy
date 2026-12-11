@@ -15,6 +15,7 @@ import { Switch } from '@/components/ui/Switch';
 import { diceCount } from '@/engine/dice';
 import { formatPool } from '@/engine/notation';
 import { useShakeToRoll } from '@/feedback/useRollFeedback';
+import { useReadAloud } from '@/feedback/useSpeech';
 import { useI18n } from '@/i18n/useI18n';
 import { formatNumber, formatPercent } from '@/lib/format';
 import { useWakeLock } from '@/lib/useWakeLock';
@@ -133,9 +134,13 @@ function TableMode() {
   useWakeLock(true);
   const last = app.lastRoll;
   const canRoll = roller.parsed.ok && diceCount(roller.parsed.pool) > 0;
+  const readAloud = useReadAloud();
   const roll = async () => {
+    readAloud.stop();
     const record = await roller.roll(hidden);
-    if (record) setMessage(announcement(record, t, locale));
+    if (!record) return;
+    setMessage(announcement(record, t, locale));
+    readAloud.speak(record);
   };
   useShakeToRoll(app.settings.shake && canRoll, () => void roll());
   // Space, Enter or R rolls here too, H covers the next roll (lib/shortcuts.ts).
