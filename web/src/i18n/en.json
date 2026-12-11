@@ -377,7 +377,8 @@
     "tabs": "Dice section",
     "tab": {
       "set": "My dice",
-      "bench": "Test bench"
+      "bench": "Test bench",
+      "compare": "Compare"
     },
     "none": "No named dice yet. Name a die to follow its luck and test it.",
     "add": "Name a die",
@@ -738,6 +739,218 @@
     "stun": {
       "title": "STUN server",
       "text": "To find a path between devices, a public STUN server by Google may be asked for your public IP address. It sees no rolls or names. Turn it off in Settings; then only devices on the same network can connect."
+    }
+  },
+  "lab": {
+    "heading": "Fairness lab",
+    "intro": "Roll your physical die and enter what it shows. The live test may be checked after every roll: it says when to stop, and it does not over-claim.",
+    "title": "Live test",
+    "myDice": "My dice",
+    "rollsSoFar": "{rolls} rolls",
+    "verdict": {
+      "keepRolling": "Keep rolling",
+      "looksFair": "Looks fair",
+      "biased": "Likely biased",
+      "slightlyBiased": "Biased, but only slightly"
+    },
+    "short": {
+      "keepRolling": "keep rolling",
+      "looksFair": "looks fair",
+      "biased": "likely biased",
+      "slightlyBiased": "slightly biased"
+    },
+    "sentence": {
+      "start": "Enter the first rolls. You can stop as soon as the test gives a verdict.",
+      "keepRolling": "No verdict yet: the evidence against a fair die is {evidence}; {needed} : 1 is needed to call it biased.",
+      "looksFair": "No evidence of bias: every face's chance is within ±{tolerance} of fair (95 % confidence, at most ±{bound}). That is not proof of a perfect die.",
+      "biased": "The evidence against a fair die reached {evidence} (past 20 : 1 at roll {roll}). A fair die gets there in fewer than 1 in 20 tests, however long you roll.",
+      "slightlyBiased": "The die is measurably off (evidence {evidence}, past 20 : 1 at roll {roll}), but every face stays within ±{tolerance} of fair.",
+      "often": "Comes up too often: {faces}.",
+      "rarely": "Comes up too rarely: {faces}."
+    },
+    "and": "and",
+    "compact": "{rolls} rolls · evidence {evidence} of {needed} : 1",
+    "gauge": {
+      "fair": "Favours fair",
+      "biased": "Biased from {odds} : 1"
+    },
+    "evidence": "Evidence",
+    "pValue": "Anytime p-value",
+    "pValueInfo": "The p-value that stays valid however often you look: one over the highest evidence so far. It only ever goes down. Below 0.05 means the die is called biased.",
+    "peak": "Highest evidence",
+    "peakAt": "Reached at roll",
+    "bias": "Largest bias",
+    "biasValue": "{lower} – {upper}",
+    "biasBound": "≤ {upper}",
+    "biasInfo": "How far the worst face's chance can be from fair, relative to it, with 95 % confidence for all faces at once: from the lowest value the intervals allow to the highest. A fair die has 0 %.",
+    "observed": "Observed",
+    "lowerBound": "At least",
+    "upperBound": "At most",
+    "outlook": "Rolls to go",
+    "outlookToFair": "until “looks fair”, if it is as fair as it looks",
+    "outlookToBiased": "until “likely biased”, if the bias is real",
+    "outlookDone": "Verdict reached",
+    "outlookLong": "A very long time",
+    "outlookFair": "Until “looks fair”",
+    "outlookBiased": "Until “likely biased”",
+    "outlookInfo": "Typical numbers of further rolls, worked out from the current counts shrunk towards fair by what chance alone explains (small samples look more biased than they are). They are estimates of a typical run, not promises: real runs scatter around them.",
+    "toleranceLabel": "Fair means every face within",
+    "toleranceNote": "Changing this is safe at any time: all three are read off the same intervals, which hold for every tolerance at once.",
+    "method": {
+      "title": "How the live test works",
+      "why": "A classic test (chi-square) is valid only if you look once, at a number of rolls fixed in advance. Checking it after every roll and stopping at the first “significant” result raises false alarms far above 5 %. This test is built to be watched: it stays valid however often you look and whenever you stop.",
+      "how": "For each face it tracks a betting score against “this face comes up 1 in k”: a beta-binomial mixture likelihood ratio, with a prior centred on fair and worth four rolls of every face. The evidence is the average over the faces – one face that is too heavy, or too light, drives it up.",
+      "stop": "For a fair die the evidence stays at 1 on average whatever came before, so it ever reaches {odds} : 1 with probability at most 1 in 20 (Ville's inequality). That is when the die is called biased.",
+      "fair": "“Looks fair” is the other way round: the same scores, inverted, give an interval for every face's chance that holds at all times for all faces together with 95 %. When all of them lie within the tolerance, a bias of that size is ruled out.",
+      "references": "Method from:"
+    },
+    "rapid": "Rapid mode",
+    "rapidHelp": "Docks the faces above your thumb, keeps the keyboard on them, and ticks and buzzes with every entry (as set under sound and vibration).",
+    "rapidDocked": "The faces are docked at the bottom of the screen. Keys: the face labels; Backspace undoes.",
+    "keys": "Type a face's label to enter it, Enter to confirm a partly typed one, Backspace to undo the last entry.",
+    "enterFace": "{face}, entered {count} times",
+    "undo": "Undo",
+    "recent": "Last:",
+    "noEntries": "No entries yet",
+    "views": {
+      "title": "Face bias",
+      "intervals": "Intervals",
+      "net": "Die net",
+      "time": "Over time"
+    },
+    "face": "Face",
+    "share": "Share",
+    "relative": "Off by",
+    "roll": "Roll",
+    "legend": {
+      "rarely": "too rarely",
+      "fair": "as expected",
+      "often": "too often"
+    },
+    "intervals": {
+      "title": "Each face's chance with its interval",
+      "description": "For every face, the share of rolls as a dot and the interval its true chance lies in, against the fair chance and the tolerance band.",
+      "kindLabel": "Interval",
+      "kind": {
+        "anytime": "Anytime (verdict)",
+        "wilson": "Wilson (one look)"
+      },
+      "legend": "Dashed line: the fair chance. Shaded band: within ±{tolerance} of fair. A face whose interval misses the dashed line is flagged.",
+      "info": "Dot: the share of rolls that showed the face. Bar: the range its true chance lies in.",
+      "infoKind": {
+        "anytime": "Anytime intervals hold for all faces at once and at every number of rolls, with 95 %: these are what the verdict uses. They are wider than the classic ones – the price of being allowed to look all the time.",
+        "wilson": "Wilson intervals are the classic 95 % interval for one face at one fixed look. Narrower, but not for watching live, and not for all faces at once: with 20 faces about one of them misses by chance alone."
+      },
+      "detail": "{face}: {count} rolls, {share} – its chance lies between {lower} and {upper}."
+    },
+    "net": {
+      "title": "The die unfolded",
+      "descriptionCube": "The six faces of the cube laid out flat, opposite faces opposite each other, each coloured by how far it is from fair.",
+      "descriptionRing": "Every face as a segment of a ring, reaching out in proportion to its share: the dashed circle is fair. Coloured by how far each face is from fair.",
+      "info": "Colour shows how many standard deviations a face's count is from what a fair die gives: pale is within chance, full colour is three or more. Flagged faces get a dark outline. Opposite faces are placed opposite each other, so a weighted side shows as a heavy face across from a light one.",
+      "detail": "{face}: {count} rolls, {relative} against fair ({z} σ)."
+    },
+    "funnel": {
+      "title": "Each face's share over time",
+      "description": "The running share of every face after each roll, inside the funnel a fair face stays in; one face highlighted.",
+      "highlight": "Highlight face",
+      "band": "Where a fair face stays (95 %, all faces, all times)",
+      "shareOf": "Share of {face}",
+      "others": "Other faces",
+      "lower": "Funnel from",
+      "upper": "Funnel to",
+      "info": "Shares swing wildly at first and settle as rolls come in. The funnel is where a fair face's share stays at every number of rolls at once (95 % for all faces together). A line that leaves the funnel is the same as a flagged face: the die is called biased."
+    },
+    "trail": {
+      "title": "Evidence after every roll",
+      "description": "The evidence against a fair die after each roll, on a log scale, with the threshold at which the die is called biased.",
+      "evidence": "Evidence",
+      "threshold": "Threshold {odds} : 1",
+      "info": "For a fair die the evidence wanders around 1 and drifts down; for a biased one it climbs, roughly exponentially. Crossing the threshold even once is enough – that is what makes it safe to watch."
+    },
+    "drift": {
+      "title": "Drift: unevenness of recent rolls",
+      "description": "How uneven each stretch of {window} rolls is, in standard units, against the band a fair die stays in most of the time.",
+      "series": "Last {window} rolls",
+      "band1": "±1 (fair, most of the time)",
+      "band2": "±2 (fair, nearly always)",
+      "info": "Looks for a die that changes while you test it – wear, a chipped edge, or a throw that warms up. Each point scores a sliding window of rolls; a fair die stays mostly within ±2. Many points are compared, so a single excursion now and then is expected.",
+      "notYet": "Drift shows once there are {window} rolls.",
+      "window": "Window",
+      "points": "Windows",
+      "outside": "Outside ±2",
+      "summary": "{outside} of {total} windows outside ±2 – for a fair die about 1 in 20, and neighbouring windows share rolls, so they come in runs."
+    },
+    "split": {
+      "label": "Early half against late half",
+      "info": "Compares the faces of the first half of the rolls with the second half (chi-square test of homogeneity; the split is fixed, not chosen to look dramatic). A small p suggests the die changed. This is a single-look figure: it is not anytime-valid, so a low value after checking it many times means less.",
+      "early": "Early half",
+      "late": "Late half"
+    },
+    "card": {
+      "title": "Report card and data",
+      "help": "A picture of this die's test to share: name, verdict, figures and every face with its interval. It is made on this device.",
+      "create": "Create report card",
+      "share": "Share or save",
+      "ready": "Report card ready.",
+      "heading": "DiceBuddy fairness report",
+      "bound": "Largest bias",
+      "chart": "Each face's share, with its anytime 95 % interval",
+      "footer": "Anytime-valid sequential test (beta-binomial mixture, α = {alpha}); fair means every face within ±{tolerance}. Made on this device.",
+      "alt": "Fairness report card of {name}: {verdict}"
+    },
+    "export": {
+      "title": "Export the raw entries",
+      "help": "CSV: one row per roll, for a spreadsheet. JSON: the die with its rolls and sessions as a DiceBuddy export – Settings → Import brings it back, on this or another device.",
+      "csv": "Entries (CSV)",
+      "json": "Test data (JSON)",
+      "done": "Exported."
+    },
+    "import": {
+      "title": "Add results from a list",
+      "placeholder": "6 2 4 4 1 … or a CSV with a face column",
+      "add": "Add results",
+      "file": "Choose a CSV file",
+      "note": "Accepts the lab's own CSV export or any list of faces. Results are added in their order, after what is there.",
+      "done": "Added {count} results.",
+      "error": {
+        "empty": "No results found.",
+        "unknownFace": "“{value}” is not a face of this die.",
+        "ambiguous": "This die has two faces labelled “{value}”: use a CSV with a face_index column."
+      }
+    },
+    "classic": {
+      "title": "Classic test (fixed number of rolls)",
+      "help": "The chi-square test plans a number of rolls in advance and is read once, at the end. Shown for comparison.",
+      "peeking": "Read this test once, when the planned rolls are in. Checked after every roll it raises false alarms well above 5 % – the live test above is made for that."
+    }
+  },
+  "compare": {
+    "title": "Compare dice",
+    "help": "Which of your dice is the fairest, which the luckiest? Every ranking comes with intervals; a leader is named only when the data say so.",
+    "empty": "Enter results for at least two named dice (test bench or manual entry) to compare them.",
+    "pick": "Dice to compare",
+    "pickTwo": "Pick at least two dice.",
+    "place": "Place",
+    "estimate": "Estimate",
+    "interval": "95 % interval",
+    "contender": "Could be first",
+    "bonferroni": "{count} dice are compared at once, so every interval is drawn at {alpha} instead of 5 % (Bonferroni): together they still hold with 95 %.",
+    "fairest": {
+      "title": "Fairest",
+      "description": "Each die's largest face bias with its interval; smaller is fairer.",
+      "info": "Each die's largest bias: how far its worst face is from fair, relative to fair, with an anytime interval. Ranked by the observed value; a die is clearly the fairest only if its interval lies entirely below every other one.",
+      "clear": "{name} is the fairest of these, with 95 % confidence.",
+      "unclear": "Can't tell yet: {name} leads, but {others} could still be fairer. More rolls will separate them.",
+      "chart": "Largest bias of each die, with its interval"
+    },
+    "luckiest": {
+      "title": "Luckiest",
+      "description": "Each die's average luck in standard deviations with its interval; higher is luckier.",
+      "info": "Luck is the average face in standard deviations of the die: 0 is what a fair die averages, +0.2 is a fifth of a standard deviation above. The interval is anytime-valid (a normal-mixture boundary), so it may be checked as often as you like.",
+      "clear": "{name} is the luckiest of these, with 95 % confidence.",
+      "unclear": "Can't tell yet: {name} leads, but {others} could still be luckier. More rolls will separate them.",
+      "chart": "Average luck of each die in standard deviations, with its interval"
     }
   },
   "palette": {
