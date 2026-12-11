@@ -1,6 +1,8 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
+import { HEAVY_TEST_TIMEOUT } from '@/lib/testTimeouts';
+
 import { logGamma } from './chiSquare';
 import { seededSource, type RandomSource } from './random';
 import {
@@ -120,29 +122,37 @@ describe('the mixture martingale', () => {
     expect(logEvidence([0, 0, 0, 0, 0, 0])).toBeCloseTo(0, 12);
   });
 
-  it('keeps false alarms of a fair die below α however long one looks (Ville)', () => {
-    const runs = 200;
-    let alarms = 0;
-    for (let seed = 1; seed <= runs; seed++)
-      if (stoppingTime(seed, fair(6), 1500) < 1500) alarms++;
-    expect(alarms / runs).toBeLessThanOrEqual(LAB_ALPHA);
-  }, 60_000);
+  it(
+    'keeps false alarms of a fair die below α however long one looks (Ville)',
+    () => {
+      const runs = 200;
+      let alarms = 0;
+      for (let seed = 1; seed <= runs; seed++)
+        if (stoppingTime(seed, fair(6), 1500) < 1500) alarms++;
+      expect(alarms / runs).toBeLessThanOrEqual(LAB_ALPHA);
+    },
+    HEAVY_TEST_TIMEOUT,
+  );
 
-  it('catches a loaded die about as fast as the fixed-size test plans for', () => {
-    const chances = loadedChances(6, 1.5);
-    const times = Array.from({ length: 40 }, (_, seed) =>
-      stoppingTime(seed + 1, chances, 5000),
-    );
-    expect(times.every((time) => time < 5000)).toBe(true);
-    const typical = median(times);
-    // The fixed-size chi-square test needs 257 rolls for 80 % power against this die.
-    expect(typical).toBeGreaterThan(100);
-    expect(typical).toBeLessThan(400);
-    // The outlook is the typical path; it lands near the simulated median.
-    const outlook = rollsToDetect(chances) as number;
-    expect(outlook / typical).toBeGreaterThan(0.6);
-    expect(outlook / typical).toBeLessThan(1.6);
-  }, 60_000);
+  it(
+    'catches a loaded die about as fast as the fixed-size test plans for',
+    () => {
+      const chances = loadedChances(6, 1.5);
+      const times = Array.from({ length: 40 }, (_, seed) =>
+        stoppingTime(seed + 1, chances, 5000),
+      );
+      expect(times.every((time) => time < 5000)).toBe(true);
+      const typical = median(times);
+      // The fixed-size chi-square test needs 257 rolls for 80 % power against this die.
+      expect(typical).toBeGreaterThan(100);
+      expect(typical).toBeLessThan(400);
+      // The outlook is the typical path; it lands near the simulated median.
+      const outlook = rollsToDetect(chances) as number;
+      expect(outlook / typical).toBeGreaterThan(0.6);
+      expect(outlook / typical).toBeLessThan(1.6);
+    },
+    HEAVY_TEST_TIMEOUT,
+  );
 });
 
 describe('confidence sequences', () => {

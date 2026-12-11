@@ -1,6 +1,8 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
+import { HEAVY_TEST_TIMEOUT } from '@/lib/testTimeouts';
+
 import { luckInterval, rankWithUncertainty, type Interval } from './compare';
 import { seededSource } from './random';
 import { LAB_ALPHA } from './sequential';
@@ -30,22 +32,26 @@ describe('luck interval', () => {
     expect(many.upper).toBeGreaterThan(0);
   });
 
-  it('covers a fair die’s true luck of 0 at all times, nearly always', () => {
-    let misses = 0;
-    const runs = 100;
-    for (let seed = 1; seed <= runs; seed++) {
-      const source = seededSource(seed);
-      const faces: number[] = [];
-      let missed = false;
-      for (let roll = 0; roll < 400 && !missed; roll++) {
-        faces.push(source.nextUint32() % 20);
-        const interval = luckInterval(d20, faces) as Interval;
-        missed = interval.lower > 0 || interval.upper < 0;
+  it(
+    'covers a fair die’s true luck of 0 at all times, nearly always',
+    () => {
+      let misses = 0;
+      const runs = 100;
+      for (let seed = 1; seed <= runs; seed++) {
+        const source = seededSource(seed);
+        const faces: number[] = [];
+        let missed = false;
+        for (let roll = 0; roll < 400 && !missed; roll++) {
+          faces.push(source.nextUint32() % 20);
+          const interval = luckInterval(d20, faces) as Interval;
+          missed = interval.lower > 0 || interval.upper < 0;
+        }
+        if (missed) misses++;
       }
-      if (missed) misses++;
-    }
-    expect(misses / runs).toBeLessThanOrEqual(LAB_ALPHA);
-  }, 60_000);
+      expect(misses / runs).toBeLessThanOrEqual(LAB_ALPHA);
+    },
+    HEAVY_TEST_TIMEOUT,
+  );
 
   it('is symmetric around its estimate', () => {
     fc.assert(
