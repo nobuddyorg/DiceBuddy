@@ -66,6 +66,7 @@ export const SOUND_PACK_IDS = [
   'stone',
   'bone',
   'abyss',
+  'surf',
   'silent',
 ] as const;
 export type SoundPackId = (typeof SOUND_PACK_IDS)[number];
@@ -298,6 +299,34 @@ export const SOUND_PACKS: Readonly<Record<SoundPackId, SoundPack>> = {
     },
     brightness: 1400,
     gain: 0.34,
+  },
+  // Pearl dice on wet sand, for the ocean world: a glassy, watery ring over the hush of foam, the bounce soaked up.
+  surf: {
+    id: 'surf',
+    synth: 'modal',
+    fundamental: 1180,
+    modes: [
+      { ratio: 1, decay: 0.12, gain: 1 },
+      { ratio: 2.41, decay: 0.08, gain: 0.45 },
+      { ratio: 3.93, decay: 0.05, gain: 0.25 },
+      { ratio: 6.07, decay: 0.025, gain: 0.12 },
+    ],
+    spread: 0.07,
+    surface: {
+      filter: 'bandpass',
+      frequency: 850,
+      q: 0.6,
+      decay: 0.03,
+      gain: 0.65,
+    },
+    bounce: {
+      restitution: 0.4,
+      firstGap: 0.08,
+      maxBounces: 4,
+      minVelocity: 0.1,
+    },
+    brightness: 6000,
+    gain: 0.25,
   },
   // Nothing to hear; the bounce model still paces the haptics.
   silent: {

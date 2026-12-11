@@ -602,7 +602,8 @@
       "stone": "Kamień",
       "silent": "Cisza",
       "bone": "Smocza kość",
-      "abyss": "Otchłań"
+      "abyss": "Otchłań",
+      "surf": "Przybój"
     },
     "soundPackHelp": {
       "classic": "Oryginalny stukot.",
@@ -613,7 +614,8 @@
       "stone": "Kamień o kamień, ciężko i głucho.",
       "silent": "Bez dźwięku rzutu.",
       "bone": "Kościane kostki stukające o smoczy skarb – suchy, pusty dźwięk.",
-      "abyss": "Coś tonie w głębokiej wodzie, z niskim echem."
+      "abyss": "Coś tonie w głębokiej wodzie, z niskim echem.",
+      "surf": "Kości z masy perłowej na mokrym piasku: szklisty, wodnisty dźwięk i szum piany."
     },
     "soundPreview": "Odsłuchaj",
     "soundVolume": "Głośność",
@@ -1072,13 +1074,15 @@
     "moonstone": "Kamień księżycowy",
     "dragonscale": "Smocza łuska",
     "abyssal": "Otchłań",
-    "oak": "Dąb"
+    "oak": "Dąb",
+    "nacre": "Masa perłowa"
   },
   "diceTable": {
     "none": "Brak",
     "mat": "Mata",
     "slate": "Łupek",
-    "wood": "Drewno"
+    "wood": "Drewno",
+    "sand": "Piasek"
   },
   "roll3d": {
     "skip": "Dotknij lub naciśnij dowolny klawisz, by pominąć",
@@ -1879,6 +1883,10 @@
     "western": {
       "name": "Western",
       "description": "Drewno, skóra i czcionka z listów gończych. Dębowe kości na deskach, obłok prochowego dymu."
+    },
+    "ocean": {
+      "name": "Ocean",
+      "description": "Fale, perły i zatopione miasto w głębokim błękicie. Kości z masy perłowej na mokrym piasku, rozbryzg piany."
     }
   },
   "skinEditor": {

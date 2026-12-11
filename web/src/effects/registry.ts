@@ -21,6 +21,7 @@ export const EFFECT_IDS = [
   'dragonfire',
   'rift',
   'gunsmoke',
+  'splash',
 ] as const;
 export type EffectId = (typeof EFFECT_IDS)[number];
 
@@ -86,6 +87,11 @@ export const EFFECTS: Readonly<Record<EffectId, EffectDefinition>> = {
     tint: '#92400e',
     load: () => import('./renderers/gunsmoke').then((m) => m.create),
   },
+  splash: {
+    id: 'splash',
+    tint: '#1e5aa8',
+    load: () => import('./renderers/splash').then((m) => m.create),
+  },
 };
 
 /** The palettes and skins known today, and their effects. Ids are matched case-insensitively. */
@@ -105,6 +111,7 @@ const BUILT_IN: Readonly<Record<string, EffectId>> = {
   'cosmic-horror': 'rift',
   cosmic: 'rift',
   western: 'gunsmoke',
+  ocean: 'splash',
 };
 
 const declared = new Map<string, EffectId>();

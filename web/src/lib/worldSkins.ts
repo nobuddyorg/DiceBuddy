@@ -69,6 +69,7 @@ export const SKIN_MOTIONS = [
   'embers',
   'abyss',
   'dust',
+  'tide',
 ] as const;
 export type SkinMotion = (typeof SKIN_MOTIONS)[number];
 
@@ -150,6 +151,13 @@ export const FONT_FILES = {
     weight: 400,
     style: 'normal',
     fallback: "Rockwell, 'Courier New', Georgia, serif",
+  },
+  marcellus: {
+    family: 'Marcellus',
+    file: 'marcellus-latin-400-normal.woff2',
+    weight: 400,
+    style: 'normal',
+    fallback: "Optima, Candara, 'Palatino Linotype', Georgia, serif",
   },
 } as const satisfies Record<string, SkinFont>;
 
@@ -556,6 +564,87 @@ const WESTERN = {
   effect: 'gunsmoke',
 } as const satisfies WorldSkin;
 
+/** Ocean: the deep sea over a drowned city, waves and pearls in blue, light falling through the water from above. */
+const OCEAN = {
+  id: 'ocean',
+  schemes: {
+    light: {
+      background: '#e9f0f7',
+      foreground: '#0b1a2e',
+      card: '#f6f9fc',
+      muted: '#dde7f1',
+      'muted-foreground': '#3d5470',
+      border: '#c9d7e6',
+      'control-border': '#6a819c',
+      danger: '#a8172a',
+      accent: '#1d4f91',
+      'accent-hover': '#173f75',
+      'accent-foreground': '#ffffff',
+      'chart-bar': '#7d92ab',
+      ornament: '#4a78ad',
+      glow: '#7cc4ff',
+    },
+    dark: {
+      background: '#06101f',
+      foreground: '#dce9f7',
+      card: '#0b1a2f',
+      muted: '#11233d',
+      'muted-foreground': '#93abc8',
+      border: '#1a3150',
+      'control-border': '#5577a0',
+      danger: '#ff8a8a',
+      accent: '#7fb2ff',
+      'accent-hover': '#a6caff',
+      'accent-foreground': '#04101f',
+      'chart-bar': '#5d7896',
+      ornament: '#3f78c0',
+      glow: '#3d8bff',
+    },
+  },
+  font: {
+    display: FONT_FILES.marcellus,
+    // Marcellus's 1 is all but its capital I: a roll's numbers are set in Cormorant's lining figures.
+    numeral: FONT_FILES.cormorant,
+    case: 'none',
+    tracking: '0.02em',
+  },
+  radius: '1.5rem',
+  ambient:
+    'radial-gradient(120% 60% at 50% -22%, color-mix(in oklab, var(--skin-glow) 28%, transparent), transparent 70%), linear-gradient(to bottom, transparent 45%, color-mix(in oklab, var(--accent) 10%, transparent))',
+  pattern: {
+    width: 120,
+    height: 60,
+    opacity: 0.13,
+    markup:
+      "<g fill='none' stroke='currentColor' stroke-width='1.1' stroke-linecap='round'><path d='M0 14c10-6 20-6 30 0s20 6 30 0 20-6 30 0 20 6 30 0M-30 44c10-6 20-6 30 0s20 6 30 0 20-6 30 0 20 6 30 0 20-6 30 0 20 6 30 0'/><circle cx='18' cy='31' r='2.4'/><circle cx='24' cy='24.5' r='1.4'/><circle cx='20' cy='19.5' r='.9'/><circle cx='88' cy='30' r='1.7'/><circle cx='93' cy='25' r='1'/></g>",
+  },
+  ornament: {
+    width: 46,
+    height: 46,
+    opacity: 0.75,
+    markup:
+      "<g fill='none' stroke='currentColor' stroke-width='1.4' stroke-linecap='round'><path d='M3 44V20C3 10 10 3 20 3h24'/><path d='M9 38C9 21 20 9 36 9c-7 0-12 5-12 11 0 4 3 6 6 5'/></g><g fill='currentColor'><circle cx='29.5' cy='17.5' r='2'/><circle cx='44' cy='3' r='1.6'/><circle cx='3' cy='44' r='1.6'/></g>",
+  },
+  divider: {
+    width: 168,
+    height: 16,
+    opacity: 0.8,
+    markup:
+      "<g fill='none' stroke='currentColor' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'><path d='M2 9c6-5 12-5 18 0s12 5 18 0 12-5 18 0 12 5 18 0M166 9c-6-5-12-5-18 0s-12 5-18 0-12-5-18 0-12 5-18 0M84 15l-7.5-7.5a8 8 0 0 1 15 0zM84 15V3M84 15l-4-10.5M84 15l4-10.5'/></g>",
+  },
+  scenery: {
+    width: 480,
+    height: 120,
+    opacity: 1,
+    markup:
+      "<g fill='currentColor'><path d='M0 120v-12q40-8 80-2t80 0 80-4 80 2 80 0 80-2v18z'/><path fill-rule='evenodd' d='M70 108V46l6-5 4 5 6-9 5 7 9-4v68zM79 62a4 4 0 0 1 8 0v10h-8zM79 84a4 4 0 0 1 8 0v10h-8zM120 108V84a16 16 0 0 1 32 0v24h-6V86a10 10 0 0 0-20 0v22zM200 108V72h12v36zM196 72v-5h20v5zM226 108v-8h36v8zM336 108V56a14 14 0 0 1 28 0v52zM344 68a6 6 0 0 1 12 0v14h-12zM410 108V74l5-7 5 7v34z'/><path d='M347 42.4l3-14 3 14z'/></g><g fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round'><path d='M30 110c-8-14 6-24-2-38s4-22 0-32M44 110c6-12-6-20 2-32M178 110c-6-12 6-22-2-34s4-18 0-26M300 110c6-14-6-22 2-36M312 110c-6-10 4-18-2-28M458 110c-6-14 6-24-2-38s4-20 0-30'/></g><g fill='currentColor' fill-opacity='0.6'><circle cx='96' cy='30' r='2.2'/><circle cx='92' cy='20' r='1.5'/><circle cx='97' cy='11' r='1'/><circle cx='352' cy='18' r='1.6'/><circle cx='349' cy='9' r='1.1'/></g>",
+  },
+  motion: 'tide',
+  dice: { material: 'nacre', table: 'sand' },
+  sound: 'surf',
+  effect: 'splash',
+} as const satisfies WorldSkin;
+
 /** The built-in world skins, in the order the picker shows them. */
 export const WORLD_SKINS = [
   DWARF,
@@ -563,6 +652,7 @@ export const WORLD_SKINS = [
   DRAGON,
   COSMIC_HORROR,
   WESTERN,
+  OCEAN,
 ] as const satisfies readonly WorldSkin[];
 
 export type SkinId = (typeof WORLD_SKINS)[number]['id'];

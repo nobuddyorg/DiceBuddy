@@ -602,7 +602,8 @@
       "stone": "Pietra",
       "silent": "Silenzioso",
       "bone": "Osso di drago",
-      "abyss": "Abisso"
+      "abyss": "Abisso",
+      "surf": "Risacca"
     },
     "soundPackHelp": {
       "classic": "Il rumore originale.",
@@ -613,7 +614,8 @@
       "stone": "Pietra su pietra, pesante e sorda.",
       "silent": "Nessun suono al tiro.",
       "bone": "Dadi d’osso che schioccano su un tesoro, secchi e cavi.",
-      "abyss": "Qualcosa che sprofonda in acque profonde, con un’eco cupa."
+      "abyss": "Qualcosa che sprofonda in acque profonde, con un’eco cupa.",
+      "surf": "Dadi di madreperla sulla sabbia bagnata: un tintinnio vitreo e acquoso e il fruscio della schiuma."
     },
     "soundPreview": "Ascolta",
     "soundVolume": "Volume",
@@ -1072,13 +1074,15 @@
     "moonstone": "Pietra di luna",
     "dragonscale": "Scaglia di drago",
     "abyssal": "Abissale",
-    "oak": "Quercia"
+    "oak": "Quercia",
+    "nacre": "Madreperla"
   },
   "diceTable": {
     "none": "Nessuna",
     "mat": "Tappetino",
     "slate": "Ardesia",
-    "wood": "Legno"
+    "wood": "Legno",
+    "sand": "Sabbia"
   },
   "roll3d": {
     "skip": "Tocca o premi un tasto per saltare",
@@ -1877,6 +1881,10 @@
     "western": {
       "name": "Western",
       "description": "Legno, cuoio e caratteri da manifesto di taglia. Dadi di quercia sulle assi, uno sbuffo di polvere da sparo."
+    },
+    "ocean": {
+      "name": "Oceano",
+      "description": "Onde, perle e una città sommersa nel blu profondo. Dadi di madreperla sulla sabbia bagnata, uno spruzzo di schiuma."
     }
   },
   "skinEditor": {

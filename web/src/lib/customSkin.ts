@@ -42,8 +42,8 @@ export const FONT_IDS = Object.keys(FONT_FILES) as FontId[];
 /** The die materials a skin can throw: the everyday ones and the worlds'. */
 export const SKIN_MATERIALS: readonly string[] = [...DICE_SKINS, ...WORLD_DICE];
 
-/** The tables a skin can throw on: the everyday ones and the saloon's planks. */
-export const SKIN_TABLES: readonly string[] = [...DICE_TABLES, 'wood'];
+/** The tables a skin can throw on: the everyday ones, the saloon's planks and the shore's wet sand. */
+export const SKIN_TABLES: readonly string[] = [...DICE_TABLES, 'wood', 'sand'];
 
 /** No artwork at all: a world's pattern or ornament can be left out. */
 export const NO_ART = 'none';
@@ -135,7 +135,8 @@ function artOf(
 
 /**
  * The skin a recipe makes: its colours and choices over its base world, the artwork the built-in skins' own. A font
- * whose figures are old style (IM Fell) sets a roll's numbers in Cormorant's lining ones, as the cosmic horror skin does.
+ * whose figures are old style (IM Fell) sets a roll's numbers in Cormorant's lining ones, as the cosmic horror skin does;
+ * so does one whose 1 reads as an I (Marcellus), as the ocean skin does.
  */
 export function toWorldSkin(skin: CustomSkin): WorldSkin {
   const base = worldSkin(skin.base)!;
@@ -146,7 +147,10 @@ export function toWorldSkin(skin: CustomSkin): WorldSkin {
     schemes: skin.schemes,
     font: {
       display: font,
-      numeral: skin.font === 'fell' ? FONT_FILES.cormorant : font,
+      numeral:
+        skin.font === 'fell' || skin.font === 'marcellus'
+          ? FONT_FILES.cormorant
+          : font,
       case: base.font.case,
       tracking: base.font.tracking,
     },

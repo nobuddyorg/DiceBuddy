@@ -31,7 +31,14 @@ const mine = (overrides: Partial<CustomSkin> = {}): CustomSkin => ({
 
 describe('what a skin of ones own can be made of', () => {
   it('is the bundled fonts, every die material and table, the colours of a scheme', () => {
-    expect(FONT_IDS).toEqual(['cinzel', 'cormorant', 'grenze', 'fell', 'rye']);
+    expect(FONT_IDS).toEqual([
+      'cinzel',
+      'cormorant',
+      'grenze',
+      'fell',
+      'rye',
+      'marcellus',
+    ]);
     expect(SKIN_MATERIALS).toEqual([
       'auto',
       'graphite',
@@ -44,8 +51,9 @@ describe('what a skin of ones own can be made of', () => {
       'dragonscale',
       'abyssal',
       'oak',
+      'nacre',
     ]);
-    expect(SKIN_TABLES).toEqual(['none', 'mat', 'slate', 'wood']);
+    expect(SKIN_TABLES).toEqual(['none', 'mat', 'slate', 'wood', 'sand']);
     expect(COLOUR_TOKENS).toEqual(Object.keys(DWARF.schemes.light));
     expect(NO_ART).toBe('none');
     expect(NAME_LENGTH).toBe(40);
@@ -130,6 +138,13 @@ describe('toWorldSkin', () => {
   it('sets the figures of an old-style face in Cormorant’s lining ones', () => {
     expect(toWorldSkin(mine({ font: 'fell' })).font).toMatchObject({
       display: FONT_FILES.fell,
+      numeral: FONT_FILES.cormorant,
+    });
+  });
+
+  it('sets the figures of a face whose 1 reads as an I in Cormorant’s too', () => {
+    expect(toWorldSkin(mine({ font: 'marcellus' })).font).toMatchObject({
+      display: FONT_FILES.marcellus,
       numeral: FONT_FILES.cormorant,
     });
   });

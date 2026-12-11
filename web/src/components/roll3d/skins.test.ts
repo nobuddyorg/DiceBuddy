@@ -414,6 +414,20 @@ describe('the world skins’ dice', () => {
     motif: { kind: 'grain', colour: '#8a5a2e' },
     label: label("'Rye', Rockwell, Georgia, serif", 400),
   };
+  const NACRE = {
+    ...STANDARD,
+    finish: 'nacre',
+    body: '#bcd3ec',
+    ink: '#0d2a52',
+    accent: '#1d5fbf',
+    roughness: 0.22,
+    inkRoughness: 0.5,
+    clearcoat: 1,
+    clearcoatRoughness: 0.06,
+    sheen: 0.7,
+    motif: { kind: 'nacre', colour: '#f3e8f7' },
+    label: label("'Cormorant Garamond', Garamond, Georgia, serif", 600),
+  };
   const DICE = {
     runestone: [
       RUNESTONE,
@@ -457,6 +471,16 @@ describe('the world skins’ dice', () => {
         motif: { kind: 'grain', colour: '#3a2414' },
       },
     ],
+    nacre: [
+      NACRE,
+      {
+        ...NACRE,
+        body: '#2f5f8f',
+        ink: '#eaf3ff',
+        accent: '#bfe0ff',
+        motif: { kind: 'nacre', colour: '#5b8fc4' },
+      },
+    ],
   };
 
   it('are cut from the same stone, scale or wood in either theme, with a tens die of their own', () => {
@@ -476,7 +500,14 @@ describe('the world skins’ dice', () => {
   });
 
   it('paint only motifs the textures know', () => {
-    expect(MOTIFS).toEqual(['veins', 'pearl', 'scales', 'swirl', 'grain']);
+    expect(MOTIFS).toEqual([
+      'veins',
+      'pearl',
+      'scales',
+      'swirl',
+      'grain',
+      'nacre',
+    ]);
     for (const skin of WORLD_DICE)
       expect(MOTIFS).toContain(skinLook(skin, 'dark').motif!.kind);
   });
@@ -492,10 +523,21 @@ describe('the world skins’ dice', () => {
     expect(tableLook('wood', 'dark').colour).toBe('#4a2f1c');
   });
 
+  it('land the ocean dice on wet sand', () => {
+    expect(tableLook('sand', 'light')).toEqual({
+      surface: 'sand',
+      colour: '#c2b08e',
+      roughness: 0.95,
+      grain: 0.14,
+      shadow: 1,
+    });
+    expect(tableLook('sand', 'dark').colour).toBe('#4a4234');
+  });
+
   it('say which skins and surfaces are registered', () => {
     for (const skin of [...WORLD_DICE, ...DICE_SKINS])
       expect(hasDiceSkin(skin)).toBe(true);
-    for (const table of [...DICE_TABLES, 'wood'])
+    for (const table of [...DICE_TABLES, 'wood', 'sand'])
       expect(hasSurface(table)).toBe(true);
     expect(hasDiceSkin('jade')).toBe(false);
     expect(hasSurface('velvet')).toBe(false);

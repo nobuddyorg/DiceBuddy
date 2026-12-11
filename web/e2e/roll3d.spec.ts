@@ -341,6 +341,20 @@ test.describe('3D dice', () => {
     await expect(dice).toHaveAttribute('data-table', 'none');
   });
 
+  test('the ocean world throws its pearl dice onto wet sand', async ({
+    page,
+  }) => {
+    await page.goto('settings/');
+    test.skip(!(await hasWebGL(page)), 'This browser has no WebGL 2.');
+    await page.getByTestId('skin-ocean').click();
+    await expect(page.locator('html')).toHaveAttribute('data-skin', 'ocean');
+    await page.goto('./');
+    await page.getByTestId('roll-button').click();
+    const dice = page.getByTestId('dice-3d');
+    await expect(dice.locator('canvas')).toHaveCount(1, CANVAS);
+    await expect(dice).toHaveAttribute('data-table', 'sand');
+  });
+
   test('table mode steps aside while the dice are out: the skin shows behind the veil, the controls come back after', async ({
     page,
   }) => {

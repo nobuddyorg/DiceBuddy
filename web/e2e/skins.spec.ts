@@ -317,6 +317,7 @@ test.describe('going all the way', () => {
       dragon: 'none',
       'cosmic-horror': 'dotted',
       western: 'dashed',
+      ocean: 'groove',
     });
   });
 
@@ -387,5 +388,47 @@ test.describe('going all the way', () => {
     // The pattern as it is without going all the way, and nothing else drawn over the page.
     expect((await extremeLook(page)).page).toBe(1);
     expect(await background()).not.toContain('rgba(0, 0, 0, 0.5)');
+  });
+});
+
+test.describe('ocean’s motion', () => {
+  test.use({ reducedMotion: 'no-preference' });
+
+  /** The running animations of the light falling through the water and of the bubbles. */
+  const tideMotion = (page: Page) =>
+    page.evaluate(() => [
+      ...new Set(
+        [...document.querySelectorAll('.tide-ray, .bubble')].map(
+          (element) => getComputedStyle(element).animationName,
+        ),
+      ),
+    ]);
+
+  test('the light sways and bubbles rise, more of them and a school of fish all the way up, and all of it holds still once animations are reduced', async ({
+    page,
+  }) => {
+    await chooseSkin(page, 'ocean');
+    await expect(page.locator('.skin-tide .tide-ray')).toHaveCount(3);
+    await expect(page.locator('.skin-tide .bubble')).toHaveCount(8);
+    await expect(page.locator('.fish-school')).toHaveCount(0);
+    expect(await tideMotion(page)).toEqual(['ray-sway', 'bubble-rise']);
+    await goAllTheWay(page);
+    await expect(page.locator('.skin-tide .bubble')).toHaveCount(16);
+    await expect(page.locator('.fish-school')).toHaveCSS(
+      'animation-name',
+      'school-across',
+    );
+    await page.goto('./');
+    await page.getByTestId('roll-button').click();
+    const total = page.getByTestId('roll-total');
+    // The 3D dice land first (a few seconds on a software renderer), then the total surfaces.
+    await expect(total).toBeVisible({ timeout: 15_000 });
+    await expect(total).toHaveCSS('animation-name', 'tide-surface');
+
+    await page.goto('settings/');
+    await page.getByTestId('setting-reduce-motion').check();
+    await expect(page.locator('.skin-tide .bubble')).toHaveCount(8);
+    await expect(page.locator('.fish-school')).toHaveCount(0);
+    expect(await tideMotion(page)).toEqual(['none']);
   });
 });

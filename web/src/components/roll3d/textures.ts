@@ -343,6 +343,34 @@ function paintMotif(
         }
       }
       break;
+    case 'nacre':
+      // Mother-of-pearl: thin layers lying in soft, broad waves, catching the light unevenly, over a few clouds of it.
+      for (let i = 0; i < (size / cell) * 4; i++) {
+        const x = random() * size;
+        const y = random() * height;
+        const r = cell * (0.3 + random() * 0.5);
+        const glow = context.createRadialGradient(x, y, 0, x, y, r);
+        glow.addColorStop(0, motif.colour);
+        glow.addColorStop(1, 'transparent');
+        context.globalAlpha = 0.25 + random() * 0.3;
+        context.fillStyle = glow;
+        context.fillRect(x - r, y - r, r * 2, r * 2);
+      }
+      for (let y = 0; y < height; y += 3 + random() * 6) {
+        context.globalAlpha = 0.15 + random() * 0.45;
+        context.lineWidth = 1 + random() * 2.5;
+        const phase = random() * Math.PI * 2;
+        const amplitude = cell * (0.03 + random() * 0.06);
+        const length = cell * (0.5 + random() * 0.4);
+        context.beginPath();
+        for (let x = 0; x <= size; x += 6) {
+          const wave = y + Math.sin(x / length + phase) * amplitude;
+          if (x === 0) context.moveTo(x, wave);
+          else context.lineTo(x, wave);
+        }
+        context.stroke();
+      }
+      break;
   }
   context.restore();
 }

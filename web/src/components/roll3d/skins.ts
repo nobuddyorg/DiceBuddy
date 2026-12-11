@@ -41,7 +41,14 @@ export interface SkinLook {
 }
 
 /** The motifs textures.ts can paint into a body, each in one colour over the body's. */
-export const MOTIFS = ['veins', 'pearl', 'scales', 'swirl', 'grain'] as const;
+export const MOTIFS = [
+  'veins',
+  'pearl',
+  'scales',
+  'swirl',
+  'grain',
+  'nacre',
+] as const;
 
 export interface Motif {
   readonly kind: (typeof MOTIFS)[number];
@@ -367,6 +374,39 @@ const oak: DiceSkinDefinition = {
   }),
 };
 
+const NACRE: SkinLook = {
+  ...base,
+  finish: 'nacre',
+  body: '#bcd3ec',
+  ink: '#0d2a52',
+  accent: '#1d5fbf',
+  roughness: 0.22,
+  inkRoughness: 0.5,
+  clearcoat: 1,
+  clearcoatRoughness: 0.06,
+  sheen: 0.7,
+  motif: { kind: 'nacre', colour: '#f3e8f7' },
+  // The world's numeral face: Marcellus's 1 would read as an I.
+  label: {
+    fontFamily: "'Cormorant Garamond', Garamond, Georgia, serif",
+    fontWeight: 600,
+  },
+};
+
+/** Ocean: mother-of-pearl in sea blue, its layers lying in soft waves, the numbers in the deep's navy. */
+const nacre: DiceSkinDefinition = {
+  id: 'nacre',
+  look: () => NACRE,
+  // Deep blue sea glass beside the pearl, the numbers in foam white.
+  tens: () => ({
+    ...NACRE,
+    body: '#2f5f8f',
+    ink: '#eaf3ff',
+    accent: '#bfe0ff',
+    motif: { kind: 'nacre', colour: '#5b8fc4' },
+  }),
+};
+
 /** The world skins' dice, by id. */
 export const WORLD_DICE = [
   'runestone',
@@ -374,6 +414,7 @@ export const WORLD_DICE = [
   'dragonscale',
   'abyssal',
   'oak',
+  'nacre',
 ] as const;
 
 for (const definition of [
@@ -388,6 +429,7 @@ for (const definition of [
   dragonscale,
   abyssal,
   oak,
+  nacre,
 ])
   registerDiceSkin(definition.id, definition);
 
@@ -487,7 +529,19 @@ const wood: SurfaceDefinition = {
   }),
 };
 
-for (const definition of [none, mat, slate, wood])
+/** Wet sand at the water's edge, for the ocean world: its grain the sand's speckle. */
+const sand: SurfaceDefinition = {
+  id: 'sand',
+  look: (theme) => ({
+    surface: 'sand',
+    colour: theme === 'light' ? '#c2b08e' : '#4a4234',
+    roughness: 0.95,
+    grain: 0.14,
+    shadow: 1,
+  }),
+};
+
+for (const definition of [none, mat, slate, wood, sand])
   registerSurface(definition.id, definition);
 
 /** Whether a surface (or a loader for one) is registered under this id. */

@@ -44,6 +44,7 @@ const SKIN_LAYERS: Record<SkinMotion, (props: LayerProps) => React.ReactNode> =
     embers: EmberLayer,
     abyss: AbyssLayer,
     dust: DustLayer,
+    tide: TideLayer,
   };
 
 /**
@@ -303,6 +304,72 @@ function AbyssLayer({ extreme }: LayerProps) {
             </svg>
           </div>
         </>
+      )}
+    </div>
+  );
+}
+
+// Bubbles rising from the deep: small and quick, or large and slow, each wobbling its own way.
+const BUBBLES: readonly Particle[] = [
+  [7, 14, 2, 14],
+  [19, 11, 8, -10],
+  [31, 16, 5, 12],
+  [44, 12, 11, -14],
+  [58, 15, 1, 10],
+  [69, 10, 6, -12],
+  [82, 13, 9, 16],
+  [93, 17, 4, -10],
+];
+
+// Turned all the way up: as many again, in the gaps between the others.
+const MORE_BUBBLES: readonly Particle[] = [
+  [13, 12, 6, -12],
+  [25, 15, 1, 10],
+  [38, 10, 9, -16],
+  [51, 13, 4, 14],
+  [63, 16, 10, -10],
+  [76, 11, 3, 12],
+  [88, 14, 7, -14],
+  [97, 12, 12, 10],
+];
+
+/** One small fish, nose to the right. */
+function Fish({ x, y }: { x: number; y: number }) {
+  return (
+    <path
+      transform={`translate(${x} ${y})`}
+      d="M0 0c6-6 16-6 22 0-6 6-16 6-22 0zM0 0l-7-5v10z"
+    />
+  );
+}
+
+/**
+ * Ocean: light falling through the water from above in slow, swaying shafts, and bubbles rising through it. Turned all
+ * the way up, more bubbles, and now and then a small school of fish crossing the page.
+ */
+function TideLayer({ extreme }: LayerProps) {
+  return (
+    <div className="ambient-layer skin-layer skin-tide">
+      <div className="tide-ray tide-ray-a" />
+      <div className="tide-ray tide-ray-b" />
+      <div className="tide-ray tide-ray-c" />
+      {(extreme ? [...BUBBLES, ...MORE_BUBBLES] : BUBBLES).map((bubble) => (
+        <span
+          key={bubble[0]}
+          className="bubble"
+          style={particleStyle(bubble)}
+        />
+      ))}
+      {extreme && (
+        <div className="fish-school">
+          <svg viewBox="0 0 120 60">
+            <Fish x={12} y={20} />
+            <Fish x={44} y={12} />
+            <Fish x={40} y={36} />
+            <Fish x={76} y={24} />
+            <Fish x={92} y={44} />
+          </svg>
+        </div>
       )}
     </div>
   );
