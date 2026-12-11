@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { DEFAULT_SETTINGS } from '@/storage/schema';
 
+import { isSafeArt } from './skinCss';
 import {
   CUSTOM_SKIN_PREFIX,
   FONT_FILES,
@@ -56,6 +57,16 @@ describe('the world skins', () => {
       'cosmic-horror': ['abyssal', 'none', 'abyss', 'rift', 'abyss'],
       western: ['oak', 'wood', 'wood', 'gunsmoke', 'dust'],
     });
+  });
+
+  it('each lay a land of their own along the foot of the page, for going all the way', () => {
+    for (const skin of WORLD_SKINS) {
+      expect(skin.scenery).toMatchObject({ width: 480, height: 120 });
+      expect(isSafeArt(skin.scenery.markup)).toBe(true);
+    }
+    expect(new Set(WORLD_SKINS.map((skin) => skin.scenery.markup)).size).toBe(
+      WORLD_SKINS.length,
+    );
   });
 
   it('are plain data that survive a JSON round trip, ready to be copied and stored as a skin of ones own', () => {
@@ -134,6 +145,23 @@ describe('skins made on the device', () => {
       'fell',
       'rye',
     ]);
+  });
+
+  it('draw the faces with a small lower case larger, so a title is never smaller than the text beside it', () => {
+    expect(
+      Object.fromEntries(
+        Object.entries(FONT_FILES).map(([id, font]) => [
+          id,
+          (font as { size?: number }).size,
+        ]),
+      ),
+    ).toEqual({
+      cinzel: undefined,
+      cormorant: 112,
+      grenze: 110,
+      fell: 106,
+      rye: undefined,
+    });
   });
 });
 

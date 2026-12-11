@@ -192,7 +192,7 @@ export function SkinEditor({
 
   return (
     <section
-      className="surface space-y-5 p-4 sm:p-5"
+      className="surface card space-y-5 p-4 sm:p-5"
       aria-labelledby={`${nameId}-title`}
       data-testid="skin-editor"
     >

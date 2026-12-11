@@ -21,7 +21,7 @@ export function DieTile({
   return (
     <div className="flex flex-col items-center gap-1.5">
       <div
-        className={`numeral relative flex items-center justify-center overflow-hidden border border-control-border bg-muted font-semibold tracking-tight tabular ${small ? 'h-8 min-w-8 rounded-md px-1 text-sm' : 'h-14 min-w-14 rounded-lg px-2 text-2xl'} ${animate ? 'tumble' : ''}`}
+        className={`numeral die-tile relative flex items-center justify-center overflow-hidden border border-control-border bg-muted font-semibold tracking-tight tabular ${small ? 'h-8 min-w-8 rounded-md px-1 text-sm' : 'h-14 min-w-14 rounded-lg px-2 text-2xl'} ${animate ? 'tumble' : ''}`}
       >
         {text}
         {colour && (

@@ -182,8 +182,10 @@ export function RollResult({
         <>
           <p className="flex flex-col items-center">
             <span className="eyebrow">{t('roll.total')}</span>
+            {/* A new roll, a new total: a skin turned all the way up strikes each one (themes/world.css `.struck`). */}
             <span
-              className="numeral text-7xl leading-none font-semibold tracking-tighter tabular"
+              key={roll.id}
+              className={`numeral roll-total text-7xl leading-none font-semibold tracking-tighter tabular ${animate ? 'struck' : ''}`}
               data-testid="roll-total"
             >
               {formatNumber(odds.total.value, locale)}

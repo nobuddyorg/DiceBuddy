@@ -354,6 +354,73 @@
     animation-delay: 220ms;
   }
 
+  /* Opening (lib/boot.ts): the content waits, hidden, until the app is in the reader's language with their saved data
+     in, so the first thing on screen is the page as it stays. The page background (on html) shows meanwhile, and the
+     sections' rise waits as well, so it plays from its start. A reload in the same tab (data-intro) just appears. */
+  :root[data-booting] body {
+    visibility: hidden;
+  }
+
+  /* Should the start take a moment, blurred placeholders show meanwhile, in the page's own colours: the top and bottom
+     bars (::before), then a card, a big button and two lines of text (::after). They fade in only after a short wait,
+     so a quick start never shows them. Not on the stream overlay, which shows nothing but its cards. */
+  :root[data-booting]:not([data-overlay])::before,
+  :root[data-booting]:not([data-overlay])::after {
+    --placeholder: color-mix(in oklab, var(--foreground) 10%, transparent);
+    --bar: color-mix(in oklab, var(--foreground) 6%, transparent);
+    content: '';
+    position: fixed;
+    z-index: 60;
+    pointer-events: none;
+    background-repeat: no-repeat;
+    filter: blur(8px);
+    animation:
+      fade-in 300ms ease-out 200ms backwards,
+      placeholder-pulse 1.6s ease-in-out 500ms infinite;
+  }
+
+  :root[data-booting]:not([data-overlay])::before {
+    inset: 0;
+    background-image:
+      linear-gradient(var(--bar), var(--bar)),
+      linear-gradient(var(--bar), var(--bar));
+    background-size:
+      100% 3.25rem,
+      100% 4rem;
+    background-position: top, bottom;
+  }
+
+  :root[data-booting]:not([data-overlay])::after {
+    top: 4.5rem;
+    bottom: 5rem;
+    left: 50%;
+    translate: -50% 0;
+    width: min(calc(100% - 2rem), 46rem);
+    background-image:
+      linear-gradient(var(--placeholder), var(--placeholder)),
+      linear-gradient(var(--placeholder), var(--placeholder)),
+      linear-gradient(var(--placeholder), var(--placeholder)),
+      linear-gradient(var(--placeholder), var(--placeholder));
+    background-size:
+      100% 20rem,
+      100% 4rem,
+      80% 1rem,
+      55% 1rem;
+    background-position:
+      0 0,
+      0 21.5rem,
+      50% 27.25rem,
+      50% 29rem;
+  }
+
+  :root[data-booting] .stagger > * > * {
+    animation-play-state: paused;
+  }
+
+  :root[data-booted]:not([data-intro]) body {
+    animation: fade-in 180ms ease-out;
+  }
+
   /* A gauge: a ring filled to --gauge (0–100), the fill eased by the registered property. */
   .gauge {
     --gauge-track: var(--muted);
@@ -422,6 +489,13 @@
 @keyframes fade-in {
   from {
     opacity: 0;
+  }
+}
+
+/* The opening placeholders breathe while they wait (globals.css, data-booting). */
+@keyframes placeholder-pulse {
+  50% {
+    opacity: 0.55;
   }
 }
 

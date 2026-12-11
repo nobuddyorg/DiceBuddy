@@ -8,7 +8,8 @@ import { enableFeature, expect, FEATURES, ROUTES, test } from './fixture';
  * texts over each other, no page wider than the screen. Checked on a narrow phone (360 px, the most common small
  * Android width) in both languages, as German words are longer: "Mindestens" did not fit next to its info button.
  * And in every world skin, whose display faces are wider than the plain one: the Western wordmark pushed the header's
- * last button off the screen.
+ * last button off the screen. And again in each skin turned all the way up, whose titles are bigger still: Rye's
+ * "Langzeitstatistik" made the Stats page wider than a 360 px phone.
  * The viewport is tall, so the fixed bars never cover content and only the layout itself is judged.
  */
 const PHONE = { width: 360, height: 2400 };
@@ -148,6 +149,7 @@ async function collisionsEverywhere(
   lang: 'en' | 'de',
   skin?: string,
   viewport = PHONE,
+  extreme = false,
 ): Promise<string[]> {
   await page.setViewportSize(viewport);
   await page.addInitScript((chosen) => {
@@ -163,6 +165,15 @@ async function collisionsEverywhere(
     await expect
       .poll(() => page.evaluate(() => localStorage.getItem('appearance') ?? ''))
       .toContain(`"skin":"${skin}"`);
+    if (extreme) {
+      await page.getByTestId('setting-extreme').check();
+      await expect(page.locator('html')).toHaveAttribute('data-extreme', '');
+      await expect
+        .poll(() =>
+          page.evaluate(() => localStorage.getItem('appearance') ?? ''),
+        )
+        .toContain('"extreme":true');
+    }
   }
 
   // A roll with several kinds of dice: the result card, its groups and its odds figures.
@@ -191,17 +202,18 @@ for (const lang of ['en', 'de'] as const) {
   });
 }
 
-// One test per skin and phone, in German, the longer language: each walks every page.
+// One test per skin, phone and level, in German, the longer language: each walks every page.
 for (const skin of WORLD_SKINS)
   for (const [phone, viewport] of [
     ['narrow', PHONE],
     ['large', LARGE_PHONE],
   ] as const)
-    test(`nothing runs into anything on a ${phone} phone, in the ${skin.id} skin`, async ({
-      page,
-    }) => {
-      test.slow();
-      expect(await collisionsEverywhere(page, 'de', skin.id, viewport)).toEqual(
-        [],
-      );
-    });
+    for (const extreme of [false, true])
+      test(`nothing runs into anything on a ${phone} phone, in the ${skin.id} skin${extreme ? ' all the way up' : ''}`, async ({
+        page,
+      }) => {
+        test.slow();
+        expect(
+          await collisionsEverywhere(page, 'de', skin.id, viewport, extreme),
+        ).toEqual([]);
+      });

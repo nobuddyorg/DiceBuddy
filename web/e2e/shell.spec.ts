@@ -1,4 +1,4 @@
-import { enableFeature, expect, test } from './fixture';
+import { enableFeature, expect, test, whenReady } from './fixture';
 
 test('switches to German and remembers it', async ({ page }) => {
   await page.goto('./');
@@ -70,4 +70,53 @@ test('the app works offline after the first visit', async ({
   await page.getByTestId('roll-button').click();
   await expect(page.getByTestId('roll-total')).toBeVisible();
   await context.setOffline(false);
+});
+
+test.describe('opening the app on a German phone', () => {
+  test.use({ locale: 'de-DE' });
+
+  test('shows each page in German from its first frame, and nothing moves once it is there', async ({
+    page,
+  }) => {
+    // Two extras on: their tabs come from what the device saved, so they are there only once that is read.
+    await enableFeature(page, ['diceWorkshop', 'learn']);
+    // Every frame from the first one: is any English on screen (innerText leaves out what is hidden), and how far
+    // does what is visible move?
+    await page.addInitScript(() => {
+      const opening = { english: [] as string[], shift: 0 };
+      Object.assign(window, { opening });
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries())
+          opening.shift += (
+            entry as PerformanceEntry & { value: number }
+          ).value;
+      }).observe({ type: 'layout-shift', buffered: true });
+      const look = () => {
+        const english = /\b(Your dice|Session|Calculator|Settings)\b/.exec(
+          document.body?.innerText ?? '',
+        );
+        if (english) opening.english.push(english[0]);
+        requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    });
+    for (const route of ['', 'session/', 'settings/']) {
+      await page.goto(route);
+      await whenReady(page);
+      await expect(page.locator('html')).not.toHaveAttribute('data-booting');
+      await expect(page.getByTestId('nav-learn')).toBeVisible();
+      // A moment on screen, for anything that would still move.
+      await page.waitForTimeout(500);
+      const opening = await page.evaluate(
+        () =>
+          (
+            window as unknown as {
+              opening: { english: string[]; shift: number };
+            }
+          ).opening,
+      );
+      expect(opening.english, `/${route}`).toEqual([]);
+      expect(opening.shift, `/${route}`).toBeLessThan(0.001);
+    }
+  });
 });

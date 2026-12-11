@@ -707,7 +707,9 @@
     },
     "skins": "Skins",
     "skinsHelp": "Eine ganze Spielwelt: Farben, Schrift, Verzierungen, Würfel, Klang und der Effekt beim Startspieler. Mit „Keiner“ bleibt alles so, wie du es oben eingestellt hast.",
-    "skinOn": "Solange der Skin {skin} an ist, bestimmt er Farben und Schrift; dein Stil und deine Akzentfarbe kommen mit „Keiner“ zurück."
+    "skinOn": "Solange der Skin {skin} an ist, bestimmt er Farben und Schrift; dein Stil und deine Akzentfarbe kommen mit „Keiner“ zurück.",
+    "extreme": "Alles aufdrehen",
+    "extremeHelp": "Dreht den Skin {skin} voll auf: kräftigere Verzierungen und Muster, gerahmte Karten, größere Überschriften, eine Kulisse hinter der Seite und stärkere Effekte beim Würfeln und Auslosen. Bei reduzierten Animationen kommt keine Bewegung dazu."
   },
   "features": {
     "title": "Funktionen",

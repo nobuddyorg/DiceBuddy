@@ -9,7 +9,9 @@ import {
   CUSTOM_SKIN_STORAGE_KEY,
   appearanceInitScript,
   backgroundFor,
+  burstPower,
   DEFAULT_APPEARANCE,
+  EXTREME_BURST,
   fixedScheme,
   INTRO_STORAGE_KEY,
   lookBackground,
@@ -97,15 +99,19 @@ describe('normalizeAppearance', () => {
     expect(normalizeAppearance({ skin: 'my-forge2' }).skin).toBe('my-forge2');
   });
 
-  it('turns grain and reduced motion on only for a real true', () => {
-    expect(normalizeAppearance({ grain: true, reduceMotion: true })).toEqual({
+  it('turns grain, reduced motion and going all the way on only for a real true', () => {
+    expect(
+      normalizeAppearance({ grain: true, reduceMotion: true, extreme: true }),
+    ).toEqual({
       ...DEFAULT_APPEARANCE,
       grain: true,
       reduceMotion: true,
+      extreme: true,
     });
-    expect(normalizeAppearance({ grain: 'true', reduceMotion: 1 })).toEqual(
-      DEFAULT_APPEARANCE,
-    );
+    expect(
+      normalizeAppearance({ grain: 'true', reduceMotion: 1, extreme: 'yes' }),
+    ).toEqual(DEFAULT_APPEARANCE);
+    expect(DEFAULT_APPEARANCE.extreme).toBe(false);
   });
 });
 
@@ -188,6 +194,7 @@ describe('appearanceAttributes', () => {
       'data-motion': undefined,
       'data-skin': undefined,
       'data-pick-effect': undefined,
+      'data-extreme': undefined,
     });
     expect(
       appearanceAttributes({
@@ -196,6 +203,7 @@ describe('appearanceAttributes', () => {
         grain: true,
         reduceMotion: true,
         skin: 'none',
+        extreme: true,
       }),
     ).toEqual({
       'data-palette': 'aurora',
@@ -204,7 +212,39 @@ describe('appearanceAttributes', () => {
       'data-motion': 'reduce',
       'data-skin': undefined,
       'data-pick-effect': undefined,
+      'data-extreme': undefined,
     });
+  });
+
+  it('turns a skin all the way up only while one is on', () => {
+    const dragon = { ...DEFAULT_APPEARANCE, skin: 'dragon' } as const;
+    expect(appearanceAttributes(dragon)['data-extreme']).toBeUndefined();
+    expect(
+      appearanceAttributes({ ...dragon, extreme: true })['data-extreme'],
+    ).toBe('');
+    // A skin made on the device that has gone (or is not loaded yet) is no skin.
+    expect(
+      appearanceAttributes({ ...dragon, skin: 'my-gone', extreme: true })[
+        'data-extreme'
+      ],
+    ).toBeUndefined();
+  });
+});
+
+describe('burstPower', () => {
+  it('makes a pick go off bigger with a skin turned all the way up, and only then', () => {
+    expect(EXTREME_BURST).toBe(1.75);
+    expect(burstPower(DEFAULT_APPEARANCE, 1)).toBe(1);
+    expect(burstPower({ ...DEFAULT_APPEARANCE, extreme: true }, 1)).toBe(1);
+    expect(burstPower({ ...DEFAULT_APPEARANCE, skin: 'western' }, 0.25)).toBe(
+      0.25,
+    );
+    expect(
+      burstPower(
+        { ...DEFAULT_APPEARANCE, skin: 'western', extreme: true },
+        0.25,
+      ),
+    ).toBe(0.4375);
   });
 });
 
@@ -323,6 +363,18 @@ describe('the head script', () => {
         'data-pick-effect': skin.effect,
         [`style#${SKIN_FONTS_ID}`]: fontFaceCss(skin, '/Base'),
       });
+  });
+
+  it('turns a stored skin all the way up before the first paint, and only a skin', () => {
+    const run = (stored: Record<string, unknown>) =>
+      runInitScript({
+        [APPEARANCE_STORAGE_KEY]: JSON.stringify(stored),
+      })['data-extreme'];
+    expect(run({ skin: 'elven', extreme: true })).toBe('');
+    expect(run({ skin: 'elven', extreme: 'true' })).toBeUndefined();
+    expect(run({ skin: 'elven' })).toBeUndefined();
+    expect(run({ skin: 'none', extreme: true })).toBeUndefined();
+    expect(run({ skin: 'pirate', extreme: true })).toBeUndefined();
   });
 
   it('puts no skin, no effect and no fonts on the page for none or a skin it does not know', () => {
