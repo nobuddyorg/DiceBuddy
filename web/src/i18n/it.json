@@ -130,13 +130,13 @@
     "rolls": "Tiri",
     "length": "Lunghezza",
     "oneIn": "Circa 1 su",
-    "rare": "Un tiro si dice raro quando la sua coda – questo risultato o qualsiasi cosa più estrema nella stessa direzione – ha una probabilità sotto il 5 %.",
+    "rare": "Un tiro si dice raro quando la sua coda – questo risultato o qualsiasi risultato più estremo nella stessa direzione – ha una probabilità sotto il 5 %.",
     "source": "Ogni dado viene da {source}, il generatore crittografico di numeri casuali del browser.",
     "rejection": "I numeri casuali a 32 bit che favorirebbero alcune facce (distorsione da modulo) vengono scartati ed estratti di nuovo, così ogni faccia è esattamente equiprobabile.",
-    "luck": "Ogni tiro riceve il suo percentile medio: la probabilità di un tiro più basso più metà della probabilità di ottenere esattamente questo. 50 % è un tiro perfettamente nella media.",
+    "luck": "Ogni tiro riceve il suo percentile medio: la probabilità di un tiro più basso più metà della probabilità di ottenere esattamente questo. Il 50 % è un tiro perfettamente nella media.",
     "luckMeaning": "I percentili vengono trasformati in valori z e combinati (Stouffer). Il risultato dice quanto spesso capita per caso una sessione almeno così fortunata. Non dice nulla sul prossimo tiro.",
     "deviation": "La media di (risultato − valore atteso), in punti, e la stessa in deviazioni standard: lo scarto di ogni tiro diviso per la deviazione standard del suo pool, poi mediato. I punti dicono quanto i totali si sono discostati; le deviazioni standard quanto sia insolito, così si confrontano pool di qualsiasi dimensione.",
-    "luckyOne": "Il giocatore con il percentile di fortuna combinato più alto tra quelli che hanno tirato. Con pochi tiri è soprattutto un caso.",
+    "luckyOne": "Il giocatore con il percentile di fortuna combinato più alto tra quelli che hanno tirato. Con pochi tiri conta soprattutto il caso.",
     "curve": "La somma progressiva dello scarto di ogni tiro dal suo valore atteso, in punti (le unità dei dadi stessi). Le fasce mostrano dove resta il 68 % e il 95 % delle sessioni puramente casuali: una e due deviazioni standard di quella somma progressiva.",
     "streak": "La serie più lunga dello stesso risultato di fila, e quanto è rara una serie di quella lunghezza in un’unica sequenza di tiri.",
     "frequency": "Quante volte è uscito un valore, rispetto a quante volte era atteso: il numero di tiri per la sua probabilità.",
@@ -150,7 +150,7 @@
     "untilFor": "Il più piccolo n per cui 1 − (1 − p)ⁿ raggiunge la probabilità obiettivo.",
     "untilP": "Probabilità per tiro",
     "reverse": "Ogni pool fino a dieci dadi uguali (da d4 a d20, più coppie miste) viene verificato esattamente, e sono elencate le probabilità più vicine.",
-    "chiSquare": "Il test del chi quadrato somma (osservato − atteso)² / atteso su tutte le facce. Un p-value piccolo significa che un dado equo sembrerebbe raramente così squilibrato.",
+    "chiSquare": "Il test del chi quadrato somma (osservato − atteso)² / atteso su tutte le facce. Un p-value piccolo significa che un dado equo sembrerebbe raramente così sbilanciato.",
     "power": "Quanti tiri servono per scoprire, l’80 % delle volte, una faccia che esce {factor} volte più spesso del dovuto.",
     "residual": "Il residuo standardizzato (osservato − atteso) / √atteso. La faccia con il residuo più grande è quella che si discosta di più.",
     "dieRolls": "Fortuna di questo dado con nome in tutte le sessioni in cui è stato tirato.",
@@ -165,7 +165,7 @@
     "sessionRanking": "In classifica entrano solo le sessioni con almeno {min} tiri; il percentile di fortuna è calcolato come nella valutazione della sessione.",
     "inPoints": "In punti",
     "inSd": "In deviazioni standard",
-    "boardRolls": "Tiri di {pool} finiti finora in uno scomparto. Ognuno è tirato con la stessa fonte casuale sicura di un tiro vero ({source}); il percorso tra i chiodi è solo coreografia, lo scomparto lo decide il tiro. Non si salva nulla. Da 1.000 alla volta in su, le palline saltano la caduta.",
+    "boardRolls": "Tiri di {pool} finiti finora in uno scomparto. Ognuno è tirato con la stessa fonte casuale sicura di un tiro vero ({source}); il percorso tra i chiodi è solo scenografico, lo scomparto lo decide il tiro. Non si salva nulla. Da 1.000 alla volta in su, si salta la caduta delle palline.",
     "boardDistance": "La distanza di variazione totale tra la quota di tiri in ogni scomparto e la sua probabilità esatta: metà della somma di |tirato − esatto| su tutti gli scomparti. 0 % significa che le barre combaciano esattamente con la linea. Scende man mano che fai cadere più tiri, ma il caso la tiene un po’ sopra lo 0.",
     "boardLast": "Il totale dell’ultima pallina caduta e lo scomparto in cui è finita.",
     "versusWin": "Ogni totale a del primo pool viene abbinato alla probabilità che il secondo resti sotto, e si somma su tutti i totali: calcolato esattamente, non simulato.",
@@ -182,10 +182,10 @@
     "modifier": "Il {modifier} si aggiunge a ogni totale: sposta i totali, e le loro probabilità restano quelle dei dadi.",
     "sheet": "Ogni riga somma le probabilità dei totali che copre: esattamente quel totale, quel totale o più, quel totale o meno. Vengono dalla distribuzione esatta della somma, non da una simulazione.",
     "fingerprint": {
-      "mean": "Il valore atteso: la somma di ogni totale per la sua probabilità. Su molti tiri, la media finisce qui.",
+      "mean": "Il valore atteso: la somma di ogni totale per la sua probabilità. Su molti tiri, la media si assesta qui.",
       "sd": "Quanto un totale si allontana di solito dalla media: la radice quadrata della distanza media al quadrato. Circa due terzi dei tiri di un pool grande cadono entro una deviazione standard dalla media.",
-      "skewness": "Da che parte pende la distribuzione. 0 è simmetrica, come qualsiasi numero dello stesso dado standard; positiva significa una coda più lunga verso i totali alti, negativa verso quelli bassi.",
-      "kurtosis": "Quanto sono pesanti le code rispetto a una curva a campana, che ha 0. Negativa significa meno totali estremi di una curva a campana (un dado singolo è piatto: −1,2 per un d6); positiva significa di più.",
+      "skewness": "Da che parte pende la distribuzione. 0 indica simmetria, come per qualsiasi numero dello stesso dado standard; positiva significa una coda più lunga verso i totali alti, negativa verso quelli bassi.",
+      "kurtosis": "Quanto sono pesanti le code rispetto a una curva a campana, che vale 0. Negativa significa meno totali estremi di una curva a campana (un dado singolo è piatto: −1,2 per un d6); positiva significa di più.",
       "entropy": "Quanto è difficile indovinare il totale, in bit: un lancio di moneta vale 1 bit, un d20 circa 4,32. Più totali hanno probabilità simili, più è alta.",
       "mode": "Il totale con la probabilità più grande. Più totali possono essere a pari merito: con un dado singolo ogni faccia è la più probabile.",
       "median": "Il valore che metà dei tiri raggiunge o non supera.",
@@ -203,7 +203,7 @@
   "camera": {
     "title": "Leggi i dadi con la fotocamera",
     "benchTitle": "Leggi con la fotocamera",
-    "intro": "Inquadra i dadi che hai tirato: d6 standard con i puntini, separati tra loro su una superficie uniforme che contrasti con loro. L’immagine viene letta su questo dispositivo e non viene salvata.",
+    "intro": "Inquadra i dadi che hai tirato: d6 standard con i puntini, separati tra loro su una superficie uniforme di colore contrastante. L’immagine viene letta su questo dispositivo e non viene salvata.",
     "start": "Avvia fotocamera",
     "read": "Leggi i dadi",
     "retry": "Rileggi",
@@ -310,7 +310,7 @@
     "average": "Nella media",
     "lucky": "Fortunato",
     "noRolls": "Ancora nessun tiro con un totale.",
-    "sentenceAbove": "In media {deviation} punti ({sd} deviazioni standard) sopra l’atteso. Una sessione così fortunata o di più: {percent}.",
+    "sentenceAbove": "In media {deviation} punti ({sd} deviazioni standard) sopra l’atteso. Una sessione così fortunata o più: {percent}.",
     "sentenceBelow": "In media {deviation} punti ({sd} deviazioni standard) sotto l’atteso. Una sessione così sfortunata o peggio: {percent}.",
     "averageDeviation": "Scarto medio",
     "percentile": "Percentile di fortuna"
@@ -323,11 +323,11 @@
     "least": "Meno frequente",
     "frequencyValue": "{value}: {count} × (attesi {expected})",
     "drought": "Digiuno più lungo",
-    "droughtValue": "Nessun {value} da {missing} tiri",
+    "droughtValue": "Nessun {value} per {missing} tiri",
     "mean": "Totale medio",
     "mostRange": "Intervallo più frequente",
     "leastRange": "Intervallo meno frequente",
-    "perRange": "I singoli totali di questo pool sono troppo rari per ripetersi (il più probabile ha una probabilità di {percent}, meno di {threshold}), quindi i totali si confrontano per intervalli e serie o digiuni di singoli totali vengono tralasciati."
+    "perRange": "I singoli totali di questo pool sono troppo rari per ripetersi (il più probabile ha una probabilità di {percent}, meno di {threshold}), quindi i totali si confrontano per intervalli e si tralasciano serie e digiuni dei singoli totali."
   },
   "curve": {
     "title": "Curva della fortuna",
@@ -414,7 +414,7 @@
     "sd": "Deviazione standard",
     "chartSum": "Distribuzione della somma di {pool}",
     "chartCount": "Distribuzione dei dadi corrispondenti in {pool}",
-    "chartDescription": "Le barre tratteggiate sono gli esiti su cui chiede la tua domanda. Un pool ampio è mostrato per intervalli di totali; un intervallo tagliato dalla domanda è tratteggiato fin dove arriva la sua quota interna.",
+    "chartDescription": "Le barre tratteggiate sono gli esiti a cui si riferisce la tua domanda. Un pool ampio è mostrato per intervalli di totali; un intervallo tagliato dalla domanda è tratteggiato in proporzione alla parte che vi rientra.",
     "symbolsNoSum": "Questi dadi hanno simboli, quindi non c’è una somma. Chiedi invece quanti dadi mostrano una faccia.",
     "compare": "Confronto",
     "best": "migliore"
@@ -447,7 +447,7 @@
       "bench": "Banco di prova",
       "compare": "Confronta"
     },
-    "none": "Ancora nessun dado. Dai un nome a un dado o aggiungi un set per seguirne la fortuna e metterlo alla prova.",
+    "none": "Ancora nessun dado. Dai un nome a un dado o aggiungi un set per seguirne la fortuna e metterli alla prova.",
     "add": "Dai un nome a un dado",
     "addTitle": "Nuovo dado con nome",
     "editTitle": "Modifica {name}",
@@ -497,7 +497,7 @@
     "pValue": "p-value",
     "df": "Gradi di libertà",
     "notEnough": "Non ci sono ancora abbastanza tiri: ne servono almeno {needed}.",
-    "fair": "Nessun segno di squilibrio (p = {p}).",
+    "fair": "Nessun segno di sbilanciamento (p = {p}).",
     "often": "Sospetto: {face} esce troppo spesso (p = {p}).",
     "rarely": "Sospetto: {face} esce troppo di rado (p = {p}).",
     "deviating": "Faccia più anomala: {face}",
@@ -507,7 +507,7 @@
     "fairest": "il più equo",
     "compareNote": "Solo i dadi con abbastanza tiri ricevono un verdetto. Più equo = p-value più alto.",
     "short": {
-      "notEnough": "pochi tiri",
+      "notEnough": "tiri insufficienti",
       "fair": "equo",
       "suspicious": "sospetto"
     },
@@ -582,7 +582,7 @@
     "bin": "Scomparto",
     "bins": "Scomparti",
     "summaryEmpty": "Ancora nessun tiro. Fanne cadere qualcuno per riempire gli scomparti.",
-    "summary": "{rolls} tiri di {pool} caduti. La maggior parte è finita in {bin}: {share} (esatto {exact}). Distanza dalla distribuzione esatta: {distance}."
+    "summary": "{rolls} tiri di {pool} caduti. La maggior parte è finita in {bin}: {share} (esatta {exact}). Distanza dalla distribuzione esatta: {distance}."
   },
   "settings": {
     "title": "Impostazioni",
@@ -612,7 +612,7 @@
       "metal": "Pesanti dadi di metallo che continuano a risuonare.",
       "stone": "Pietra su pietra, pesante e sorda.",
       "silent": "Nessun suono al tiro.",
-      "bone": "Dadi d’osso che schioccano su un tesoro, secchi e vuoti.",
+      "bone": "Dadi d’osso che schioccano su un tesoro, secchi e cavi.",
       "abyss": "Qualcosa che sprofonda in acque profonde, con un’eco cupa."
     },
     "soundPreview": "Ascolta",
@@ -668,8 +668,8 @@
     "grainHelp": "Una leggera grana da pellicola sullo sfondo, come carta stampata.",
     "reduceMotion": "Riduci le animazioni",
     "reduceMotionHelp": "Transizioni di pagina, festeggiamenti e sfondi in movimento restano fermi. Conta anche l’impostazione del tuo sistema.",
-    "alwaysDark": "{palette} è sempre scuro; chiaro e scuro valgono per Grafite e Mono.",
-    "alwaysLight": "{palette} è sempre chiaro; chiaro e scuro valgono per Grafite e Mono.",
+    "alwaysDark": "Lo stile {palette} è sempre scuro; chiaro e scuro valgono per Grafite e Mono.",
+    "alwaysLight": "Lo stile {palette} è sempre chiaro; chiaro e scuro valgono per Grafite e Mono.",
     "selected": "Selezionato",
     "palettes": {
       "graphite": {
@@ -896,8 +896,8 @@
     },
     "fair": {
       "title": "Come si decide?",
-      "text": "Ogni dito ha la stessa probabilità. Il sorteggio usa il generatore casuale sicuro del tuo dispositivo, e le estrazioni che favorirebbero alcune dita vengono scartate (campionamento per rifiuto): con tre dita, ognuno parte con una probabilità di esattamente una su tre.",
-      "order": "Un ordine di turno è un mescolamento in cui ogni ordine è ugualmente probabile. Le squadre vengono distribuite a turno da un mescolamento del genere, quindi differiscono di al massimo un giocatore.",
+      "text": "Ogni dito ha la stessa probabilità. Il sorteggio usa il generatore casuale sicuro del tuo dispositivo, e le estrazioni che favorirebbero alcune dita vengono scartate (campionamento per rifiuto): con tre dita, ognuno parte con esattamente una possibilità su tre.",
+      "order": "Un ordine di turno è un mescolamento in cui ogni ordine è ugualmente probabile. Le squadre vengono distribuite a turno da un mescolamento del genere, quindi differiscono al massimo di un giocatore.",
       "source": "Fonte di casualità: {source}"
     },
     "toTimer": "Avvia il timer con quest’ordine"
@@ -965,7 +965,7 @@
   "help": {
     "title": "Aiuto",
     "intro": "DiceBuddy tira i dadi e ti dice quanto era probabile il risultato.",
-    "extras": "Alcune funzioni sono extra e partono disattivate, così l’app resta tranquilla: preferiti, tiri coperti, dadi veri, modalità tavolo, giocatori, cartolina della sessione, statistiche a lungo termine, sessioni condivise, officina dei dadi e Impara.",
+    "extras": "Alcune funzioni sono extra e partono disattivate, così l’app resta semplice: preferiti, tiri coperti, dadi veri, modalità tavolo, giocatori, cartolina della sessione, statistiche a lungo termine, sessioni condivise, officina dei dadi e Impara.",
     "extrasLink": "Attivale nelle Impostazioni",
     "about": "Informazioni",
     "version": "Versione",
@@ -1015,7 +1015,7 @@
     },
     "timer": {
       "title": "Timer dei turni",
-      "text": "Un orologio da scacchi per la serata di gioco: un grande tocco passa il turno, e dopo l’ultimo giocatore il contatore dei round va avanti. Imposta un tempo per turno per un avviso discreto quando ne resta un quinto. Annulla riprende un tocco sbagliato. Avvialo da Chi inizia? per tenere l’ordine sorteggiato; continua a girare in modalità tavolo e dopo un ricaricamento."
+      "text": "Un orologio da scacchi per la serata di gioco: un grande tocco passa il turno, e dopo l’ultimo giocatore il contatore dei round va avanti. Imposta un tempo per turno per un avviso discreto quando ne resta un quinto. Annulla cancella un tocco sbagliato. Avvialo da Chi inizia? per tenere l’ordine sorteggiato; continua a girare in modalità tavolo e dopo un ricaricamento."
     },
     "overlay": {
       "title": "Overlay per lo streaming",
@@ -1051,7 +1051,7 @@
     },
     "camera": {
       "title": "Fotocamera",
-      "text": "La lettura dadi con fotocamera guarda l’immagine solo su questo dispositivo. Non viene caricata né salvata, e la fotocamera si spegne quando la fermi o lasci la pagina."
+      "text": "La lettura dadi con fotocamera analizza l’immagine solo su questo dispositivo. Non viene caricata né salvata, e la fotocamera si spegne quando la fermi o lasci la pagina."
     },
     "bluetooth": {
       "title": "Dadi smart",
@@ -1092,21 +1092,21 @@
     "verdict": {
       "keepRolling": "Continua a tirare",
       "looksFair": "Sembra equo",
-      "biased": "Probabilmente truccato",
+      "biased": "Probabilmente sbilanciato",
       "slightlyBiased": "Sbilanciato, ma di poco"
     },
     "short": {
       "keepRolling": "continua a tirare",
       "looksFair": "sembra equo",
-      "biased": "probabilmente truccato",
+      "biased": "probabilmente sbilanciato",
       "slightlyBiased": "poco sbilanciato"
     },
     "sentence": {
       "start": "Inserisci i primi tiri. Puoi fermarti appena il test dà un verdetto.",
-      "keepRolling": "Ancora nessun verdetto: l’evidenza contro un dado equo è {evidence}; serve {needed} : 1 per dirlo truccato.",
-      "looksFair": "Nessuna evidenza di sbilanciamento: la probabilità di ogni faccia è entro ±{tolerance} dall’equo (confidenza 95 %, al massimo ±{bound}). Non è la prova di un dado perfetto.",
+      "keepRolling": "Ancora nessun verdetto: l’evidenza contro un dado equo è {evidence}; per dichiararlo sbilanciato serve {needed} : 1.",
+      "looksFair": "Nessuna evidenza di sbilanciamento: la probabilità di ogni faccia è entro ±{tolerance} dal valore equo (confidenza al 95 %, al massimo ±{bound}). Non è la prova di un dado perfetto.",
       "biased": "L’evidenza contro un dado equo ha raggiunto {evidence} (oltre 20 : 1 al tiro {roll}). Un dado equo ci arriva in meno di 1 test su 20, per quanto a lungo tiri.",
-      "slightlyBiased": "Il dado è sbilanciato in modo misurabile (evidenza {evidence}, oltre 20 : 1 al tiro {roll}), ma ogni faccia resta entro ±{tolerance} dall’equo.",
+      "slightlyBiased": "Il dado è sbilanciato in modo misurabile (evidenza {evidence}, oltre 20 : 1 al tiro {roll}), ma ogni faccia resta entro ±{tolerance} dal valore equo.",
       "often": "Esce troppo spesso: {faces}.",
       "rarely": "Esce troppo di rado: {faces}."
     },
@@ -1114,40 +1114,40 @@
     "compact": "{rolls} tiri · evidenza {evidence} su {needed} : 1",
     "gauge": {
       "fair": "A favore dell’equo",
-      "biased": "Truccato da {odds} : 1"
+      "biased": "Sbilanciato da {odds} : 1"
     },
     "evidence": "Evidenza",
-    "pValue": "p-value continuo",
-    "pValueInfo": "Il p-value che resta valido anche se guardi di continuo: uno diviso l’evidenza più alta finora. Può solo scendere. Sotto 0,05 il dado viene detto truccato.",
+    "pValue": "p-value sempre valido",
+    "pValueInfo": "Il p-value che resta valido anche se guardi di continuo: uno diviso l’evidenza più alta finora. Può solo scendere. Sotto 0,05 il dado viene dichiarato sbilanciato.",
     "peak": "Evidenza massima",
     "peakAt": "Raggiunta al tiro",
     "bias": "Sbilanciamento massimo",
     "biasValue": "{lower} – {upper}",
     "biasBound": "≤ {upper}",
-    "biasInfo": "Quanto la probabilità della faccia peggiore può discostarsi dall’equo, in proporzione, con confidenza 95 % per tutte le facce insieme: dal valore più basso che gli intervalli consentono al più alto. Un dado equo ha 0 %.",
+    "biasInfo": "Quanto la probabilità della faccia peggiore può discostarsi dal valore equo, in proporzione, con confidenza al 95 % per tutte le facce insieme: dal valore più basso che gli intervalli consentono al più alto. Per un dado equo è 0 %.",
     "observed": "Osservato",
     "lowerBound": "Almeno",
     "upperBound": "Al massimo",
     "outlook": "Tiri mancanti",
     "outlookToFair": "fino a “sembra equo”, se è equo come sembra",
-    "outlookToBiased": "fino a “probabilmente truccato”, se lo sbilanciamento è reale",
+    "outlookToBiased": "fino a “probabilmente sbilanciato”, se lo sbilanciamento è reale",
     "outlookDone": "Verdetto raggiunto",
     "outlookLong": "Moltissimo tempo",
     "outlookFair": "Fino a “sembra equo”",
-    "outlookBiased": "Fino a “probabilmente truccato”",
-    "outlookInfo": "Numeri tipici di tiri ancora da fare, ricavati dai conteggi attuali avvicinati all’equo di quanto spiega il solo caso (i campioni piccoli sembrano più sbilanciati di quanto siano). Sono stime di un andamento tipico, non promesse: gli andamenti reali oscillano attorno a queste stime.",
+    "outlookBiased": "Fino a “probabilmente sbilanciato”",
+    "outlookInfo": "Numeri tipici di tiri ancora da fare, ricavati dai conteggi attuali riportati verso il valore equo per quanto spiega il solo caso (i campioni piccoli sembrano più sbilanciati di quanto siano). Sono stime di un andamento tipico, non promesse: gli andamenti reali oscillano attorno a queste stime.",
     "toleranceLabel": "Equo significa ogni faccia entro",
     "toleranceNote": "Puoi cambiarlo in qualsiasi momento senza problemi: tutti e tre si leggono dagli stessi intervalli, che valgono per tutte le tolleranze contemporaneamente.",
     "method": {
       "title": "Come funziona il test dal vivo",
       "why": "Un test classico (chi quadrato) è valido solo se guardi una volta, a un numero di tiri fissato in anticipo. Controllarlo dopo ogni tiro e fermarsi al primo risultato “significativo” fa salire i falsi allarmi ben oltre il 5 %. Questo test è fatto per essere osservato: resta valido anche se guardi spesso e ti fermi quando vuoi.",
-      "how": "Per ogni faccia tiene un punteggio di scommessa contro “questa faccia esce 1 volta su k”: un rapporto di verosimiglianza con mistura beta-binomiale, con una distribuzione a priori centrata sull’equo che vale quattro tiri di ogni faccia. L’evidenza è la media sulle facce: una faccia troppo pesante, o troppo leggera, la fa salire.",
-      "stop": "Per un dado equo l’evidenza resta in media a 1, qualunque cosa sia successa prima, quindi la probabilità che arrivi mai a {odds} : 1 è al massimo 1 su 20 (disuguaglianza di Ville). È lì che il dado viene detto truccato.",
+      "how": "Per ogni faccia tiene un punteggio di scommessa contro “questa faccia esce 1 volta su k”: un rapporto di verosimiglianza con mistura beta-binomiale, con una distribuzione a priori centrata sul dado equo e pari a quattro tiri per faccia. L’evidenza è la media sulle facce: una faccia troppo pesante, o troppo leggera, la fa salire.",
+      "stop": "Per un dado equo l’evidenza resta in media a 1, qualunque cosa sia successa prima, quindi la probabilità che arrivi mai a {odds} : 1 è al massimo 1 su 20 (disuguaglianza di Ville). A quel punto il dado viene dichiarato sbilanciato.",
       "fair": "“Sembra equo” è il contrario: gli stessi punteggi, invertiti, danno per la probabilità di ogni faccia un intervallo valido in ogni momento, al 95 % per tutte le facce insieme. Quando tutti stanno entro la tolleranza, uno sbilanciamento di quella misura è escluso.",
       "references": "Metodo da:"
     },
     "rapid": "Modalità rapida",
-    "rapidHelp": "Fissa le facce sopra il pollice, tiene la tastiera su di esse e a ogni inserimento fa tic e vibra (come impostato in suono e vibrazione).",
+    "rapidHelp": "Fissa le facce sopra il pollice, tiene su di esse il focus della tastiera e a ogni inserimento fa tic e vibra (come impostato in suono e vibrazione).",
     "rapidDocked": "Le facce sono fissate in fondo allo schermo. Tasti: le etichette delle facce; Backspace annulla.",
     "keys": "Scrivi l’etichetta di una faccia per inserirla, Invio per confermarne una scritta a metà, Backspace per annullare l’ultimo inserimento.",
     "enterFace": "{face}, inserito {count} volte",
@@ -1174,23 +1174,23 @@
       "description": "Per ogni faccia, la quota di tiri come punto e l’intervallo in cui sta la sua vera probabilità, rispetto alla probabilità equa e alla fascia di tolleranza.",
       "kindLabel": "Intervallo",
       "kind": {
-        "anytime": "Continuo (verdetto)",
-        "wilson": "Wilson (uno sguardo)"
+        "anytime": "Sempre valido (verdetto)",
+        "wilson": "Wilson (un solo sguardo)"
       },
-      "legend": "Linea tratteggiata: la probabilità equa. Fascia ombreggiata: entro ±{tolerance} dall’equo. Una faccia il cui intervallo non tocca la linea tratteggiata viene segnalata.",
+      "legend": "Linea tratteggiata: la probabilità equa. Fascia ombreggiata: entro ±{tolerance} dal valore equo. Una faccia il cui intervallo non tocca la linea tratteggiata viene segnalata.",
       "info": "Punto: la quota di tiri che hanno mostrato la faccia. Barra: l’intervallo in cui sta la sua vera probabilità.",
       "infoKind": {
-        "anytime": "Gli intervalli continui valgono per tutte le facce insieme e a ogni numero di tiri, al 95 %: sono quelli che usa il verdetto. Sono più larghi di quelli classici: il prezzo del poter guardare sempre.",
-        "wilson": "Gli intervalli di Wilson sono il classico intervallo al 95 % per una faccia, guardata una sola volta in un momento fissato. Più stretti, ma non adatti a seguire dal vivo né a tutte le facce insieme: con 20 facce, circa una sbaglia per puro caso."
+        "anytime": "Gli intervalli sempre validi reggono per tutte le facce insieme e a ogni numero di tiri, al 95 %: sono quelli che usa il verdetto. Sono più larghi di quelli classici: il prezzo per poter guardare in ogni momento.",
+        "wilson": "Gli intervalli di Wilson sono il classico intervallo al 95 % per una faccia, guardata una sola volta in un momento fissato. Più stretti, ma non adatti a seguire dal vivo né a tutte le facce insieme: con 20 facce, circa una risulta fuori per puro caso."
       },
       "detail": "{face}: {count} tiri, {share} – la sua probabilità sta tra {lower} e {upper}."
     },
     "net": {
       "title": "Il dado aperto",
-      "descriptionCube": "Le sei facce del cubo stese in piano, quelle opposte una di fronte all’altra, ognuna colorata in base a quanto si discosta dall’equo.",
-      "descriptionRing": "Ogni faccia come segmento di un anello, che si allunga in proporzione alla sua quota: il cerchio tratteggiato è l’equo. Colorata in base a quanto ogni faccia si discosta dall’equo.",
-      "info": "Il colore mostra di quante deviazioni standard il conteggio di una faccia si discosta da quello di un dado equo: chiaro è entro il caso, colore pieno è tre o più. Le facce segnalate hanno un contorno scuro. Le facce opposte sono disposte una di fronte all’altra, così un lato appesantito appare come una faccia pesante di fronte a una leggera.",
-      "detail": "{face}: {count} tiri, {relative} rispetto all’equo ({z} σ)."
+      "descriptionCube": "Le sei facce del cubo stese in piano, quelle opposte una di fronte all’altra, ognuna colorata in base a quanto si discosta dal valore equo.",
+      "descriptionRing": "Ogni faccia come segmento di un anello, che si allunga in proporzione alla sua quota: il cerchio tratteggiato è il valore equo. Il colore indica quanto ogni faccia si discosta dal valore equo.",
+      "info": "Il colore mostra di quante deviazioni standard il conteggio di una faccia si discosta da quello di un dado equo: un colore tenue rientra nel caso, il colore pieno indica tre o più. Le facce segnalate hanno un contorno scuro. Le facce opposte sono disposte una di fronte all’altra, così un lato appesantito appare come una faccia pesante di fronte a una leggera.",
+      "detail": "{face}: {count} tiri, {relative} rispetto al valore equo ({z} σ)."
     },
     "funnel": {
       "title": "La quota di ogni faccia nel tempo",
@@ -1201,14 +1201,14 @@
       "others": "Altre facce",
       "lower": "Imbuto da",
       "upper": "Imbuto a",
-      "info": "All’inizio le quote oscillano molto e si assestano man mano che arrivano i tiri. L’imbuto è dove resta la quota di una faccia equa a qualsiasi numero di tiri (95 % per tutte le facce insieme). Una linea che esce dall’imbuto equivale a una faccia segnalata: il dado viene detto truccato."
+      "info": "All’inizio le quote oscillano molto e si assestano man mano che arrivano i tiri. L’imbuto è dove resta la quota di una faccia equa a qualsiasi numero di tiri (95 % per tutte le facce insieme). Una linea che esce dall’imbuto equivale a una faccia segnalata: il dado viene dichiarato sbilanciato."
     },
     "trail": {
       "title": "L’evidenza dopo ogni tiro",
-      "description": "L’evidenza contro un dado equo dopo ogni tiro, in scala logaritmica, con la soglia oltre cui il dado viene detto truccato.",
+      "description": "L’evidenza contro un dado equo dopo ogni tiro, in scala logaritmica, con la soglia oltre cui il dado viene dichiarato sbilanciato.",
       "evidence": "Evidenza",
       "threshold": "Soglia {odds} : 1",
-      "info": "Per un dado equo l’evidenza oscilla intorno a 1 e tende a scendere; per uno truccato sale, più o meno esponenzialmente. Basta superare la soglia una volta sola: è questo che rende sicuro osservarla."
+      "info": "Per un dado equo l’evidenza oscilla intorno a 1 e tende a scendere; per uno sbilanciato sale, più o meno esponenzialmente. Basta superare la soglia una volta sola: è questo che rende sicuro osservarla."
     },
     "drift": {
       "title": "Deriva: squilibrio dei tiri recenti",
@@ -1216,7 +1216,7 @@
       "series": "Ultimi {window} tiri",
       "band1": "±1 (equo, il più delle volte)",
       "band2": "±2 (equo, quasi sempre)",
-      "info": "Cerca un dado che cambia mentre lo provi: usura, uno spigolo scheggiato o un lancio che si scalda. Ogni punto valuta una finestra mobile di tiri; un dado equo resta perlopiù entro ±2. Si confrontano molti punti, quindi ogni tanto un’uscita isolata è normale.",
+      "info": "Cerca un dado che cambia mentre lo provi: usura, uno spigolo scheggiato o un lancio che cambia col riscaldamento. Ogni punto valuta una finestra mobile di tiri; un dado equo resta perlopiù entro ±2. Si confrontano molti punti, quindi ogni tanto uno sconfinamento isolato è normale.",
       "notYet": "La deriva compare quando ci sono {window} tiri.",
       "window": "Finestra",
       "points": "Finestre",
@@ -1225,7 +1225,7 @@
     },
     "split": {
       "label": "Prima metà contro seconda metà",
-      "info": "Confronta le facce della prima metà dei tiri con la seconda (test del chi quadrato di omogeneità; la divisione è fissa, non scelta per fare effetto). Un p piccolo fa pensare che il dado sia cambiato. È un valore da guardare una volta sola: non è valido in continuo, quindi un valore basso dopo averlo controllato molte volte conta meno.",
+      "info": "Confronta le facce della prima metà dei tiri con la seconda (test del chi quadrato di omogeneità; la divisione è fissa, non scelta per fare effetto). Un p piccolo fa pensare che il dado sia cambiato. È un valore da leggere una volta sola: non è valido in ogni momento, quindi un valore basso dopo averlo controllato molte volte conta meno.",
       "early": "Prima metà",
       "late": "Seconda metà"
     },
@@ -1237,8 +1237,8 @@
       "ready": "Pagella pronta.",
       "heading": "Pagella di equità DiceBuddy",
       "bound": "Sbilanciamento massimo",
-      "chart": "La quota di ogni faccia, con il suo intervallo continuo al 95 %",
-      "footer": "Test sequenziale valido in continuo (mistura beta-binomiale, α = {alpha}); equo significa ogni faccia entro ±{tolerance}. Creata su questo dispositivo.",
+      "chart": "La quota di ogni faccia, con il suo intervallo sempre valido al 95 %",
+      "footer": "Test sequenziale sempre valido (mistura beta-binomiale, α = {alpha}); equo significa ogni faccia entro ±{tolerance}. Creata su questo dispositivo.",
       "alt": "Pagella di equità di {name}: {verdict}"
     },
     "export": {
@@ -1269,7 +1269,7 @@
   },
   "compare": {
     "title": "Confronta i dadi",
-    "help": "Quale dei tuoi dadi è il più equo, quale il più fortunato? Ogni classifica ha i suoi intervalli; si nomina un primo solo quando lo dicono i dati.",
+    "help": "Quale dei tuoi dadi è il più equo, quale il più fortunato? Ogni classifica ha i suoi intervalli; si indica un vincitore solo quando lo dicono i dati.",
     "empty": "Inserisci risultati per almeno due dadi con nome (banco di prova o inserimento a mano) per confrontarli.",
     "pick": "Dadi da confrontare",
     "pickTwo": "Scegli almeno due dadi.",
@@ -1280,16 +1280,16 @@
     "bonferroni": "Si confrontano {count} dadi insieme, quindi ogni intervallo è calcolato a {alpha} invece che al 5 % (Bonferroni): insieme valgono comunque al 95 %.",
     "fairest": {
       "title": "Il più equo",
-      "description": "Lo sbilanciamento massimo di ogni dado con il suo intervallo; più piccolo è più equo.",
-      "info": "Lo sbilanciamento massimo di ogni dado: quanto la sua faccia peggiore si discosta dall’equo, in proporzione, con un intervallo continuo. Classificati per valore osservato; un dado è chiaramente il più equo solo se il suo intervallo sta tutto sotto ogni altro.",
+      "description": "Lo sbilanciamento massimo di ogni dado con il suo intervallo; più è piccolo, più il dado è equo.",
+      "info": "Lo sbilanciamento massimo di ogni dado: quanto la sua faccia peggiore si discosta dal valore equo, in proporzione, con un intervallo sempre valido. Classificati per valore osservato; un dado è chiaramente il più equo solo se il suo intervallo sta tutto sotto ogni altro.",
       "clear": "{name} è il più equo di questi, con confidenza del 95 %.",
       "unclear": "Non si può ancora dire: {name} è in testa, ma {others} potrebbero ancora essere più equi. Altri tiri li separeranno.",
       "chart": "Sbilanciamento massimo di ogni dado, con il suo intervallo"
     },
     "luckiest": {
       "title": "Il più fortunato",
-      "description": "La fortuna media di ogni dado in deviazioni standard con il suo intervallo; più alta è più fortunato.",
-      "info": "La fortuna è la faccia media in deviazioni standard del dado: 0 è la media di un dado equo, +0,2 è un quinto di deviazione standard sopra. L’intervallo è valido in continuo (un confine a mistura normale), quindi puoi controllarlo tutte le volte che vuoi.",
+      "description": "La fortuna media di ogni dado in deviazioni standard con il suo intervallo; più è alta, più il dado è fortunato.",
+      "info": "La fortuna è la faccia media in deviazioni standard del dado: 0 è la media di un dado equo, +0,2 è un quinto di deviazione standard sopra. L’intervallo è sempre valido (un confine a mistura normale), quindi puoi controllarlo tutte le volte che vuoi.",
       "clear": "{name} è il più fortunato di questi, con confidenza del 95 %.",
       "unclear": "Non si può ancora dire: {name} è in testa, ma {others} potrebbero ancora essere più fortunati. Altri tiri li separeranno.",
       "chart": "Fortuna media di ogni dado in deviazioni standard, con il suo intervallo"
@@ -1301,7 +1301,7 @@
     "title": "Palette dei comandi",
     "input": "Cerca comandi, pagine e impostazioni, o scrivi dei dadi",
     "placeholder": "Cerca o scrivi dadi: 3d6+1d8, 3d6 >= 15…",
-    "help": "Le frecce si muovono tra i risultati, Invio sceglie, Esc chiude. Scrivi una notazione per tirarla, o una domanda come 3d6 >= 15 per la sua probabilità.",
+    "help": "Con le frecce ti sposti tra i risultati, Invio sceglie, Esc chiude. Scrivi una notazione per tirarla, o una domanda come 3d6 >= 15 per la sua probabilità.",
     "results": "Risultati",
     "count": "{count} risultati",
     "count_one": "{count} risultato",
@@ -1338,7 +1338,7 @@
     "turnOn": "Attiva: {setting}",
     "turnOff": "Disattiva: {setting}",
     "on": "attivo",
-    "off": "disattivo",
+    "off": "disattivato",
     "versus": "Testa a testa: {a} contro {b}",
     "versusHint": "{win} a {loss}"
   },
@@ -1420,11 +1420,11 @@
       "symbols": "Il testa a testa confronta i totali, e un pool con dadi a simboli non ne ha."
     },
     "fewest": {
-      "title": "Minimo di dadi di un tipo",
+      "title": "Numero minimo di dadi uguali",
       "die": "Dado",
       "dieHelp": "Qualsiasi dado singolo: d6, d[0,1,2] o un dado con nome come 1{Red d20}.",
       "oneDie": "Inserisci un dado singolo, come d6 o d[1,1,2].",
-      "symbols": "Questo dado ha simboli, quindi i suoi dadi non hanno somma.",
+      "symbols": "Questo dado ha simboli, quindi più dadi così non hanno una somma.",
       "needed": "Dadi necessari",
       "chance": "Probabilità con {pool}",
       "fewer": "Con {pool}",
@@ -1456,11 +1456,11 @@
     },
     "fingerprint": {
       "title": "Impronta del pool",
-      "intro": "La forma del totale di ogni pool in poche cifre esatte: dove si centra, quanto si allarga, da che parte pende e quanto è difficile da indovinare. Tocca la i per la formula.",
+      "intro": "La forma del totale di ogni pool in pochi valori esatti: dove si centra, quanto si allarga, da che parte pende e quanto è difficile da indovinare. Tocca la i per la formula.",
       "skipped": "I pool con dadi a simboli non hanno un totale e sono esclusi.",
       "symbols": "L’impronta descrive i totali, e un pool con dadi a simboli non ne ha.",
-      "shape": "Cifre della forma di ogni pool",
-      "figure": "Cifra",
+      "shape": "Indici di forma di ogni pool",
+      "figure": "Indice",
       "mean": "Media",
       "sd": "Deviazione standard",
       "skewness": "Asimmetria",
@@ -1479,7 +1479,7 @@
   },
   "clips": {
     "title": "Clip del tiro",
-    "help": "Registra i dadi 3D del tuo prossimo tiro come breve video, che finisce sul risultato e sulla sua probabilità. Creata su questo dispositivo; non viene caricato nulla.",
+    "help": "Registra i dadi 3D del tuo prossimo tiro come breve video, che finisce sul risultato e sulla sua probabilità. Creato su questo dispositivo; non viene caricato nulla.",
     "arm": "Registra il prossimo tiro",
     "armed": "Il prossimo tiro verrà registrato.",
     "cancel": "Annulla",
@@ -1497,14 +1497,14 @@
     "failed": "Impossibile registrare la clip. Riprova con il prossimo tiro.",
     "unsupported": "Questo browser non può registrare video, quindi qui le clip non ci sono.",
     "no3d": "Le clip registrano i dadi 3D, che sono disattivati: attivali nelle Impostazioni, sotto Feedback.",
-    "reduced": "Le clip registrano i dadi 3D, che restano fermi finché le animazioni sono ridotte, nelle Impostazioni sotto Aspetto o dal tuo sistema.",
+    "reduced": "Le clip registrano i dadi 3D, che restano fermi finché le animazioni sono ridotte (nelle Impostazioni, sotto Aspetto, o dal tuo sistema).",
     "tilt": "Inclina il vassoio",
-    "tiltHelp": "Tieni il telefono inclinato e il tavolo si inclina con lui prima di ogni lancio.",
+    "tiltHelp": "Tieni il telefono inclinato e il tavolo si inclina di conseguenza prima di ogni lancio.",
     "tiltDenied": "I sensori di movimento non sono stati consentiti, quindi il vassoio resta in piano.",
     "card": {
       "hidden": "Tiro coperto: il risultato resta un segreto.",
       "exactly": "Esattamente questo: {chance}",
-      "atLeast": "Questo o di più: {chance}",
+      "atLeast": "Questo o più: {chance}",
       "rareHigh": "Raro! Circa 1 su {n} così alto",
       "rareLow": "Raro! Circa 1 su {n} così basso"
     }
@@ -1553,7 +1553,7 @@
   "sheet": {
     "title": "Prontuario",
     "open": "Prontuario",
-    "intro": "Una pagina stampata con le probabilità dei pool con cui giochi, per il tavolo senza telefono.",
+    "intro": "Una pagina stampata con le probabilità dei pool con cui giochi, per giocare al tavolo senza telefono.",
     "choose": "Pool sul prontuario",
     "pool": "Pool da aggiungere",
     "add": "Aggiungi al prontuario",
@@ -1565,7 +1565,7 @@
     "remove": "Togli {pool} dal prontuario",
     "print": "Stampa o salva in PDF",
     "back": "Torna alla Calcolatrice",
-    "printHelp": "Il salvataggio in PDF passa dalla finestra di stampa del browser: scegli “Salva come PDF” come stampante. Il prontuario viene creato su questo dispositivo e non viene inviato nulla. Sta su A4 e Letter e si stampa in bianco e nero.",
+    "printHelp": "Il salvataggio in PDF passa dalla finestra di stampa del browser: scegli “Salva come PDF” come stampante. Il prontuario viene creato su questo dispositivo e non viene inviato nulla. È adatto ad A4 e Letter e si stampa in bianco e nero.",
     "heading": "Prontuario delle probabilità",
     "empty": "Ancora nessun pool sul prontuario. Aggiungine uno qui sopra.",
     "footer": "Probabilità esatte della somma, contate su tutti i modi in cui possono cadere i dadi; arrotondate a un decimale.",
@@ -1586,7 +1586,7 @@
   "trophies": {
     "title": "Bacheca dei trofei",
     "open": "Bacheca dei trofei",
-    "intro": "I tuoi momenti più rari, trovati nei tiri salvati con le loro probabilità esatte. Calcolati ogni volta su questo dispositivo: elimina un tiro e il suo momento se ne va con lui.",
+    "intro": "I tuoi momenti più rari, trovati nei tiri salvati con le loro probabilità esatte. Calcolati ogni volta su questo dispositivo: se elimini un tiro, sparisce anche il suo momento.",
     "rulesTitle": "Cosa finisce in bacheca",
     "rules": "Un totale che esce 1 volta su 100 tiri o più di rado, tutti i dadi sulla faccia più alta o più bassa (tre dadi o più), cinque o più tiri di fila sopra o sotto la loro media, e una sessione i cui dadi hanno sommato molto più dell’atteso – ognuno solo quando la sua probabilità è di 1 su 100 o meno.",
     "rulesCounted": "Contano i tiri delle tue sessioni, anche di quelle condivise. I tiri del banco di prova riguardano il dado, non la fortuna. I tiri coperti restano segreti: non diventano mai un momento, non aggiungono nulla alla somma di una sessione e interrompono una serie.",
@@ -1628,10 +1628,10 @@
     "inCabinet": "Nella tua bacheca dei trofei",
     "allMoments": "Tutti i tuoi momenti rari",
     "explain": {
-      "rareTotal": "La coda più rara del totale: quanto spesso esce un totale almeno così estremo, la stessa cifra dell’avviso “Raro!” e del tiro più raro.",
+      "rareTotal": "La coda più rara del totale: quanto spesso esce un totale almeno così estremo, lo stesso valore dell’avviso “Raro!” e del tiro più raro.",
       "allSame": "Il totale più estremo richiede ogni dado sulla sua faccia più estrema, quindi la sua probabilità è il prodotto delle probabilità dei dadi.",
       "streak": "Quanto era probabile una serie così lunga in un punto qualsiasi dei tiri della sessione, non solo dove è capitata: la serie poteva iniziare a qualsiasi tiro, e ogni tiro ha la sua probabilità di finire sopra (o sotto) la sua media. Calcolata esattamente, tiro per tiro, tenendo conto di quanto è lunga la serie in corso. Non semplicemente pᵏ, che ignorerebbe i tanti punti in cui una serie può iniziare.",
-      "session": "Quanto è probabile che questi tiri, con questi dadi, arrivino a questa somma o di più: la distribuzione esatta della somma di tutti i dadi tirati nella sessione.",
+      "session": "Quanto è probabile che questi tiri, con questi dadi, arrivino a questa somma o più: la distribuzione esatta della somma di tutti i dadi tirati nella sessione.",
       "run": "Serie",
       "rolls": "Tiri",
       "sum": "Somma",
@@ -1647,7 +1647,7 @@
     "removePhoto": "Rimuovi foto",
     "photoWorking": "Riduco la foto…",
     "photoProblem": "Impossibile leggere questa immagine. Provane un’altra.",
-    "photoPrivacy": "La foto viene ridotta a massimo 512 pixel e resta su questo dispositivo.",
+    "photoPrivacy": "La foto viene ridotta a 512 pixel al massimo e resta su questo dispositivo.",
     "singles": "Dadi singoli",
     "addSet": "Aggiungi un set",
     "highlights": "La tua collezione",
@@ -1666,7 +1666,7 @@
     "deleteSet": "Elimina set",
     "tested": "Testato con {count} tiri: {verdict}",
     "untested": "Non ancora testato.",
-    "test": "Testa",
+    "test": "Prova",
     "material": "Materiale",
     "origin": "Provenienza",
     "originPlaceholder": "Negozio, regalo, fiera…",
@@ -1728,23 +1728,23 @@
     "answer": {
       "a": "{event} è più probabile: {chanceA} contro {chanceB}.",
       "b": "{event} è più probabile: {chanceB} contro {chanceA}.",
-      "equal": "Sono esattamente ugualmente probabili: {chanceA}.",
+      "equal": "Hanno esattamente la stessa probabilità: {chanceA}.",
       "same": "Esattamente la stessa di sempre: {chance}."
     },
     "explain": {
       "total": "Si conta ogni modo in cui possono cadere i dadi, e ogni combinazione di facce è ugualmente probabile. I totali centrali si possono ottenere in più modi di quelli agli estremi, quindi con più dadi i totali si raccolgono a campana. Il grafico mostra la probabilità esatta di ogni totale; quelli evidenziati sommati danno la risposta.",
       "compare": "Entrambe le probabilità sono contate esattamente, combinazione per combinazione. Più dadi distribuiscono i totali su un intervallo più ampio, quindi ogni singolo totale diventa più raro, mentre il centro dell’intervallo resta il più probabile.",
       "hits": "Ogni tiro fa {face} con una probabilità di 1 su {sides}, qualunque cosa abbiano fatto gli altri. Il numero di {face} in {rolls} tiri segue una distribuzione binomiale: il grafico mostra la probabilità di ogni conteggio, e la risposta è la somma di quelli evidenziati. Per “almeno una volta” c’è una scorciatoia, 1 − (1 − 1/{sides})^{rolls}. Sommare invece le probabilità ({rolls} × 1/{sides}) porta a sovrastimare.",
-      "fallacy": "I dadi non hanno memoria: dopo una lunga attesa, {face} è esattamente probabile come sempre, 1 su {sides}. Un digiuno dà l’impressione di dover finire presto: quell’impressione è la fallacia del giocatore. Su molti tiri ogni faccia esce davvero più o meno lo stesso numero di volte, ma per la forza dei grandi numeri, non perché recupera."
+      "fallacy": "I dadi non hanno memoria: dopo una lunga attesa, {face} ha esattamente la probabilità di sempre, 1 su {sides}. Un digiuno dà l’impressione di dover finire presto: quell’impressione è la fallacia del giocatore. Su molti tiri ogni faccia esce davvero più o meno lo stesso numero di volte, ma per la forza dei grandi numeri, non perché recuperi."
     },
     "learnBell": "Guarda prendere forma la curva a campana",
     "learnLln": "Guarda la legge dei grandi numeri",
     "fallacyHint": "Attiva gli avvisi sulla fallacia del giocatore durante i tiri",
     "chart": {
       "total": "Probabilità di ogni totale di {pool}",
-      "totalDescription": "Barre: la probabilità esatta di ogni totale. Evidenziati: i totali su cui chiede la domanda.",
+      "totalDescription": "Barre: la probabilità esatta di ogni totale. Evidenziati: i totali a cui si riferisce la domanda.",
       "hits": "Probabilità di ogni numero di {face} in {rolls} tiri",
-      "hitsDescription": "Barre: la probabilità esatta di ogni conteggio. Evidenziati: i conteggi su cui chiede la domanda.",
+      "hitsDescription": "Barre: la probabilità esatta di ogni conteggio. Evidenziati: i conteggi a cui si riferisce la domanda.",
       "compare": "Le due probabilità a confronto",
       "compareDescription": "La probabilità esatta di ciascuno dei due totali. Evidenziato: il più probabile.",
       "fallacy": "Probabilità di ogni faccia al prossimo tiro",
@@ -1752,7 +1752,7 @@
       "chance": "Probabilità",
       "count": "{count} ×"
     },
-    "dayDone": "Le cinque di oggi sono fatte. Domani arriva una nuova serie.",
+    "dayDone": "Hai finito le cinque di oggi. Domani arriva una nuova serie.",
     "dayScore": "Punteggio di oggi",
     "dayAnswers": "Risposte di oggi",
     "resultRight": "giusta",
@@ -1919,7 +1919,7 @@
     "untitled": "La mia skin",
     "invalid": "Questa skin non si può salvare così com’è. Cambia un colore e riprova.",
     "save": "Salva skin",
-    "saved": "{name} è salvata. Sceglila in Impostazioni → Aspetto, o con Usa qui.",
+    "saved": "{name} è stata salvata. Sceglila in Impostazioni → Aspetto, o con Usa qui.",
     "copyName": "La mia skin {name}",
     "yourSkins": "Le tue skin",
     "inUse": "In uso",
