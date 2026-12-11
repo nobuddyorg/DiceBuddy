@@ -13,7 +13,7 @@ const PHONE = { width: 360, height: 2400 };
 /** Runs in the page: every collision on it, described for the report. */
 function collisions(): string[] {
   const found: string[] = [];
-  // Shown, and not clipped away for screen readers only (sr-only: a 1 px box with its text clipped off).
+  // Shown, and not clipped away for screen readers only (sr-only: a 1 px box, or a padded one, clipped to nothing).
   const visible = (element: Element) => {
     if (
       !element.checkVisibility({
@@ -25,6 +25,7 @@ function collisions(): string[] {
     for (let at: Element | null = element; at; at = at.parentElement) {
       const box = at.getBoundingClientRect();
       if (box.width <= 1 || box.height <= 1) return false;
+      if (getComputedStyle(at).clipPath === 'inset(50%)') return false;
     }
     return true;
   };
