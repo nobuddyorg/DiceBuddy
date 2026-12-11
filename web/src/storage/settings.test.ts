@@ -276,6 +276,7 @@ describe('withDefaults and the look', () => {
       grain: false,
       reduceMotion: false,
       skin: 'none',
+      extreme: false,
     });
     expect(withDefaults({ sound: false }).appearance).toEqual(
       DEFAULT_SETTINGS.appearance,
@@ -293,7 +294,25 @@ describe('withDefaults and the look', () => {
       grain: true,
       reduceMotion: false,
       skin: 'none',
+      extreme: false,
     });
+  });
+
+  it('keeps a skin turned all the way up, on only for a real true', () => {
+    expect(
+      withDefaults({
+        appearance: { skin: 'dragon', extreme: true } as never,
+      }).appearance,
+    ).toEqual({
+      ...DEFAULT_SETTINGS.appearance,
+      skin: 'dragon',
+      extreme: true,
+    });
+    for (const extreme of ['true', 1, null])
+      expect(
+        withDefaults({ appearance: { skin: 'dragon', extreme } as never })
+          .appearance.extreme,
+      ).toBe(false);
   });
 
   it('keeps a stored world skin, and reads one this version does not know as none', () => {

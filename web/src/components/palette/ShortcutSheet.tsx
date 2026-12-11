@@ -70,7 +70,8 @@ export function ShortcutList({ headingLevel = 3 }: { headingLevel?: 3 | 4 }) {
                         </span>
                       )}
                     </dt>
-                    <dd className="flex shrink-0 flex-wrap items-center justify-end gap-1.5">
+                    {/* It may shrink: a long name beside several keys wraps the keys rather than pushing them past the edge. */}
+                    <dd className="flex min-w-0 flex-wrap items-center justify-end gap-1.5">
                       {shortcut.id === 'area' ? (
                         <>
                           <Keys spec={shortcut.keys[0]} apple={apple} />

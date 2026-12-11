@@ -707,7 +707,9 @@
     },
     "skins": "Skins",
     "skinsHelp": "A whole table world: colours, type, ornaments, dice, sound and the start player effect. With None, everything stays as set above.",
-    "skinOn": "While the {skin} skin is on, it sets colours and type; your style and accent come back with None."
+    "skinOn": "While the {skin} skin is on, it sets colours and type; your style and accent come back with None.",
+    "extreme": "Go all the way",
+    "extremeHelp": "Turns the {skin} skin up to eleven: heavier ornament and texture, framed cards, bigger titles, scenery behind the page and stronger effects on rolls and picks. With animations reduced, it adds no motion."
   },
   "features": {
     "title": "Features",

@@ -225,3 +225,171 @@ test.describe('cosmic horror’s motion', () => {
     expect(await tentacleMotion(page)).toEqual(['none', 'none', 'none']);
   });
 });
+
+/** Turns the skin on screen all the way up in Settings, and waits until that is stored for the head script. */
+async function goAllTheWay(page: Page) {
+  await page.getByTestId('setting-extreme').check();
+  await expect(page.locator('html')).toHaveAttribute('data-extreme', '');
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem('appearance') ?? ''))
+    .toContain('"extreme":true');
+}
+
+/** What going all the way shows on Settings: the artwork over the page, a card's frame and ornaments, the title. */
+function extremeLook(page: Page) {
+  return page.evaluate(() => {
+    const card = document.querySelector('.card')!;
+    const title = document.querySelector('h1:not(.sr-only)')!;
+    const art = (image: string) =>
+      image.match(/data:image\/svg\+xml/g)?.length ?? 0;
+    const root = getComputedStyle(document.documentElement);
+    return {
+      page: art(root.backgroundImage),
+      frame: getComputedStyle(card).outlineStyle,
+      ornaments: art(getComputedStyle(card).backgroundImage),
+      title: parseFloat(getComputedStyle(title).fontSize),
+      pointer: root.cursor.startsWith('url('),
+    };
+  });
+}
+
+test.describe('going all the way', () => {
+  test.use({ colorScheme: 'dark' });
+
+  test('is offered only with a skin on, turns it up, survives a reload and waits while no skin is on', async ({
+    page,
+  }) => {
+    await page.goto('settings/');
+    await expect(page.getByTestId('setting-extreme')).toHaveCount(0);
+    await chooseSkin(page, 'dwarf');
+    const extreme = page.getByTestId('setting-extreme');
+    await expect(extreme).not.toBeChecked();
+    const html = page.locator('html');
+    await expect(html).not.toHaveAttribute('data-extreme');
+    const before = await extremeLook(page);
+    expect(before).toMatchObject({
+      page: 1,
+      frame: 'none',
+      ornaments: 2,
+      pointer: false,
+    });
+
+    await goAllTheWay(page);
+    // The pattern stronger and the scenery under it, a double groove round each card, its ornaments drawn twice.
+    const after = await extremeLook(page);
+    expect(after).toMatchObject({
+      page: 2,
+      frame: 'double',
+      ornaments: 4,
+      pointer: true,
+    });
+    // Bigger once the page's style transitions have run their (near-zero) course.
+    await expect
+      .poll(async () => (await extremeLook(page)).title)
+      .toBeGreaterThan(before.title);
+    const settled = await extremeLook(page);
+
+    // Set before first paint: the same at once after a reload.
+    await page.reload();
+    await expect(html).toHaveAttribute('data-extreme', '');
+    await expect(extreme).toBeChecked();
+    expect(await extremeLook(page)).toEqual(settled);
+
+    // No skin, nothing to turn up; the choice waits for the next skin.
+    await chooseSkin(page, 'none');
+    await expect(html).not.toHaveAttribute('data-extreme');
+    await expect(extreme).toHaveCount(0);
+    await page.reload();
+    await expect(html).not.toHaveAttribute('data-extreme');
+    await chooseSkin(page, 'western');
+    await expect(html).toHaveAttribute('data-extreme', '');
+    expect((await extremeLook(page)).frame).toBe('dashed');
+  });
+
+  test('frames each world in its own way', async ({ page }) => {
+    await chooseSkin(page, 'elven');
+    await goAllTheWay(page);
+    const frames: Record<string, string> = {};
+    for (const skin of WORLD_SKINS) {
+      await page.getByTestId(`skin-${skin.id}`).click();
+      await expect(page.locator('html')).toHaveAttribute('data-skin', skin.id);
+      frames[skin.id] = (await extremeLook(page)).frame;
+    }
+    expect(frames).toEqual({
+      dwarf: 'double',
+      elven: 'solid',
+      dragon: 'none',
+      'cosmic-horror': 'dotted',
+      western: 'dashed',
+    });
+  });
+
+  test.describe('with motion welcome', () => {
+    test.use({ reducedMotion: 'no-preference' });
+
+    test('brings more to the moving layer and strikes each total, and adds nothing once animations are reduced', async ({
+      page,
+    }) => {
+      await chooseSkin(page, 'cosmic-horror');
+      await goAllTheWay(page);
+      await expect(page.locator('.tentacle')).toHaveCount(5);
+      await expect(page.locator('.abyss-eye')).toHaveCount(1);
+      await page.goto('./');
+      await page.getByTestId('roll-button').click();
+      const total = page.getByTestId('roll-total');
+      // The 3D dice land first (a few seconds on a software renderer), then the total is struck.
+      await expect(total).toBeVisible({ timeout: 15_000 });
+      await expect(total).toHaveCSS('animation-name', 'abyss-warp');
+
+      await page.goto('settings/');
+      await page.getByTestId('setting-reduce-motion').check();
+      await expect(page.locator('.tentacle')).toHaveCount(3);
+      await expect(page.locator('.abyss-eye')).toHaveCount(0);
+      await page.goto('./');
+      await page.getByTestId('roll-button').click();
+      await expect(total).toBeVisible();
+      await expect(total).toHaveCSS('animation-name', 'none');
+    });
+  });
+
+  test('adds no motion when the system asks for reduced motion', async ({
+    page,
+  }) => {
+    await chooseSkin(page, 'western');
+    await goAllTheWay(page);
+    await expect(page.locator('.skin-dust')).toHaveCount(1);
+    await expect(page.locator('.tumbleweed')).toHaveCount(0);
+    await page.goto('./');
+    await page.getByTestId('roll-button').click();
+    await expect(page.getByTestId('roll-total')).toHaveCSS(
+      'animation-name',
+      'none',
+    );
+  });
+
+  test('draws no scenery when the system asks for less transparency', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(
+      browserName !== 'chromium',
+      'Emulating prefers-reduced-transparency is a Chromium DevTools feature.',
+    );
+    await chooseSkin(page, 'dragon');
+    await goAllTheWay(page);
+    const background = () =>
+      page.evaluate(
+        () => getComputedStyle(document.documentElement).backgroundImage,
+      );
+    expect((await extremeLook(page)).page).toBe(2);
+    // The vignette's dark edge.
+    expect(await background()).toContain('rgba(0, 0, 0, 0.5)');
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Emulation.setEmulatedMedia', {
+      features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }],
+    });
+    // The pattern as it is without going all the way, and nothing else drawn over the page.
+    expect((await extremeLook(page)).page).toBe(1);
+    expect(await background()).not.toContain('rgba(0, 0, 0, 0.5)');
+  });
+});
