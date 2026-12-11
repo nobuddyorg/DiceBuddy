@@ -11,6 +11,7 @@ import { useI18n } from '@/i18n/useI18n';
 import { useClientValue, useMediaQuery } from '@/lib/useClientValue';
 import { skinFeedback } from '@/lib/worldSkins';
 import { useAppState } from '@/state/AppState';
+import { skinName } from '@/components/skins/names';
 
 /**
  * Sound on or off; with it on, the pack (with a preview), the volume and the result cues. Then haptics. While a world
@@ -52,7 +53,7 @@ export function SoundSettings() {
               data-testid="sound-set-by-skin"
             >
               {t('settings.skinSetsSound', {
-                skin: t(`skins.${world}.name`),
+                skin: skinName(t, world),
               })}
             </p>
           )}

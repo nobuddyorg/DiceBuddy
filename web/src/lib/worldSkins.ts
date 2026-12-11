@@ -71,6 +71,8 @@ export type SkinMotion = (typeof SKIN_MOTIONS)[number];
 export interface WorldSkin {
   /** The value of `data-skin`; the i18n key `skins.<id>` names the built-ins. */
   readonly id: string;
+  /** A skin made on the device carries the name it was given (customSkin.ts); the built-ins are named by i18n. */
+  readonly name?: string;
   readonly schemes: Readonly<Record<Scheme, SkinColours>>;
   readonly font: {
     /** Headings and the wordmark. */
@@ -99,7 +101,8 @@ export interface WorldSkin {
   readonly effect: EffectId;
 }
 
-const FONT_FILES = {
+/** The bundled fonts, by id: the only type a skin, built in or made on the device, is set in. */
+export const FONT_FILES = {
   cinzel: {
     family: 'Cinzel',
     file: 'cinzel-latin-700-normal.woff2',
@@ -137,6 +140,8 @@ const FONT_FILES = {
     fallback: "Rockwell, 'Courier New', Georgia, serif",
   },
 } as const satisfies Record<string, SkinFont>;
+
+export type FontId = keyof typeof FONT_FILES;
 
 /** Dwarf: hewn stone and carved runes, lit from below by the forge. */
 const DWARF = {
@@ -518,22 +523,62 @@ export type SkinId = (typeof WORLD_SKINS)[number]['id'];
 /** No skin: the app's own look, exactly as it is without this feature. */
 export const NO_SKIN = 'none';
 
-/** What Settings → Appearance → Skins stores: a skin, or none. */
-export type SkinChoice = SkinId | typeof NO_SKIN;
+/** The ids of skins made on the device all start so: never a built-in's, and safe as an attribute value. */
+export const CUSTOM_SKIN_PREFIX = 'my-';
+
+export type CustomSkinId = `${typeof CUSTOM_SKIN_PREFIX}${string}`;
+
+/** What Settings → Appearance → Skins stores: a world skin, one made on the device, or none. */
+export type SkinChoice = SkinId | CustomSkinId | typeof NO_SKIN;
 
 export const SKIN_IDS: readonly SkinId[] = WORLD_SKINS.map((skin) => skin.id);
 
-/** The choices in the order the picker shows them: none first, the default. */
+/** The built-in choices in the order the picker shows them: none first, the default. */
 export const SKIN_CHOICES: readonly SkinChoice[] = [NO_SKIN, ...SKIN_IDS];
 
-export function isSkinChoice(value: unknown): value is SkinChoice {
-  // includes() matches by identity, so only one of the id strings passes.
-  return (SKIN_CHOICES as readonly unknown[]).includes(value);
+/** Whether a value is shaped like the id of a skin made on the device: the prefix, then up to 24 of a–z and 0–9. */
+export function isCustomSkinId(value: unknown): value is CustomSkinId {
+  return typeof value === 'string' && /^my-[a-z0-9]{1,24}$/.test(value);
 }
 
-/** The registry entry of a skin; undefined for none and for an id it does not know. */
+/** A built-in choice, or the id of a skin made on the device (which may since have gone: worldSkin then finds none). */
+export function isSkinChoice(value: unknown): value is SkinChoice {
+  // includes() matches by identity, so only one of the id strings passes.
+  return (
+    (SKIN_CHOICES as readonly unknown[]).includes(value) ||
+    isCustomSkinId(value)
+  );
+}
+
+/**
+ * The skins made on the device, as skins (customSkin.ts makes them from what is stored): the app sets them once loaded
+ * and after every change, and whatever looks a skin up by id finds them next to the built-ins.
+ */
+let customSkins: readonly WorldSkin[] = [];
+const customListeners = new Set<() => void>();
+
+export function setCustomSkins(skins: readonly WorldSkin[]): void {
+  customSkins = skins;
+  for (const listener of customListeners) listener();
+}
+
+/** The skins made on the device, as last set; the same list until they change, so it can be an external store. */
+export function listCustomSkins(): readonly WorldSkin[] {
+  return customSkins;
+}
+
+/** Calls `listener` whenever the skins made on the device change; returns how to stop. */
+export function subscribeCustomSkins(listener: () => void): () => void {
+  customListeners.add(listener);
+  return () => customListeners.delete(listener);
+}
+
+/** The skin of an id, built in or made on the device; undefined for none and for an id it does not know. */
 export function worldSkin(id: string): WorldSkin | undefined {
-  return WORLD_SKINS.find((skin) => skin.id === id);
+  return (
+    WORLD_SKINS.find((skin) => skin.id === id) ??
+    customSkins.find((skin) => skin.id === id)
+  );
 }
 
 /** The settings the feedback reads, as far as a skin decides them. */

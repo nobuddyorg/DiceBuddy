@@ -26,7 +26,16 @@ const version1: Migration = {
   upgradeExport: (data) => data,
 };
 
-export const MIGRATIONS: readonly Migration[] = [version1];
+/** Skins made on the device: a store of their own, and an empty list in an export from before them. */
+const version2: Migration = {
+  version: 2,
+  upgrade(database) {
+    database.createObjectStore('skins', { keyPath: 'id' });
+  },
+  upgradeExport: (data) => ({ ...data, skins: [] }),
+};
+
+export const MIGRATIONS: readonly Migration[] = [version1, version2];
 
 export function latestVersion(migrations: readonly Migration[]): number {
   return migrations[migrations.length - 1].version;
@@ -66,7 +75,14 @@ export function upgradeExport(
         schemaVersion: migration.version,
       };
   }
-  for (const list of ['pools', 'sessions', 'rolls', 'dice', 'players']) {
+  for (const list of [
+    'pools',
+    'sessions',
+    'rolls',
+    'dice',
+    'players',
+    'skins',
+  ]) {
     if (!Array.isArray(data[list])) throw new ImportError('malformed');
   }
   if (typeof data.settings !== 'object' || data.settings === null)

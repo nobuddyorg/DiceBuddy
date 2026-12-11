@@ -106,6 +106,7 @@ export const ROUTES = [
   'stats/',
   'trophies/',
   'settings/',
+  'settings/skins/',
   'help/',
   'privacy/',
   'table/',
