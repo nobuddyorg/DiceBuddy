@@ -7,6 +7,7 @@ import {
   DICE_SKINS,
   DICE_TABLES,
   FEATURES,
+  MAX_SHEET_POOLS,
   type Feature,
   type Features,
   type NamedDieRecord,
@@ -104,6 +105,14 @@ export function withDefaults(
       settings.diceTable,
       DEFAULT_SETTINGS.diceTable,
     ),
+    // Added later: anything but a list keeps the default; entries that are no text are dropped, the list capped.
+    sheetPools: Array.isArray(settings.sheetPools)
+      ? settings.sheetPools
+          .filter(
+            (notation): notation is string => typeof notation === 'string',
+          )
+          .slice(0, MAX_SHEET_POOLS)
+      : DEFAULT_SETTINGS.sheetPools,
   };
 }
 

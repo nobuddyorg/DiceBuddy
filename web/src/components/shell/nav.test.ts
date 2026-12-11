@@ -33,11 +33,14 @@ describe('visibleAreas', () => {
 });
 
 describe('isInArea', () => {
-  it('puts table mode under Roll, statistics and the start player picker under Session', () => {
+  it('puts table mode under Roll, statistics, the trophy cabinet and the start player picker under Session', () => {
     expect(isInArea('/', '/')).toBe(true);
     expect(isInArea('/table', '/')).toBe(true);
     expect(isInArea('/session', '/')).toBe(false);
     expect(isInArea('/stats/', '/session/')).toBe(true);
+    expect(isInArea('/trophies/', '/session/')).toBe(true);
+    expect(isInArea('/trophies', '/session/')).toBe(true);
+    expect(isInArea('/trophies/', '/calculator/')).toBe(false);
     expect(isInArea('/pick/', '/session/')).toBe(true);
     expect(isInArea('/pick/players/', '/session/')).toBe(true);
     expect(isInArea('/dice/', '/dice/')).toBe(true);
@@ -73,6 +76,7 @@ describe('isInArea, below and beside an area', () => {
   it('matches from the start of the path only', () => {
     expect(isInArea('/abc/table/', '/')).toBe(false);
     expect(isInArea('/abc/dice/', '/dice/')).toBe(false);
+    expect(isInArea('/abc/trophies/', '/session/')).toBe(false);
   });
 
   it('puts statistics under Session only', () => {

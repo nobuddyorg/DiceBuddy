@@ -31,7 +31,7 @@ export function ChartFrame({
         </span>
         <button
           type="button"
-          className="min-h-11 rounded-md px-2 text-sm font-semibold text-accent underline-offset-4 hover:underline"
+          className="min-h-11 rounded-md px-2 text-sm font-semibold text-accent underline-offset-4 hover:underline print:hidden"
           aria-expanded={showTable}
           aria-controls={tableId}
           onClick={() => setShowTable((value) => !value)}

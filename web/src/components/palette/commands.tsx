@@ -408,6 +408,14 @@ export function useCommands(query: string, close: () => void): Command[] {
     'stats',
   );
   page(
+    'trophies',
+    '/trophies/',
+    t('trophies.title'),
+    'session',
+    ['trophies.title'],
+    'trophies',
+  );
+  page(
     'table',
     '/table/',
     t('table.title'),

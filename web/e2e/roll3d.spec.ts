@@ -94,6 +94,44 @@ test.describe('3D dice', () => {
     await expect(roll).toBeFocused();
   });
 
+  test('the new total never shows before the dice are thrown: not while the roll is being saved', async ({
+    page,
+  }) => {
+    await page.goto('./');
+    test.skip(!(await hasWebGL(page)), 'This browser has no WebGL 2.');
+    await page.getByTestId('pool-builder-input').fill('2d6');
+    // Watch every change to the page from the press on: the total must not be visible until the dice are there.
+    await page.evaluate(() => {
+      const state = window as unknown as { __leaked?: boolean };
+      state.__leaked = false;
+      const check = () => {
+        if (document.querySelector('[data-testid="dice-3d"]')) {
+          watcher.disconnect();
+          return;
+        }
+        const total = document.querySelector<HTMLElement>(
+          '[data-testid="roll-total"]',
+        );
+        if (total?.checkVisibility({ visibilityProperty: true }))
+          state.__leaked = true;
+      };
+      const watcher = new MutationObserver(check);
+      watcher.observe(document.body, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        characterData: true,
+      });
+    });
+    await page.getByTestId('roll-button').click();
+    await expect(page.getByTestId('dice-3d')).toBeVisible(CANVAS);
+    expect(
+      await page.evaluate(
+        () => (window as unknown as { __leaked?: boolean }).__leaked,
+      ),
+    ).toBe(false);
+  });
+
   test('a key skips too, and left alone the throw ends by itself within moments', async ({
     page,
   }) => {

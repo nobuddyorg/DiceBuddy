@@ -41,7 +41,7 @@ export function Toaster() {
 
   return (
     <div
-      className={`pointer-events-none fixed inset-x-0 z-50 flex justify-center px-3 ${noBar ? 'bottom-[calc(1rem+env(safe-area-inset-bottom))]' : 'bottom-[calc(5.25rem+env(safe-area-inset-bottom))]'}`}
+      className={`pointer-events-none fixed inset-x-0 z-50 flex print:hidden justify-center px-3 ${noBar ? 'bottom-[calc(1rem+env(safe-area-inset-bottom))]' : 'bottom-[calc(5.25rem+env(safe-area-inset-bottom))]'}`}
     >
       <div role="status" aria-live="polite" className="max-w-md">
         {toast && (

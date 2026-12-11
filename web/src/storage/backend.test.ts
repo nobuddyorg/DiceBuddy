@@ -12,8 +12,9 @@ type Pending = Record<string, unknown> & {
   [handler: `on${string}`]: (() => void) | undefined;
 };
 
-/** An IDBDatabase stand-in: every transaction and request is handed to the test to finish. */
-function fakeDatabase() {
+/** An IDBDatabase stand-in: every transaction and request is handed to the test to finish. `log` records the calls. */
+function fakeDatabase({ canCommit = false } = {}) {
+  const log: string[] = [];
   const transactions: Pending[] = [];
   const requests: Pending[] = [];
   const request = (): Pending => {
@@ -25,19 +26,23 @@ function fakeDatabase() {
     get: request,
     getAll: request,
     index: () => ({ getAll: request }),
-    put: () => undefined,
-    delete: () => undefined,
-    clear: () => undefined,
+    put: () => void log.push('put'),
+    delete: () => void log.push('delete'),
+    clear: () => void log.push('clear'),
   };
   const database = {
     transaction: () => {
-      const transaction = { error: null, objectStore: () => objectStore };
+      const transaction: Pending = {
+        error: null,
+        objectStore: () => objectStore,
+      };
+      if (canCommit) transaction.commit = () => void log.push('commit');
       transactions.push(transaction);
       return transaction;
     },
     close: () => undefined,
   } as unknown as IDBDatabase;
-  return { database, transactions, requests };
+  return { database, transactions, requests, log };
 }
 
 describe('IndexedDB backend', () => {
@@ -72,6 +77,42 @@ describe('IndexedDB backend', () => {
     transactions[0].oncomplete?.();
     await write;
     expect(done).toBe(true);
+  });
+
+  it('commits a write as soon as its requests are placed, not after the page has handled their results', async () => {
+    const { database, transactions, log } = fakeDatabase({ canCommit: true });
+    const backend = indexedDbBackend(database);
+    const writes = [
+      backend.put('rolls', { id: 'a' }, { id: 'b' }),
+      backend.delete('rolls', 'a'),
+      backend.clear('rolls', 'players'),
+    ];
+    // Committed in the same task, before the page could be gone.
+    expect(log).toEqual([
+      'put',
+      'put',
+      'commit',
+      'delete',
+      'commit',
+      'clear',
+      'clear',
+      'commit',
+    ]);
+    for (const transaction of transactions) transaction.oncomplete?.();
+    await Promise.all(writes);
+  });
+
+  it('leaves the commit to the browser where transactions cannot be committed by hand', async () => {
+    const { database, transactions, log } = fakeDatabase();
+    const backend = indexedDbBackend(database);
+    const writes = [
+      backend.put('rolls', { id: 'a' }),
+      backend.delete('rolls', 'a'),
+      backend.clear('rolls'),
+    ];
+    expect(log).toEqual(['put', 'delete', 'clear']);
+    for (const transaction of transactions) transaction.oncomplete?.();
+    await Promise.all(writes);
   });
 
   it('fails a write whose transaction fails or aborts', async () => {
