@@ -1,0 +1,313 @@
+// The dice skins and table surfaces: a registry from id to definition. A definition gives its colours and material
+// settings per theme, the style of its labels and, if the standard physical material or mat will not do, a factory
+// that builds its own. The renderer (stage.ts) only asks the registry, so a new skin or surface – a themed world's
+// forged iron or jade, wood or slate – is one `registerDiceSkin` / `registerSurface` call, and its code can arrive in
+// its own chunk through a loader. Pure apart from types: three.js is imported by the factories themselves.
+
+import type { Material, Object3D, Texture } from 'three';
+
+export type Theme = 'light' | 'dark';
+
+/** How labels are lettered on a skin's faces. */
+export interface LabelStyle {
+  /** A CSS font family list; the font must be available offline (system fonts, or bundled with the skin). */
+  readonly fontFamily: string;
+  readonly fontWeight: number;
+}
+
+export interface SkinLook {
+  /** The definition this look came from (the finish 'auto' resolved to). */
+  readonly finish: string;
+  readonly body: string;
+  readonly ink: string;
+  /** Highlights: a standard die's top value, the d6's single pip, the landing glow. */
+  readonly accent: string;
+  readonly roughness: number;
+  /** Roughness of the inked labels: matte paint in a glossy body, or enamel in metal. */
+  readonly inkRoughness: number;
+  readonly metalness: number;
+  readonly clearcoat: number;
+  readonly clearcoatRoughness: number;
+  /** Glass lets light through; 0 for the rest. */
+  readonly transmission: number;
+  readonly sheen: number;
+  /** Fine streaks in the roughness, as on brushed metal. */
+  readonly brushed: boolean;
+  /** How dark the shadow under a die is, as a share of a solid one; glass lets light through. */
+  readonly shadow: number;
+  readonly label: LabelStyle;
+}
+
+/** The painted faces a material is made from (textures.ts): colour, surface (r transmission, g roughness, b metalness), labels. */
+export interface FaceMaps {
+  readonly colour: Texture;
+  readonly surface: Texture;
+  readonly labels: Texture;
+}
+
+export interface DiceSkinDefinition {
+  readonly id: string;
+  readonly look: (theme: Theme) => SkinLook;
+  /** The tens die of a percentile pair, which must stand apart from the units die. */
+  readonly tens?: (theme: Theme) => SkinLook;
+  /**
+   * Builds the die's material, instead of the standard physical one. It must light the labels with `emissiveIntensity`
+   * (the landing glow) if it has that property; the renderer disposes the material after the throw.
+   */
+  readonly material?: (maps: FaceMaps, look: SkinLook) => Material;
+}
+
+export interface TableLook {
+  readonly surface: string;
+  /** The mat's colour; undefined when the dice land on nothing but their shadows. */
+  readonly colour?: string;
+  readonly roughness: number;
+  /** How strong the grain is: fine fibres on the mat, stone on slate. */
+  readonly grain: number;
+  /** Opacity of the cast shadow on the bare page. */
+  readonly shadow: number;
+}
+
+export interface SurfaceDefinition {
+  readonly id: string;
+  readonly look: (theme: Theme) => TableLook;
+  /**
+   * Builds the surface, top face at y = 0, at least `width` × `depth` around the origin, instead of the standard mat.
+   * It should receive shadows; the renderer disposes its geometry and materials after the throw.
+   */
+  readonly create?: (
+    size: { width: number; depth: number },
+    look: TableLook,
+  ) => Object3D;
+}
+
+type Entry<T> = T | (() => Promise<T>);
+
+const skins = new Map<string, Entry<DiceSkinDefinition>>();
+const surfaces = new Map<string, Entry<SurfaceDefinition>>();
+
+/** Adds a skin, or a loader that fetches it (its own chunk) the first time it is used. */
+export function registerDiceSkin(
+  id: string,
+  definition: Entry<DiceSkinDefinition>,
+): void {
+  skins.set(id, definition);
+}
+
+export function registerSurface(
+  id: string,
+  definition: Entry<SurfaceDefinition>,
+): void {
+  surfaces.set(id, definition);
+}
+
+async function load<T>(map: Map<string, Entry<T>>, id: string) {
+  const entry = map.get(id);
+  if (typeof entry === 'function')
+    map.set(id, await (entry as () => Promise<T>)());
+}
+
+/** Fetches the skin and surface of a look if they come in their own chunks; throws are drawn only after this. */
+export async function prepareLook(skin: string, surface: string) {
+  await Promise.all([load(skins, skin), load(surfaces, surface)]);
+}
+
+const STANDARD_LABEL: LabelStyle = {
+  fontFamily:
+    'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+  fontWeight: 650,
+};
+
+const ACCENT: Record<Theme, string> = { light: '#4f46e5', dark: '#818cf8' };
+
+const base = {
+  inkRoughness: 0.75,
+  metalness: 0,
+  clearcoat: 0,
+  clearcoatRoughness: 0.3,
+  transmission: 0,
+  sheen: 0,
+  brushed: false,
+  shadow: 1,
+  label: STANDARD_LABEL,
+};
+
+const graphite: DiceSkinDefinition = {
+  id: 'graphite',
+  look: () => ({
+    ...base,
+    finish: 'graphite',
+    body: '#2a2a2f',
+    ink: '#f4f4f5',
+    accent: '#a5b4fc',
+    roughness: 0.58,
+    clearcoat: 0.35,
+    clearcoatRoughness: 0.45,
+    inkRoughness: 0.5,
+  }),
+};
+
+const ivory: DiceSkinDefinition = {
+  id: 'ivory',
+  look: () => ({
+    ...base,
+    finish: 'ivory',
+    body: '#f1eee7',
+    ink: '#1d1d22',
+    accent: ACCENT.light,
+    roughness: 0.42,
+    clearcoat: 0.6,
+    clearcoatRoughness: 0.22,
+    sheen: 0.4,
+  }),
+};
+
+const resin: DiceSkinDefinition = {
+  id: 'resin',
+  look: (theme) => ({
+    ...base,
+    finish: 'resin',
+    body: theme === 'light' ? '#4f46e5' : '#5850ec',
+    ink: '#ffffff',
+    accent: '#c7d2fe',
+    roughness: 0.32,
+    clearcoat: 1,
+    clearcoatRoughness: 0.06,
+    inkRoughness: 0.6,
+  }),
+  // Indigo tens beside indigo units would not read: the tens die takes the theme's neutral.
+  tens: (theme) => (theme === 'light' ? graphite : ivory).look(theme),
+};
+
+const glass: DiceSkinDefinition = {
+  id: 'glass',
+  look: (theme) => ({
+    ...base,
+    finish: 'glass',
+    body: theme === 'light' ? '#eceeff' : '#dfe3ff',
+    // Labels are opaque paint inside the clear body: dark on a light page, light on a dark one.
+    ink: theme === 'light' ? '#1e1b4b' : '#f8fafc',
+    accent: theme === 'light' ? '#4338ca' : '#c7d2fe',
+    roughness: 0.06,
+    inkRoughness: 0.55,
+    clearcoat: 1,
+    clearcoatRoughness: 0.04,
+    transmission: 1,
+    shadow: 0.45,
+  }),
+};
+
+const metal: DiceSkinDefinition = {
+  id: 'metal',
+  look: (theme) => ({
+    ...base,
+    finish: 'metal',
+    body: theme === 'light' ? '#c4c8cf' : '#aeb3bb',
+    ink: '#141417',
+    accent: '#3730a3',
+    roughness: 0.3,
+    inkRoughness: 0.8,
+    metalness: 1,
+    brushed: true,
+  }),
+};
+
+for (const definition of [graphite, ivory, glass, metal, resin])
+  registerDiceSkin(definition.id, definition);
+// Auto follows the theme: ivory on light, graphite on dark.
+registerDiceSkin('auto', {
+  id: 'auto',
+  look: (theme) => (theme === 'light' ? ivory : graphite).look(theme),
+});
+
+/** A registered skin, or 'auto' while one that loads in its own chunk has not arrived (or is unknown). */
+function skinDefinition(id: string): DiceSkinDefinition {
+  const entry = skins.get(id);
+  if (entry && typeof entry !== 'function') return entry;
+  return skinDefinition('auto');
+}
+
+export function skinLook(skin: string, theme: Theme): SkinLook {
+  return skinDefinition(skin).look(theme);
+}
+
+/** The tens die of a percentile pair: the skin's own tens look, else indigo resin. */
+export function tensLook(skin: string, theme: Theme): SkinLook {
+  const definition = skinDefinition(skin);
+  return definition.tens?.(theme) ?? resin.look(theme);
+}
+
+/** The material factory of a skin, if it brings its own. */
+export function skinMaterial(skin: string) {
+  return skinDefinition(skin).material;
+}
+
+/** The relative luminance of a `#rrggbb` colour (WCAG). */
+export function luminance(hex: string): number {
+  const channel = (index: number) => {
+    const c = parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel(0) + 0.7152 * channel(1) + 0.0722 * channel(2);
+}
+
+export function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/** A named die keeps its colour: as the body of opaque dice and the tint of glass; ink to match. */
+export function tinted(look: SkinLook, colour: string | undefined): SkinLook {
+  if (!colour || !/^#[0-9a-f]{6}$/i.test(colour)) return look;
+  if (look.finish === 'glass') return { ...look, body: colour };
+  const ink =
+    contrast(colour, '#ffffff') >= contrast(colour, '#141417')
+      ? '#ffffff'
+      : '#141417';
+  return { ...look, body: colour, ink, accent: ink };
+}
+
+registerSurface('none', {
+  id: 'none',
+  look: (theme) => ({
+    surface: 'none',
+    roughness: 1,
+    grain: 0,
+    shadow: theme === 'light' ? 0.2 : 0.55,
+  }),
+});
+registerSurface('mat', {
+  id: 'mat',
+  look: (theme) => ({
+    surface: 'mat',
+    colour: theme === 'light' ? '#dedee3' : '#1d1d21',
+    roughness: 0.92,
+    grain: 0.04,
+    shadow: 1,
+  }),
+});
+registerSurface('slate', {
+  id: 'slate',
+  look: (theme) => ({
+    surface: 'slate',
+    colour: theme === 'light' ? '#3a3b41' : '#26272c',
+    roughness: 0.78,
+    grain: 0.1,
+    shadow: 1,
+  }),
+});
+
+function surfaceDefinition(id: string): SurfaceDefinition {
+  const entry = surfaces.get(id);
+  if (entry && typeof entry !== 'function') return entry;
+  return surfaceDefinition('none');
+}
+
+export function tableLook(surface: string, theme: Theme): TableLook {
+  return surfaceDefinition(surface).look(theme);
+}
+
+/** The surface factory of a surface, if it brings its own. */
+export function surfaceFactory(surface: string) {
+  return surfaceDefinition(surface).create;
+}
