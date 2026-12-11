@@ -13,9 +13,11 @@ import { rollCue } from '@/state/useRoller';
 import type { RollRecord, Settings } from '@/storage/schema';
 
 import { planThrow, type ThrowPlan } from './plan';
+import type { ClipRecording } from './recorder';
 import { prepareLook, skinLook } from './skins';
 import type { Look } from './stage';
 import { diceContext } from './support';
+import type { Tilt } from './tilt';
 
 /**
  * three.js and the stage, fetched once: on the first throw or when the browser is idle. A failed fetch (offline before
@@ -74,17 +76,20 @@ interface Current {
   readonly dice: number;
   /** The result's cue, played once the dice have landed (none for a hidden roll). */
   readonly cue: ReturnType<typeof rollCue>;
+  /** A roll clip being recorded of this throw. */
+  readonly clip?: ClipRecording;
 }
 
 type Phase = 'idle' | 'throwing' | 'fading';
 
 /**
  * The 3D throw on the Roll page. `willThrow(pool)` says before a roll whether its dice will be thrown (the roll then
- * leaves sound and vibration to the landing); `start(record, onLanded)` throws the decided roll and calls `onLanded` once
- * its dice have landed (or the throw was skipped or could not be drawn). While `hidesResult`, the result
- * card waits under the dice; it is in the page all along, and the live region announces the roll at once.
+ * leaves sound and vibration to the landing); `start(record, onLanded, clip)` throws the decided roll, with a clip
+ * recorded of it if one is given and the tray tilted as `tilt()` says, and calls `onLanded` once its dice have landed
+ * (or the throw was skipped or could not be drawn). While `hidesResult`, the result card waits under the dice; it is
+ * in the page all along, and the live region announces the roll at once.
  */
-export function useDiceThrow() {
+export function useDiceThrow(tilt?: () => Tilt | undefined) {
   const app = useAppState();
   const settings = app.settings;
   const [current, setCurrent] = useState<Current | null>(null);
@@ -139,8 +144,17 @@ export function useDiceThrow() {
     if (active.current === null) setPhase('idle');
   }, []);
 
+  const tiltRef = useRef(tilt);
+  useEffect(() => {
+    tiltRef.current = tilt;
+  });
+
   const start = useCallback(
-    (record: RollRecord, onLanded?: () => void): boolean => {
+    (
+      record: RollRecord,
+      onLanded?: () => void,
+      clip?: ClipRecording,
+    ): boolean => {
       const none = () => {
         release();
         return false;
@@ -157,9 +171,10 @@ export function useDiceThrow() {
       setCurrent({
         key: record.id,
         plan,
-        look: lookOf(settingsRef.current),
+        look: { ...lookOf(settingsRef.current), tilt: tiltRef.current?.() },
         dice: diceCount(record.pool),
         cue: rollCue(record),
+        clip,
       });
       setPhase('throwing');
       setThrown(true);
@@ -168,13 +183,21 @@ export function useDiceThrow() {
     [colourOf, release],
   );
 
-  const onSettled = useCallback((key: string) => {
+  // Once landed (read aloud), whether the dice then give way or are held at rest for the tap.
+  const onLanded = useCallback((key: string) => {
     if (active.current !== key) return;
-    setPhase('fading');
     const landed = landing.current;
     landing.current = undefined;
     landed?.();
   }, []);
+  const onSettled = useCallback(
+    (key: string) => {
+      if (active.current !== key) return;
+      setPhase('fading');
+      onLanded(key);
+    },
+    [onLanded],
+  );
   const onDone = useCallback((key: string) => {
     if (active.current !== key) return;
     active.current = null;
@@ -190,6 +213,7 @@ export function useDiceThrow() {
             current={current}
             fading={phase === 'fading'}
             onSettled={onSettled}
+            onLanded={onLanded}
             onDone={onDone}
             settings={settings}
           />,
@@ -214,12 +238,14 @@ function DiceOverlay({
   current,
   fading,
   onSettled,
+  onLanded,
   onDone,
   settings,
 }: {
   current: Current;
   fading: boolean;
   onSettled: (key: string) => void;
+  onLanded: (key: string) => void;
   onDone: (key: string) => void;
   settings: Settings;
 }) {
@@ -227,10 +253,12 @@ function DiceOverlay({
   const layer = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const settingsRef = useRef(settings);
+  // Held at rest until the tap ("Keep the dice until I tap"): the e2e suite waits for it rather than for the clock.
+  const [resting, setResting] = useState(false);
 
   useEffect(() => {
     const element = host.current!;
-    const { key, plan, look, dice, cue } = current;
+    const { key, plan, look, dice, cue, clip } = current;
     let cancelled = false;
     let skip: (() => void) | undefined;
     let stopFeedback: (() => void) | undefined;
@@ -238,6 +266,8 @@ function DiceOverlay({
     const fallBack = () => {
       if (cancelled) return;
       cancelled = true;
+      // No dice were thrown, so there is nothing to record.
+      clip?.cancel();
       rollFeedback(settingsRef.current, dice, cue);
       onSettled(key);
       onDone(key);
@@ -249,18 +279,34 @@ function DiceOverlay({
         window.clearTimeout(late);
         if (cancelled) return;
         release = () => stage.releaseDice(element);
-        const handle = stage.throwDice(element, plan, look, {
-          onStart: () => {
-            if (handle)
-              stopFeedback = impactFeedback(
-                settingsRef.current,
-                handle.hits,
-                cue,
-              );
+        const handle = stage.throwDice(
+          element,
+          plan,
+          look,
+          {
+            onStart: () => {
+              if (handle)
+                stopFeedback = impactFeedback(
+                  settingsRef.current,
+                  handle.hits,
+                  cue,
+                );
+            },
+            onSettled: () => onSettled(key),
+            onDone: () => {
+              clip?.finish();
+              onDone(key);
+            },
+            onFrame: clip ? (canvas) => clip.frame(canvas) : undefined,
+            onRest: () => {
+              // A clip ends where the dice land, not at the tap that clears them.
+              clip?.finish();
+              setResting(true);
+              onLanded(key);
+            },
           },
-          onSettled: () => onSettled(key),
-          onDone: () => onDone(key),
-        });
+          { stay: settingsRef.current.diceUntilTap },
+        );
         if (!handle) return fallBack();
         skip = () => handle.skip();
       })
@@ -296,14 +342,14 @@ function DiceOverlay({
       skip?.();
       release?.();
     };
-  }, [current, onSettled, onDone]);
+  }, [current, onSettled, onLanded, onDone]);
 
   return (
     <div
       ref={layer}
       aria-hidden="true"
       data-testid="dice-3d"
-      data-state={fading ? 'fading' : 'throwing'}
+      data-state={fading ? 'fading' : resting ? 'resting' : 'throwing'}
       // What the dice land showing, as the plan has it: the e2e suite checks it against the result (or '?' when hidden).
       data-showing={current.plan.bodies
         .map((body) => (body.slot === undefined ? '?' : body.labels[body.slot]))
@@ -317,7 +363,7 @@ function DiceOverlay({
         </span>
       )}
       <span className="absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] text-center text-xs font-medium text-muted-foreground">
-        {t('roll3d.skip')}
+        {t(settings.diceUntilTap ? 'roll3d.continue' : 'roll3d.skip')}
       </span>
     </div>
   );

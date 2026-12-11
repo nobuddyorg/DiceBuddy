@@ -140,6 +140,7 @@ export const FEATURES = [
   'hiddenRolls',
   'manualEntry',
   'tableMode',
+  'rollClips',
   'streamOverlay',
   'players',
   'sessionCard',
@@ -164,6 +165,7 @@ export const DEFAULT_FEATURES: Features = {
   hiddenRolls: false,
   manualEntry: false,
   tableMode: false,
+  rollClips: false,
   streamOverlay: false,
   players: false,
   sessionCard: false,
@@ -231,8 +233,14 @@ export interface Settings {
   readonly readAloudRate: number;
   /** Rolls are thrown as 3D dice first (never under reduced motion); the numbers stay the result. */
   readonly dice3d: boolean;
+  /** The thrown dice stay on screen until tapped, instead of giving way to the numbers by themselves. */
+  readonly diceUntilTap: boolean;
+  /** Table mode throws 3D dice too (where they can be thrown at all). */
+  readonly tableDice3d: boolean;
   readonly diceSkin: DiceSkin;
   readonly diceTable: DiceTable;
+  /** Roll clips: how the phone is held tilts the 3D table before a throw (never under reduced motion). */
+  readonly trayTilt: boolean;
   readonly shake: boolean;
   readonly fallacyHint: boolean;
   /** Shared sessions may ask Google's public STUN server for the public address (issue #19). */
@@ -269,8 +277,11 @@ export const DEFAULT_SETTINGS: Settings = {
   readAloudVoice: '',
   readAloudRate: 1,
   dice3d: true,
+  diceUntilTap: false,
+  tableDice3d: false,
   diceSkin: 'auto',
   diceTable: 'mat',
+  trayTilt: false,
   shake: false,
   fallacyHint: false,
   stun: true,

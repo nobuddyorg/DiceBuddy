@@ -7,6 +7,7 @@ import { useClientValue } from '@/lib/useClientValue';
 
 import { usePageShortcut } from '@/components/palette/PowerTools';
 import { announcement } from '@/components/roll/RollResult';
+import { canThrow, useDiceThrow } from '@/components/roll3d/DiceThrow';
 import { primaryButton, secondaryButton } from '@/components/ui/classes';
 import { InfoButton } from '@/components/ui/Info';
 import { OddsExplanation } from '@/components/roll/explanations';
@@ -15,14 +16,14 @@ import { TurnClockStrip } from '@/components/timer/TurnClockStrip';
 import { Switch } from '@/components/ui/Switch';
 import { diceCount, poolModifier } from '@/engine/dice';
 import { formatPool } from '@/engine/notation';
-import { useShakeToRoll } from '@/feedback/useRollFeedback';
+import { rollFeedback, useShakeToRoll } from '@/feedback/useRollFeedback';
 import { useReadAloud } from '@/feedback/useSpeech';
 import { useI18n } from '@/i18n/useI18n';
 import { formatModifierTerm, formatNumber, formatPercent } from '@/lib/format';
 import { useWakeLock } from '@/lib/useWakeLock';
 import { useAppState } from '@/state/AppState';
 import { cachedRollOdds, diceGroups, showGrouped } from '@/state/rolls';
-import { useRoller } from '@/state/useRoller';
+import { rollCue, useRoller } from '@/state/useRoller';
 import type { RollRecord } from '@/storage/schema';
 
 /** The result as the table reads it: the big number (or symbol counts) and how likely it was. */
@@ -138,12 +139,31 @@ function TableMode() {
   const last = app.lastRoll;
   const canRoll = roller.parsed.ok && diceCount(roller.parsed.pool) > 0;
   const readAloud = useReadAloud();
+  // 3D dice at the table, where they can be thrown at all (Settings → Dice, motion, WebGL) and the table wants them.
+  const dice = useDiceThrow();
+  const canThrowHere = useClientValue(() => canThrow(app.settings), false);
   const roll = async () => {
     readAloud.stop();
-    const record = await roller.roll(hidden);
+    // As on the Roll page: the numbers are held back from the press on, so they never show before the dice fly.
+    const thrown =
+      app.settings.tableDice3d &&
+      roller.parsed.ok &&
+      dice.willThrow(roller.parsed.pool);
+    if (thrown) dice.hold();
+    let record: RollRecord | undefined;
+    try {
+      record = await roller.roll(hidden, { feedback: !thrown });
+    } finally {
+      if (!record && thrown) dice.release();
+    }
     if (!record) return;
     setMessage(announcement(record, t, locale));
-    readAloud.speak(record);
+    const landed = () => readAloud.speak(record);
+    if (!thrown) landed();
+    else if (!dice.start(record, landed)) {
+      rollFeedback(app.settings, diceCount(record.pool), rollCue(record));
+      landed();
+    }
   };
   useShakeToRoll(app.settings.shake && canRoll, () => void roll());
   // Space, Enter or R rolls here too, H covers the next roll (lib/shortcuts.ts).
@@ -181,7 +201,11 @@ function TableMode() {
         inert
         data-testid="table-mirror"
       >
-        {last && <TableResult roll={last} />}
+        {last && (
+          <div className={dice.resultClass}>
+            <TableResult roll={last} />
+          </div>
+        )}
       </div>
       <div className="flex flex-wrap items-center justify-center gap-2 border-y border-border py-3">
         <button
@@ -203,6 +227,16 @@ function TableMode() {
             />
           </div>
         )}
+        {canThrowHere && (
+          <div className="rounded-lg border border-border px-3">
+            <Switch
+              label={t('table.dice3d')}
+              checked={app.settings.tableDice3d}
+              onChange={(tableDice3d) => app.updateSettings({ tableDice3d })}
+              testId="table-dice3d"
+            />
+          </div>
+        )}
         {canFullscreen && (
           <button
             type="button"
@@ -220,7 +254,9 @@ function TableMode() {
       </div>
       <div className="flex flex-1 items-center justify-center">
         {last ? (
-          <TableResult roll={last} />
+          <div className={dice.resultClass}>
+            <TableResult roll={last} />
+          </div>
         ) : (
           <p className="text-2xl text-muted-foreground">{t('table.empty')}</p>
         )}
@@ -228,6 +264,7 @@ function TableMode() {
       <div aria-live="polite" className="sr-only">
         {message}
       </div>
+      {dice.overlay}
     </div>
   );
 }

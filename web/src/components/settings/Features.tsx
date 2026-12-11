@@ -24,6 +24,7 @@ export const FEATURE_GROUPS: readonly {
       'cameraReader',
       'smartDice',
       'tableMode',
+      'rollClips',
       'streamOverlay',
       'gameMaster',
     ],
