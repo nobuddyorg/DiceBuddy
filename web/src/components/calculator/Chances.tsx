@@ -22,6 +22,7 @@ import { PoolBuilder } from '../roll/PoolBuilder';
 import { Card } from '../ui/Card';
 import { quietButton, secondaryButton } from '../ui/classes';
 import { Figure, Formula, Inputs } from '../ui/Info';
+import { HeadToHead } from './HeadToHead';
 import { QuestionEditor, useQuestionText } from './QuestionEditor';
 
 const MAX_POOLS = 3;
@@ -224,6 +225,15 @@ export function Chances({ initial }: { initial?: CalculatorLink } = {}) {
       )}
       {notations.length > 1 && (
         <Comparison notations={notations} question={question} />
+      )}
+      {app.settings.features.oddsLab && (
+        <HeadToHead
+          contenders={parsed.flatMap((result, index) =>
+            result.ok && result.pool.entries.length > 0
+              ? [{ index, pool: result.pool }]
+              : [],
+          )}
+        />
       )}
     </div>
   );

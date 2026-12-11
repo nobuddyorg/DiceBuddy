@@ -167,6 +167,36 @@ export function parseIntent(
   return { kind: 'roll', notation };
 }
 
+const VERSUS = /\s+(?:vs\.?|versus|gegen)\s+/iu;
+
+/**
+ * Reads a query as two pools head to head: "3d6 vs 2d10", "3d6 versus 2d10", "3W6 gegen 2W10". Each side has to be
+ * dice and nothing else, so "3d6 vs 2d10 ≥ 15" stays a chance question.
+ */
+export function parseVersus(
+  query: string,
+  valid: NotationCheck,
+): readonly [string, string] | undefined {
+  const match = VERSUS.exec(query);
+  if (!match) return undefined;
+  const sides = [
+    query.slice(0, match.index),
+    query.slice(match.index + match[0].length),
+  ].map((side) => {
+    const notation = extractNotation(side, valid);
+    // The whole side, spaces and the German W aside, must be that notation.
+    const bare = (text: string) =>
+      normalize(text)
+        .replace(/\s+/g, '')
+        .replace(/w(?=\d|%|\[)/g, 'd');
+    return notation !== undefined && bare(side) === bare(notation)
+      ? notation
+      : undefined;
+  });
+  const [a, b] = sides;
+  return a !== undefined && b !== undefined ? [a, b] : undefined;
+}
+
 /** The query without the notation found in it (as typed, whatever its spacing or `W`). */
 function removeNotation(query: string, notation: string): string {
   const compact = notation.toLowerCase();

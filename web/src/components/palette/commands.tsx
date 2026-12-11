@@ -3,6 +3,7 @@
 import { diceCount, type Pool } from '@/engine/dice';
 import { summarize, sumDistribution } from '@/engine/distribution';
 import { formatPool } from '@/engine/notation';
+import { headToHead } from '@/engine/versus';
 import {
   resolveTranslationKey,
   type TranslationKey,
@@ -14,6 +15,7 @@ import { formatNumber, formatPercent } from '@/lib/format';
 import {
   cheapToPreview,
   parseIntent,
+  parseVersus,
   type Searchable,
 } from '@/lib/paletteQuery';
 import type { ShortcutId } from '@/lib/shortcuts';
@@ -94,6 +96,38 @@ export function useCommands(query: string, close: () => void): Command[] {
   };
 
   const commands: Command[] = [];
+
+  // Odds lab: "3d6 vs 2d10" opens both pools in the Calculator, head to head.
+  const versus = features.oddsLab ? parseVersus(query, valid) : undefined;
+  if (versus) {
+    const pools = versus.map((notation) => app.parse(notation));
+    const [a, b] = pools.map((parsed, index) =>
+      parsed.ok ? formatPool(parsed.pool) : versus[index],
+    );
+    const [left, right] = pools.map((parsed) =>
+      parsed.ok && cheapToPreview(parsed.pool)
+        ? sumDistribution(parsed.pool)
+        : undefined,
+    );
+    const odds =
+      left?.kind === 'sum' && right?.kind === 'sum'
+        ? headToHead(left.distribution, right.distribution)
+        : undefined;
+    commands.push({
+      id: 'intent-versus',
+      group: 'dice',
+      icon: 'calculator',
+      pinned: true,
+      label: t('palette.versus', { a, b }),
+      hint: odds
+        ? t('palette.versusHint', {
+            win: formatPercent(odds.win, locale),
+            loss: formatPercent(odds.loss, locale),
+          })
+        : undefined,
+      run: act(() => actions.openCalculator({ dice: [a, b] })),
+    });
+  }
 
   const intent = parseIntent(query, valid);
   if (intent) {

@@ -10,11 +10,13 @@ import {
   conditionParam,
   extractNotation,
   MAX_LINK_POOLS,
+  MAX_LINK_ROLLS,
   notationFromParam,
   parseCalculatorLink,
   parseCondition,
   parseRollLink,
   rollLinkSearch,
+  splitVersus,
 } from './deepLink';
 
 const valid = (text: string) => parsePool(text).ok;
@@ -230,6 +232,156 @@ describe('calculator links', () => {
 
   it('writes nothing for nothing', () => {
     expect(calculatorLinkSearch({ dice: [] })).toBe('');
+  });
+});
+
+describe('odds lab links', () => {
+  it('reads two pools head to head, unencoded plus signs too', () => {
+    expect(parseCalculatorLink('?vs=3d6:2d10', valid)).toEqual({
+      dice: ['3d6', '2d10'],
+    });
+    expect(parseCalculatorLink('?vs=2d6 1d8:2d10&atLeast=12', valid)).toEqual({
+      dice: ['2d6+1d8', '2d10'],
+      question: { kind: 'sum', comparison: 'atLeast', value: 12 },
+    });
+    // A colon inside custom faces is part of the die.
+    expect(parseCalculatorLink('?vs=1d[a:b,c]:1d6', valid)).toEqual({
+      dice: ['1d[a:b,c]', '1d6'],
+    });
+  });
+
+  it('falls back to the dice when vs has no second pool', () => {
+    expect(parseCalculatorLink('?vs=3d6&dice=1d4', valid)).toEqual({
+      dice: ['1d4'],
+    });
+    expect(parseCalculatorLink('?vs=3d6:', valid)).toEqual({ dice: [] });
+  });
+
+  it('splits at the first colon outside brackets', () => {
+    expect(splitVersus('3d6:2d10')).toEqual(['3d6', '2d10']);
+    expect(splitVersus('1{a:b}:1d[x:y]')).toEqual(['1{a:b}', '1d[x:y]']);
+    expect(splitVersus('3d6')).toBeUndefined();
+    expect(splitVersus(':')).toEqual(['', '']);
+  });
+
+  it('reads repeated tries for Until it works', () => {
+    expect(
+      parseCalculatorLink('?tries=1d20&atLeast=20&n=10&k=2', valid),
+    ).toEqual({
+      tab: 'until',
+      dice: ['1d20'],
+      question: { kind: 'sum', comparison: 'atLeast', value: 20 },
+      rolls: 10,
+      hits: 2,
+    });
+    expect(parseCalculatorLink('?tries=1d6&n=0&k=10001', valid)).toEqual({
+      tab: 'until',
+      dice: ['1d6'],
+    });
+    expect(parseCalculatorLink('?tries=1d6&n=10000&k=1', valid)).toMatchObject({
+      rolls: MAX_LINK_ROLLS,
+      hits: 1,
+    });
+  });
+
+  it('reads goals for Which dice?', () => {
+    expect(parseCalculatorLink('?goal=d6&atLeast=20&chance=90', valid)).toEqual(
+      {
+        tab: 'reverse',
+        dice: [],
+        die: 'd6',
+        question: { kind: 'sum', comparison: 'atLeast', value: 20 },
+        chance: 90,
+      },
+    );
+    expect(parseCalculatorLink('?reach=3d6 2d4&chance=12.5', valid)).toEqual({
+      tab: 'reverse',
+      dice: ['3d6+2d4'],
+      chance: 12.5,
+    });
+    // A count question means nothing there; a chance alone opens the tab.
+    expect(
+      parseCalculatorLink('?count=1&showing=equals:6&chance=50', valid),
+    ).toEqual({ tab: 'reverse', dice: [], chance: 50 });
+    expect(parseCalculatorLink('?goal=d6&chance=101', valid)).toEqual({
+      tab: 'reverse',
+      dice: [],
+      die: 'd6',
+    });
+    expect(parseCalculatorLink('?chance=-5', valid)).toEqual({ dice: [] });
+  });
+
+  it('round-trips both tabs', () => {
+    fc.assert(
+      fc.property(
+        notationArb,
+        fc.option(questionArb, { nil: undefined }),
+        fc.option(fc.integer({ min: 1, max: MAX_LINK_ROLLS }), {
+          nil: undefined,
+        }),
+        fc.option(fc.integer({ min: 1, max: MAX_LINK_ROLLS }), {
+          nil: undefined,
+        }),
+        (dice, question, rolls, hits) => {
+          const link = {
+            tab: 'until' as const,
+            dice: [dice],
+            ...(question ? { question } : {}),
+            ...(rolls !== undefined ? { rolls } : {}),
+            ...(hits !== undefined ? { hits } : {}),
+          };
+          expect(
+            parseCalculatorLink(calculatorLinkSearch(link), valid),
+          ).toEqual(link);
+        },
+      ),
+    );
+    fc.assert(
+      fc.property(
+        fc.option(notationArb, { nil: undefined }),
+        fc.option(notationArb, { nil: undefined }),
+        fc.constantFrom(
+          'atLeast' as const,
+          'atMost' as const,
+          'exactly' as const,
+        ),
+        fc.integer({ min: -1000, max: 1000 }),
+        fc.integer({ min: 0, max: 1000 }),
+        (die, reach, comparison, value, permille) => {
+          const link = {
+            tab: 'reverse' as const,
+            dice: reach === undefined ? [] : [reach],
+            question: { kind: 'sum' as const, comparison, value },
+            chance: permille / 10,
+            ...(die !== undefined ? { die } : {}),
+          };
+          expect(
+            parseCalculatorLink(calculatorLinkSearch(link), valid),
+          ).toEqual(link);
+        },
+      ),
+    );
+  });
+
+  it('writes the short forms', () => {
+    expect(
+      calculatorLinkSearch({
+        tab: 'until',
+        dice: ['1d20'],
+        question: { kind: 'sum', comparison: 'atLeast', value: 20 },
+        rolls: 10,
+        hits: 2,
+      }),
+    ).toBe('?tries=1d20&atLeast=20&n=10&k=2');
+    expect(
+      calculatorLinkSearch({
+        tab: 'reverse',
+        dice: ['3d6'],
+        die: 'd6',
+        question: { kind: 'sum', comparison: 'atLeast', value: 20 },
+        chance: 90,
+      }),
+    ).toBe('?goal=d6&reach=3d6&atLeast=20&chance=90');
   });
 });
 
