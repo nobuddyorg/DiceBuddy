@@ -4,14 +4,25 @@
  * skin on nothing here applies and the app looks exactly as it does without skins.
  */
 
-/* Every card carries the skin's ornament in its top left corner, turned round in the bottom right: small enough that
-   the card's title, inside its padding, sits beside the flourish rather than on it. */
+/* Every card carries the skin's ornament in its top left corner, turned round in the bottom right, tucked into the
+   corner; a card (ui/classes.ts `card`) keeps a little more room round its content, so its title sits beside the
+   flourish, never on it. */
 [data-skin] .surface {
   background-repeat: no-repeat;
   background-position:
-    left 4px top 4px,
-    right 4px bottom 4px;
-  background-size: 32px auto;
+    left 3px top 3px,
+    right 3px bottom 3px;
+  background-size: 26px auto;
+}
+
+[data-skin] .card {
+  padding: 1.25rem;
+}
+
+@media (width >= 40rem) {
+  [data-skin] .card {
+    padding: 1.5rem;
+  }
 }
 
 /* Headings and the wordmark in the skin's display face, cased and spaced as the skin sets them. A face comes in one
@@ -354,6 +365,493 @@
   }
   58% {
     opacity: 0.85;
+  }
+}
+
+/*
+ * Turned all the way up (appearance.ts `extreme`; <html data-extreme>, only ever with a skin on). Everything here is
+ * drawn with the skin's own tokens, so a skin made on the device goes all the way too; the built-in worlds add their
+ * own frame and strike. Text keeps its colours and the surfaces they were checked on: the stronger pattern stays within
+ * the page's texture budget, the scenery and vignette only ever move the page away from its text (lib/skinCss.ts).
+ */
+
+/* The page: the pattern stronger, the scenery along the foot of the screen, the light, a vignette. */
+[data-skin][data-extreme] {
+  background-image:
+    var(--pattern-strong), var(--scenery), var(--ambient), var(--vignette);
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat;
+  background-size:
+    auto,
+    max(100%, 960px) auto,
+    100% 100lvh,
+    100% 100lvh;
+  background-position:
+    0 0,
+    center bottom,
+    0 0,
+    0 0;
+  background-attachment: scroll, fixed, scroll, fixed;
+  /* The pointer, the caret, the native controls, the scroll bar and a selection, all in the world's colours. */
+  cursor:
+    var(--cursor) 4 2,
+    auto;
+  caret-color: var(--accent);
+  accent-color: var(--accent);
+  scrollbar-color: color-mix(
+      in oklab,
+      var(--skin-ornament) 70%,
+      var(--background)
+    )
+    transparent;
+}
+
+[data-skin][data-extreme]
+  :is(
+    input:not(
+      [type='checkbox'],
+      [type='radio'],
+      [type='range'],
+      [type='color']
+    ),
+    textarea,
+    [contenteditable]
+  ) {
+  cursor: text;
+}
+
+[data-skin][data-extreme] ::selection {
+  background-color: var(--accent);
+  color: var(--accent-foreground);
+}
+
+/* Cards: the ornaments heavier (drawn twice) and larger, a frame inside the edge, more room for both. */
+[data-skin][data-extreme] .surface:not(.swatch .surface) {
+  background-image: var(--card-ornament), var(--card-ornament);
+  background-position:
+    left 3px top 3px,
+    right 3px bottom 3px,
+    left 3px top 3px,
+    right 3px bottom 3px;
+  background-size: 30px auto;
+}
+
+[data-skin][data-extreme] .card {
+  padding: 1.5rem;
+  border-color: color-mix(in oklab, var(--skin-ornament) 55%, var(--border));
+  outline: 1px solid color-mix(in oklab, var(--skin-ornament) 45%, transparent);
+  outline-offset: -7px;
+  box-shadow:
+    inset 0 1px 0 var(--highlight),
+    var(--card-shadow),
+    0 0 44px -20px color-mix(in oklab, var(--skin-glow) 70%, transparent);
+}
+
+@media (width >= 40rem) {
+  [data-skin][data-extreme] .card {
+    padding: 1.875rem;
+  }
+
+  [data-skin][data-extreme] .surface:not(.swatch .surface) {
+    background-size: 36px auto;
+  }
+}
+
+/* Dwarf: a double groove cut into the stone. */
+[data-skin='dwarf'][data-extreme] .card {
+  border-width: 2px;
+  outline: 3px double color-mix(in oklab, var(--skin-ornament) 60%, transparent);
+}
+
+/* Elven: one fine line, and the moon's light round the card. */
+[data-skin='elven'][data-extreme] .card {
+  outline-color: color-mix(in oklab, var(--skin-ornament) 40%, transparent);
+  box-shadow:
+    inset 0 1px 0 var(--highlight),
+    var(--card-shadow),
+    0 0 56px -18px color-mix(in oklab, var(--skin-glow) 55%, transparent);
+}
+
+/* Dragon: no inner line, the card glowing like a coal at its edge. */
+[data-skin='dragon'][data-extreme] .card {
+  outline: none;
+  box-shadow:
+    inset 0 1px 0 var(--highlight),
+    inset 0 0 0 1px color-mix(in oklab, var(--skin-ornament) 30%, transparent),
+    var(--card-shadow),
+    0 0 48px -14px color-mix(in oklab, var(--skin-glow) 75%, transparent);
+}
+
+/* Cosmic horror: a dotted seam, and the deep's light seeping in from the edges. */
+[data-skin='cosmic-horror'][data-extreme] .card {
+  outline-style: dotted;
+  outline-width: 2px;
+  box-shadow:
+    inset 0 1px 0 var(--highlight),
+    inset 0 0 48px -26px color-mix(in oklab, var(--skin-glow) 70%, transparent),
+    var(--card-shadow),
+    0 0 44px -20px color-mix(in oklab, var(--skin-glow) 60%, transparent);
+}
+
+/* Western: leather stitched round its edge. */
+[data-skin='western'][data-extreme] .card {
+  border-width: 2px;
+  outline: 2px dashed color-mix(in oklab, var(--skin-ornament) 70%, transparent);
+  outline-offset: -8px;
+}
+
+/* Titles larger, their flourish larger and heavier; a page's own title glows in the dark. */
+[data-skin][data-extreme] h1.text-2xl {
+  font-size: clamp(1.875rem, 1.45rem + 1.8vw, 2.625rem);
+  line-height: 1.15;
+  /* A long German compound in a wide face still fits a phone: split with a hyphen where the language allows. */
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+/* Rye is the widest of the faces: "Langzeitstatistik" at the others' size is wider than a 360 px phone. */
+[data-skin='western'][data-extreme] h1.text-2xl {
+  font-size: clamp(1.625rem, 1.3rem + 1.4vw, 2.25rem);
+}
+
+[data-skin][data-extreme] h1:not(.sr-only)::after {
+  width: min(100%, calc(var(--divider-width) * 1.5));
+  height: calc(var(--divider-height) * 1.5);
+  margin-top: 0.5rem;
+  background-image: var(--heading-ornament), var(--heading-ornament);
+}
+
+[data-skin][data-extreme][data-theme='dark'] h1:not(.sr-only) {
+  text-shadow: 0 0 22px color-mix(in oklab, var(--skin-glow) 45%, transparent);
+}
+
+[data-skin][data-extreme] .card :is(h2, h3).text-base {
+  font-size: 1.125rem;
+  line-height: 1.625rem;
+}
+
+@media (width >= 40rem) {
+  [data-skin][data-extreme] .card :is(h2, h3).text-base {
+    font-size: 1.25rem;
+  }
+}
+
+/* The roll: the button framed, the dice tiles edged in the world's colour, the total larger and alight. */
+[data-skin][data-extreme] .roll-button {
+  box-shadow:
+    inset 0 0 0 3px var(--accent),
+    inset 0 0 0 4px
+      color-mix(in oklab, var(--accent-foreground) 45%, transparent),
+    0 10px 36px -10px color-mix(in oklab, var(--skin-glow) 70%, transparent);
+}
+
+[data-skin][data-extreme] .die-tile {
+  border-color: color-mix(
+    in oklab,
+    var(--skin-ornament) 70%,
+    var(--control-border)
+  );
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--skin-ornament) 25%, transparent),
+    0 0 18px -8px color-mix(in oklab, var(--skin-glow) 70%, transparent);
+}
+
+[data-skin][data-extreme] .roll-total {
+  font-size: 5.25rem;
+}
+
+[data-skin][data-extreme][data-theme='dark'] .roll-total {
+  text-shadow: 0 0 30px color-mix(in oklab, var(--skin-glow) 55%, transparent);
+}
+
+/* Each new total struck in its world's way; only where motion is welcome. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-skin][data-extreme]:not([data-motion='reduce']) .roll-total.struck {
+    animation: strike 650ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  [data-skin='dwarf'][data-extreme]:not([data-motion='reduce'])
+    .roll-total.struck {
+    animation-name: forge-strike;
+  }
+
+  [data-skin='elven'][data-extreme]:not([data-motion='reduce'])
+    .roll-total.struck {
+    animation: moon-rise 900ms ease-out backwards;
+  }
+
+  [data-skin='dragon'][data-extreme]:not([data-motion='reduce'])
+    .roll-total.struck {
+    animation: ember-burst 750ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  [data-skin='cosmic-horror'][data-extreme]:not([data-motion='reduce'])
+    .roll-total.struck {
+    animation: abyss-warp 1100ms cubic-bezier(0.3, 0.6, 0.2, 1) backwards;
+  }
+
+  [data-skin='western'][data-extreme]:not([data-motion='reduce'])
+    .roll-total.struck {
+    animation: quickdraw 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2) backwards;
+  }
+}
+
+@keyframes strike {
+  from {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes forge-strike {
+  from {
+    opacity: 0;
+    transform: translateY(-24px) scale(1.4);
+    filter: brightness(2.2);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(2px) scale(0.94, 1.04);
+    filter: brightness(1.6);
+  }
+  62% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes moon-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(6px);
+  }
+}
+
+@keyframes ember-burst {
+  from {
+    opacity: 0;
+    transform: scale(0.5) rotate(-6deg);
+    filter: brightness(2.4) saturate(1.4);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.14) rotate(2deg);
+  }
+  75% {
+    transform: scale(0.97);
+  }
+}
+
+@keyframes abyss-warp {
+  from {
+    opacity: 0;
+    transform: scale(1.35, 0.6) skewX(-14deg);
+    filter: blur(4px);
+  }
+  45% {
+    opacity: 0.85;
+    transform: scale(0.9, 1.15) skewX(7deg);
+    filter: blur(0);
+  }
+  70% {
+    transform: scale(1.04, 0.97) skewX(-3deg);
+  }
+}
+
+@keyframes quickdraw {
+  from {
+    opacity: 0;
+    transform: translateX(-56px) rotate(-10deg);
+  }
+  70% {
+    opacity: 1;
+    transform: translateX(5px) rotate(2deg);
+  }
+}
+
+/* The light behind the page reaches further. */
+[data-skin][data-extreme] .forge-glow {
+  bottom: -34vh;
+  height: 78vh;
+}
+
+[data-skin][data-extreme] .abyss-glow {
+  height: 95vh;
+}
+
+[data-skin][data-extreme] .moon-halo {
+  width: 78vmax;
+  height: 78vmax;
+}
+
+[data-skin][data-extreme] .dust-beam {
+  width: 44vw;
+}
+
+/* Elven, turned up: leaves falling through the moonlight. */
+[data-skin] .leaf {
+  left: var(--x);
+  top: -4vh;
+  width: 12px;
+  height: 7px;
+  border-radius: 0 100% 0 100%;
+  background: color-mix(in oklab, var(--skin-ornament) 70%, var(--skin-glow));
+  opacity: 0;
+  animation: leaf-fall var(--s) linear var(--t) infinite;
+}
+
+@keyframes leaf-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  8% {
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(var(--drift), 55vh, 0) rotate(200deg);
+  }
+  90% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 108vh, 0) rotate(420deg);
+  }
+}
+
+/* Cosmic horror, turned up: two more tentacles, and an eye in the dark that opens now and then. */
+[data-skin] .tentacle-d {
+  left: 16vw;
+  bottom: -30vh;
+  height: 46vh;
+  opacity: 0.5;
+  animation-name: tentacle-reach;
+  animation-duration: 29s;
+  animation-delay: -4s;
+}
+
+[data-skin] .tentacle-e {
+  right: 6vw;
+  bottom: -18vh;
+  height: 38vh;
+  scale: -1 1;
+  opacity: 0.7;
+  animation-duration: 19s;
+  animation-delay: -9s;
+}
+
+[data-skin] .abyss-eye {
+  top: 14vh;
+  left: 6vw;
+  width: min(30vw, 220px);
+  aspect-ratio: 2;
+  color: color-mix(in oklab, var(--skin-glow) 30%, transparent);
+  opacity: 0;
+  animation: eye-open 17s ease-in-out infinite;
+}
+
+[data-skin] .abyss-eye svg {
+  width: 100%;
+  height: 100%;
+}
+
+[data-skin] .abyss-eye-lid {
+  fill: currentColor;
+}
+
+[data-skin] .abyss-eye-pupil {
+  fill: var(--background);
+}
+
+@keyframes eye-open {
+  0%,
+  58%,
+  100% {
+    opacity: 0;
+    transform: scaleY(0.05);
+  }
+  62% {
+    opacity: 1;
+  }
+  64%,
+  80% {
+    transform: scaleY(1);
+  }
+  71% {
+    transform: scaleY(0.9) translateX(6px);
+  }
+  73% {
+    transform: scaleY(0.08);
+  }
+  75% {
+    transform: scaleY(1) translateX(-4px);
+  }
+  82% {
+    opacity: 1;
+  }
+  86% {
+    opacity: 0;
+    transform: scaleY(0.05);
+  }
+}
+
+/* Western, turned up: a tumbleweed rolling across the foot of the page now and then. */
+[data-skin] .tumbleweed {
+  bottom: 2vh;
+  left: -60px;
+  width: 44px;
+  height: 44px;
+  color: color-mix(in oklab, var(--skin-ornament) 60%, transparent);
+  animation: tumble-across 23s linear infinite;
+}
+
+[data-skin] .tumbleweed svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+@keyframes tumble-across {
+  0%,
+  55% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  58% {
+    opacity: 1;
+  }
+  70% {
+    transform: translate3d(calc(50vw + 30px), -18px, 0) rotate(540deg);
+  }
+  76% {
+    transform: translate3d(calc(65vw + 40px), 0, 0) rotate(700deg);
+  }
+  97% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(100vw + 120px), 0, 0) rotate(1080deg);
+  }
+}
+
+/* Less see-through, as the system can ask: no scenery and no vignette, the pattern as it is without going all the way. */
+@media (prefers-reduced-transparency: reduce) {
+  [data-skin][data-extreme] {
+    background-image: var(--pattern), var(--ambient);
+    background-repeat: repeat, no-repeat;
+    background-size:
+      auto,
+      100% 100lvh;
+    background-position: 0 0;
+    background-attachment: scroll;
   }
 }
 

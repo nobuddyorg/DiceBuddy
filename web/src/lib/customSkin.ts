@@ -155,6 +155,10 @@ export function toWorldSkin(skin: CustomSkin): WorldSkin {
     pattern: artOf(skin.pattern, 'pattern'),
     ornament: artOf(skin.ornament, 'ornament'),
     divider: artOf(skin.ornament, 'divider'),
+    // The scenery belongs with the pattern: whose pattern covers the page, whose land lies along its foot.
+    ...(skin.pattern === NO_ART
+      ? {}
+      : { scenery: worldSkin(skin.pattern)!.scenery }),
     motion: base.motion,
     dice: skin.dice,
     sound: skin.sound,

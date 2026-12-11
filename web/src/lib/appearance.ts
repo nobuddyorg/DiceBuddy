@@ -67,6 +67,11 @@ export interface Appearance {
   readonly reduceMotion: boolean;
   /** A whole table world's look (worldSkins.ts), or none: the app's own. */
   readonly skin: SkinChoice;
+  /**
+   * The skin turned all the way up: heavier artwork, framed cards, bigger titles, scenery and a vignette behind the
+   * page, stronger effects on a roll and a pick (themes/world.css `[data-extreme]`). Only while a skin is on.
+   */
+  readonly extreme: boolean;
 }
 
 export const DEFAULT_APPEARANCE: Appearance = {
@@ -75,6 +80,7 @@ export const DEFAULT_APPEARANCE: Appearance = {
   grain: false,
   reduceMotion: false,
   skin: NO_SKIN,
+  extreme: false,
 };
 
 /**
@@ -118,6 +124,7 @@ export function normalizeAppearance(stored: unknown): Appearance {
     grain: value.grain === true,
     reduceMotion: value.reduceMotion === true,
     skin: isSkinChoice(value.skin) ? value.skin : NO_SKIN,
+    extreme: value.extreme === true,
   };
 }
 
@@ -186,13 +193,25 @@ export function appearanceAttributes(
     'data-motion': appearance.reduceMotion ? 'reduce' : undefined,
     'data-skin': skin?.id,
     'data-pick-effect': skin?.effect,
+    'data-extreme': skin && appearance.extreme ? '' : undefined,
   };
+}
+
+/** How much bigger a pick's burst goes off with a skin turned all the way up. */
+export const EXTREME_BURST = 1.75;
+
+/** A start player pick's burst power for an appearance: {@link EXTREME_BURST} times as big with a skin turned up. */
+export function burstPower(appearance: Appearance, power: number): number {
+  return appearance.extreme && worldSkin(appearance.skin)
+    ? power * EXTREME_BURST
+    : power;
 }
 
 /**
  * The blocking script in the page head: it sets data-theme, data-palette, data-accent, data-grain, data-motion and,
- * with a skin on, data-skin, data-pick-effect and the skin's @font-face rules (the files under `basePath`) before the
- * first paint, from what localStorage holds, so a stored look never flashes the default first.
+ * with a skin on, data-skin, data-pick-effect, data-extreme when it is turned all the way up, and the skin's @font-face
+ * rules (the files under `basePath`) before the first paint, from what localStorage holds, so a stored look never
+ * flashes the default first.
  * Built from the constants above so the script and the app cannot disagree on a name.
  */
 export function appearanceInitScript(basePath = ''): string {
@@ -228,6 +247,7 @@ export function appearanceInitScript(basePath = ''): string {
     `if(a.grain===true)d.setAttribute('data-grain','');`,
     `if(a.reduceMotion===true)d.setAttribute('data-motion','reduce');`,
     `if(k){d.setAttribute('data-skin',k);d.setAttribute('data-pick-effect',S[k][0]);`,
+    `if(a.extreme===true)d.setAttribute('data-extreme','');`,
     `var f=document.createElement('style');f.id=${JSON.stringify(SKIN_FONTS_ID)};f.textContent=S[k][1];document.head.appendChild(f);}`,
     `try{if(sessionStorage.getItem(${JSON.stringify(INTRO_STORAGE_KEY)}))d.setAttribute('data-intro','played');}catch(e){}`,
     // A theme made on the device has no stylesheet: its custom properties (themeCss.ts themeProperties) ride along in

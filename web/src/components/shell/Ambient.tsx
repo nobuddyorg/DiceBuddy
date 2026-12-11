@@ -3,6 +3,7 @@
 import { useSyncExternalStore, type CSSProperties } from 'react';
 
 import { objectUrl } from '@/lib/objectUrl';
+import { useReducedMotion } from '@/lib/useMotion';
 import { useTheme } from '@/lib/useTheme';
 import { theme, type ThemeDefinition } from '@/lib/themes';
 import {
@@ -19,22 +20,31 @@ import { useAppState } from '@/state/AppState';
  */
 const LAYERS: Record<
   NonNullable<ThemeDefinition['layer']>,
-  () => React.ReactNode
+  (props: LayerProps) => React.ReactNode
 > = {
   aurora: AuroraLayer,
 };
 
 /**
+ * `extreme`: the skin is turned all the way up and motion is welcome, so its layer brings more: more sparks, embers and
+ * motes, falling leaves, two more tentacles and an eye that opens, a tumbleweed. With motion reduced it brings nothing.
+ */
+interface LayerProps {
+  readonly extreme: boolean;
+}
+
+/**
  * The motion of a world skin (lib/worldSkins.ts `motion`): sparks over a forge, moonlit motes, rising embers,
  * tentacles from the deep, dust in a sunbeam. Styled in themes/world.css; all of it holds still under reduced motion.
  */
-const SKIN_LAYERS: Record<SkinMotion, () => React.ReactNode> = {
-  forge: ForgeLayer,
-  moon: MoonLayer,
-  embers: EmberLayer,
-  abyss: AbyssLayer,
-  dust: DustLayer,
-};
+const SKIN_LAYERS: Record<SkinMotion, (props: LayerProps) => React.ReactNode> =
+  {
+    forge: ForgeLayer,
+    moon: MoonLayer,
+    embers: EmberLayer,
+    abyss: AbyssLayer,
+    dust: DustLayer,
+  };
 
 /**
  * The layer behind the content, for what the page background cannot draw: the grain when it is on, and the theme's
@@ -46,7 +56,8 @@ const SKIN_LAYERS: Record<SkinMotion, () => React.ReactNode> = {
  */
 export function Ambient() {
   const hidden = usePageHidden();
-  const { palette, grain, skin } = useTheme();
+  const { palette, grain, skin, extreme } = useTheme();
+  const reduced = useReducedMotion();
   // A skin made on the device is known once the app has loaded it: render again then.
   useSyncExternalStore(subscribeCustomSkins, listCustomSkins, listCustomSkins);
   const { customSkins } = useAppState();
@@ -64,7 +75,7 @@ export function Ambient() {
       data-paused={hidden || undefined}
     >
       {own?.image && <SkinImage image={own.image} scrim={own.scrim} />}
-      {Layer && <Layer />}
+      {Layer && <Layer extreme={!!world && extreme && !reduced} />}
     </div>
   );
 }
@@ -140,6 +151,27 @@ const EMBERS: readonly Particle[] = [
   [95, 8.1, 5.6, -34],
 ];
 
+// Turned all the way up: as many again, in the gaps between the others.
+const MORE_SPARKS: readonly Particle[] = [
+  [12, 5.6, 2.1, -18],
+  [30, 6.8, 4.6, 16],
+  [43, 7.1, 0.3, -24],
+  [51, 5.9, 3.5, 20],
+  [67, 7.4, 1.4, -14],
+  [76, 6.2, 5.8, 26],
+  [86, 5.3, 2.6, -20],
+  [98, 7.7, 4.1, 12],
+];
+
+// Leaves falling through the moonlight: slow, each on its own drift.
+const LEAVES: readonly Particle[] = [
+  [6, 21, 3, 60],
+  [28, 25, 14, -50],
+  [46, 19, 8, 70],
+  [70, 27, 18, -64],
+  [90, 23, 5, -40],
+];
+
 const MOTES: readonly Particle[] = [
   [12, 19, 2, 40],
   [24, 23, 11, -36],
@@ -151,11 +183,11 @@ const MOTES: readonly Particle[] = [
 ];
 
 /** Dwarf: the forge's glow breathing at the foot of the page, and sparks flying up from it. */
-function ForgeLayer() {
+function ForgeLayer({ extreme }: LayerProps) {
   return (
     <div className="ambient-layer skin-layer skin-forge">
       <div className="forge-glow" />
-      {SPARKS.map((spark) => (
+      {(extreme ? [...SPARKS, ...MORE_SPARKS] : SPARKS).map((spark) => (
         <span key={spark[0]} className="spark" style={particleStyle(spark)} />
       ))}
     </div>
@@ -163,11 +195,11 @@ function ForgeLayer() {
 }
 
 /** Dragon: embers drifting up on the heat, more of them and slower than a forge's sparks. */
-function EmberLayer() {
+function EmberLayer({ extreme }: LayerProps) {
   return (
     <div className="ambient-layer skin-layer skin-embers">
       <div className="forge-glow" />
-      {EMBERS.map((ember) => (
+      {(extreme ? [...EMBERS, ...MORE_SPARKS] : EMBERS).map((ember) => (
         <span key={ember[0]} className="spark" style={particleStyle(ember)} />
       ))}
     </div>
@@ -175,25 +207,36 @@ function EmberLayer() {
 }
 
 /** Elven: the moon's halo, slowly brightening and dimming, and motes of light drifting like fireflies. */
-function MoonLayer() {
+function MoonLayer({ extreme }: LayerProps) {
   return (
     <div className="ambient-layer skin-layer skin-moon">
       <div className="moon-halo" />
       {MOTES.map((mote) => (
         <span key={mote[0]} className="mote" style={particleStyle(mote)} />
       ))}
+      {extreme &&
+        LEAVES.map((leaf) => (
+          <span key={leaf[0]} className="leaf" style={particleStyle(leaf)} />
+        ))}
     </div>
   );
 }
 
 /** Western: a slanting beam of afternoon light with dust turning in it. */
-function DustLayer() {
+function DustLayer({ extreme }: LayerProps) {
   return (
     <div className="ambient-layer skin-layer skin-dust">
       <div className="dust-beam" />
       {MOTES.map((mote) => (
         <span key={mote[0]} className="mote" style={particleStyle(mote)} />
       ))}
+      {extreme && (
+        <div className="tumbleweed">
+          <svg viewBox="0 0 40 40">
+            <path d="M20 3a17 17 0 1 0 .1 0M8 12c8 4 18 2 26 8M6 24c10-4 20 2 28-2M14 5c2 10-2 20 4 32M26 6c-4 10 2 20-4 31M5 17c9 1 15 9 30 5" />
+          </svg>
+        </div>
+      )}
     </div>
   );
 }
@@ -223,7 +266,7 @@ function Tentacle() {
  * Cosmic horror: tentacles reaching up from below the page, each swaying to its own uneven rhythm so they never fall
  * into step, over a glow from the deep that swells and ebbs.
  */
-function AbyssLayer() {
+function AbyssLayer({ extreme }: LayerProps) {
   return (
     <div className="ambient-layer skin-layer skin-abyss">
       <div className="abyss-glow" />
@@ -236,6 +279,31 @@ function AbyssLayer() {
       <div className="tentacle tentacle-c">
         <Tentacle />
       </div>
+      {extreme && (
+        <>
+          <div className="tentacle tentacle-d">
+            <Tentacle />
+          </div>
+          <div className="tentacle tentacle-e">
+            <Tentacle />
+          </div>
+          <div className="abyss-eye">
+            <svg viewBox="0 0 120 60">
+              <path
+                className="abyss-eye-lid"
+                d="M4 30C30 2 90 2 116 30 90 58 30 58 4 30z"
+              />
+              <ellipse
+                className="abyss-eye-pupil"
+                cx="60"
+                cy="30"
+                rx="7"
+                ry="20"
+              />
+            </svg>
+          </div>
+        </>
+      )}
     </div>
   );
 }
