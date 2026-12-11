@@ -116,27 +116,52 @@ export type Intent =
       readonly value: number;
     };
 
-// Comparisons in symbols and in words, English and German alike: people type what they say.
+// Comparisons in symbols and in words, in every language the app speaks: people type what they say. Words are matched
+// after normalize(), so in lower case and without accents ("höchstens" as "hochstens", "más" as "mas"; Polish ł stays).
 const COMPARISON_WORDS: readonly [RegExp, SumComparison, number][] = [
   [/(?:>=|≥|=>)\s*(-?\d+)/u, 'atLeast', 0],
   [/(?:<=|≤|=<)\s*(-?\d+)/u, 'atMost', 0],
   [/(?:^|[^<>=])>\s*(-?\d+)/u, 'atLeast', 1],
   [/(?:^|[^<>=])<\s*(-?\d+)/u, 'atMost', -1],
   [
-    /\b(?:at least|min(?:imum)?|mindestens|wenigstens)\s*(-?\d+)/u,
+    /\b(?:at least|min(?:imum)?|mindestens|wenigstens|au moins|al menos|almeno|minstens|ten minste|co najmniej|przynajmniej)\s*(-?\d+)/u,
     'atLeast',
     0,
   ],
-  [/\b(?:at most|max(?:imum)?|hochstens|maximal)\s*(-?\d+)/u, 'atMost', 0],
-  [/(-?\d+)\s*(?:\+|or more|or higher|oder mehr|oder hoher)/u, 'atLeast', 0],
-  [/(-?\d+)\s*(?:or less|or lower|oder weniger|oder niedriger)/u, 'atMost', 0],
-  [/\b(?:more than|over|mehr als|uber)\s*(-?\d+)/u, 'atLeast', 1],
-  [/\b(?:less than|under|weniger als|unter)\s*(-?\d+)/u, 'atMost', -1],
-  [/(?:==?|\bexactly|\bgenau)\s*(-?\d+)/u, 'exactly', 0],
+  [
+    /\b(?:at most|max(?:imum)?|hochstens|maximal|au plus|como maximo|a lo sumo|al massimo|hoogstens|ten hoogste|co najwyzej|najwyzej|maksymalnie)\s*(-?\d+)/u,
+    'atMost',
+    0,
+  ],
+  [
+    /(-?\d+)\s*(?:\+|or more|or higher|oder mehr|oder hoher|ou plus|o mas|o piu|of meer|of hoger|lub wiecej)/u,
+    'atLeast',
+    0,
+  ],
+  [
+    /(-?\d+)\s*(?:or less|or lower|oder weniger|oder niedriger|ou moins|o menos|o meno|of minder|of lager|lub mniej)/u,
+    'atMost',
+    0,
+  ],
+  [
+    /\b(?:more than|over|mehr als|uber|plus de|mas de|piu di|meer dan|wiecej niz|powyzej)\s*(-?\d+)/u,
+    'atLeast',
+    1,
+  ],
+  [
+    /\b(?:less than|under|weniger als|unter|moins de|menos de|meno di|minder dan|mniej niz|ponizej)\s*(-?\d+)/u,
+    'atMost',
+    -1,
+  ],
+  [
+    /(?:==?|\bexactly|\bgenau|\bexactement|\bexactamente|\besattamente|\bprecies|\bdokładnie)\s*(-?\d+)/u,
+    'exactly',
+    0,
+  ],
 ];
 
 const CHANCE_WORDS =
-  /\b(?:chance|chances|odds|probability|likely|wahrscheinlichkeit|wahrscheinlich|p)\b|p\(|%/u;
+  /\b(?:chance|chances|odds|probability|likely|wahrscheinlichkeit|wahrscheinlich|probabilite|probabilidad|probabilita|kans|kansen|szansa|szanse|prawdopodobienstwo|p)\b|p\(|%/u;
 
 /**
  * Reads a query as dice to roll ("3d6+1d8", "roll 2d20", "würfle 3W6") or as a question about a sum
@@ -172,7 +197,8 @@ export function parseIntent(
 }
 
 // Stryker disable next-line Regex: unanchored, one space matches where several do, and the spaces left on a side are dropped before it is compared.
-const VERSUS = /\s+(?:vs\.?|versus|gegen)\s+/iu;
+const VERSUS =
+  /\s+(?:vs\.?|versus|gegen|contre|contra|contro|tegen|przeciw|kontra)\s+/iu;
 
 /**
  * Reads a query as two pools head to head: "3d6 vs 2d10", "3d6 versus 2d10", "3W6 gegen 2W10". Each side has to be
