@@ -30,6 +30,11 @@ export default defineConfig({
         'src/components/charts/scale.ts',
         'src/components/shell/nav.ts',
         'src/feedback/shake.ts',
+        'src/components/pick/selection.ts',
+        'src/components/pick/machine.ts',
+        'src/components/pick/announce.ts',
+        'src/components/pick/colours.ts',
+        'src/effects/**/*.ts',
         // The 3D roll's pure parts: shapes, the orientation that shows a face, the plan, the motion, the skins.
         'src/components/roll3d/{vec,shapes,orientation,plan,motion,mesh,skins}.ts',
       ],

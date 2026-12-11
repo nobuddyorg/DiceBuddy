@@ -1,13 +1,14 @@
 'use client';
 
 import { BellCurve } from '@/components/learn/BellCurve';
+import { DiceBoard } from '@/components/learn/DiceBoard';
 import { LawOfLargeNumbers } from '@/components/learn/LawOfLargeNumbers';
 import { FeatureGate } from '@/components/settings/Features';
 import { Segmented } from '@/components/ui/Segmented';
 import { useI18n } from '@/i18n/useI18n';
 import { useHashTab } from '@/lib/useHashTab';
 
-const TABS = ['bell', 'lln'] as const;
+const TABS = ['board', 'bell', 'lln'] as const;
 
 export default function LearnPage() {
   return (
@@ -33,7 +34,13 @@ function Learn() {
         onChange={setTab}
         testId="learn-tabs"
       />
-      {tab === 'bell' ? <BellCurve /> : <LawOfLargeNumbers />}
+      {tab === 'board' ? (
+        <DiceBoard />
+      ) : tab === 'bell' ? (
+        <BellCurve />
+      ) : (
+        <LawOfLargeNumbers />
+      )}
     </div>
   );
 }

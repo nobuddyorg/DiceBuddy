@@ -46,9 +46,30 @@ export function likelyRange(distribution: Distribution): [number, number] {
  * 5d6+22d100+20d20 has 2,584 possible totals; one bar each is unreadable, and each single total has under 0.3 %.
  */
 export function binsFor(distribution: Distribution): Bin[] {
-  const min = distribution.min;
-  const max = maxValue(distribution);
   const [low, high] = likelyRange(distribution);
+  const { bins, width } = layoutBins(
+    distribution.min,
+    maxValue(distribution),
+    low,
+    high,
+  );
+  // Totals that cannot come up get no bar of their own (2d[1,10] has no 3), nor does an empty tail; ranges all stay.
+  return bins.filter(
+    (bin) => (width > 1 && !bin.tail) || binProbability(distribution, bin) > 0,
+  );
+}
+
+/**
+ * The bars for values from `min` to `max` whose likely range is `low` to `high`, before any are left out: a bar per
+ * value, or round ranges, plus the tail bins. Shared by binsFor and by distributions that are never written out in
+ * full (the margin of two big pools, versus.ts).
+ */
+export function layoutBins(
+  min: number,
+  max: number,
+  low: number,
+  high: number,
+): { readonly bins: Bin[]; readonly width: number } {
   const span = high - low + 1;
   // From the smallest total when nothing is cut off below (1d100: 1–5, 6–10, …), else from a round number.
   const startFor = (w: number) => (low === min ? min : Math.floor(low / w) * w);
@@ -74,10 +95,7 @@ export function binsFor(distribution: Distribution): Bin[] {
   }
   const last = bins[bins.length - 1].to;
   if (last < max) bins.push({ from: last + 1, to: max, tail: 'high' });
-  // Totals that cannot come up get no bar of their own (2d[1,10] has no 3), nor does an empty tail; ranges all stay.
-  return bins.filter(
-    (bin) => (width > 1 && !bin.tail) || binProbability(distribution, bin) > 0,
-  );
+  return { bins, width };
 }
 
 /** P(from ≤ X ≤ to). */

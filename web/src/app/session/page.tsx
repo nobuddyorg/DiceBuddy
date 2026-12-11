@@ -53,6 +53,15 @@ export default function SessionPage() {
           <JailSuggestions />
         </Card>
       )}
+      {features.startPlayer && (
+        <Link
+          href="/pick/"
+          className={`${secondaryButton} w-full`}
+          data-testid="pick-link"
+        >
+          {t('pick.open')}
+        </Link>
+      )}
       {features.stats && (
         <Link
           href="/stats/"
