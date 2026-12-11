@@ -28,6 +28,7 @@ export function formatNumber(
 
 /** An expected count: one decimal (3.4), but a small one keeps its first digit (0.02) instead of reading as 0. */
 export function formatExpectedCount(value: number, locale: string): string {
+  // Stryker disable next-line ConditionalExpression,EqualityOperator: an expected count is never negative, and 0 reads "0" either way.
   if (value > 0 && value < 0.05)
     return new Intl.NumberFormat(locale, {
       maximumSignificantDigits: 1,
@@ -44,6 +45,7 @@ export function formatSigned(
   const rounded = Number(value.toFixed(maximumFractionDigits));
   if (rounded === 0) return formatNumber(0, locale);
   const text = formatNumber(Math.abs(rounded), locale, maximumFractionDigits);
+  // Stryker disable next-line EqualityOperator: rounded is never 0 here (returned above), so > 0 and >= 0 agree.
   return rounded > 0 ? `+${text}` : `−${text}`;
 }
 
@@ -59,7 +61,5 @@ export function formatBin(bin: Bin, locale: string): string {
 
 /** The short name under a chart's axis: a range by where it starts ("1,300"), an open end as in formatBin. */
 export function formatBinTick(bin: Bin, locale: string): string {
-  return bin.tail || bin.from === bin.to
-    ? formatBin(bin, locale)
-    : formatNumber(bin.from, locale);
+  return bin.tail ? formatBin(bin, locale) : formatNumber(bin.from, locale);
 }

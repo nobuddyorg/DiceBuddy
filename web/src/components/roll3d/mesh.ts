@@ -81,6 +81,7 @@ export function roundedMesh(poly: Polyhedron, bevel = 0.11): MeshData {
       cross(sub(points[1], points[0]), sub(points[2], points[0])),
       centroid(points),
     );
+    // Stryker disable next-line EqualityOperator: facing is never 0 on a convex solid centred on the origin (> 0 is the same); < 0 turns every triangle inward, which the winding test checks
     const order = facing >= 0 ? [0, 1, 2] : [0, 2, 1];
     for (const i of order) {
       positions.push(...points[i]);
@@ -126,6 +127,7 @@ export function roundedMesh(poly: Polyhedron, bevel = 0.11): MeshData {
           j !== f && other.vertices.includes(a) && other.vertices.includes(b),
       );
       // Each edge once.
+      // Stryker disable next-line EqualityOperator: g is never f, the search skips the face itself (<= is the same); >= draws each strip from the other face, the same triangles
       if (g < f) return;
       const other = poly.faces[g];
       const fa = inset[f][i];

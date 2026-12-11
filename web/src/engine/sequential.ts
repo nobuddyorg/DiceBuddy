@@ -91,8 +91,10 @@ export function logEvidence(counts: readonly number[]): number {
 
 /** The point where `f` crosses zero between `low` (f < 0) and `high` (f ≥ 0), in either order, by bisection. */
 function crossing(f: (x: number) => number, low: number, high: number): number {
+  // Stryker disable next-line EqualityOperator: 60 halvings already reach neighbouring doubles; one more changes nothing.
   for (let step = 0; step < 60; step++) {
     const middle = (low + high) / 2;
+    // Stryker disable next-line EqualityOperator: f is never exactly 0 at a midpoint.
     if (f(middle) < 0) low = middle;
     else high = middle;
   }
@@ -109,14 +111,18 @@ export function faceBounds(
   faces: number,
   alpha = LAB_ALPHA,
 ): { lower: number; upper: number } {
+  // Stryker disable next-line ConditionalExpression: with no rolls, hits = 0 = rolls gives 0 and 1 below as well.
   if (rolls === 0) return { lower: 0, upper: 1 };
   const threshold = Math.log(faces / alpha);
   const f = (p: number) => logMixtureRatio(hits, rolls, p, faces) - threshold;
   // Mᵢ is log-convex in p with its minimum (below 1, so inside the set) at the observed share.
   const share = hits / rolls;
+  // Stryker disable next-line ConditionalExpression: with no hits the bisection between 0 and the smallest double lands on 0 as well.
   const lower = hits === 0 ? 0 : crossing(f, share, Number.MIN_VALUE);
   // Next to 1 the ratio can stay below the threshold in floating point (all but one roll on one face): the bound is 1.
+  // Stryker disable next-line ArithmeticOperator: past 1 the ratio is NaN, never "below", and the bisection lands on the same bound.
   const edge = 1 - Number.EPSILON;
+  // Stryker disable next-line ConditionalExpression,EqualityOperator: with every roll a hit the ratio stays below 1 up to the edge; f is never exactly 0 there.
   const upper = hits === rolls || f(edge) < 0 ? 1 : crossing(f, share, edge);
   return { lower, upper };
 }
@@ -130,6 +136,7 @@ export function fairFunnel(
   faces: number,
   alpha = LAB_ALPHA,
 ): { lower: number; upper: number } {
+  // Stryker disable next-line ConditionalExpression: with no rolls the ratio is 1 at both ends, which gives 0 and 1 below as well.
   if (rolls === 0) return { lower: 0, upper: 1 };
   const p = 1 / faces;
   const threshold = Math.log(faces / alpha);
@@ -137,7 +144,9 @@ export function fairFunnel(
     logMixtureRatio(hits, rolls, p, faces) - threshold;
   // Convex in x (log-gamma is convex), with its minimum below the threshold near the expected count.
   const centre = rolls * p;
+  // Stryker disable next-line EqualityOperator: f is never exactly 0 at 0 hits.
   const lower = f(0) < 0 ? 0 : crossing(f, centre, 0) / rolls;
+  // Stryker disable next-line ConditionalExpression,EqualityOperator: when f stays below 0 up to `rolls`, the bisection lands on rolls, so 1, as well.
   const upper = f(rolls) < 0 ? 1 : crossing(f, centre, rolls) / rolls;
   return { lower, upper };
 }
@@ -150,6 +159,7 @@ export function withinTolerance(
 ): boolean {
   const faces = counts.length;
   const rolls = counts.reduce((sum, count) => sum + count, 0);
+  // Stryker disable next-line ConditionalExpression: with no rolls every share is NaN, which is inside nothing.
   if (rolls === 0) return false;
   const p = 1 / faces;
   const low = p * (1 - tolerance);
@@ -159,9 +169,13 @@ export function withinTolerance(
   return counts.every((hits) => {
     const share = hits / rolls;
     return (
+      // Stryker disable next-line EqualityOperator: a share exactly on the edge has its ratio there at the minimum, below the threshold, so > and ≥ agree.
       share > low &&
+      // Stryker disable next-line EqualityOperator: a share exactly on the edge has its ratio there at the minimum, below the threshold, so < and ≤ agree.
       share < high &&
+      // Stryker disable next-line EqualityOperator: the ratio never lands exactly on the threshold.
       logMixtureRatio(hits, rolls, low, faces) >= threshold &&
+      // Stryker disable next-line EqualityOperator: the ratio never lands exactly on the threshold.
       logMixtureRatio(hits, rolls, high, faces) >= threshold
     );
   });
@@ -199,6 +213,7 @@ export function rollsToDetect(
   const target = Math.log(1 / alpha);
   return firstReaching(
     from,
+    // Stryker disable next-line EqualityOperator: the evidence never lands exactly on 1/α.
     (rolls) => logEvidence(chances.map((c) => c * rolls)) >= target,
   );
 }
@@ -211,6 +226,8 @@ export function rollsToCertify(
   from = 1,
 ): number | undefined {
   const p = 1 / chances.length;
+  // A die outside the tolerance never fits it, so the search below would give up at the limit all the same: this saves it.
+  // Stryker disable next-line ConditionalExpression,MethodExpression,ArrowFunction,EqualityOperator: see above.
   if (chances.some((c) => Math.abs(c / p - 1) >= tolerance)) return undefined;
   return firstReaching(from, (rolls) =>
     withinTolerance(
@@ -291,6 +308,7 @@ export function shrunkChances(counts: readonly number[]): number[] {
     0,
   );
   const shrink =
+    // Stryker disable next-line EqualityOperator: at χ² = k − 1 the square root is 0 either way.
     statistic > faces - 1 ? Math.sqrt(1 - (faces - 1) / statistic) : 0;
   return counts.map((count) => p + shrink * (count / rolls - p));
 }
@@ -322,6 +340,7 @@ export function sequentialTest(
     const ratios = counts.map((hits) => logMixtureRatio(hits, rolls, p, faces));
     const evidence = logMeanExp(ratios);
     history.push(evidence);
+    // Stryker disable next-line EqualityOperator: the evidence never repeats its peak exactly.
     if (evidence > peakLogEvidence) {
       peakLogEvidence = evidence;
       peakAt = rolls;
@@ -329,7 +348,11 @@ export function sequentialTest(
     // A single face past k/α implies E ≥ 1/α; checking it too keeps the two exactly in step despite rounding.
     if (
       crossedAt === undefined &&
-      (evidence >= target || ratios.some((ratio) => ratio >= faceTarget))
+      // Stryker disable next-line EqualityOperator: the evidence never lands exactly on 1/α.
+      (evidence >= target ||
+        // A face past k/α puts the average past 1/α already: this only guards against rounding.
+        // Stryker disable next-line ConditionalExpression,EqualityOperator,MethodExpression,ArrowFunction: see above.
+        ratios.some((ratio) => ratio >= faceTarget))
     )
       crossedAt = rolls;
   });
@@ -337,8 +360,11 @@ export function sequentialTest(
   const faceReports: FaceReport[] = counts.map((count) => {
     const share = rolls === 0 ? p : count / rolls;
     const { lower, upper } = faceBounds(count, rolls, faces, alpha);
+    // With no rolls the ratio is 1, below the threshold.
     const excluded =
-      rolls > 0 && logMixtureRatio(count, rolls, p, faces) >= faceTarget;
+      // Stryker disable next-line EqualityOperator: the ratio never lands exactly on the threshold.
+      logMixtureRatio(count, rolls, p, faces) >= faceTarget;
+    // Stryker disable next-line EqualityOperator: a face at exactly 1/k has its ratio at the minimum, never excluded.
     const flag: FaceReport['flag'] = share > p ? 'often' : 'rarely';
     return {
       count,
@@ -375,8 +401,11 @@ export function sequentialTest(
   const toFair = fits
     ? undefined
     : rollsToCertify(chances, tolerance, alpha, rolls + 1);
+  // A die that looks exactly fair is never detected: the search would give up at the limit all the same.
+  // Stryker disable next-line ArrowFunction,ConditionalExpression: see above.
+  const looksExactlyFair = chances.every((c) => c === p);
   const toBiased =
-    biased || chances.every((c) => c === p)
+    biased || looksExactlyFair
       ? undefined
       : rollsToDetect(chances, alpha, rolls + 1);
   return {

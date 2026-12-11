@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { goodnessOfFit } from '@/engine/chiSquare';
 import { seededSource, type RandomSource } from '@/engine/random';
 
-import { decide, pickOne, pickOrder, pickTeams } from './selection';
+import { decide, PICK_MODES, pickOne, pickOrder, pickTeams } from './selection';
 
 const seed = fc.integer({ min: 0, max: 2 ** 32 - 1 });
 const players = fc.integer({ min: 1, max: 10 });
@@ -83,6 +83,20 @@ describe('pickOrder', () => {
   it('rejects an empty table', () => {
     expect(() => pickOrder(seededSource(1), 0)).toThrow(RangeError);
     expect(() => pickOrder(seededSource(1), 2.5)).toThrow(RangeError);
+    expect(() => pickOrder(seededSource(1), 0)).toThrow('n must be ≥ 1');
+  });
+
+  it('draws once per swap, n − 1 times in all', () => {
+    let draws = 0;
+    const counting: RandomSource = {
+      name: 'counting',
+      nextUint32: () => {
+        draws++;
+        return 0;
+      },
+    };
+    pickOrder(counting, 5);
+    expect(draws).toBe(4);
   });
 });
 
@@ -122,10 +136,15 @@ describe('pickTeams', () => {
 
   it('rejects zero teams', () => {
     expect(() => pickTeams(seededSource(1), 3, 0)).toThrow(RangeError);
+    expect(() => pickTeams(seededSource(1), 3, 0)).toThrow('teams must be ≥ 1');
   });
 });
 
 describe('decide', () => {
+  it('knows the three kinds of round', () => {
+    expect(PICK_MODES).toEqual(['start', 'order', 'teams']);
+  });
+
   it('names a start player and lists everyone once', () => {
     fc.assert(
       fc.property(seed, players, (s, n) => {
@@ -151,6 +170,10 @@ describe('decide', () => {
         const outcome = decide(seededSource(s), n, 'teams', t);
         expect(outcome.teams).toHaveLength(n);
         expect(new Set(outcome.teams).size).toBe(Math.min(n, t));
+        // The players stay in their places; the teams say who is with whom.
+        expect(outcome.order).toEqual(
+          Array.from({ length: n }, (_, index) => index),
+        );
       }),
     );
   });

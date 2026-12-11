@@ -6,6 +6,7 @@ import { atlasLayout, cellUv, roundedMesh } from './mesh';
 import { polyhedron, SHAPES } from './shapes';
 import {
   contrast,
+  luminance,
   prepareLook,
   registerDiceSkin,
   registerSurface,
@@ -19,6 +20,137 @@ import {
 import { dot, normalize } from './vec';
 
 const THEMES = ['light', 'dark'] as const;
+
+/** What every skin starts from. */
+const STANDARD = {
+  inkRoughness: 0.75,
+  metalness: 0,
+  clearcoat: 0,
+  clearcoatRoughness: 0.3,
+  transmission: 0,
+  sheen: 0,
+  brushed: false,
+  shadow: 1,
+  label: {
+    fontFamily:
+      'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+    fontWeight: 650,
+  },
+};
+
+const GRAPHITE = {
+  ...STANDARD,
+  finish: 'graphite',
+  body: '#2a2a2f',
+  ink: '#f4f4f5',
+  accent: '#a5b4fc',
+  roughness: 0.58,
+  clearcoat: 0.35,
+  clearcoatRoughness: 0.45,
+  inkRoughness: 0.5,
+};
+
+const IVORY = {
+  ...STANDARD,
+  finish: 'ivory',
+  body: '#f1eee7',
+  ink: '#1d1d22',
+  accent: '#4f46e5',
+  roughness: 0.42,
+  clearcoat: 0.6,
+  clearcoatRoughness: 0.22,
+  sheen: 0.4,
+};
+
+const RESIN = {
+  ...STANDARD,
+  finish: 'resin',
+  ink: '#ffffff',
+  accent: '#c7d2fe',
+  roughness: 0.32,
+  clearcoat: 1,
+  clearcoatRoughness: 0.06,
+  inkRoughness: 0.6,
+};
+
+const GLASS = {
+  ...STANDARD,
+  finish: 'glass',
+  roughness: 0.06,
+  inkRoughness: 0.55,
+  clearcoat: 1,
+  clearcoatRoughness: 0.04,
+  transmission: 1,
+  shadow: 0.45,
+};
+
+const METAL = {
+  ...STANDARD,
+  finish: 'metal',
+  ink: '#141417',
+  accent: '#3730a3',
+  roughness: 0.3,
+  inkRoughness: 0.8,
+  metalness: 1,
+  brushed: true,
+};
+
+const LOOKS = {
+  graphite: { light: GRAPHITE, dark: GRAPHITE },
+  ivory: { light: IVORY, dark: IVORY },
+  resin: {
+    light: { ...RESIN, body: '#4f46e5' },
+    dark: { ...RESIN, body: '#5850ec' },
+  },
+  glass: {
+    light: { ...GLASS, body: '#eceeff', ink: '#1e1b4b', accent: '#4338ca' },
+    dark: { ...GLASS, body: '#dfe3ff', ink: '#f8fafc', accent: '#c7d2fe' },
+  },
+  metal: {
+    light: { ...METAL, body: '#c4c8cf' },
+    dark: { ...METAL, body: '#aeb3bb' },
+  },
+  auto: { light: IVORY, dark: GRAPHITE },
+} as const;
+
+const TABLES = {
+  none: {
+    light: { surface: 'none', roughness: 1, grain: 0, shadow: 0.2 },
+    dark: { surface: 'none', roughness: 1, grain: 0, shadow: 0.55 },
+  },
+  mat: {
+    light: {
+      surface: 'mat',
+      colour: '#dedee3',
+      roughness: 0.92,
+      grain: 0.04,
+      shadow: 1,
+    },
+    dark: {
+      surface: 'mat',
+      colour: '#1d1d21',
+      roughness: 0.92,
+      grain: 0.04,
+      shadow: 1,
+    },
+  },
+  slate: {
+    light: {
+      surface: 'slate',
+      colour: '#3a3b41',
+      roughness: 0.78,
+      grain: 0.1,
+      shadow: 1,
+    },
+    dark: {
+      surface: 'slate',
+      colour: '#26272c',
+      roughness: 0.78,
+      grain: 0.1,
+      shadow: 1,
+    },
+  },
+} as const;
 
 describe('the skins', () => {
   it('keep every label legible: ink against body at least 4.5 : 1 (glass on its page)', () => {
@@ -79,7 +211,62 @@ describe('the skins', () => {
   });
 });
 
+describe('the skins, exactly', () => {
+  it('give every skin its colours and finish in each theme', () => {
+    for (const theme of THEMES)
+      for (const [skin, looks] of Object.entries(LOOKS))
+        expect({ skin, theme, look: skinLook(skin, theme) }).toEqual({
+          skin,
+          theme,
+          look: looks[theme],
+        });
+    expect(DICE_SKINS.toSorted()).toEqual(Object.keys(LOOKS).sort());
+  });
+
+  it('give the tens die indigo resin, and resin’s own tens the theme’s neutral', () => {
+    for (const theme of THEMES)
+      for (const skin of ['graphite', 'ivory', 'glass', 'metal', 'auto'])
+        expect(tensLook(skin, theme)).toEqual(LOOKS.resin[theme]);
+    expect(tensLook('resin', 'light')).toEqual(GRAPHITE);
+    expect(tensLook('resin', 'dark')).toEqual(IVORY);
+  });
+
+  it('lay every table out in each theme', () => {
+    for (const theme of THEMES)
+      for (const [table, looks] of Object.entries(TABLES))
+        expect(tableLook(table, theme)).toEqual(looks[theme]);
+  });
+
+  it('measure luminance and contrast as WCAG does', () => {
+    expect(luminance('#000000')).toBe(0);
+    expect(luminance('#ffffff')).toBeCloseTo(1, 12);
+    expect(luminance('#ff0000')).toBeCloseTo(0.2126, 12);
+    expect(luminance('#00ff00')).toBeCloseTo(0.7152, 12);
+    expect(luminance('#0000ff')).toBeCloseTo(0.0722, 12);
+    expect(luminance('#808080')).toBeCloseTo(0.2158605001138992, 12);
+    expect(contrast('#ffffff', '#000000')).toBeCloseTo(21, 12);
+    expect(contrast('#000000', '#ffffff')).toBeCloseTo(21, 12);
+  });
+
+  it('tint only with a whole #rrggbb colour', () => {
+    const look = skinLook('ivory', 'light');
+    expect(tinted(look, 'x#b91c1c')).toBe(look);
+    expect(tinted(look, '#b91c1c0')).toBe(look);
+    expect(tinted(look, undefined)).toBe(look);
+    expect(tinted(look, '#B91C1C').body).toBe('#B91C1C');
+  });
+});
+
 describe('the registry', () => {
+  it('lays a surface that is still loading as the bare page', () => {
+    registerSurface('test-later', async () => ({
+      id: 'test-later',
+      look: (theme) => ({ ...tableLook('mat', theme), surface: 'test-later' }),
+    }));
+    expect(tableLook('test-later', 'dark')).toEqual(TABLES.none.dark);
+    expect(surfaceFactory('test-later')).toBeUndefined();
+  });
+
   it('takes new skins and surfaces, also ones that load in their own chunk', async () => {
     const material = () => ({}) as never;
     registerDiceSkin('test-forge', async () => ({

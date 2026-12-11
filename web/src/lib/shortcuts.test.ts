@@ -209,3 +209,62 @@ describe('labels', () => {
     expect(isApplePlatform('Mozilla/5.0 (X11; Linux x86_64)')).toBe(false);
   });
 });
+
+describe('shortcuts, in detail', () => {
+  it('toggles hidden and manual rolls only where the page took them on', () => {
+    expect(matchShortcut(press('h'), context())).toEqual({
+      id: 'toggleHidden',
+    });
+    expect(matchShortcut(press('m'), context())).toEqual({
+      id: 'toggleManual',
+    });
+    const noPage = context({ pageHandles: new Set() });
+    expect(matchShortcut(press('h'), noPage)).toBeUndefined();
+    expect(matchShortcut(press('m'), noPage)).toBeUndefined();
+    expect(
+      matchShortcut(
+        press('m'),
+        context({ features: { ...allOn, manualEntry: false } }),
+      ),
+    ).toBeUndefined();
+  });
+
+  it('treats inputs that take no text as controls', () => {
+    for (const type of [
+      'button',
+      'color',
+      'file',
+      'image',
+      'radio',
+      'reset',
+      'submit',
+    ])
+      expect(isTypingTarget({ tagName: 'INPUT', type })).toBe(false);
+    expect(isTypingTarget({ tagName: 'INPUT', type: 'text' })).toBe(true);
+  });
+
+  it('knows selects and text areas take Enter, and only links follow an href', () => {
+    expect(isInteractiveTarget({ tagName: 'select' })).toBe(true);
+    expect(isInteractiveTarget({ tagName: 'textarea' })).toBe(true);
+    expect(isInteractiveTarget({ tagName: 'DIV', href: true })).toBe(false);
+  });
+
+  it('leaves Enter on a button to the button, and rolls with it elsewhere', () => {
+    const button = context({ target: { tagName: 'BUTTON' } });
+    expect(matchShortcut(press('Enter'), button)).toBeUndefined();
+    expect(matchShortcut(press('Enter'), context())).toEqual({ id: 'roll' });
+  });
+
+  it('matches named keys as spelled', () => {
+    expect(matchShortcut(press('enter'), context())).toBeUndefined();
+  });
+
+  it('ignores dead keys and keys an input method is still composing, whatever the list', () => {
+    for (const key of ['Dead', 'Process'])
+      expect(
+        matchShortcut(press(key), context(), [
+          { id: 'help', keys: [{ key }], group: 'general' },
+        ]),
+      ).toBeUndefined();
+  });
+});

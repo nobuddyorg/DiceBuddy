@@ -30,6 +30,17 @@ describe('binomial', () => {
     expect(binomial(3, 1)).toEqual({ min: 0, probabilities: [0, 0, 0, 1] });
     expect(binomial(0, 0.3)).toEqual({ min: 0, probabilities: [1] });
     expect(binomial(2.7, 0.5).probabilities).toHaveLength(3);
+    // A chance below 0 is never, above 1 always.
+    expect(binomial(3, -0.1)).toEqual({ min: 0, probabilities: [1, 0, 0, 0] });
+    expect(binomial(3, 1.5)).toEqual({ min: 0, probabilities: [0, 0, 0, 1] });
+  });
+
+  it('adds the total from the smallest chance up, so its rounding is pinned to the last bit', () => {
+    // Before scaling, four tries at 1/6 add up to exactly 2.0736 smallest first, and to 2.0735999999999994 largest first.
+    expect(binomial(4, 1 / 6).probabilities).toEqual([
+      0.4822530864197531, 0.38580246913580246, 0.11574074074074073,
+      0.015432098765432096, 0.0007716049382716048,
+    ]);
   });
 
   it('copes with thousands of tries', () => {
@@ -99,6 +110,18 @@ describe('tries for several hits', () => {
     expect(triesFor(1e-9, 1, 0.5)).toBe(Infinity);
     expect(triesFor(1e-6, 2, 0.99)).toBe(Infinity);
     expect(MAX_TRIES).toBe(1_000_000);
+    expect(triesFor(0.5, -1, 0.9)).toBe(0);
+  });
+
+  it('still answers a million tries, and only past that says Infinity', () => {
+    // A target between the chances after 999,999 and 1,000,000 tries.
+    const one = -Math.expm1(999_999.5 * Math.log1p(-1e-6));
+    expect(triesFor(1e-6, 1, one)).toBe(1_000_000);
+    const p = 2e-6;
+    const twoHits = (n: number) =>
+      1 - (1 - p) ** n - n * p * (1 - p) ** (n - 1);
+    expect(triesFor(p, 2, twoHits(999_999.5))).toBe(1_000_000);
+    expect(triesFor(p, 2, twoHits(1_000_000.5))).toBe(Infinity);
   });
 
   it('agrees with the binomial: n tries reach the target, n − 1 do not', () => {
@@ -132,5 +155,7 @@ describe('tries for several hits', () => {
     expect(expectedTries(1 / 6, 2)).toBeCloseTo(12, 12);
     expect(expectedTries(0.25, 1)).toBe(4);
     expect(expectedTries(0, 3)).toBe(Infinity);
+    expect(expectedTries(0, 0)).toBe(Infinity);
+    expect(expectedTries(-0.5, 3)).toBe(Infinity);
   });
 });

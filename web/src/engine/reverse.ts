@@ -41,6 +41,7 @@ export function candidatePools(maxDice = REVERSE_MAX_DICE): Pool[] {
       pools.push({ entries: [{ die: standardDie(sides), count }] });
     }
     for (const otherSides of STANDARD_SIDES.slice(index + 1)) {
+      // Stryker disable next-line EqualityOperator: at count = maxDice the inner loop adds nothing, as no other die fits.
       for (let count = 1; count < maxDice; count++) {
         for (let other = 1; count + other <= maxDice; other++) {
           pools.push({

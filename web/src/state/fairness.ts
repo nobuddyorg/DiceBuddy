@@ -132,17 +132,16 @@ export function parseCsv(text: string): string[][] {
       row.push(field);
       field = '';
     } else if (char === '\n' || char === '\r') {
-      if (char === '\r' && text[i + 1] === '\n') i++;
+      // CRLF ends a row and then an empty one, which is dropped below.
       row.push(field);
       rows.push(row);
       row = [];
       field = '';
     } else field += char;
   }
-  if (field !== '' || row.length > 0) {
-    row.push(field);
-    rows.push(row);
-  }
+  // The last row; an empty one (after a final line end) is dropped with the others.
+  row.push(field);
+  rows.push(row);
   return rows.filter((r) => r.some((cell) => cell.trim() !== ''));
 }
 
@@ -173,19 +172,18 @@ export function parseEntries(
   text: string,
   faces: readonly (number | string)[],
 ): EntriesImport {
-  const rows = parseCsv(text.trim());
+  // Blank rows are dropped and every cell read is trimmed, so the text needs no trimming of its own.
+  const rows = parseCsv(text);
+  // Stryker disable next-line ArrayDeclaration: with no rows there is nothing to read, whatever the header.
   const header = rows[0]?.map((cell) => cell.trim().toLowerCase()) ?? [];
   const indexColumn = header.indexOf('face_index');
   const faceColumn = header.indexOf('face');
   const timeColumn = header.indexOf('time');
   const labels = faces.map(String);
-  const duplicates = new Set(labels).size !== labels.length;
   const fromLabel = (value: string): number | 'unknown' | 'ambiguous' => {
     const index = labels.indexOf(undefuse(value.trim()));
     if (index < 0) return 'unknown';
-    return duplicates && labels.lastIndexOf(labels[index]) !== index
-      ? 'ambiguous'
-      : index;
+    return labels.lastIndexOf(labels[index]) !== index ? 'ambiguous' : index;
   };
   const entries: ImportedEntry[] = [];
   if (indexColumn >= 0 || faceColumn >= 0) {
@@ -210,12 +208,13 @@ export function parseEntries(
           return { ok: false, reason: 'ambiguous', value };
         faceIndex = found;
       }
-      const time =
-        timeColumn >= 0 ? Date.parse(row[timeColumn] ?? '') : Number.NaN;
+      // Without a time column row[−1] is undefined: no date, like a cell that is none.
+      // Stryker disable next-line StringLiteral: Date.parse of anything that is no date is NaN.
+      const time = Date.parse(row[timeColumn] ?? '');
       entries.push(Number.isNaN(time) ? { faceIndex } : { faceIndex, time });
     }
   } else {
-    for (const token of text.split(/[\s,;]+/).filter(Boolean)) {
+    for (const token of text.split(/[\s,;]/).filter(Boolean)) {
       const found = fromLabel(token);
       if (found === 'unknown')
         return { ok: false, reason: 'unknownFace', value: token };

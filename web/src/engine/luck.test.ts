@@ -205,3 +205,13 @@ describe('luck', () => {
     });
   });
 });
+
+describe('session luck', () => {
+  it("combines the rolls' z-scores by Stouffer's method, Σz / √n", () => {
+    const roll = { total: 9, distribution: twoD6 };
+    const single = rollLuck(roll).z;
+    const four = sessionLuck([roll, roll, roll, roll]);
+    expect(four.z).toBeCloseTo((4 * single) / 2, 12);
+    expect(four.averageDeviation).toBeCloseTo(2, 12);
+  });
+});

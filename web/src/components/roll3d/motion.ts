@@ -91,11 +91,14 @@ export function progress(f: Flight, time: number): number {
 /** The height of the lowest point above the table. */
 export function height(f: Flight, time: number): number {
   let t = time - f.delay;
+  // Stryker disable next-line EqualityOperator: at t = 0 the fall gives DROP too
   if (t < 0) return DROP;
+  // Stryker disable next-line EqualityOperator: at the impact the fall and the first bounce are both at 0
   if (t < FIRST_IMPACT) return DROP - (GRAVITY * t * t) / 2;
   t -= FIRST_IMPACT;
   for (const h of BOUNCES) {
     const duration = bounceTime(h);
+    // Stryker disable next-line EqualityOperator: at the end of a bounce it and the next are both at 0
     if (t < duration) {
       const s = t / duration;
       return 4 * h * s * (1 - s);
@@ -114,6 +117,7 @@ export function orientation(f: Flight, time: number): Quat {
     multiply(axisAngle([0, 1, 0], f.twist * left), f.rest),
   );
   const since = time - f.land;
+  // Stryker disable next-line EqualityOperator: at 0 and at ROCK the rock's sine is 0, a turn by nothing
   if (since > 0 && since < ROCK) {
     const rock =
       0.07 * Math.exp(-since / 0.04) * Math.sin((since / ROCK) * Math.PI * 2);
@@ -167,6 +171,7 @@ export function layout(
   const perRow = Math.max(1, Math.min(columns, count));
   const rows = Math.ceil(count / perRow);
   const spots: Vec3[] = [];
+  // Stryker disable next-line EqualityOperator: one row more holds no dice (count - rows * perRow is at most 0)
   for (let row = 0; row < rows; row++) {
     const inRow = Math.min(perRow, count - row * perRow);
     for (let column = 0; column < inRow; column++) {
@@ -182,7 +187,9 @@ export function layout(
 
 /** How bright the landing glow is `since` seconds after touch-down: a quick swell, then a slow fade to a faint rest. */
 export function glow(since: number): number {
+  // Stryker disable next-line EqualityOperator: the swell starts at 0 too
   if (since <= 0) return 0;
+  // Stryker disable next-line EqualityOperator: the swell and the fade meet at 1
   if (since < 0.08) return since / 0.08;
   return 0.18 + 0.82 * Math.exp(-(since - 0.08) / 0.18);
 }

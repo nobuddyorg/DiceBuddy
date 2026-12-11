@@ -99,7 +99,6 @@ export function seededSource(seed: number): RandomSource {
       s[0] ^= s[3];
       s[2] ^= t;
       s[3] = rotl(s[3], 11);
-      for (let index = 0; index < 4; index++) s[index] >>>= 0;
       return result;
     },
   };

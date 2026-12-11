@@ -1,5 +1,8 @@
 /node_modules
 /coverage
+# Stryker: reports (npm run test:mutation) and the sandbox it leaves behind after a failed run.
+/reports
+.stryker-tmp
 /test-results
 /playwright-report
 /blob-report

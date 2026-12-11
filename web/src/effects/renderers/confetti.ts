@@ -72,6 +72,7 @@ export const create: EffectFactory = (random) => {
         );
       }
       for (let index = puffs.length - 1; index >= 0; index--)
+        // Stryker disable next-line EqualityOperator: a puff has faded out at 0.6 s, so it draws nothing whether it goes then or a frame later.
         if (puffs[index].t > 0.6) puffs.splice(index, 1);
 
       pieces = step(pieces, dt, { gravity, drag: 2.2 });
@@ -84,6 +85,7 @@ export const create: EffectFactory = (random) => {
         ctx.translate(piece.x + sway, piece.y);
         ctx.rotate(piece.angle);
         ctx.fillStyle = rgba(piece.colour, 0.95 * fade);
+        // Stryker disable next-line EqualityOperator: a spin of exactly ±6 would need a draw of 1/6 or 5/6, which a 32-bit draw never gives.
         if (Math.abs(piece.spin) > 6) {
           ctx.beginPath();
           ctx.arc(0, 0, piece.size * 0.42, 0, Math.PI * 2);
@@ -99,7 +101,11 @@ export const create: EffectFactory = (random) => {
         }
         ctx.restore();
       }
-      return pieces.length > 0 || puffs.length > 0;
+      return (
+        pieces.length > 0 ||
+        // Stryker disable next-line ConditionalExpression: a puff (0.6 s) never outlasts the paper thrown with it (1.8 s at least).
+        puffs.length > 0
+      );
     },
   };
 };

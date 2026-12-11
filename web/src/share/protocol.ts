@@ -44,6 +44,7 @@ export type HostMessage =
 
 const HEX_64 = /^[0-9a-f]{64}$/;
 const isRecord = (value: unknown): value is Record<string, unknown> =>
+  // Stryker disable next-line ConditionalExpression: a JSON primitive has none of the properties checked next, so it fails those instead.
   typeof value === 'object' && value !== null;
 const isText = (value: unknown, max = 200): value is string =>
   typeof value === 'string' && value.length > 0 && value.length <= max;
@@ -81,7 +82,7 @@ export function parseGuestMessage(raw: string): GuestMessage | undefined {
   try {
     value = JSON.parse(raw);
   } catch {
-    return undefined;
+    // Not JSON: value stays undefined, which is no record.
   }
   if (!isRecord(value)) return undefined;
   if (
@@ -103,7 +104,7 @@ export function parseHostMessage(raw: string): HostMessage | undefined {
   try {
     value = JSON.parse(raw);
   } catch {
-    return undefined;
+    // Not JSON: value stays undefined, which is no record.
   }
   if (!isRecord(value)) return undefined;
   switch (value.type) {
@@ -131,9 +132,8 @@ export function parseHostMessage(raw: string): HostMessage | undefined {
       return typeof value.seed === 'string' && HEX_64.test(value.seed)
         ? { type: 'reveal', seed: value.seed }
         : undefined;
-    default:
-      return undefined;
   }
+  return undefined;
 }
 
 /** The pool and faces of a shared roll, or undefined when its notation or face indices do not fit together. */

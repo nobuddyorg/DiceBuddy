@@ -60,6 +60,30 @@ describe('the resting orientation', () => {
   it('rejects a slot the shape does not have', () => {
     expect(() => restingQuaternion(polyhedron('d6'), 6)).toThrow(RangeError);
     expect(() => restingQuaternion(polyhedron('d4'), 4)).toThrow(RangeError);
+    expect(() => restingQuaternion(polyhedron('d6'), 6)).toThrow(
+      'no face 6 on a d6',
+    );
+    expect(() => restingQuaternion(polyhedron('d4'), 4)).toThrow(
+      'no corner 4 on a d4',
+    );
+  });
+
+  it('turns the label’s top to the left as the yaw grows', () => {
+    const poly = polyhedron('d12');
+    const face = poly.faces[3];
+    for (const yaw of YAWS) {
+      const up = rotate(restingQuaternion(poly, face.slot, yaw), face.up);
+      expect(up[0]).toBeCloseTo(-Math.sin(yaw), 9);
+      expect(up[1]).toBeCloseTo(0, 9);
+      expect(up[2]).toBeCloseTo(-Math.cos(yaw), 9);
+    }
+  });
+
+  it('reads the first of two faces or corners that are exactly level', () => {
+    const identity = [0, 0, 0, 1] as const;
+    // Unturned, corners 0 and 2 of the d4 are equally high, as are the d8's faces 0, 1, 2 and 5.
+    expect(topSlot(polyhedron('d4'), identity)).toBe(0);
+    expect(topSlot(polyhedron('d8'), identity)).toBe(0);
   });
 });
 

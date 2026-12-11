@@ -169,3 +169,22 @@ describe('total variation distance', () => {
     expect(totalVariation([1], [1, 0])).toBe(0);
   });
 });
+
+describe('the board, in detail', () => {
+  it('looks up totals of dice with negative faces', () => {
+    const model = boardModel(
+      numericSumDistribution({
+        entries: [{ die: customDie([-3, -2, -1]), count: 1 }],
+      }),
+    );
+    expect(model.min).toBe(-3);
+    expect(boardBin(model, -2)).toBe(1);
+    expect(boardBin(model, 0)).toBe(-1);
+  });
+
+  it('names the problem with a bin off the board', () => {
+    expect(() => pegPath(5, 3, () => 0)).toThrow(
+      'the bin must be one of the rows + 1 slots',
+    );
+  });
+});

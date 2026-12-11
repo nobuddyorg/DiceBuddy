@@ -241,9 +241,5 @@ export function pickAtOnce(
 
 /** Each finger's place in the turn order (0 starts), by finger index. */
 export function ranks(outcome: Outcome): number[] {
-  const rank = new Array<number>(outcome.order.length);
-  outcome.order.forEach((player, position) => {
-    rank[player] = position;
-  });
-  return rank;
+  return outcome.order.map((_, finger) => outcome.order.indexOf(finger));
 }

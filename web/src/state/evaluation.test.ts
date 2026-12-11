@@ -115,3 +115,41 @@ describe('session evaluation', () => {
     ).toHaveLength(0);
   });
 });
+
+describe('session evaluation details', () => {
+  const rolls = [
+    roll('r1', [1, 2], 'b'),
+    roll('r2', [6, 6], 'a'),
+    roll('r3', [2, 1], 'b'),
+  ];
+
+  it('finds the lucky one wherever they are listed, the first on a tie', () => {
+    const lucks = playerLuck(rolls, [players[1], players[0]]);
+    expect(luckyOne(lucks)?.player.id).toBe('a');
+    const twins = playerLuck(
+      [roll('r1', [3, 4], 'a'), roll('r2', [3, 4], 'b')],
+      players,
+    );
+    expect(luckyOne(twins)?.player.id).toBe('a');
+    expect(luckyOne([...twins].reverse())?.player.id).toBe('b');
+  });
+
+  it('names the all-rolls curve', () => {
+    expect(curves(rolls, players).all.key).toBe('all');
+  });
+
+  it('keeps the outcomes of the asked source', () => {
+    expect(dieOutcomes(rolls, 'named:red', 'digital')).toHaveLength(3);
+  });
+
+  it('suggests jail from ten unlucky rolls on, and only for an unlucky die', () => {
+    const unlucky = Array.from({ length: 10 }, (_, i) => roll(`u${i}`, [4, 1]));
+    const red = [{ id: 'named:red', jailed: false }];
+    expect(jailSuggestions(unlucky, red)).toEqual([
+      { dieId: 'named:red', luck: dieLuck(unlucky, 'named:red') },
+    ]);
+    expect(jailSuggestions(unlucky.slice(1), red)).toEqual([]);
+    const lucky = Array.from({ length: 12 }, (_, i) => roll(`l${i}`, [4, 6]));
+    expect(jailSuggestions(lucky, red)).toEqual([]);
+  });
+});

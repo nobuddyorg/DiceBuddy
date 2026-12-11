@@ -78,3 +78,23 @@ describe('session card', () => {
     expect(solo.luckyOne).toBeUndefined();
   });
 });
+
+describe('session card details', () => {
+  it('keeps the first of two equally rare rolls', () => {
+    const rarest = rarestRoll([
+      roll('r1', [3, 4]),
+      roll('r2', [1, 1]),
+      roll('r3', [6, 6]),
+    ]);
+    expect(rarest?.roll.id).toBe('r2');
+  });
+
+  it('draws the luck curve and its band from the rolls', () => {
+    // 2d6: expected 7, variance 35/6 per roll.
+    const data = cardData([roll('r1', [6, 6]), roll('r2', [1, 1])], players);
+    expect(data.curve[0]).toBeCloseTo(5, 12);
+    expect(data.curve[1]).toBeCloseTo(0, 12);
+    expect(data.band[0]).toBeCloseTo(Math.sqrt(35 / 6), 12);
+    expect(data.band[1]).toBeCloseTo(Math.sqrt(70 / 6), 12);
+  });
+});

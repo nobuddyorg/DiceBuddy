@@ -38,6 +38,8 @@
     ".next",
     ".e2e-serve",
     "coverage",
+    "reports",
+    ".stryker-tmp",
     "test-results",
     "playwright-report"
   ]

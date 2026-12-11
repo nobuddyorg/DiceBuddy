@@ -5,7 +5,9 @@ import {
   contrast,
   ensureContrast,
   isSafeValue,
+  isTokenName,
   luminance,
+  NON_TEXT_PAIRS,
   parseHex,
   resolveTokens,
   type ResolvedTokens,
@@ -22,7 +24,10 @@ describe('colours', () => {
     expect(parseHex('#FF8000')).toEqual([255, 128, 0]);
     expect(parseHex('#fff')).toBeUndefined();
     expect(parseHex('red')).toBeUndefined();
-    expect(() => luminance('red')).toThrow();
+    expect(() => luminance('red')).toThrow('not a #rrggbb colour: red');
+    expect(parseHex(' #ff8000 ')).toEqual([255, 128, 0]);
+    expect(parseHex('x#ff8000')).toBeUndefined();
+    expect(parseHex('#ff8000x')).toBeUndefined();
   });
 
   it('works out WCAG luminance and contrast', () => {
@@ -43,6 +48,16 @@ describe('isSafeValue', () => {
     expect(isSafeValue('red}body{color:red')).toBe(false);
     expect(isSafeValue('red /* comment */')).toBe(false);
     expect(isSafeValue('url(javascript:alert(1))')).toBe(false);
+    expect(isSafeValue('url( javascript:alert(1))')).toBe(false);
+    expect(isSafeValue('url("javascript:alert(1)")')).toBe(false);
+    expect(isSafeValue("url(' javascript:alert(1)')")).toBe(false);
+    expect(isSafeValue('url( "javascript:alert(1)")')).toBe(false);
+  });
+
+  it('takes lower-case token names of letters, digits and dashes only', () => {
+    expect(isTokenName('chart-bar-2')).toBe(true);
+    expect(isTokenName('chart_bar')).toBe(false);
+    expect(isTokenName('Chart')).toBe(false);
   });
 });
 
@@ -66,6 +81,27 @@ describe('checkTokens', () => {
     ).toEqual([
       { kind: 'unsafe', token: 'ambient', value: 'none; color: red' },
     ]);
+  });
+
+  it('wants the accent colours as #rrggbb too', () => {
+    for (const token of [
+      'accent',
+      'accent-hover',
+      'accent-foreground',
+      'chart-highlight',
+    ])
+      expect(checkTokens({ ...graphiteLight, [token]: 'blue' })).toEqual([
+        { kind: 'notHex', token, value: 'blue' },
+      ]);
+  });
+
+  it('holds edges, the accent and every chart mark to 3:1', () => {
+    expect(NON_TEXT_PAIRS).toHaveLength(15);
+    for (const surface of ['background', 'card', 'muted']) {
+      expect(NON_TEXT_PAIRS).toContainEqual(['control-border', surface]);
+      expect(NON_TEXT_PAIRS).toContainEqual(['accent', surface]);
+    }
+    expect(NON_TEXT_PAIRS).toContainEqual(['series-6', 'card']);
   });
 
   it('names each pair below its minimum, with the ratio it reaches', () => {
@@ -96,6 +132,14 @@ describe('ensureContrast', () => {
     };
     const fixed = ensureContrast(chosen);
     expect(checkTokens(fixed)).toEqual([]);
+    // Each step moves 12 % of the way to black.
+    expect(fixed).toEqual({
+      ...chosen,
+      'muted-foreground': '#525252',
+      'control-border': '#666666',
+      accent: '#4d5375',
+      'accent-foreground': '#e0e0e0',
+    });
     expect(fixed.background).toBe(chosen.background);
     expect(fixed.card).toBe(chosen.card);
     expect(luminance(fixed['muted-foreground'])).toBeLessThan(
@@ -116,6 +160,43 @@ describe('ensureContrast', () => {
     expect(checkTokens(fixed)).toEqual([]);
     expect(fixed.background).toBe(dark.background);
     expect(luminance(fixed.foreground)).toBeGreaterThan(luminance('#303036'));
+  });
+
+  it('gives up after 40 rounds on a look that cannot pass', () => {
+    // All grey: the accent's text cannot clear 4.5:1 on an accent that must itself clear the page.
+    const grey = '#777777';
+    const chosen: ResolvedTokens = {
+      ...graphiteLight,
+      background: grey,
+      card: grey,
+      muted: grey,
+      foreground: grey,
+      accent: grey,
+      'accent-hover': grey,
+      'accent-foreground': grey,
+    };
+    const fixed = ensureContrast(chosen);
+    expect(fixed).toEqual({
+      ...chosen,
+      foreground: '#060606',
+      'muted-foreground': '#060607',
+      'control-border': '#2a2a2d',
+      danger: '#0c0404',
+      'series-1': '#002f48',
+      'series-2': '#482100',
+      'series-3': '#003525',
+      'series-4': '#491d35',
+      'series-5': '#1a2f3b',
+      'series-6': '#312a00',
+      'chart-bar': '#2a2a2f',
+      accent: '#060606',
+      'accent-foreground': '#767676',
+      'chart-highlight': '#25216a',
+    });
+    expect(checkTokens(fixed).map((issue) => issue.kind)).toEqual([
+      'contrast',
+      'contrast',
+    ]);
   });
 
   it('leaves a look with missing or malformed tokens for checkTokens to report', () => {

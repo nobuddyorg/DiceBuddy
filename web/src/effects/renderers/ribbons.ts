@@ -50,6 +50,7 @@ export const create: EffectFactory = (random) => {
           angle: offset + (index / count) * Math.PI * 2,
           speed:
             reach * between(random, 0.55, 0.95) * (0.6 + 0.4 * burst.power),
+          // Stryker disable next-line ArithmeticOperator: the sign is ±1, and x · ±1 = x / ±1.
           turn: between(random, 1.2, 2.6) * (random() < 0.5 ? -1 : 1),
           wobble: between(random, 0, Math.PI * 2),
           width: between(random, 7, 15) * (0.6 + 0.4 * burst.power),
@@ -82,6 +83,7 @@ export const create: EffectFactory = (random) => {
         );
       }
       for (let index = blooms.length - 1; index >= 0; index--)
+        // Stryker disable next-line EqualityOperator: a bloom has faded out at 1.2 s, so it draws nothing whether it goes then or a frame later.
         if (blooms[index].t > 1.2) blooms.splice(index, 1);
 
       ctx.lineCap = 'round';
@@ -97,11 +99,8 @@ export const create: EffectFactory = (random) => {
           ribbon.y += Math.sin(ribbon.angle) * ribbon.speed * dt;
           ribbon.points.push({ x: ribbon.x, y: ribbon.y });
         }
-        if (
-          ribbon.points.length > TRAIL ||
-          (!alive && ribbon.points.length > 0)
-        )
-          ribbon.points.shift();
+        // Shifting an empty trail does nothing.
+        if (ribbon.points.length > TRAIL || !alive) ribbon.points.shift();
         const fade = Math.max(0, 1 - ribbon.t / LIFE);
         const points = ribbon.points;
         for (let index = 1; index < points.length; index++) {
@@ -128,7 +127,11 @@ export const create: EffectFactory = (random) => {
         if (ribbons[index].t >= LIFE || ribbons[index].points.length === 0)
           ribbons.splice(index, 1);
       ctx.globalCompositeOperation = 'source-over';
-      return ribbons.length > 0 || blooms.length > 0;
+      return (
+        ribbons.length > 0 ||
+        // Stryker disable next-line ConditionalExpression: a bloom (1.2 s) never outlasts its ribbons, which grow until 1.54 s.
+        blooms.length > 0
+      );
     },
   };
 };

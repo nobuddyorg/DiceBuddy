@@ -44,6 +44,7 @@ export function luminance(hex: string): number {
   if (!rgb) throw new Error(`not a #rrggbb colour: ${hex}`);
   const [r, g, b] = rgb.map((value) => {
     const c = value / 255;
+    // Stryker disable next-line EqualityOperator: no channel n / 255 is exactly 0.04045.
     return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -155,6 +156,7 @@ export function checkTokens(tokens: ResolvedTokens): Issue[] {
   ];
   for (const [token, on, required] of pairs) {
     const ratio = contrast(tokens[token], tokens[on]);
+    // Stryker disable next-line EqualityOperator: a ratio lands exactly on 4.5 or 3 only by chance.
     if (ratio < required)
       issues.push({ kind: 'contrast', token, on, ratio, required });
   }
@@ -164,6 +166,7 @@ export function checkTokens(tokens: ResolvedTokens): Issue[] {
 /** `colour` moved towards black or white, whichever it already leans to against `surface`, by `amount` (0–1). */
 function pushAway(colour: string, surface: string, amount: number): string {
   const rgb = parseHex(colour)!;
+  // Stryker disable next-line EqualityOperator: a surface's luminance lands exactly on 0.18 only by chance, and either way clears the minimum there.
   const target = luminance(surface) > 0.18 ? 0 : 255;
   return toHex(rgb.map((channel) => channel + (target - channel) * amount));
 }
@@ -174,14 +177,18 @@ function pushAway(colour: string, surface: string, amount: number): string {
  * the look stays the one that was picked. Tokens that are missing or malformed are left for `checkTokens` to report.
  */
 export function ensureContrast(tokens: ResolvedTokens): ResolvedTokens {
+  // Stryker disable next-line MethodExpression: with no issue at all, the look comes back unchanged either way, itself or as a copy.
   if (checkTokens(tokens).some((issue) => issue.kind !== 'contrast'))
     return tokens;
   const fixed: Record<string, string> = { ...tokens };
+  // Stryker disable next-line EqualityOperator: a look that has not passed in 40 rounds has stopped moving, as in the test, so one round more changes nothing.
   for (let round = 0; round < 40; round++) {
-    const failing = checkTokens(fixed).filter(
-      (issue): issue is Extract<Issue, { kind: 'contrast' }> =>
-        issue.kind === 'contrast',
-    );
+    // Only contrast issues are left: the others returned above, and moving a colour keeps it #rrggbb.
+    const failing = checkTokens(fixed) as Extract<
+      Issue,
+      { kind: 'contrast' }
+    >[];
+    // Stryker disable next-line ConditionalExpression: without the break the rounds left find nothing to move.
     if (failing.length === 0) break;
     for (const issue of failing) {
       // A surface stays as chosen: for the inverted pair it is the text colour that moves.

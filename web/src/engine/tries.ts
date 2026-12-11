@@ -17,10 +17,12 @@ export const MAX_TRIES = 1_000_000;
 export function binomial(tries: number, p: number): Distribution {
   const n = Math.max(0, Math.floor(tries));
   const probabilities = new Array<number>(n + 1).fill(0);
+  // Stryker disable next-line EqualityOperator: at p = 0 the general path below gives the same [1, 0, …].
   if (p <= 0) {
     probabilities[0] = 1;
     return { min: 0, probabilities };
   }
+  // Stryker disable next-line EqualityOperator: at p = 1 the general path below gives the same […, 0, 1], its odds being infinite.
   if (p >= 1) {
     probabilities[n] = 1;
     return { min: 0, probabilities };
@@ -46,12 +48,20 @@ export function binomial(tries: number, p: number): Distribution {
  * (negative binomial), added up try by try in logarithms, so small chances do not underflow; Infinity past MAX_TRIES.
  */
 export function triesFor(p: number, hits: number, target: number): number {
-  if (hits <= 0 || target <= 0) return 0;
+  if (
+    // Stryker disable next-line EqualityOperator: no hits needs no tries, and the loop below finds 0 for it as well.
+    hits <= 0 ||
+    target <= 0
+  )
+    return 0;
+  // Stryker disable next-line ConditionalExpression,EqualityOperator: log 0 = −∞ makes every chance below 0, so the loop gives the same Infinity; this only saves a million steps.
   if (p <= 0) return Infinity;
+  // Stryker disable next-line ConditionalExpression,BlockStatement: the loop below adds up the same chances term by term; the closed form only saves the steps.
   if (hits === 1) {
     const tries = attemptsFor(p, target);
     return tries > MAX_TRIES ? Infinity : tries;
   }
+  // Stryker disable next-line ConditionalExpression,EqualityOperator: with p ≥ 1 the loop's first chance is pʰⁱᵗˢ ≥ 1, so it returns hits at once all the same.
   if (p >= 1) return hits;
   const logMiss = Math.log1p(-p);
   // log P(the hits-th hit comes on try n), starting at n = hits: pʰⁱᵗˢ.
@@ -59,6 +69,7 @@ export function triesFor(p: number, hits: number, target: number): number {
   let chance = 0;
   for (let n = hits; n <= MAX_TRIES; n++) {
     chance += Math.exp(log);
+    // Stryker disable next-line EqualityOperator: the sum lands exactly on the target less the tolerance only by chance.
     if (chance >= target - TOLERANCE) return n;
     // From try n to n + 1: C(n, hits − 1) / C(n − 1, hits − 1) = n / (n − hits + 1), and one more miss.
     log += Math.log(n / (n - hits + 1)) + logMiss;

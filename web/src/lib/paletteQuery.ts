@@ -21,6 +21,7 @@ function wordScore(word: string, target: string): number | undefined {
   if (at >= 0) {
     // Prefer the earliest match at a word start, then any earlier match.
     let best = at;
+    // Stryker disable next-line EqualityOperator: i is 0 only when at is, a word start, where best is 0 already.
     for (let i = at; i >= 0; i = target.indexOf(word, i + 1)) {
       if (isWordStart(target, i)) {
         best = i;
@@ -57,8 +58,8 @@ function wordScore(word: string, target: string): number | undefined {
  * Every word of the query has to match, in any order: "session new" finds "New session".
  */
 export function fuzzyScore(query: string, target: string): number | undefined {
-  const words = normalize(query).split(/\s+/).filter(Boolean);
-  if (words.length === 0) return 0;
+  // An empty query has no words, and scores 0.
+  const words = normalize(query).split(/\s/).filter(Boolean);
   const text = normalize(target);
   let total = 0;
   for (const word of words) {
@@ -92,14 +93,17 @@ export function rank<T extends Searchable>(
   items: readonly T[],
   query: string,
 ): T[] {
-  return items
-    .map((item, index) => ({ item, index, score: itemScore(item, query) }))
-    .filter(
-      (entry): entry is { item: T; index: number; score: number } =>
-        entry.score !== undefined,
-    )
-    .sort((a, b) => b.score - a.score || a.index - b.index)
-    .map((entry) => entry.item);
+  return (
+    items
+      .map((item) => ({ item, score: itemScore(item, query) }))
+      .filter(
+        (entry): entry is { item: T; score: number } =>
+          entry.score !== undefined,
+      )
+      // Array.prototype.sort is stable, so equally good matches keep their given order.
+      .sort((a, b) => b.score - a.score)
+      .map((entry) => entry.item)
+  );
 }
 
 /** What a typed query asks for beyond finding a command: dice to roll, or the chance of a sum. */
@@ -167,6 +171,7 @@ export function parseIntent(
   return { kind: 'roll', notation };
 }
 
+// Stryker disable next-line Regex: unanchored, one space matches where several do, and the spaces left on a side are dropped before it is compared.
 const VERSUS = /\s+(?:vs\.?|versus|gegen)\s+/iu;
 
 /**
@@ -187,7 +192,7 @@ export function parseVersus(
     // The whole side, spaces and the German W aside, must be that notation.
     const bare = (text: string) =>
       normalize(text)
-        .replace(/\s+/g, '')
+        .replace(/\s/g, '')
         .replace(/w(?=\d|%|\[)/g, 'd');
     return notation !== undefined && bare(side) === bare(notation)
       ? notation
@@ -202,13 +207,16 @@ function removeNotation(query: string, notation: string): string {
   const compact = notation.toLowerCase();
   // Walk the query, matching the notation's characters while skipping spaces and reading W as d.
   const lower = query.toLowerCase();
+  // Stryker disable next-line EqualityOperator: from the end there is nothing left to match, and the loop below stops at once.
   for (let start = 0; start < lower.length; start++) {
     let i = start;
     let j = 0;
-    while (i < lower.length && j < compact.length) {
+    // Past the end of the query lower[i] is undefined, which matches nothing and is no space: the loop stops there.
+    while (j < compact.length) {
       const a = lower[i];
       const b = compact[j];
-      if (a === b || (a === 'w' && b === 'd')) {
+      // A W typed where the notation has its d.
+      if (a === b || a + b === 'wd') {
         i++;
         j++;
       } else if (/\s/.test(a) && j > 0) i++;

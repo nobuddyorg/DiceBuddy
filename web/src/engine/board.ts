@@ -83,6 +83,7 @@ export function totalVariation(
   probabilities: readonly number[],
 ): number {
   const rolls = counts.reduce((sum, count) => sum + count, 0);
+  // Stryker disable next-line ConditionalExpression: with no rolls every share is 0/0 = NaN, and so is the sum.
   if (rolls === 0) return Number.NaN;
   let sum = 0;
   for (let index = 0; index < probabilities.length; index++)

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { formatPool } from './notation';
 import { candidatePools, closestPools, sumProbability } from './reverse';
@@ -42,5 +42,27 @@ describe('reverse calculator', () => {
     expect(
       sumProbability(distribution, { comparison: 'atMost', value: 2 }),
     ).toBeCloseTo(2 / 6);
+  });
+});
+
+describe('reverse calculator details', () => {
+  it('pairs every two kinds of dice', () => {
+    const notations = candidatePools().map(formatPool);
+    expect(notations).toContain('1d4+1d6');
+    expect(notations).toContain('9d12+1d20');
+    expect(notations).not.toContain('');
+  });
+
+  it('counts the dice of each candidate and prefers fewer on a tie', async () => {
+    // A fresh module, so the candidates (worked out once and kept) are counted within this test.
+    vi.resetModules();
+    const { closestPools } = await import('./reverse');
+    // No pool rolls exactly 0, so every candidate is equally close: the fewest dice come first.
+    const list = closestPools({ comparison: 'exactly', value: 0 }, 0, 7);
+    expect(list.map((candidate) => candidate.dice)).toEqual([
+      1, 1, 1, 1, 1, 1, 2,
+    ]);
+    const [best] = closestPools({ comparison: 'exactly', value: 2 }, 1 / 36, 1);
+    expect(best.dice).toBe(2);
   });
 });

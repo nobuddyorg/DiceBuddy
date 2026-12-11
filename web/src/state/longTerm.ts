@@ -45,6 +45,7 @@ export function luckByPlayerName(
   const byName = new Map<string, { name: string; rolls: RollRecord[] }>();
   for (const roll of rolls) {
     const name =
+      // Stryker disable next-line ConditionalExpression: the map has no name under undefined either; the check is for the types.
       roll.playerId === undefined ? undefined : nameOf.get(roll.playerId);
     if (!name) continue;
     const key = name.toLowerCase();

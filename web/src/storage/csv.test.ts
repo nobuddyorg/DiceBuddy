@@ -62,3 +62,57 @@ describe('CSV export', () => {
     ).toHaveLength(1);
   });
 });
+
+describe('CSV export details', () => {
+  const d6 = standardDie(6);
+  const rollIn = (sessionId: string, playerId?: string) => ({
+    id: `r-${sessionId}`,
+    sessionId,
+    time: 0,
+    playerId,
+    pool: { entries: [{ die: d6, count: 1 }] },
+    dice: [{ dieId: 'd6', faceIndex: 2, face: 3 }],
+    total: 3,
+    source: 'digital' as const,
+    hidden: true,
+  });
+  const data = {
+    sessions: [
+      {
+        id: 'a',
+        name: 'A',
+        createdAt: 0,
+        kind: 'play' as const,
+        passAndPlay: false,
+      },
+      {
+        id: 'b',
+        name: 'B',
+        createdAt: 0,
+        kind: 'play' as const,
+        passAndPlay: false,
+      },
+    ],
+    players: [],
+    // A roll of a deleted session, and one by a deleted player.
+    rolls: [rollIn('a'), rollIn('b'), rollIn('gone'), rollIn('a', 'left')],
+  };
+
+  it('writes the header and every session without a filter', () => {
+    expect(toCsv(data)).toBe(
+      [
+        'session,session_id,roll_id,time,player,pool,die_index,die_id,die,face,total,source,hidden',
+        'A,a,r-a,1970-01-01T00:00:00.000Z,,1d6,1,d6,d6,3,3,digital,true',
+        'B,b,r-b,1970-01-01T00:00:00.000Z,,1d6,1,d6,d6,3,3,digital,true',
+        ',gone,r-gone,1970-01-01T00:00:00.000Z,,1d6,1,d6,d6,3,3,digital,true',
+        'A,a,r-a,1970-01-01T00:00:00.000Z,,1d6,1,d6,d6,3,3,digital,true',
+        '',
+      ].join('\r\n'),
+    );
+  });
+
+  it('keeps only the asked session', () => {
+    const lines = toCsv(data, 'b').trim().split('\r\n');
+    expect(lines.slice(1).map((line) => line.split(',')[1])).toEqual(['b']);
+  });
+});

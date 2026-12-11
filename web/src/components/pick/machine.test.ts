@@ -65,6 +65,7 @@ describe('the picking round', () => {
     expect(result.outcome?.order).toHaveLength(3);
     expect(nextDeadline(result)).toBeUndefined();
     expect(ranks(result.outcome!).filter((rank) => rank === 0)).toHaveLength(1);
+    expect(ranks({ mode: 'order', order: [2, 0, 1] })).toEqual([1, 2, 0]);
   });
 
   it('moving does not restart the wait; adding or lifting a finger does', () => {
@@ -148,6 +149,10 @@ describe('the picking round', () => {
       phase: 'settling',
       since: 4000,
     });
+    expect(restart(withFingers(2), 4000)).toMatchObject({
+      phase: 'settling',
+      since: 4000,
+    });
     const idle = withFingers(1);
     expect(restart(idle, 4000)).toBe(idle);
   });
@@ -158,6 +163,8 @@ describe('the picking round', () => {
     expect(virtualAt(state, 120, 110, 56)?.id).toBe('m1');
     expect(virtualAt(state, 200, 200, 56)).toBeUndefined();
     expect(virtualAt(state, 300, 300, 56)).toBeUndefined();
+    // The edge of the radius still counts: 3–4–5 away with a radius of 5.
+    expect(virtualAt(state, 103, 104, 5)?.id).toBe('m1');
     // Placed fingers never hold a result open.
     const result = decided(state, 0);
     expect(touching(release(result, 't1', 1))).toBe(false);
@@ -219,6 +226,29 @@ describe('picking without touch', () => {
     expect(desktop.rx).toBeGreaterThan(desktop.ry * 1.5);
     // A stage too small for the ellipse still gets one.
     expect(ringLayout({ width: 100, height: 100 }).ry).toBe(24);
+  });
+
+  it('starts at the top and goes round clockwise, one placed ring per player', () => {
+    const size = { width: 400, height: 600 };
+    const { cx, cy, rx, ry } = ringLayout(size);
+    const state = pickAtOnce(4, size, START, source, 0);
+    const places = state.fingers.map((finger) => [finger.x, finger.y]);
+    const expected = [
+      [cx, cy - ry],
+      [cx + rx, cy],
+      [cx, cy + ry],
+      [cx - rx, cy],
+    ];
+    places.forEach(([x, y], index) => {
+      expect(x).toBeCloseTo(expected[index][0]);
+      expect(y).toBeCloseTo(expected[index][1]);
+    });
+    for (const [index, finger] of state.fingers.entries()) {
+      expect(finger.id).toBe(`keyboard-${index}`);
+      expect(finger.colour).toBe(index);
+      expect(finger.lifted).toBe(false);
+      expect(Object.keys(finger)).not.toContain('name');
+    }
   });
 
   it('clamps the count to 2…10 and names the rings', () => {

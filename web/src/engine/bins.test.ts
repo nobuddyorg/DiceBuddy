@@ -150,3 +150,45 @@ describe('bins', () => {
     );
   });
 });
+
+describe('bins at their boundaries', () => {
+  const die = (sides: number) => sum([sides, 1]);
+
+  it('keeps a total whose own chance is exactly the tail probability', () => {
+    expect(
+      likelyRange({ min: 0, probabilities: [1e-4, 1 - 2e-4, 1e-4] }),
+    ).toEqual([0, 2]);
+  });
+
+  it('gives up to 40 totals a bar each and cuts 41 into ranges', () => {
+    expect(PER_VALUE_MAX).toBe(40);
+    expect(binsFor(die(40))).toHaveLength(40);
+    const d41 = binsFor(die(41));
+    expect(d41).toHaveLength(21);
+    expect(d41[0]).toEqual({ from: 1, to: 2 });
+    expect(d41.at(-1)).toEqual({ from: 41, to: 41 });
+  });
+
+  it('takes a width that fills exactly MAX_BINS ranges', () => {
+    expect(MAX_BINS).toBe(24);
+    const d120 = binsFor(die(120));
+    expect(d120).toHaveLength(24);
+    expect(d120.every((bin) => bin.to - bin.from === 4)).toBe(true);
+  });
+
+  it('keeps empty ranges between the totals that can come up', () => {
+    const gaps = numericSumDistribution({
+      entries: [{ die: customDie([1, 100]), count: 1 }],
+    });
+    const bins = binsFor(gaps);
+    expect(bins).toHaveLength(20);
+    expect(binProbability(gaps, bins[1])).toBe(0);
+  });
+
+  it('counts a total at the start of a range and in the low tail', () => {
+    const bins = binsFor(bigSet);
+    expect(binIndex(bins, 1300)).toBe(11);
+    expect(binIndex(bins, 47)).toBe(0);
+    expect(binnedFrequencies([100], bigSet, bins)[0].count).toBe(1);
+  });
+});

@@ -39,11 +39,7 @@ export function pickTeams(
   if (!Number.isInteger(teams) || teams < 1)
     throw new RangeError('teams must be ≥ 1');
   const order = pickOrder(source, n);
-  const team = new Array<number>(n);
-  order.forEach((player, position) => {
-    team[player] = position % teams;
-  });
-  return team;
+  return order.map((_, player) => order.indexOf(player) % teams);
 }
 
 /** A decided round: positions are player indices; `order[0]` starts. */
