@@ -83,15 +83,17 @@ export function Figure({
   large?: boolean;
 }) {
   return (
+    // In a narrow `@container/figures` (three figures side by side would not fit their labels next to their buttons:
+    // "Mindestens" on a phone) each figure is a row of its own: label, value, button.
     <div
-      className="flex items-start justify-between gap-2"
+      className="flex items-start justify-between gap-2 @max-md/figures:items-center"
       data-figure
       data-testid={testId}
     >
-      <div className="min-w-0">
+      <div className="min-w-0 @max-md/figures:flex @max-md/figures:flex-1 @max-md/figures:items-baseline @max-md/figures:justify-between @max-md/figures:gap-3">
         <div className="eyebrow">{label}</div>
         <div
-          className={`tabular mt-0.5 font-semibold tracking-tight ${large ? 'text-3xl' : 'text-xl'}`}
+          className={`tabular mt-0.5 font-semibold tracking-tight @max-md/figures:mt-0 ${large ? 'text-3xl' : 'text-xl'}`}
         >
           {value}
         </div>
