@@ -16,8 +16,9 @@ const THEME_COLORS = [
 ];
 
 // Inline and blocking on purpose: anything deferred runs after first paint, the flash this prevents.
-// It sets light/dark, palette, accent, grain and motion from what localStorage holds (lib/appearance.ts).
-const THEME_INIT_SCRIPT = appearanceInitScript();
+// It sets light/dark, palette, accent, grain, motion and a world skin (with its fonts) from what localStorage holds
+// (lib/appearance.ts).
+const THEME_INIT_SCRIPT = appearanceInitScript(basePath);
 
 // Same pre-paint trick for `<html lang>`, kept in lockstep with I18nProvider's pickLanguage: stored, browser, else English.
 const LANG_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem('lang');var l=(s==='de'||s==='en')?s:(navigator.language||'').split('-')[0];document.documentElement.lang=(l==='de'||l==='en')?l:'en';}catch(e){}})();`;

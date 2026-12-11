@@ -41,7 +41,7 @@ export function Header() {
           {/* eslint-disable-next-line @next/next/no-img-element -- a static export serves the SVG as is; next/image adds nothing here */}
           <img src={`${basePath}/logo.svg`} alt="" width={28} height={28} />
           {/* Below 380 px the five buttons leave no room for the name: the logo stays, the name is still read out. */}
-          <span className="text-[1.0625rem] tracking-tight max-[379px]:sr-only">
+          <span className="wordmark text-[1.0625rem] tracking-tight max-[379px]:sr-only">
             DiceBuddy
           </span>
         </Link>

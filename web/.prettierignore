@@ -7,5 +7,6 @@ test-results
 playwright-report
 .next
 next-env.d.ts
-# Generated from src/lib/themes.ts (see src/lib/themeCss.test.ts).
+# Generated from src/lib/themes.ts (see src/lib/themeCss.test.ts) and src/lib/worldSkins.ts (see src/lib/skinCss.test.ts).
 src/app/themes/tokens.css
+src/app/themes/skins.css

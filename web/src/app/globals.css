@@ -1,6 +1,8 @@
 @import 'tailwindcss';
 @import './themes/tokens.css';
 @import './themes/aurora.css';
+@import './themes/skins.css';
+@import './themes/world.css';
 
 /* Dark follows an explicit attribute, not the media query: a visitor on a dark OS may ask for light. */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
@@ -10,7 +12,9 @@
  * into themes/tokens.css (lib/themeCss.ts; a unit test keeps the file in step) and keyed on three attributes of <html>:
  *   data-theme    light or dark: the base theme (Graphite) and the default accent (indigo) in that scheme;
  *   data-palette  another theme's tokens;
- *   data-accent   another accent, in the scheme's variant.
+ *   data-accent   another accent, in the scheme's variant;
+ *   data-skin     a world skin's tokens (themes/skins.css, from lib/worldSkins.ts), over palette and accent, with
+ *                 what tokens cannot say in themes/world.css.
  * Every text and mark colour clears WCAG's minimums for every theme × scheme × accent (lib/themeCheck.ts, run by
  * lib/contrast.test.ts). This file holds what every theme shares: how surfaces, motion and transitions use them.
  */

@@ -5,7 +5,7 @@
 import { atlasLayout, CELL_FILL, type AtlasLayout } from './mesh';
 import type { Body } from './plan';
 import { faceOutline, labelRoom, polyhedron, type Polyhedron } from './shapes';
-import type { LabelStyle, SkinLook } from './skins';
+import type { LabelStyle, Motif, SkinLook } from './skins';
 
 export interface FacePaint {
   readonly colour: HTMLCanvasElement;
@@ -99,6 +99,7 @@ export function paintFaces(body: Body, look: SkinLook): FacePaint {
   }
   if (look.brushed)
     brush(layers[1].context, surface.width, surface.height, look.roughness);
+  if (look.motif) paintMotif(layers[0].context, colour.width, cell, look.motif);
   poly.faces.forEach((face, index) => {
     const column = index % layout.columns;
     const row = Math.floor(index / layout.columns);
@@ -216,6 +217,134 @@ function pips(
     context.arc(x * spacing, -y * spacing, radius, 0, Math.PI * 2);
     context.fill();
   }
+}
+
+/** A repeatable stream of numbers in [0, 1): the same artwork on every paint. */
+function seededRandom(start: number) {
+  let seed = start;
+  return () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+}
+
+/**
+ * A world skin's motif, painted over the whole atlas under the labels: one continuous material, as if each die were cut
+ * from the same block. `cell` sets the scale, so a d20's small faces show the same grain as a d6's.
+ */
+function paintMotif(
+  context: CanvasRenderingContext2D,
+  size: number,
+  cell: number,
+  motif: Motif,
+) {
+  const random = seededRandom(29);
+  const height = context.canvas.height;
+  context.save();
+  context.strokeStyle = context.fillStyle = motif.colour;
+  context.lineCap = 'round';
+  switch (motif.kind) {
+    case 'veins':
+      // Mineral veins wandering across granite, and the speckle of its crystals.
+      for (let i = 0; i < (size * height) / 2600; i++) {
+        context.globalAlpha = 0.25 + random() * 0.35;
+        context.fillRect(random() * size, random() * height, 1.5, 1.5);
+      }
+      for (let i = 0; i < (size / cell) * 5; i++) {
+        let x = random() * size;
+        let y = random() * height;
+        context.globalAlpha = 0.35 + random() * 0.35;
+        context.lineWidth = 0.6 + random() * 1.8;
+        context.beginPath();
+        context.moveTo(x, y);
+        for (let step = 0; step < 6; step++) {
+          x += (random() - 0.3) * cell * 0.35;
+          y += (random() - 0.5) * cell * 0.35;
+          context.lineTo(x, y);
+        }
+        context.stroke();
+      }
+      break;
+    case 'pearl':
+      // Soft clouds of colour that the sheen plays over: moonstone's adularescence.
+      for (let i = 0; i < (size / cell) * 10; i++) {
+        const x = random() * size;
+        const y = random() * height;
+        const r = cell * (0.25 + random() * 0.6);
+        const glow = context.createRadialGradient(x, y, 0, x, y, r);
+        glow.addColorStop(0, motif.colour);
+        glow.addColorStop(1, 'transparent');
+        context.globalAlpha = 0.35 + random() * 0.4;
+        context.fillStyle = glow;
+        context.fillRect(x - r, y - r, r * 2, r * 2);
+      }
+      break;
+    case 'scales': {
+      // Overlapping scales, row on offset row, each rim dark with a lighter belly.
+      const r = cell / 9;
+      context.lineWidth = Math.max(1, r * 0.16);
+      for (let row = 0; row * r < height + r; row++)
+        for (let x = (row % 2) * r - r; x < size + r; x += r * 2) {
+          const y = row * r;
+          context.globalAlpha = 0.85;
+          context.beginPath();
+          context.arc(x + r, y, r, 0, Math.PI);
+          context.stroke();
+          context.globalAlpha = 0.18;
+          context.beginPath();
+          context.arc(x + r, y + r * 0.1, r * 0.55, 0, Math.PI);
+          context.fill();
+        }
+      break;
+    }
+    case 'swirl':
+      // Dark currents curling through deep water.
+      for (let i = 0; i < (size / cell) * 6; i++) {
+        const x = random() * size;
+        const y = random() * height;
+        const turn = random() < 0.5 ? 1 : -1;
+        context.globalAlpha = 0.3 + random() * 0.4;
+        context.lineWidth = 1 + random() * 2.5;
+        context.beginPath();
+        for (let t = 0; t < 14; t += 0.25) {
+          const radius = t * cell * 0.03;
+          const px = x + Math.cos(t * turn) * radius;
+          const py = y + Math.sin(t * turn) * radius;
+          if (t === 0) context.moveTo(px, py);
+          else context.lineTo(px, py);
+        }
+        context.stroke();
+      }
+      break;
+    case 'grain':
+      // Growth rings run along the board: long, gently waving lines of varying weight, and now and then a knot.
+      for (let y = 0; y < height; y += 2 + random() * 5) {
+        context.globalAlpha = 0.15 + random() * 0.45;
+        context.lineWidth = 0.6 + random() * 1.6;
+        const phase = random() * Math.PI * 2;
+        const amplitude = 1 + random() * 3;
+        context.beginPath();
+        for (let x = 0; x <= size; x += 8) {
+          const wave = y + Math.sin(x / (cell * 0.45) + phase) * amplitude;
+          if (x === 0) context.moveTo(x, wave);
+          else context.lineTo(x, wave);
+        }
+        context.stroke();
+      }
+      for (let i = 0; i < size / cell; i++) {
+        const x = random() * size;
+        const y = random() * height;
+        context.globalAlpha = 0.5;
+        context.lineWidth = 1.2;
+        for (let ring = 1; ring < 4; ring++) {
+          context.beginPath();
+          context.ellipse(x, y, ring * 5, ring * 2.2, 0, 0, Math.PI * 2);
+          context.stroke();
+        }
+      }
+      break;
+  }
+  context.restore();
 }
 
 /** Fine horizontal streaks of roughness, as left by brushing metal. */

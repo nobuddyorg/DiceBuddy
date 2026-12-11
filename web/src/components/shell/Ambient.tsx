@@ -1,9 +1,10 @@
 'use client';
 
-import { useSyncExternalStore } from 'react';
+import { useSyncExternalStore, type CSSProperties } from 'react';
 
 import { useTheme } from '@/lib/useTheme';
 import { theme, type ThemeDefinition } from '@/lib/themes';
+import { worldSkin, type SkinMotion } from '@/lib/worldSkins';
 
 /**
  * The background components a theme can draw behind the page (lib/themes.ts `layer`). Only the active theme's is
@@ -17,17 +18,33 @@ const LAYERS: Record<
 };
 
 /**
+ * The motion of a world skin (lib/worldSkins.ts `motion`): sparks over a forge, moonlit motes, rising embers,
+ * tentacles from the deep, dust in a sunbeam. Styled in themes/world.css; all of it holds still under reduced motion.
+ */
+const SKIN_LAYERS: Record<SkinMotion, () => React.ReactNode> = {
+  forge: ForgeLayer,
+  moon: MoonLayer,
+  embers: EmberLayer,
+  abyss: AbyssLayer,
+  dust: DustLayer,
+};
+
+/**
  * The layer behind the content, for what the page background cannot draw: the grain when it is on, and the theme's
- * own background component if it has one. The theme's light and pattern (--ambient, --pattern) are painted on the page
- * background itself (globals.css). This layer is fixed and composited, which costs every frame something, so it is
- * mounted only when there is something to show. While the tab is hidden, anything moving in it is paused outright
- * rather than left to the browser's throttling.
+ * own background component if it has one, or the world skin's motion while a skin is on (the skin replaces the
+ * theme's look). The light and pattern (--ambient, --pattern) are painted on the page background itself
+ * (globals.css). This layer is fixed and composited, which costs every frame something, so it is mounted only when
+ * there is something to show. While the tab is hidden, anything moving in it is paused outright rather than left to
+ * the browser's throttling.
  */
 export function Ambient() {
   const hidden = usePageHidden();
-  const { palette, grain } = useTheme();
-  const layer = theme(palette).layer;
-  const Layer = layer && LAYERS[layer];
+  const { palette, grain, skin } = useTheme();
+  const world = worldSkin(skin);
+  const layer = world ? undefined : theme(palette).layer;
+  const Layer = world?.motion
+    ? SKIN_LAYERS[world.motion]
+    : layer && LAYERS[layer];
   if (!Layer && !grain) return null;
   return (
     <div
@@ -47,6 +64,147 @@ function AuroraLayer() {
       <div className="aurora aurora-1" />
       <div className="aurora aurora-2" />
       <div className="aurora aurora-3" />
+    </div>
+  );
+}
+
+/** A particle's place and pace, as custom properties world.css animates with: across (%), duration, delay, drift. */
+type Particle = readonly [
+  x: number,
+  seconds: number,
+  delay: number,
+  drift: number,
+];
+
+function particleStyle([x, seconds, delay, drift]: Particle): CSSProperties {
+  return {
+    '--x': `${x}%`,
+    '--s': `${seconds}s`,
+    '--t': `${-delay}s`,
+    '--drift': `${drift}px`,
+  } as CSSProperties;
+}
+
+// Fixed, not random: the same on every render, and spread so no two rise together.
+const SPARKS: readonly Particle[] = [
+  [8, 6.1, 0.4, 18],
+  [17, 7.3, 3.1, -12],
+  [26, 5.4, 1.7, 22],
+  [38, 8.2, 5.2, -20],
+  [47, 6.6, 2.4, 10],
+  [55, 7.9, 0.9, -16],
+  [63, 5.8, 4.3, 24],
+  [72, 6.9, 2.9, -8],
+  [81, 7.6, 1.2, 14],
+  [91, 6.3, 3.8, -22],
+];
+
+const EMBERS: readonly Particle[] = [
+  ...SPARKS,
+  [4, 9.1, 6.2, 30],
+  [21, 8.4, 7.4, -26],
+  [33, 9.6, 2.2, 34],
+  [59, 8.8, 6.9, -30],
+  [77, 9.3, 4.9, 28],
+  [95, 8.1, 5.6, -34],
+];
+
+const MOTES: readonly Particle[] = [
+  [12, 19, 2, 40],
+  [24, 23, 11, -36],
+  [37, 17, 6, 30],
+  [52, 26, 15, -42],
+  [66, 21, 3, 38],
+  [79, 18, 9, -30],
+  [88, 24, 13, 34],
+];
+
+/** Dwarf: the forge's glow breathing at the foot of the page, and sparks flying up from it. */
+function ForgeLayer() {
+  return (
+    <div className="ambient-layer skin-layer skin-forge">
+      <div className="forge-glow" />
+      {SPARKS.map((spark) => (
+        <span key={spark[0]} className="spark" style={particleStyle(spark)} />
+      ))}
+    </div>
+  );
+}
+
+/** Dragon: embers drifting up on the heat, more of them and slower than a forge's sparks. */
+function EmberLayer() {
+  return (
+    <div className="ambient-layer skin-layer skin-embers">
+      <div className="forge-glow" />
+      {EMBERS.map((ember) => (
+        <span key={ember[0]} className="spark" style={particleStyle(ember)} />
+      ))}
+    </div>
+  );
+}
+
+/** Elven: the moon's halo, slowly brightening and dimming, and motes of light drifting like fireflies. */
+function MoonLayer() {
+  return (
+    <div className="ambient-layer skin-layer skin-moon">
+      <div className="moon-halo" />
+      {MOTES.map((mote) => (
+        <span key={mote[0]} className="mote" style={particleStyle(mote)} />
+      ))}
+    </div>
+  );
+}
+
+/** Western: a slanting beam of afternoon light with dust turning in it. */
+function DustLayer() {
+  return (
+    <div className="ambient-layer skin-layer skin-dust">
+      <div className="dust-beam" />
+      {MOTES.map((mote) => (
+        <span key={mote[0]} className="mote" style={particleStyle(mote)} />
+      ))}
+    </div>
+  );
+}
+
+/** One tentacle, its base at the bottom of the box: a tapering curl with a row of suckers. */
+function Tentacle() {
+  return (
+    <svg viewBox="0 0 120 400" preserveAspectRatio="xMidYMax meet">
+      <path
+        className="tentacle-body"
+        d="M40 400C36 300 70 250 52 170 40 115 50 60 82 48c18-6 26 14 12 24-8 6-16-2-10-8-8 6-22 28-18 76 4 60 26 120 14 260z"
+      />
+      <g className="tentacle-suckers">
+        <circle cx="72" cy="350" r="5" />
+        <circle cx="69" cy="300" r="4.6" />
+        <circle cx="68" cy="252" r="4.2" />
+        <circle cx="64" cy="208" r="3.8" />
+        <circle cx="61" cy="168" r="3.3" />
+        <circle cx="62" cy="128" r="2.8" />
+        <circle cx="70" cy="92" r="2.2" />
+      </g>
+    </svg>
+  );
+}
+
+/**
+ * Cosmic horror: tentacles reaching up from below the page, each swaying to its own uneven rhythm so they never fall
+ * into step, over a glow from the deep that swells and ebbs.
+ */
+function AbyssLayer() {
+  return (
+    <div className="ambient-layer skin-layer skin-abyss">
+      <div className="abyss-glow" />
+      <div className="tentacle tentacle-a">
+        <Tentacle />
+      </div>
+      <div className="tentacle tentacle-b">
+        <Tentacle />
+      </div>
+      <div className="tentacle tentacle-c">
+        <Tentacle />
+      </div>
     </div>
   );
 }
