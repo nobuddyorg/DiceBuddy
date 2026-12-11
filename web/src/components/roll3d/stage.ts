@@ -1,6 +1,7 @@
 // The 3D table, loaded only when dice are first thrown (or the browser is idle): one three.js renderer for the page's
 // life, its canvas moved to wherever dice are shown. It draws only while dice move; between throws it does nothing.
 
+import type { Impact } from '@/feedback/sound';
 import {
   BufferGeometry,
   CanvasTexture,
@@ -72,10 +73,8 @@ export interface Look {
   readonly theme: Theme;
 }
 
-export interface Hit {
-  readonly time: number;
-  readonly strength: number;
-}
+/** A touch-down, as the sound and vibration take it. */
+export type Hit = Impact;
 
 export interface Throw {
   /** Every touch-down, seconds from the start (onStart): for sound and vibration in step with the dice. */
@@ -579,8 +578,17 @@ class Stage {
       else run.frame = requestAnimationFrame(tick);
     };
     run.frame = requestAnimationFrame(tick);
+    // Each touch-down knows where it happens and on what, for the sound (feedback/sound.ts, playImpactSound).
+    const reach = Math.max(1, ...dice.map((die) => Math.abs(die.flight.to[0])));
+    const material = skinLook(look.skin, look.theme).finish;
     const hits = dice
-      .flatMap((die) => impacts(die.flight))
+      .flatMap((die) =>
+        impacts(die.flight).map((hit) => ({
+          ...hit,
+          pan: die.flight.to[0] / reach,
+          material,
+        })),
+      )
       .sort((a, b) => a.time - b.time);
     return {
       hits,

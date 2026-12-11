@@ -64,9 +64,14 @@ export function playRollSound(dice: number): void {
 }
 
 /** A touch-down of a 3D die: seconds from now and how hard (0–1). */
+/** A die touching down: seconds after the throw starts, and how hard (1 for the first fall). */
 export interface Impact {
   readonly time: number;
   readonly strength: number;
+  /** Where on screen, from -1 (left) to 1 (right), for a sound placed in stereo. */
+  readonly pan?: number;
+  /** The die's finish (the skin's material, such as 'glass' or 'metal'), for a sound that suits it. */
+  readonly material?: string;
 }
 
 /**
@@ -98,7 +103,10 @@ export function impactPlan(
     }));
 }
 
-/** Plays the touch-downs; the returned function silences the rest (when the animation is skipped). */
+/**
+ * Plays the touch-downs; the returned function silences the rest (when the animation is skipped). The one place the
+ * 3D dice make their sound: a voice per impact (by material, strength and pan) plugs in here.
+ */
 export function playImpactSound(impacts: readonly Impact[]): () => void {
   return playClicks(impactPlan(impacts, Math.random));
 }
