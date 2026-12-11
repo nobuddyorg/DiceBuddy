@@ -9,7 +9,8 @@ export function Segmented<T extends string>({
   testId,
 }: {
   label: string;
-  options: readonly { value: T; label: string }[];
+  /** `lang` marks a label written in another language than the page (a language's own name). */
+  options: readonly { value: T; label: string; lang?: string }[];
   value: T;
   onChange: (value: T) => void;
   testId?: string;
@@ -21,6 +22,7 @@ export function Segmented<T extends string>({
         {options.map((option) => (
           <label
             key={option.value}
+            lang={option.lang}
             className="flex min-h-10 flex-1 cursor-pointer items-center justify-center rounded-md px-3 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground has-[:checked]:bg-foreground has-[:checked]:text-background has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
           >
             <input

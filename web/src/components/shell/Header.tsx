@@ -4,11 +4,11 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 
 import { PaletteButton } from '@/components/palette/PaletteButton';
-import { LANGUAGES } from '@/i18n/I18nProvider';
 import { useI18n } from '@/i18n/useI18n';
 import { nextThemePreference, useTheme } from '@/lib/useTheme';
 
 import { Icon } from './Icon';
+import { LanguageMenu } from './LanguageMenu';
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 
@@ -35,10 +35,8 @@ function useWordmarkFits() {
 }
 
 export function Header() {
-  const { t, language, setLanguage } = useI18n();
+  const { t } = useI18n();
   const { preference, setThemePreference } = useTheme();
-  const nextLanguage =
-    LANGUAGES[(LANGUAGES.indexOf(language) + 1) % LANGUAGES.length];
   const themeIcon =
     preference === 'system'
       ? 'system'
@@ -84,17 +82,7 @@ export function Header() {
           </span>
         </Link>
         <PaletteButton />
-        <button
-          type="button"
-          className={iconButton}
-          onClick={() => setLanguage(nextLanguage)}
-          aria-label={t('header.language', {
-            language: t(`languages.${nextLanguage}`),
-          })}
-          data-testid="language-toggle"
-        >
-          {nextLanguage.toUpperCase()}
-        </button>
+        <LanguageMenu buttonClassName={iconButton} />
         <button
           type="button"
           className={iconButton}

@@ -1,17 +1,19 @@
 import type { Face } from '@/engine/dice';
 import type { RollOdds } from '@/engine/odds';
 import type {
-  Language,
+  TranslateCount,
   TranslationKey,
   TranslationValues,
 } from '@/i18n/I18nProvider';
+import type { Language } from '@/i18n/languages';
 import { percentDigits } from '@/lib/format';
 
 type Translate = (key: TranslationKey, values?: TranslationValues) => string;
 
-/** The words to read a roll in: the app's `t` and the locale its numbers are written for. */
+/** The words to read a roll in: the app's `t` and `tCount`, and the locale its numbers are written for. */
 export interface Words {
   readonly t: Translate;
+  readonly tCount: TranslateCount;
   readonly locale: string;
 }
 
@@ -66,7 +68,6 @@ export function rollPhrase(
           }),
         ];
   if (options.dice && faces.length <= MAX_SPOKEN_DICE) {
-    const one = new Intl.PluralRules(locale).select(faces.length) === 'one';
     const shown = list(
       faces.map((face) =>
         typeof face === 'number' ? number.format(face) : face,
@@ -76,8 +77,7 @@ export function rollPhrase(
     const { modifier } = roll;
     const amount = number.format(Math.abs(modifier));
     parts.push(
-      t(one ? 'speech.dice_one' : 'speech.dice', {
-        count: number.format(faces.length),
+      words.tCount('speech.dice', faces.length, {
         faces:
           modifier > 0
             ? t('speech.plus', { faces: shown, modifier: amount })

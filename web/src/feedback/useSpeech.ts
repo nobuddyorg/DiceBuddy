@@ -9,7 +9,7 @@ import {
 } from 'react';
 
 import { poolModifier } from '@/engine/dice';
-import type { Language } from '@/i18n/I18nProvider';
+import type { Language } from '@/i18n/languages';
 import { useI18n } from '@/i18n/useI18n';
 import { useAppState } from '@/state/AppState';
 import { cachedRollOdds } from '@/state/rolls';
@@ -89,13 +89,13 @@ export function say(
  * roll is read only once its 3D dice have landed.
  */
 export function useReadAloud() {
-  const { t, locale, language } = useI18n();
+  const { t, tCount, locale, language } = useI18n();
   const { settings } = useAppState();
   // Asking for the voices early lets a browser that loads them lazily have them ready by the first roll.
   useVoices(settings.readAloud);
-  const latest = useRef({ settings, language, words: { t, locale } });
+  const latest = useRef({ settings, language, words: { t, tCount, locale } });
   useLayoutEffect(() => {
-    latest.current = { settings, language, words: { t, locale } };
+    latest.current = { settings, language, words: { t, tCount, locale } };
   });
 
   const speak = useCallback((roll: RollRecord) => {

@@ -4,6 +4,7 @@ import './globals.css';
 import { PowerTools } from '@/components/palette/PowerTools';
 import { AppShell } from '@/components/shell/AppShell';
 import { I18nProvider } from '@/i18n/I18nProvider';
+import { languageInitScript } from '@/i18n/languages';
 import { appearanceInitScript } from '@/lib/appearance';
 import { bootScript } from '@/lib/boot';
 import { AppStateProvider } from '@/state/AppState';
@@ -21,8 +22,9 @@ const THEME_COLORS = [
 // (lib/appearance.ts).
 const THEME_INIT_SCRIPT = appearanceInitScript(basePath);
 
-// Same pre-paint trick for `<html lang>`, kept in lockstep with I18nProvider's pickLanguage: stored, browser, else English.
-const LANG_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem('lang');var l=(s==='de'||s==='en')?s:(navigator.language||'').split('-')[0];document.documentElement.lang=(l==='de'||l==='en')?l:'en';}catch(e){}})();`;
+// Same pre-paint trick for `<html lang>`, generated from the language registry and deciding as pickLanguage does
+// (i18n/languages.ts): stored, else the first browser language the app has, else English.
+const LANG_INIT_SCRIPT = languageInitScript();
 
 // The page is prerendered in English with nothing saved yet. Until the app has its language and the device's saved data
 // (AppShell), the content is not shown, so it opens as it will stay rather than in English and then changing. Should

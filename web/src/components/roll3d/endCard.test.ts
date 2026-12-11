@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { customDie, standardDie, type Die, type Face } from '@/engine/dice';
 import de from '@/i18n/de.json';
 import en from '@/i18n/en.json';
-import { interpolate, resolveTranslationKey } from '@/i18n/I18nProvider';
+import { interpolate, resolveTranslationKey } from '@/i18n/translate';
 import { rollRecord } from '@/state/rolls';
 import type { RollRecord } from '@/storage/schema';
 

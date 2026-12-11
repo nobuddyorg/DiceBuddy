@@ -49,6 +49,13 @@ for (const theme of ['light', 'dark'] as const) {
       });
     }
 
+    test('the open language menu has no WCAG violations', async ({ page }) => {
+      await page.goto('./');
+      await page.getByTestId('language-toggle').click();
+      await expect(page.getByTestId('language-menu')).toBeVisible();
+      await expectNoViolations(page);
+    });
+
     test('a big mixed set: grouped result, save hint, session and calculator have no WCAG violations', async ({
       page,
     }) => {

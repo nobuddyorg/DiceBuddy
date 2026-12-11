@@ -16,12 +16,8 @@
     "settings": "Settings"
   },
   "header": {
-    "language": "Language: {language}. Switch language",
+    "language": "Language: {language}. Choose language",
     "theme": "Theme: {theme}. Switch theme"
-  },
-  "languages": {
-    "en": "English",
-    "de": "Deutsch"
   },
   "theme": {
     "system": "System",

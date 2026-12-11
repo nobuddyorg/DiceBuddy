@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 
-import { enableFeature, expect, test } from './fixture';
+import { chooseLanguage, enableFeature, expect, test } from './fixture';
 
 const palette = (page: Page) => page.getByTestId('command-palette');
 const paletteInput = (page: Page) => page.getByTestId('palette-input');
@@ -209,7 +209,7 @@ test.describe('keyboard shortcuts', () => {
   test('are listed in Help', async ({ page }) => {
     await page.goto('help/');
     await expect(page.getByTestId('help-shortcuts')).toContainText('Ctrl');
-    await page.getByTestId('language-toggle').click();
+    await chooseLanguage(page, 'de');
     await expect(page.getByTestId('help-shortcuts')).toContainText(
       'Tastenkürzel',
     );

@@ -1,12 +1,14 @@
 import type { Page } from '@playwright/test';
 
+import { LANGUAGES, type Language } from '../src/i18n/languages';
 import { WORLD_SKINS } from '../src/lib/worldSkins';
 import { enableFeature, expect, FEATURES, ROUTES, test } from './fixture';
 
 /**
  * Nothing on a page may run into anything else: no text under a button, no two controls on top of each other, no two
  * texts over each other, no page wider than the screen. Checked on a narrow phone (360 px, the most common small
- * Android width) in both languages, as German words are longer: "Mindestens" did not fit next to its info button.
+ * Android width) in every language the app speaks, as some words are longer: German "Mindestens" did not fit next to
+ * its info button.
  * And in every world skin, whose display faces are wider than the plain one: the Western wordmark pushed the header's
  * last button off the screen. And again in each skin turned all the way up, whose titles are bigger still: Rye's
  * "Langzeitstatistik" made the Stats page wider than a 360 px phone.
@@ -146,7 +148,7 @@ async function collisionsOn(page: Page, where: string): Promise<string[]> {
 /** Every page, with every extra on and a roll on the Roll page, checked in `lang`. */
 async function collisionsEverywhere(
   page: Page,
-  lang: 'en' | 'de',
+  lang: Language,
   skin?: string,
   viewport = PHONE,
   extreme = false,
@@ -193,14 +195,30 @@ async function collisionsEverywhere(
   return found;
 }
 
-for (const lang of ['en', 'de'] as const) {
-  test(`nothing runs into anything on a narrow phone, in ${lang === 'en' ? 'English' : 'German'}`, async ({
+const inEnglish = new Intl.DisplayNames(['en'], { type: 'language' });
+
+for (const lang of LANGUAGES) {
+  test(`nothing runs into anything on a narrow phone, in ${inEnglish.of(lang)}`, async ({
     page,
   }) => {
     test.slow();
     expect(await collisionsEverywhere(page, lang)).toEqual([]);
   });
 }
+
+test('the open language menu fits a narrow phone and covers nothing in the header', async ({
+  page,
+}) => {
+  await page.setViewportSize(PHONE);
+  await page.goto('./');
+  await page.getByTestId('language-toggle').click();
+  const menu = page.getByTestId('language-menu');
+  await expect(menu).toBeVisible();
+  const box = (await menu.boundingBox())!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(PHONE.width);
+  expect(await collisionsOn(page, 'language menu')).toEqual([]);
+});
 
 // One test per skin, phone and level, in German, the longer language: each walks every page.
 for (const skin of WORLD_SKINS)

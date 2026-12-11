@@ -4,12 +4,8 @@ import { diceCount, type Pool } from '@/engine/dice';
 import { summarize, sumDistribution } from '@/engine/distribution';
 import { formatPool } from '@/engine/notation';
 import { headToHead } from '@/engine/versus';
-import {
-  resolveTranslationKey,
-  type TranslationKey,
-} from '@/i18n/I18nProvider';
-import de from '@/i18n/de.json';
-import en from '@/i18n/en.json';
+import type { TranslationKey } from '@/i18n/I18nProvider';
+import { resolveTranslationKey } from '@/i18n/translate';
 import { useI18n } from '@/i18n/useI18n';
 import { formatNumber, formatPercent } from '@/lib/format';
 import {
@@ -20,7 +16,7 @@ import {
 } from '@/lib/paletteQuery';
 import type { ShortcutId } from '@/lib/shortcuts';
 import { THEME_PREFERENCES, useTheme } from '@/lib/useTheme';
-import { LANGUAGES } from '@/i18n/I18nProvider';
+import { LANGUAGE_REGISTRY, LANGUAGES, nativeName } from '@/i18n/languages';
 import { answer } from '@/state/calculator';
 import { useAppState } from '@/state/AppState';
 import { FEATURES, type Feature } from '@/storage/schema';
@@ -62,8 +58,8 @@ export interface Command extends Searchable {
   run(): void;
 }
 
-// The other language's words find a command too: a German speaker who types "calculator" still gets there.
-const DICTIONARIES = [en, de];
+// Every registered language's words find a command too: a German speaker who types "calculator" still gets there.
+const DICTIONARIES = LANGUAGE_REGISTRY.map((entry) => entry.dictionary);
 const inEveryLanguage = (key: TranslationKey) =>
   DICTIONARIES.map((dictionary) =>
     resolveTranslationKey(dictionary, key),
@@ -472,7 +468,7 @@ export function useCommands(query: string, close: () => void): Command[] {
       id: `language-${other}`,
       group: 'settings',
       icon: 'globe',
-      label: t('palette.language', { language: t(`languages.${other}`) }),
+      label: t('palette.language', { language: nativeName(other) }),
       keywords: [...inEveryLanguage('settings.language'), other],
       hint: language === other ? t('palette.current') : undefined,
       run: act(() => setLanguage(other)),
