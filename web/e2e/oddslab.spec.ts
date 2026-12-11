@@ -104,10 +104,14 @@ test.describe('odds lab', () => {
     await expect(versus.getByTestId('oddslab-versus-margin')).toContainText(
       '0',
     );
-    // Two equal pools: the same chance to win either way.
-    const win = await versus.getByTestId('oddslab-versus-win').innerText();
-    const loss = await versus.getByTestId('oddslab-versus-loss').innerText();
-    expect(win.split('\n').at(-1)).toBe(loss.split('\n').at(-1));
+    // Two equal pools: the same chance to win either way. The values, not the whole figures, whose text ends in the
+    // info button's "i"; each waits until it shows a number.
+    const value = (testId: string) =>
+      versus.getByTestId(testId).locator('[data-figure-value]');
+    await expect(value('oddslab-versus-win')).toHaveText(/\d/);
+    await expect(value('oddslab-versus-loss')).toHaveText(
+      await value('oddslab-versus-win').innerText(),
+    );
     await expect(versus.getByTestId('oddslab-versus-chart')).toBeVisible();
   });
 

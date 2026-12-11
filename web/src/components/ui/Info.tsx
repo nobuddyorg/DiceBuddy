@@ -94,6 +94,7 @@ export function Figure({
         <div className="eyebrow">{label}</div>
         <div
           className={`tabular mt-0.5 font-semibold tracking-tight @max-md/figures:mt-0 ${large ? 'text-3xl' : 'text-xl'}`}
+          data-figure-value
         >
           {value}
         </div>
