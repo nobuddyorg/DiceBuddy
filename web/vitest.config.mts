@@ -34,6 +34,11 @@ export default defineConfig({
         'src/feedback/plan.ts',
         'src/feedback/synth.ts',
         'src/feedback/sound.ts',
+        'src/components/pick/selection.ts',
+        'src/components/pick/machine.ts',
+        'src/components/pick/announce.ts',
+        'src/components/pick/colours.ts',
+        'src/effects/**/*.ts',
       ],
       exclude: ['src/**/use*.ts', '**/*.d.ts'],
       thresholds: {

@@ -25,6 +25,7 @@ test.describe('feature switches', () => {
     await expect(page.getByTestId('session-card')).toHaveCount(0);
     await expect(page.getByTestId('stats-link')).toHaveCount(0);
     await expect(page.getByTestId('share-link')).toHaveCount(0);
+    await expect(page.getByTestId('pick-link')).toHaveCount(0);
 
     await page.goto('settings/');
     for (const feature of FEATURES)
@@ -43,6 +44,7 @@ test.describe('feature switches', () => {
       'sessionCard',
       'stats',
       'share',
+      'startPlayer',
       'diceWorkshop',
       'learn',
     ]);
@@ -62,6 +64,7 @@ test.describe('feature switches', () => {
     await expect(page.getByTestId('session-card')).toBeVisible();
     await expect(page.getByTestId('stats-link')).toBeVisible();
     await expect(page.getByTestId('share-link')).toBeVisible();
+    await expect(page.getByTestId('pick-link')).toBeVisible();
   });
 
   for (const [route, feature, content] of [
@@ -69,6 +72,7 @@ test.describe('feature switches', () => {
     ['learn/', 'learn', 'learn-tabs'],
     ['stats/', 'stats', 'stats-all-time'],
     ['table/', 'tableMode', 'table-mode'],
+    ['pick/', 'startPlayer', 'pick-stage'],
   ] as const) {
     test(`/${route} offers to switch ${feature} on, then shows it`, async ({
       page,
@@ -76,7 +80,7 @@ test.describe('feature switches', () => {
       await page.goto(route);
       await expect(page.getByTestId('feature-off')).toBeVisible();
       await expect(page.getByTestId(content)).toHaveCount(0);
-      // The way back is there: the bottom bar shows, even on the table-mode address.
+      // The way back is there: the bottom bar shows, even on the table-mode and picker addresses.
       await expect(page.getByTestId('nav-roll')).toBeVisible();
       await page.getByTestId('feature-enable').click();
       await expect(page.getByTestId(content)).toBeVisible();
