@@ -321,15 +321,8 @@ test.describe('links', () => {
   }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.goto('./');
-    // A plain-http deploy has no clipboard: the app shows the link to copy by hand instead.
-    const secure = await page.evaluate(() => window.isSecureContext);
     const expectCopied = async (link: string) => {
       const toast = page.getByTestId('toast');
-      if (!secure) {
-        await expect(toast).toContainText('Copying was not allowed');
-        await expect(toast).toContainText(link);
-        return;
-      }
       await expect(toast).toContainText('Link copied');
       expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
         link,
@@ -374,10 +367,6 @@ test.describe('links', () => {
       'Service workers under test automation are reliable in Chromium only.',
     );
     await page.goto('./');
-    test.skip(
-      !(await page.evaluate(() => window.isSecureContext)),
-      'No service worker outside a secure context.',
-    );
     await page.evaluate(() =>
       navigator.serviceWorker.ready.then(() => undefined),
     );

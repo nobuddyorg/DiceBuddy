@@ -129,7 +129,6 @@ jobs:
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
   # The suite against the live origin: a Node prerender masks failures only the browser bundle shows. Chromium only: the run is read-only (nothing leaves the browser) and must stay quick.
-  # The suite against the live origin: a Node prerender masks failures only the browser bundle shows. Chromium only, so it stays quick.
   smoke_test:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -146,9 +145,11 @@ jobs:
 
       - run: npx playwright install --with-deps chromium
       # Through env, not the command line: `${{ }}` substitutes before the shell parses. E2E_BASE_URL also stops the config starting its own server.
-      - run: npm run e2e -- --project=chromium
+      # On https: with "Enforce HTTPS" off, Pages reports a custom domain as http:// and serves it there too, but a plain-http
+      # page is no secure context, so the camera, Bluetooth, motion sensors, clipboard and offline mode the suite tests are missing.
+      - run: E2E_BASE_URL="https://${PAGE_URL#*://}" npm run e2e -- --project=chromium
         env:
-          E2E_BASE_URL: ${{ needs.deploy.outputs.page_url }}
+          PAGE_URL: ${{ needs.deploy.outputs.page_url }}
 
       - name: Keep the report from a failed run
         if: failure()
