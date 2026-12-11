@@ -1,6 +1,14 @@
 'use client';
 
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useSyncExternalStore } from 'react';
+
+import {
+  APPEARANCE_STORAGE_KEY,
+  fixedScheme,
+  parseAppearance,
+  schemeFor,
+  type Appearance,
+} from './appearance';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
 export type ResolvedTheme = 'light' | 'dark';
@@ -56,6 +64,32 @@ function readPreference(): ThemePreference {
   }
 }
 
+function readAppearanceMirror(): string | null {
+  try {
+    return localStorage.getItem(APPEARANCE_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Copies the look from the settings store into localStorage, where the head script finds it before the next first
+ * paint, and tells every useTheme on the page. A no-op when the copy is current.
+ */
+export function mirrorAppearance(appearance: Appearance): void {
+  const serialized = JSON.stringify(appearance);
+  try {
+    if (localStorage.getItem(APPEARANCE_STORAGE_KEY) === serialized) return;
+    localStorage.setItem(APPEARANCE_STORAGE_KEY, serialized);
+  } catch {
+    // Site data blocked: the look still applies for this visit, it just starts from the default next time.
+    return;
+  }
+  window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
+}
+
+const subscribeNever = () => () => undefined;
+
 function subscribeSystem(onChange: () => void) {
   const media = window.matchMedia(THEME_MEDIA_QUERY);
   media.addEventListener('change', onChange);
@@ -66,7 +100,10 @@ function readSystemPrefersDark(): boolean {
   return window.matchMedia(THEME_MEDIA_QUERY).matches;
 }
 
-/** The stored preference, the system scheme and a setter; the resolved theme lands on `<html data-theme>`. */
+/**
+ * The stored preference, the system scheme and a setter; the resolved theme lands on `<html data-theme>`.
+ * A palette made for one scheme (Midnight is dark, Porcelain light) keeps it, whatever the preference.
+ */
 export function useTheme() {
   // Read as an external store, not copied into state, so two mounted controls can never disagree.
   const preference = useSyncExternalStore<ThemePreference>(
@@ -80,11 +117,32 @@ export function useTheme() {
     () => false,
   );
 
-  const resolved = resolveTheme(preference, systemPrefersDark);
+  const mirrored = useSyncExternalStore<string | null>(
+    subscribePreference,
+    readAppearanceMirror,
+    () => null,
+  );
+  const appearance = useMemo(() => parseAppearance(mirrored), [mirrored]);
+  const palette = appearance.palette;
 
+  const resolved = schemeFor(
+    palette,
+    resolveTheme(preference, systemPrefersDark),
+  );
+
+  // The head script set the attribute before the first paint; while the static HTML hydrates, the stores read their
+  // server values, so writing then could flash the wrong scheme for a frame.
+  const hydrated = useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false,
+  );
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', resolved);
-  }, [resolved]);
+    if (!hydrated) return;
+    const root = document.documentElement;
+    if (root.getAttribute('data-theme') !== resolved)
+      root.setAttribute('data-theme', resolved);
+  }, [hydrated, resolved]);
 
   const setThemePreference = (next: ThemePreference) => {
     try {
@@ -96,5 +154,15 @@ export function useTheme() {
     window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
   };
 
-  return { preference, resolved, setThemePreference };
+  return {
+    preference,
+    resolved,
+    setThemePreference,
+    /** The theme on screen, as the head script left it or the settings last set it. */
+    palette,
+    /** The scheme the palette is fixed to, when it is: the light/dark choice then waits for another palette. */
+    fixed: fixedScheme(palette),
+    /** Whether the grain is on, from the same copy. */
+    grain: appearance.grain,
+  };
 }

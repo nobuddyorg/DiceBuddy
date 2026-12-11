@@ -132,3 +132,30 @@ export async function enableFeature(
       });
   }).toPass();
 }
+
+/**
+ * Picks a look in Settings → Appearance, as a person would, and waits until it is stored: the next page load must
+ * start in it. `scheme` sets the light/dark choice first, for the styles that come in both.
+ */
+export async function chooseLook(
+  page: Page,
+  look: { palette: string; accent?: string; scheme?: 'light' | 'dark' },
+): Promise<void> {
+  await page.goto('settings/');
+  await whenReady(page);
+  if (look.scheme)
+    await page
+      .getByTestId('settings-theme')
+      .getByText(look.scheme === 'dark' ? /^(Dark|Dunkel)$/ : /^(Light|Hell)$/)
+      .click();
+  await page.getByTestId(`palette-${look.palette}`).click();
+  if (look.accent) await page.getByTestId(`accent-${look.accent}`).click();
+  const html = page.locator('html');
+  await expect(html).toHaveAttribute('data-palette', look.palette);
+  if (look.accent)
+    await expect(html).toHaveAttribute('data-accent', look.accent);
+  // Stored, and copied to where the head script reads it before the next first paint.
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem('appearance') ?? ''))
+    .toContain(`"palette":"${look.palette}"`);
+}

@@ -1,65 +1,31 @@
 @import 'tailwindcss';
+@import './themes/tokens.css';
+@import './themes/aurora.css';
 
 /* Dark follows an explicit attribute, not the media query: a visitor on a dark OS may ask for light. */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /*
- * Graphite and indigo: neutral zinc greys, one accent, hairline borders instead of shadows.
- * Text pairs clear WCAG 4.5:1; control edges, chart marks and focus rings 3:1 (src/lib/contrast.test.ts).
+ * The tokens (--background, --accent, --card-shadow, …) come from the theme registry, lib/themes.ts, as data, compiled
+ * into themes/tokens.css (lib/themeCss.ts; a unit test keeps the file in step) and keyed on three attributes of <html>:
+ *   data-theme    light or dark: the base theme (Graphite) and the default accent (indigo) in that scheme;
+ *   data-palette  another theme's tokens;
+ *   data-accent   another accent, in the scheme's variant.
+ * Every text and mark colour clears WCAG's minimums for every theme × scheme × accent (lib/themeCheck.ts, run by
+ * lib/contrast.test.ts). This file holds what every theme shares: how surfaces, motion and transitions use them.
  */
-:root {
-  color-scheme: light;
-  --background: #fafafa;
-  --foreground: #18181b;
-  --card: #ffffff;
-  --muted: #f1f1f3;
-  --muted-foreground: #52525b;
-  --border: #e4e4e7;
-  --control-border: #85858e;
-  --accent: #4f46e5;
-  --accent-hover: #4338ca;
-  --accent-foreground: #ffffff;
-  --danger: #b91c1c;
 
-  /* Chart series: Okabe-Ito, distinguishable with every common colour-vision deficiency. */
-  --series-1: #0072b2;
-  --series-2: #c75b00;
-  --series-3: #00805d;
-  --series-4: #b3487f;
-  --series-5: #4a7fa3;
-  --series-6: #7a6a00;
-  --chart-band-1: rgb(79 70 229 / 0.14);
-  --chart-band-2: rgb(79 70 229 / 0.07);
-  --chart-highlight: #4f46e5;
-  --chart-bar: #8a8a93;
-  --chart-expected: #18181b;
+/* Animatable numbers: a gauge's fill and the celebration ring's sweep interpolate instead of jumping. */
+@property --gauge {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
 }
 
-[data-theme='dark'] {
-  color-scheme: dark;
-  --background: #09090b;
-  --foreground: #f4f4f5;
-  --card: #131316;
-  --muted: #1c1c20;
-  --muted-foreground: #a1a1aa;
-  --border: #27272c;
-  --control-border: #6b6b74;
-  --accent: #818cf8;
-  --accent-hover: #a5b4fc;
-  --accent-foreground: #09090b;
-  --danger: #f87171;
-
-  --series-1: #56b4e9;
-  --series-2: #e69f00;
-  --series-3: #2fc29a;
-  --series-4: #e38fc0;
-  --series-5: #a9c8e8;
-  --series-6: #f0e442;
-  --chart-band-1: rgb(129 140 248 / 0.2);
-  --chart-band-2: rgb(129 140 248 / 0.09);
-  --chart-highlight: #818cf8;
-  --chart-bar: #71717a;
-  --chart-expected: #f4f4f5;
+@property --sweep {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
 }
 
 @theme inline {
@@ -77,18 +43,55 @@
   --font-sans:
     ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* A damped spring (ζ 0.55): a touch of overshoot, then still. */
+  --ease-spring: linear(
+    0,
+    0.185,
+    0.538,
+    0.853,
+    1.047,
+    1.122,
+    1.116,
+    1.075,
+    1.032,
+    1.001,
+    0.987,
+    0.984,
+    0.988,
+    0.994,
+    0.999,
+    1.001,
+    1.002,
+    1.002,
+    1.001,
+    1
+  );
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @layer base {
+  /* The theme's light and pattern belong to the page background: painted with the page, no layer of their own. The
+     light is one screen tall and stays at the top; the pattern repeats down the page. */
   html {
-    background: var(--background);
+    background-color: var(--background);
+    background-image: var(--pattern, none), var(--ambient, none);
+    background-repeat: repeat, no-repeat;
+    background-size:
+      auto,
+      100% 100lvh;
   }
 
   body {
-    background: var(--background);
+    /* Transparent, so the page background and the ambient layer behind the content (Ambient.tsx) show through. */
+    background: transparent;
     color: var(--foreground);
     font-family: var(--font-sans);
+    font-feature-settings:
+      'kern' 1,
+      'calt' 1;
+    text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -98,28 +101,48 @@
     border-color: var(--border);
   }
 
-  h1,
+  /* A tighter type scale: the larger the heading, the closer its letters. */
+  h1 {
+    font-family: var(--font-display, inherit);
+    letter-spacing: -0.028em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
   h2,
   h3 {
-    letter-spacing: -0.015em;
+    font-family: var(--font-display, inherit);
+    letter-spacing: -0.016em;
+    text-wrap: balance;
   }
 
   ::selection {
     background: color-mix(in oklab, var(--accent) 30%, transparent);
   }
 
+  /* The focus ring settles onto the control: it starts wide and faint and snaps to 2px off the edge. */
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
+    animation: focus-in 180ms var(--ease-out-expo);
   }
 
   main:focus-visible {
     outline: none;
+    animation: none;
   }
 
   dialog::backdrop {
-    background: rgb(9 9 11 / 0.6);
-    backdrop-filter: blur(2px);
+    background: var(--backdrop);
+    -webkit-backdrop-filter: blur(6px) saturate(1.2);
+    backdrop-filter: blur(6px) saturate(1.2);
+  }
+}
+
+@keyframes focus-in {
+  from {
+    outline-offset: 6px;
+    outline-color: transparent;
   }
 }
 
@@ -128,16 +151,112 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* Big figures: tabular, lining digits, set tight. */
+  .display-num {
+    font-family: var(--font-numeral, inherit);
+    font-variant-numeric: tabular-nums lining-nums;
+    font-feature-settings:
+      'tnum' 1,
+      'lnum' 1;
+    letter-spacing: -0.045em;
+  }
+
+  /* A card: the surface, a hairline, a highlight along the top edge, and the palette's shadow. */
+  .surface {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background-color: var(--card-surface);
+    background-image: var(--card-ornament, none);
+    box-shadow:
+      inset 0 1px 0 var(--highlight),
+      var(--card-shadow);
+  }
+
+  /* The header and the bottom bar: frosted where the browser can, solid where it cannot. */
+  .glass {
+    background-color: var(--glass);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6);
+    backdrop-filter: blur(18px) saturate(1.6);
+  }
+
+  @supports not (
+    (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+  ) {
+    .glass {
+      background-color: var(--background);
+    }
+  }
+
+  /* A dialog: a slab of frosted card that rises into place. */
+  .dialog-surface {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background-color: color-mix(in oklab, var(--card) 92%, transparent);
+    -webkit-backdrop-filter: blur(24px) saturate(1.5);
+    backdrop-filter: blur(24px) saturate(1.5);
+    box-shadow:
+      inset 0 1px 0 var(--highlight),
+      0 32px 80px -24px rgb(0 0 0 / 0.55);
+    transition:
+      opacity 220ms var(--ease-out-expo),
+      translate 420ms var(--ease-spring),
+      scale 420ms var(--ease-spring);
+  }
+
+  @starting-style {
+    .dialog-surface[open] {
+      opacity: 0;
+      translate: 0 12px;
+      scale: 0.97;
+    }
+  }
+
+  @supports not (
+    (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+  ) {
+    .dialog-surface {
+      background-color: var(--card);
+    }
+  }
+
+  /* Press feedback: in fast, back out on a spring. Colours keep their quick, plain fade. */
+  .press {
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease,
+      box-shadow 200ms ease,
+      scale 480ms var(--ease-spring);
+  }
+
+  .press:active:not(:disabled) {
+    scale: 0.965;
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease,
+      box-shadow 200ms ease,
+      scale 90ms ease-out;
+  }
+
   /* The one big action: the accent, lit from above, with a soft glow of itself. */
   .roll-button {
     background-image: linear-gradient(
       to bottom,
-      rgb(255 255 255 / 0.14),
+      rgb(255 255 255 / 0.16),
       rgb(255 255 255 / 0)
     );
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.22),
-      0 10px 28px -14px var(--accent);
+      inset 0 1px 0 rgb(255 255 255 / 0.24),
+      inset 0 -1px 0 rgb(0 0 0 / 0.12),
+      0 12px 32px -14px var(--accent-glow);
+  }
+
+  .roll-button:hover:not(:disabled) {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.28),
+      inset 0 -1px 0 rgb(0 0 0 / 0.12),
+      0 16px 40px -14px var(--accent-glow);
   }
 
   .roll-button:disabled {
@@ -148,10 +267,104 @@
   .eyebrow {
     font-size: 0.6875rem;
     font-weight: 600;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.07em;
     line-height: 1rem;
     text-transform: uppercase;
     color: var(--muted-foreground);
+  }
+
+  /* The bottom bar's marker behind the current area springs open when it lands there. */
+  .nav-pill {
+    transition:
+      background-color 200ms ease,
+      color 200ms ease;
+  }
+
+  [aria-current='page'] > .nav-pill {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.2),
+      0 6px 16px -8px var(--accent-glow);
+  }
+
+  /* Only after a move along the bar (AppShell sets data-moved): a full page load paints the pill in place. */
+  nav[data-moved] [aria-current='page'] > .nav-pill {
+    animation: pill-in 520ms var(--ease-spring);
+  }
+
+  /* A placeholder while the saved data loads: a muted block with a light sweeping across it (compositor-only). */
+  .skeleton {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.5rem;
+    background-color: var(--muted);
+  }
+
+  .skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    translate: -100% 0;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in oklab, var(--foreground) 7%, transparent),
+      transparent
+    );
+    /* The light starts only once loading has taken a while; a quick start draws no frames for it. */
+    animation: shimmer 1.5s ease-in-out 900ms infinite;
+  }
+
+  /* Shown only if loading takes a moment, so a fast start never flashes placeholders. */
+  .skeleton-group {
+    animation: fade-in 240ms ease-out 300ms backwards;
+  }
+
+  /* On opening the app, the page's sections rise in one after another. AppShell sets data-entered once done; a reload
+     in the same tab finds data-intro (the head script) and paints at once. */
+  :root:not([data-intro]) .stagger:not([data-entered]) > * > * {
+    animation: rise 520ms var(--ease-out-expo) backwards;
+  }
+
+  :root:not([data-intro]) .stagger:not([data-entered]) > * > :nth-child(2) {
+    animation-delay: 45ms;
+  }
+
+  :root:not([data-intro]) .stagger:not([data-entered]) > * > :nth-child(3) {
+    animation-delay: 90ms;
+  }
+
+  :root:not([data-intro]) .stagger:not([data-entered]) > * > :nth-child(4) {
+    animation-delay: 135ms;
+  }
+
+  :root:not([data-intro]) .stagger:not([data-entered]) > * > :nth-child(5) {
+    animation-delay: 180ms;
+  }
+
+  :root:not([data-intro]) .stagger:not([data-entered]) > * > :nth-child(n + 6) {
+    animation-delay: 220ms;
+  }
+
+  /* A gauge: a ring filled to --gauge (0–100), the fill eased by the registered property. */
+  .gauge {
+    --gauge-track: var(--muted);
+    --gauge-fill: var(--accent);
+    border-radius: 9999px;
+    background: conic-gradient(
+      var(--gauge-fill) calc(var(--gauge) * 1%),
+      var(--gauge-track) 0
+    );
+    mask: radial-gradient(
+      farthest-side,
+      transparent calc(100% - var(--gauge-thickness, 6px) - 0.5px),
+      #000 calc(100% - var(--gauge-thickness, 6px))
+    );
+    transition: --gauge 900ms var(--ease-out-expo);
+  }
+
+  /* The theme previews in Settings → Appearance. */
+  .swatch {
+    background: var(--ambient, none), var(--background);
   }
 }
 
@@ -190,6 +403,206 @@
   }
 }
 
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pill-in {
+  from {
+    scale: 0.55 0.8;
+    opacity: 0.4;
+  }
+}
+
+@keyframes shimmer {
+  to {
+    translate: 100% 0;
+  }
+}
+
+/*
+ * The layer behind everything (Ambient.tsx), mounted only for a theme's background component (Aurora's drifting mesh)
+ * or the grain. Fixed and composited: the mesh moves by transform only, so it costs the main thread nothing, and it
+ * stops while the tab is hidden (data-paused) or motion is reduced.
+ */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* A theme's own background component (Ambient.tsx) fades in rather than appearing. */
+.ambient-layer {
+  position: absolute;
+  inset: 0;
+  animation: fade-in 900ms ease-out backwards;
+}
+
+/* Film grain: fractal noise drawn once as a tile; under the content, so type never sits on it. */
+[data-grain] .ambient::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* A rare roll (RareCelebration.tsx): a ring of accent light sweeps round the total and opens out, over a soft glow. */
+.celebrate-ring,
+.celebrate-glow {
+  position: fixed;
+  translate: -50% -50%;
+}
+
+.celebrate-ring {
+  filter: drop-shadow(0 0 10px var(--accent-glow));
+  animation: ring-out 1500ms var(--ease-out-expo) forwards;
+}
+
+.celebrate-ring .gauge {
+  --gauge-track: transparent;
+  transition-duration: 700ms;
+}
+
+.celebrate-glow {
+  width: 280px;
+  height: 280px;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, var(--accent-glow), transparent);
+  animation: glow-out 1400ms ease-out forwards;
+}
+
+@keyframes ring-out {
+  0% {
+    scale: 0.7;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.9;
+  }
+  100% {
+    scale: 1.45;
+    opacity: 0;
+  }
+}
+
+@keyframes glow-out {
+  0% {
+    scale: 0.4;
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.55;
+  }
+  100% {
+    scale: 1.3;
+    opacity: 0;
+  }
+}
+
+/*
+ * Page transitions (React's <ViewTransition> in AppShell): between the bottom bar's areas the page slides the way the
+ * bar reads, anything else crossfades. Header and bottom bar stay put above the moving page.
+ */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(site-header),
+::view-transition-group(site-nav) {
+  animation: none;
+  z-index: 100;
+}
+
+::view-transition-old(site-header),
+::view-transition-old(site-nav) {
+  display: none;
+}
+
+::view-transition-new(site-header),
+::view-transition-new(site-nav) {
+  animation: none;
+}
+
+::view-transition-old(.nav-forward) {
+  --slide-offset: -48px;
+  animation:
+    140ms ease-in both vt-fade reverse,
+    360ms var(--ease-out-expo) both vt-slide reverse;
+}
+
+::view-transition-new(.nav-forward) {
+  --slide-offset: 48px;
+  animation:
+    220ms ease-out 100ms both vt-fade,
+    420ms var(--ease-out-expo) both vt-slide;
+}
+
+::view-transition-old(.nav-back) {
+  --slide-offset: 48px;
+  animation:
+    140ms ease-in both vt-fade reverse,
+    360ms var(--ease-out-expo) both vt-slide reverse;
+}
+
+::view-transition-new(.nav-back) {
+  --slide-offset: -48px;
+  animation:
+    220ms ease-out 100ms both vt-fade,
+    420ms var(--ease-out-expo) both vt-slide;
+}
+
+::view-transition-old(.page-fade) {
+  animation: 120ms ease-in both vt-fade reverse;
+}
+
+::view-transition-new(.page-fade) {
+  animation: 240ms ease-out 60ms both vt-fade;
+}
+
+@keyframes vt-fade {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+
+@keyframes vt-slide {
+  from {
+    translate: var(--slide-offset) 0;
+  }
+}
+
+/* The theme switch reveals the new look in a circle from the swatch tapped (Appearance.tsx): nothing else moves. */
+[data-vt='theme'] header,
+[data-vt='theme'] nav {
+  view-transition-name: none !important;
+}
+
+[data-vt='theme']::view-transition-old(root),
+[data-vt='theme']::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/*
+ * Reduced motion, asked by the system or in Settings → Appearance: animations end at once, nothing drifts,
+ * page changes are instant cuts.
+ */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -199,4 +612,27 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+
+[data-motion='reduce'] *,
+[data-motion='reduce'] *::before,
+[data-motion='reduce'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+[data-motion='reduce']::view-transition-group(*),
+[data-motion='reduce']::view-transition-old(*),
+[data-motion='reduce']::view-transition-new(*) {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
 }

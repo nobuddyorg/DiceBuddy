@@ -1,7 +1,14 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 
-import { enableFeature, expect, FEATURES, ROUTES, test } from './fixture';
+import {
+  chooseLook,
+  enableFeature,
+  expect,
+  FEATURES,
+  ROUTES,
+  test,
+} from './fixture';
 
 /** WCAG 2.2 AA. */
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
@@ -63,6 +70,39 @@ for (const theme of ['light', 'dark'] as const) {
       for (const route of ['dice/', 'table/', '']) {
         await page.goto(route);
         if (route) await expect(page.getByTestId('feature-off')).toBeVisible();
+        await expectNoViolations(page);
+      }
+    });
+  });
+}
+
+/** Every other style, each with a different accent, so every theme and every accent is checked at least once. */
+const LOOKS = [
+  { palette: 'midnight', accent: 'sky' },
+  { palette: 'aurora', accent: 'violet' },
+  { palette: 'porcelain', accent: 'amber' },
+  { palette: 'mono', accent: 'ink', scheme: 'light' },
+  { palette: 'mono', accent: 'rose', scheme: 'dark' },
+  { palette: 'graphite', accent: 'emerald', scheme: 'dark' },
+] as const;
+
+/** The pages people spend their time on, each with a result or a log to show. */
+const MAIN_ROUTES = ['', 'session/', 'calculator/', 'settings/'] as const;
+
+for (const look of LOOKS) {
+  const name = `${look.palette}${'scheme' in look ? ` ${look.scheme}` : ''} with ${look.accent}`;
+  test.describe(`accessibility, ${name}`, () => {
+    test.use({ reducedMotion: 'reduce' });
+
+    test('the main pages have no WCAG violations', async ({ page }) => {
+      await chooseLook(page, look);
+      await rollOnce(page);
+      for (const route of MAIN_ROUTES) {
+        await page.goto(route);
+        await expect(page.locator('html')).toHaveAttribute(
+          'data-palette',
+          look.palette,
+        );
         await expectNoViolations(page);
       }
     });

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 
+import { Icon } from '@/components/shell/Icon';
 import { useI18n } from '@/i18n/useI18n';
 
 import { quietButton } from './classes';
@@ -43,7 +44,7 @@ export function Dialog({
       onClose={onClose}
       onCancel={onClose}
       aria-labelledby={testId ? `${testId}-title` : undefined}
-      className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-xl border border-border bg-card p-0 text-foreground shadow-2xl shadow-black/40"
+      className="dialog-surface m-auto w-[min(32rem,calc(100vw-2rem))] p-0 text-foreground"
       data-testid={testId}
     >
       {open && (
@@ -61,7 +62,7 @@ export function Dialog({
               onClick={onClose}
               aria-label={t('common.close')}
             >
-              ✕
+              <Icon name="close" className="h-5 w-5" />
             </button>
           </div>
           <div className="space-y-3 text-sm leading-relaxed">{children}</div>

@@ -2,22 +2,28 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState, ViewTransition } from 'react';
 
 import { useQuickRollPress } from '@/components/palette/PaletteButton';
 import { useI18n } from '@/i18n/useI18n';
+import { INTRO_STORAGE_KEY } from '@/lib/appearance';
+import { useReducedMotion } from '@/lib/useMotion';
 import { useServiceWorker } from '@/lib/useServiceWorker';
 import { useAppState } from '@/state/AppState';
 
+import { Ambient } from './Ambient';
 import { Header } from './Header';
 import { Icon } from './Icon';
-import { isInArea, visibleAreas } from './nav';
+import { isInArea, transitionFor, visibleAreas } from './nav';
+import { useAppearance } from './useAppearance';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { t } = useI18n();
   const pathname = usePathname();
   useServiceWorker();
   useFocusOnNavigation(pathname);
+  useAppearance();
+  const moved = useHasMoved(pathname);
   const { ready, settings } = useAppState();
   // A long press on the Roll tab rolls from wherever one is (the power tools' quick roll).
   const quickRollPress = useQuickRollPress();
@@ -29,6 +35,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-dvh flex-col">
+      <Ambient />
       <a
         href="#main-content"
         className="sr-only z-50 rounded-lg bg-accent px-4 py-2 font-semibold text-accent-foreground focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
@@ -48,12 +55,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         }
       >
         <StorageBanner />
-        {children}
+        <PageTransition>{children}</PageTransition>
       </main>
       {!tableMode && (
         <nav
           aria-label={t('nav.label')}
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-md"
+          className="glass fixed inset-x-0 bottom-0 z-40 border-t border-border pb-[env(safe-area-inset-bottom)] shadow-[inset_0_1px_0_var(--highlight)]"
+          // Named, so a page transition slides the page underneath and the bar stays put (globals.css).
+          style={{ viewTransitionName: 'site-nav' }}
+          // The current area's pill springs open when a move lands on it, not on every page load (globals.css).
+          data-moved={moved || undefined}
         >
           <ul className="mx-auto flex max-w-3xl px-1 pt-1.5 pb-1">
             {visibleAreas(settings.features).map((area) => {
@@ -63,11 +74,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <Link
                     href={area.href}
                     aria-current={current ? 'page' : undefined}
-                    className="group flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:text-foreground"
+                    transitionTypes={[transitionFor(pathname, area.href)]}
+                    className="press group flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg text-xs font-semibold text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground"
                     data-testid={area.testId}
                     {...(area.href === '/' ? quickRollPress : {})}
                   >
-                    <span className="flex h-8 w-14 items-center justify-center rounded-full transition-colors group-aria-[current=page]:bg-accent group-aria-[current=page]:text-accent-foreground">
+                    <span className="nav-pill flex h-8 w-14 items-center justify-center rounded-full group-hover:bg-muted group-aria-[current=page]:bg-accent group-aria-[current=page]:text-accent-foreground">
                       <Icon name={area.icon} className="h-5 w-5" />
                     </span>
                     {t(area.label)}
@@ -80,6 +92,52 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       )}
     </div>
   );
+}
+
+/**
+ * The page inside the shell. A navigation tagged with a transition type (the bottom bar's and the header's links)
+ * animates the old page out and the new one in through the View Transitions API, by way of React's <ViewTransition>:
+ * React starts it only where the browser has `document.startViewTransition`, and everywhere else the page simply
+ * changes. When the app opens, the page's sections rise in one after another, once per tab (see INTRO_STORAGE_KEY).
+ */
+function PageTransition({ children }: { children: React.ReactNode }) {
+  const reduced = useReducedMotion();
+  const [entered, setEntered] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setEntered(true);
+      try {
+        sessionStorage.setItem(INTRO_STORAGE_KEY, '1');
+      } catch {
+        // Site data blocked: the intro simply plays again on the next load.
+      }
+    }, 900);
+    return () => clearTimeout(timer);
+  }, []);
+  const slide = reduced
+    ? 'none'
+    : {
+        'nav-forward': 'nav-forward',
+        'nav-back': 'nav-back',
+        'page-fade': 'page-fade',
+        default: 'none',
+      };
+  return (
+    <ViewTransition update={slide} default="none">
+      <div className="stagger" data-entered={entered || undefined}>
+        {children}
+      </div>
+    </ViewTransition>
+  );
+}
+
+/** Whether this page has seen a client-side navigation since it loaded. */
+function useHasMoved(pathname: string): boolean {
+  const [initial] = useState(pathname);
+  const [moved, setMoved] = useState(false);
+  // Adjusting state while rendering, as React documents it: the first move sets it, once.
+  if (!moved && pathname !== initial) setMoved(true);
+  return moved;
 }
 
 /** Moves focus to the main landmark after a client-side navigation, as a full page load would. */

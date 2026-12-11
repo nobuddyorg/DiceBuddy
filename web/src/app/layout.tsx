@@ -4,6 +4,7 @@ import './globals.css';
 import { PowerTools } from '@/components/palette/PowerTools';
 import { AppShell } from '@/components/shell/AppShell';
 import { I18nProvider } from '@/i18n/I18nProvider';
+import { appearanceInitScript } from '@/lib/appearance';
 import { AppStateProvider } from '@/state/AppState';
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
@@ -15,7 +16,8 @@ const THEME_COLORS = [
 ];
 
 // Inline and blocking on purpose: anything deferred runs after first paint, the flash this prevents.
-const THEME_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem('theme');document.documentElement.setAttribute('data-theme',s==='light'||s==='dark'?s:(window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'));}catch(e){}})();`;
+// It sets light/dark, palette, accent, grain and motion from what localStorage holds (lib/appearance.ts).
+const THEME_INIT_SCRIPT = appearanceInitScript();
 
 // Same pre-paint trick for `<html lang>`, kept in lockstep with I18nProvider's pickLanguage: stored, browser, else English.
 const LANG_INIT_SCRIPT = `(function(){try{var s=localStorage.getItem('lang');var l=(s==='de'||s==='en')?s:(navigator.language||'').split('-')[0];document.documentElement.lang=(l==='de'||l==='en')?l:'en';}catch(e){}})();`;
@@ -53,7 +55,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      // The pre-paint scripts write data-theme and lang before React sees them, so server and client markup differ.
+      // The pre-paint scripts write data-theme, data-palette, data-accent, data-intro and lang before React sees them, so server
+      // and client markup differ.
       suppressHydrationWarning
     >
       <head>
