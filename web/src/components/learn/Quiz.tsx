@@ -363,14 +363,23 @@ function Solution({ question }: { question: Question }) {
       explanation = t('quiz.explain.compare');
       formula = `P(A) = ${a.ways} / ${a.outcomes},  P(B) = ${b.ways} / ${b.outcomes}`;
       inputs = [
-        [`A: ${eventText(question.a, t)}`, percent(question.chanceA)],
-        [`B: ${eventText(question.b, t)}`, percent(question.chanceB)],
+        [
+          t('common.labelled', { label: 'A', value: eventText(question.a, t) }),
+          percent(question.chanceA),
+        ],
+        [
+          t('common.labelled', { label: 'B', value: eventText(question.b, t) }),
+          percent(question.chanceB),
+        ],
       ];
       chart = {
         title: t('quiz.chart.compare'),
         description: t('quiz.chart.compareDescription'),
         bars: (['a', 'b'] as const).map((side) => ({
-          label: `${side.toUpperCase()}: ${eventText(question[side], t)}`,
+          label: t('common.labelled', {
+            label: side.toUpperCase(),
+            value: eventText(question[side], t),
+          }),
           tick: side.toUpperCase(),
           value: side === 'a' ? question.chanceA : question.chanceB,
           highlighted: question.answer === side,

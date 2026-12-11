@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { customDie, standardDie } from '@/engine/dice';
 import { parsePool } from '@/engine/notation';
+import { LANGUAGE_REGISTRY } from '@/i18n/languages';
 
 import {
   cheapToPreview,
@@ -133,6 +134,59 @@ describe('parseIntent', () => {
     ['genau 10 mit 3d6', 'exactly', 10],
     ['chance of 10 with 3d6', 'exactly', 10],
     ['odds 2d6 7', 'exactly', 7],
+    ['probabilité d’au moins 15 avec 3d6', 'atLeast', 15],
+    ['al menos 15 con 3d6', 'atLeast', 15],
+    ['almeno 15 con 3d6', 'atLeast', 15],
+    ['kans op minstens 15 met 3d6', 'atLeast', 15],
+    ['3d6 ten minste 15', 'atLeast', 15],
+    ['co najmniej 15 z 3d6', 'atLeast', 15],
+    ['3d6 przynajmniej 15', 'atLeast', 15],
+    ['3d6 15 ou plus', 'atLeast', 15],
+    ['3d6 15 o más', 'atLeast', 15],
+    ['3d6 15 o più', 'atLeast', 15],
+    ['3d6 15 of meer', 'atLeast', 15],
+    ['3d6 15 of hoger', 'atLeast', 15],
+    ['3d6 15 lub więcej', 'atLeast', 15],
+    ['3d6 plus de 14', 'atLeast', 15],
+    ['3d6 más de 14', 'atLeast', 15],
+    ['3d6 più di 14', 'atLeast', 15],
+    ['3d6 meer dan 14', 'atLeast', 15],
+    ['3d6 więcej niż 14', 'atLeast', 15],
+    ['3d6 powyżej 14', 'atLeast', 15],
+    ['3d6 au plus 5', 'atMost', 5],
+    ['como máximo 5 con 3d6', 'atMost', 5],
+    ['3d6 a lo sumo 5', 'atMost', 5],
+    ['al massimo 5 con 3d6', 'atMost', 5],
+    ['3d6 hoogstens 5', 'atMost', 5],
+    ['3d6 ten hoogste 5', 'atMost', 5],
+    ['co najwyżej 5 z 3d6', 'atMost', 5],
+    ['3d6 najwyżej 5', 'atMost', 5],
+    ['3d6 maksymalnie 5', 'atMost', 5],
+    ['3d6 5 ou moins', 'atMost', 5],
+    ['3d6 5 o menos', 'atMost', 5],
+    ['3d6 5 o meno', 'atMost', 5],
+    ['3d6 5 of minder', 'atMost', 5],
+    ['3d6 5 of lager', 'atMost', 5],
+    ['3d6 5 lub mniej', 'atMost', 5],
+    ['3d6 moins de 6', 'atMost', 5],
+    ['3d6 menos de 6', 'atMost', 5],
+    ['3d6 meno di 6', 'atMost', 5],
+    ['3d6 minder dan 6', 'atMost', 5],
+    ['3d6 mniej niż 6', 'atMost', 5],
+    ['3d6 poniżej 6', 'atMost', 5],
+    ['exactement 10 avec 3d6', 'exactly', 10],
+    ['3d6 exactamente 10', 'exactly', 10],
+    ['esattamente 10 con 3d6', 'exactly', 10],
+    ['3d6 precies 10', 'exactly', 10],
+    ['dokładnie 10 z 3d6', 'exactly', 10],
+    ['probabilité de 10 avec 3d6', 'exactly', 10],
+    ['probabilidad de 10 con 3d6', 'exactly', 10],
+    ['probabilità di 10 con 3d6', 'exactly', 10],
+    ['kans op 10 met 3d6', 'exactly', 10],
+    ['kansen 3d6 10', 'exactly', 10],
+    ['szansa na 10 z 3d6', 'exactly', 10],
+    ['szanse 3d6 10', 'exactly', 10],
+    ['prawdopodobieństwo 10 z 3d6', 'exactly', 10],
   ])('reads "%s" as a sum question', (query, comparison, value) => {
     expect(parseIntent(query, valid)).toEqual({
       kind: 'chance',
@@ -141,6 +195,26 @@ describe('parseIntent', () => {
       value,
     });
   });
+
+  it.each(LANGUAGE_REGISTRY.map(({ code, dictionary }) => [code, dictionary]))(
+    'answers the question the %s help gives as an example',
+    (code, dictionary) => {
+      const help = dictionary.help as { power: { text: string } };
+      // The example in quotes, whichever quotes the language uses: “at least 15 with 3d6”, „mindestens 15 mit 3W6“.
+      const example = /[“«„‘]\s?([^”»“’]*15[^”»“’]*?)\s?[”»“’]/u.exec(
+        help.power.text,
+      )?.[1];
+      expect({ code, intent: example && parseIntent(example, valid) }).toEqual({
+        code,
+        intent: {
+          kind: 'chance',
+          notation: '3d6',
+          comparison: 'atLeast',
+          value: 15,
+        },
+      });
+    },
+  );
 
   it('does not take the notation’s own digits for the number', () => {
     expect(parseIntent('chance with 3d6', valid)).toEqual({
@@ -269,7 +343,7 @@ describe('cheapToPreview, at its edges', () => {
 });
 
 describe('parseVersus', () => {
-  it('reads two pools head to head in English and German', () => {
+  it('reads two pools head to head in every language the app speaks', () => {
     expect(parseVersus('3d6 vs 2d10', valid)).toEqual(['3d6', '2d10']);
     expect(parseVersus('3d6 vs. 2d10', valid)).toEqual(['3d6', '2d10']);
     expect(parseVersus('2d6 + 1d8 VERSUS 1d20', valid)).toEqual([
@@ -277,6 +351,15 @@ describe('parseVersus', () => {
       '1d20',
     ]);
     expect(parseVersus('3W6 gegen 2W10', valid)).toEqual(['3d6', '2d10']);
+    for (const word of [
+      'contre',
+      'contra',
+      'contro',
+      'tegen',
+      'przeciw',
+      'kontra',
+    ])
+      expect(parseVersus(`3d6 ${word} 2d10`, valid)).toEqual(['3d6', '2d10']);
     expect(parseVersus('2d[1, 2] vs 1d4', valid)).toEqual(['2d[1, 2]', '1d4']);
   });
 

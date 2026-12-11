@@ -21,8 +21,8 @@ import {
 } from './languages';
 
 describe('the registry', () => {
-  it('lists English and German, English first', () => {
-    expect(LANGUAGES).toEqual(['en', 'de']);
+  it('lists its languages, English first', () => {
+    expect(LANGUAGES).toEqual(['en', 'de', 'es', 'fr', 'it', 'nl', 'pl']);
     expect(DEFAULT_LANGUAGE).toBe('en');
     expect(LANGUAGE_STORAGE_KEY).toBe('lang');
   });
@@ -41,7 +41,7 @@ describe('the registry', () => {
   it('knows only its own codes', () => {
     expect(isLanguage('en')).toBe(true);
     expect(isLanguage('de')).toBe(true);
-    for (const other of ['fr', 'EN', 'de-DE', '', null, undefined, 1])
+    for (const other of ['sv', 'EN', 'de-DE', '', null, undefined, 1])
       expect(isLanguage(other)).toBe(false);
   });
 });
@@ -76,14 +76,14 @@ describe('pickLanguage', () => {
   });
 
   it('else takes the first browser language the app has', () => {
-    expect(pickLanguage(null, ['fr-CH', 'de-CH', 'en'])).toBe('de');
-    expect(pickLanguage('fr', ['fr', 'en-GB', 'de'])).toBe('en');
+    expect(pickLanguage(null, ['sv-CH', 'de-CH', 'en'])).toBe('de');
+    expect(pickLanguage('sv', ['sv', 'en-GB', 'de'])).toBe('en');
     expect(pickLanguage(null, ['DE_de'])).toBe('de');
   });
 
   it('else speaks English', () => {
     expect(pickLanguage(null, [])).toBe('en');
-    expect(pickLanguage('xx', ['fr', 'it-IT'])).toBe('en');
+    expect(pickLanguage('xx', ['sv', 'pt-BR'])).toBe('en');
   });
 });
 
@@ -121,8 +121,8 @@ describe('languageInitScript', () => {
   });
 
   it('else in the first browser language the app has', () => {
-    expect(runInitScript(null, { languages: ['fr-CH', 'de-CH'] })).toBe('de');
-    expect(runInitScript('fr', { languages: ['DE_ch'] })).toBe('de');
+    expect(runInitScript(null, { languages: ['sv-CH', 'de-CH'] })).toBe('de');
+    expect(runInitScript('sv', { languages: ['DE_ch'] })).toBe('de');
     expect(runInitScript(null, { languages: [], language: 'de-AT' })).toBe(
       'de',
     );
@@ -131,7 +131,7 @@ describe('languageInitScript', () => {
 
   it('else in English', () => {
     expect(runInitScript(null, {})).toBe('en');
-    expect(runInitScript(null, { languages: ['fr', 'it'] })).toBe('en');
+    expect(runInitScript(null, { languages: ['sv', 'pt'] })).toBe('en');
   });
 
   it('lets the browser decide when storage throws', () => {
@@ -140,10 +140,10 @@ describe('languageInitScript', () => {
 
   it('decides as pickLanguage does, for any storage and browser', () => {
     const tag = fc.oneof(
-      fc.constantFrom(...LANGUAGES, 'fr', 'pl', 'xx', ''),
+      fc.constantFrom(...LANGUAGES, 'sv', 'fi', 'xx', ''),
       fc
         .tuple(
-          fc.constantFrom(...LANGUAGES, 'fr', 'pt'),
+          fc.constantFrom(...LANGUAGES, 'sv', 'pt'),
           fc.constantFrom('-', '_'),
           fc.constantFrom('CH', 'at', 'US', 'Hant-TW'),
         )
