@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
 
 import { PaletteButton } from '@/components/palette/PaletteButton';
 import { LANGUAGES } from '@/i18n/I18nProvider';
@@ -10,6 +11,28 @@ import { nextThemePreference, useTheme } from '@/lib/useTheme';
 import { Icon } from './Icon';
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
+
+/**
+ * Whether the wordmark fits beside the header's buttons. How wide it is depends on the skin's display face, its casing
+ * and tracking, and the screen, so it is measured rather than guessed: its box takes whatever room the buttons leave,
+ * and the name inside it is checked against that room whenever either changes size (a turned phone, a late font).
+ */
+function useWordmarkFits() {
+  const room = useRef<HTMLSpanElement>(null);
+  const name = useRef<HTMLSpanElement>(null);
+  const [fits, setFits] = useState(true);
+  useEffect(() => {
+    const box = room.current!;
+    const text = name.current!;
+    const measure = () => setFits(text.offsetWidth <= box.clientWidth);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(box);
+    observer.observe(text);
+    return () => observer.disconnect();
+  }, []);
+  return { room, name, fits };
+}
 
 export function Header() {
   const { t, language, setLanguage } = useI18n();
@@ -22,8 +45,9 @@ export function Header() {
       : preference === 'light'
         ? 'sun'
         : 'moon';
+  const { room: wordmarkRoom, name: wordmarkName, fits } = useWordmarkFits();
   const iconButton =
-    'press inline-flex h-11 min-w-11 items-center justify-center rounded-lg px-2 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground';
+    'press inline-flex h-11 shrink-0 min-w-11 items-center justify-center rounded-lg px-2 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground';
 
   return (
     <header
@@ -35,14 +59,28 @@ export function Header() {
         <Link
           href="/"
           transitionTypes={['page-fade']}
-          className="mr-auto flex items-center gap-2.5 rounded-lg py-1 pr-2 font-semibold"
+          className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg py-1 pr-2 font-semibold"
+          // The name stays the link's name when there is no room to show it.
+          aria-label="DiceBuddy"
           data-testid="home-link"
         >
           {/* eslint-disable-next-line @next/next/no-img-element -- a static export serves the SVG as is; next/image adds nothing here */}
-          <img src={`${basePath}/logo.svg`} alt="" width={28} height={28} />
-          {/* Below 380 px the five buttons leave no room for the name: the logo stays, the name is still read out. */}
-          <span className="wordmark text-[1.0625rem] tracking-tight max-[379px]:sr-only">
-            DiceBuddy
+          <img
+            src={`${basePath}/logo.svg`}
+            alt=""
+            width={28}
+            height={28}
+            className="shrink-0"
+          />
+          {/* Where the buttons leave no room for the name, in a skin's wide face or on a narrow phone, the logo stays. */}
+          <span ref={wordmarkRoom} className="min-w-0 flex-1 overflow-hidden">
+            <span
+              ref={wordmarkName}
+              className={`wordmark inline-block whitespace-nowrap text-[1.0625rem] tracking-tight ${fits ? '' : 'invisible'}`}
+              data-testid="wordmark"
+            >
+              DiceBuddy
+            </span>
           </span>
         </Link>
         <PaletteButton />

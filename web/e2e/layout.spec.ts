@@ -1,14 +1,19 @@
 import type { Page } from '@playwright/test';
 
+import { WORLD_SKINS } from '../src/lib/worldSkins';
 import { enableFeature, expect, FEATURES, ROUTES, test } from './fixture';
 
 /**
  * Nothing on a page may run into anything else: no text under a button, no two controls on top of each other, no two
  * texts over each other, no page wider than the screen. Checked on a narrow phone (360 px, the most common small
  * Android width) in both languages, as German words are longer: "Mindestens" did not fit next to its info button.
+ * And in every world skin, whose display faces are wider than the plain one: the Western wordmark pushed the header's
+ * last button off the screen.
  * The viewport is tall, so the fixed bars never cover content and only the layout itself is judged.
  */
 const PHONE = { width: 360, height: 2400 };
+/** A common large phone: wide enough for the plain wordmark, not for a skin's wide display face beside the buttons. */
+const LARGE_PHONE = { width: 412, height: 2400 };
 
 /** Runs in the page: every collision on it, described for the report. */
 function collisions(): string[] {
@@ -137,29 +142,66 @@ async function collisionsOn(page: Page, where: string): Promise<string[]> {
   return (await page.evaluate(collisions)).map((found) => `${where}: ${found}`);
 }
 
+/** Every page, with every extra on and a roll on the Roll page, checked in `lang`. */
+async function collisionsEverywhere(
+  page: Page,
+  lang: 'en' | 'de',
+  skin?: string,
+  viewport = PHONE,
+): Promise<string[]> {
+  await page.setViewportSize(viewport);
+  await page.addInitScript((chosen) => {
+    localStorage.setItem('lang', chosen);
+  }, lang);
+  // Every extra on, so every part of every page is there to be judged.
+  await enableFeature(page, FEATURES);
+  if (skin) {
+    await page.goto('settings/');
+    await page.getByTestId(`skin-${skin}`).click();
+    await expect(page.locator('html')).toHaveAttribute('data-skin', skin);
+    // Stored where the head script reads it, so every page below opens in the skin.
+    await expect
+      .poll(() => page.evaluate(() => localStorage.getItem('appearance') ?? ''))
+      .toContain(`"skin":"${skin}"`);
+  }
+
+  // A roll with several kinds of dice: the result card, its groups and its odds figures.
+  await page.goto('./');
+  await page.getByTestId('pool-builder-input').fill('2d6+1d20');
+  await page.getByTestId('roll-button').click();
+  await expect(page.getByTestId('roll-total')).toBeVisible();
+  // The skin's faces are in before anything is measured: a late font changes every width.
+  await page.evaluate(() => document.fonts.ready);
+  const found = await collisionsOn(page, 'roll result');
+
+  for (const route of ROUTES) {
+    await page.goto(route);
+    await page.evaluate(() => document.fonts.ready);
+    found.push(...(await collisionsOn(page, `/${route}`)));
+  }
+  return found;
+}
+
 for (const lang of ['en', 'de'] as const) {
   test(`nothing runs into anything on a narrow phone, in ${lang === 'en' ? 'English' : 'German'}`, async ({
     page,
   }) => {
     test.slow();
-    await page.setViewportSize(PHONE);
-    await page.addInitScript((chosen) => {
-      localStorage.setItem('lang', chosen);
-    }, lang);
-    // Every extra on, so every part of every page is there to be judged.
-    await enableFeature(page, FEATURES);
-
-    // A roll with several kinds of dice: the result card, its groups and its odds figures.
-    await page.goto('./');
-    await page.getByTestId('pool-builder-input').fill('2d6+1d20');
-    await page.getByTestId('roll-button').click();
-    await expect(page.getByTestId('roll-total')).toBeVisible();
-    const found = await collisionsOn(page, 'roll result');
-
-    for (const route of ROUTES) {
-      await page.goto(route);
-      found.push(...(await collisionsOn(page, `/${route}`)));
-    }
-    expect(found).toEqual([]);
+    expect(await collisionsEverywhere(page, lang)).toEqual([]);
   });
 }
+
+// One test per skin and phone, in German, the longer language: each walks every page.
+for (const skin of WORLD_SKINS)
+  for (const [phone, viewport] of [
+    ['narrow', PHONE],
+    ['large', LARGE_PHONE],
+  ] as const)
+    test(`nothing runs into anything on a ${phone} phone, in the ${skin.id} skin`, async ({
+      page,
+    }) => {
+      test.slow();
+      expect(await collisionsEverywhere(page, 'de', skin.id, viewport)).toEqual(
+        [],
+      );
+    });
