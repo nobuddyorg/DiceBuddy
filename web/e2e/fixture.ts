@@ -111,6 +111,7 @@ export const ROUTES = [
   'privacy/',
   'table/',
   'share/',
+  'overlay/',
   'timer/',
 ] as const;
 

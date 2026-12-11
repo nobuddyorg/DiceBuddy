@@ -680,6 +680,10 @@
       "label": "Tischmodus",
       "help": "Ein großes Ergebnis für die Tischmitte, von beiden Seiten lesbar."
     },
+    "streamOverlay": {
+      "label": "Stream-Overlay",
+      "help": "Eine transparente Seite für OBS, die jeden Wurf mit seiner Wahrscheinlichkeit, seinem Glück und einem Hinweis bei seltenen Würfen zeigt. Würfe erreichen sie nur innerhalb dieses Browsers; eingerichtet wird sie in den Einstellungen."
+    },
     "players": {
       "label": "Spielende und Reihenfolge",
       "help": "Füge einer Runde Spielende hinzu: Jeder Wurf zählt für die Person, die dran ist, und die Auswertung vergleicht ihr Glück."
@@ -769,6 +773,28 @@
     "fullscreen": "Vollbild",
     "exitFullscreen": "Vollbild beenden",
     "exit": "Beenden"
+  },
+  "overlay": {
+    "title": "Stream-Overlay",
+    "intro": "Füge die Adresse unten in OBS als Browserquelle hinzu. Jeder Wurf von hier erscheint dort; ein verdeckter erst, wenn du ihn aufdeckst. Die Würfe gehen nur innerhalb dieses Browsers ans Overlay, nie übers Internet.",
+    "layout": "Anordnung",
+    "layouts": {
+      "lower-third": "Bauchbinde",
+      "corner": "Ecke",
+      "centre": "Groß in der Mitte"
+    },
+    "placeholder": "Verdeckte Würfe als Platzhalter zeigen",
+    "placeholderHelp": "Aus: Das Overlay bleibt leer, bis ein verdeckter Wurf aufgedeckt ist. An: Es zeigt so lange „Verdeckter Wurf“. Das Ergebnis wird nie gesendet, bevor du es aufdeckst.",
+    "url": "Adresse für OBS",
+    "copy": "Adresse kopieren",
+    "open": "Overlay öffnen",
+    "obs": "Öffne DiceBuddy in OBS als benutzerdefiniertes Browser-Dock (Docks → Benutzerdefinierte Browser-Docks) und würfle dort: Dock und Browserquelle teilen sich den Browser von OBS, so erreichen die Würfe das Overlay. Die Adresse enthält dein aktuelles Aussehen; kopiere sie nach einer Änderung neu.",
+    "byPlayer": "{player} · {notation}",
+    "hidden": "Verdeckter Wurf",
+    "chance": "Chance {chance}",
+    "luck": "Mehr Glück als {percent} der Würfe",
+    "rareHigh": "Selten! So viel oder mehr: 1 von {n}",
+    "rareLow": "Selten! So wenig oder weniger: 1 von {n}"
   },
   "pick": {
     "title": "Wer fängt an?",
@@ -926,6 +952,14 @@
     "table": {
       "title": "Tischmodus",
       "text": "Große Würfel für die Tischmitte. Tippe irgendwo, um zu würfeln."
+    },
+    "timer": {
+      "title": "Zug-Timer",
+      "text": "Eine Schachuhr für den Spieleabend: Ein großes Tippen gibt den Zug weiter, nach der letzten Person zählt die Runde weiter. Mit einer Zeit pro Zug kommt eine sanfte Warnung, wenn noch ein Fünftel übrig ist. Rückgängig nimmt ein versehentliches Tippen zurück. Starte ihn aus „Wer fängt an?“, um die ausgeloste Reihenfolge zu behalten; er läuft auch im Tischmodus und nach dem Neuladen weiter."
+    },
+    "overlay": {
+      "title": "Stream-Overlay",
+      "text": "Für gestreamte Spiele: Schalte das Stream-Overlay ein, wähle in den Einstellungen eine Anordnung und füge die dort gezeigte Adresse in OBS als Browserquelle hinzu. Jeder Wurf erscheint im Stream mit seiner Chance, seinem Glück und einem Hinweis, wenn er selten ist; ein verdeckter erst, wenn du ihn aufdeckst. Die Würfe gehen innerhalb des Browsers weiter (über einen BroadcastChannel), nie übers Internet – würfle also im selben Browser, in OBS in einem benutzerdefinierten Browser-Dock."
     },
     "share": {
       "title": "Geteilte Runden",
