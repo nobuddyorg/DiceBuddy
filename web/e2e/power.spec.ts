@@ -3,6 +3,9 @@ import type { Page } from '@playwright/test';
 
 import { chooseLanguage, enableFeature, expect, test } from './fixture';
 
+// Also run against the live site after each deploy; see pages-deploy.yml.
+const LIVE = { tag: '@live' };
+
 const palette = (page: Page) => page.getByTestId('command-palette');
 const paletteInput = (page: Page) => page.getByTestId('palette-input');
 const options = (page: Page) => page.getByTestId('palette-option');
@@ -267,7 +270,7 @@ test.describe('undo', () => {
 });
 
 test.describe('links', () => {
-  test('a link puts dice in and rolls them, once', async ({ page }) => {
+  test('a link puts dice in and rolls them, once', LIVE, async ({ page }) => {
     await page.goto('?dice=5d6%2B22d100%2B20d20&roll=1');
     await expect(page.getByTestId('pool-builder-input')).toHaveValue(
       '5d6+22d100+20d20',
@@ -298,7 +301,7 @@ test.describe('links', () => {
     await expect(page.getByTestId('roll-empty')).toBeVisible();
   });
 
-  test('a calculator link asks its question', async ({ page }) => {
+  test('a calculator link asks its question', LIVE, async ({ page }) => {
     await page.goto('calculator/?dice=3d6&atLeast=15');
     await expect(page.getByTestId('calc-builder-0-input')).toHaveValue('3d6');
     await expect(page.getByTestId('sum-value')).toHaveValue('15');
@@ -314,54 +317,55 @@ test.describe('links', () => {
     await expect(page).toHaveURL(/\/session\/$/);
   });
 
-  test('Copy link copies a link that opens the same dice', async ({
-    page,
-    context,
-    baseURL,
-  }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-    await page.goto('./');
-    const expectCopied = async (link: string) => {
-      const toast = page.getByTestId('toast');
-      await expect(toast).toContainText('Link copied');
-      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-        link,
-      );
-    };
+  test(
+    'Copy link copies a link that opens the same dice',
+    LIVE,
+    async ({ page, context, baseURL }) => {
+      await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+      await page.goto('./');
+      const expectCopied = async (link: string) => {
+        const toast = page.getByTestId('toast');
+        await expect(toast).toContainText('Link copied');
+        expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+          link,
+        );
+      };
 
-    await page.getByTestId('pool-builder-input').fill('4d6+2d10');
-    await page.getByTestId('copy-link').click();
-    await expectCopied(`${baseURL}?dice=4d6%2B2d10`);
+      await page.getByTestId('pool-builder-input').fill('4d6+2d10');
+      await page.getByTestId('copy-link').click();
+      await expectCopied(`${baseURL}?dice=4d6%2B2d10`);
 
-    await page.goto('calculator/');
-    await page.getByTestId('sum-value').fill('12');
-    await page.getByTestId('copy-link').click();
-    await expectCopied(`${baseURL}calculator/?dice=3d6&atLeast=12`);
-  });
+      await page.goto('calculator/');
+      await page.getByTestId('sum-value').fill('12');
+      await page.getByTestId('copy-link').click();
+      await expectCopied(`${baseURL}calculator/?dice=3d6&atLeast=12`);
+    },
+  );
 
-  test('the manifest offers shortcuts and a share target', async ({
-    page,
-    baseURL,
-  }) => {
-    const response = await page.request.get(`${baseURL}site.webmanifest`);
-    const manifest = (await response.json()) as {
-      shortcuts: { name: string; url: string }[];
-      share_target: { action: string; method: string; params: object };
-    };
-    expect(manifest.shortcuts.map((s) => [s.name, s.url])).toEqual([
-      ['Roll', './'],
-      ['Calculator', 'calculator/'],
-      ['Session', 'session/'],
-      ['New session', 'session/?new=1'],
-    ]);
-    expect(manifest.share_target).toMatchObject({
-      action: './',
-      method: 'GET',
-      params: { text: 'text' },
-    });
-  });
+  test(
+    'the manifest offers shortcuts and a share target',
+    LIVE,
+    async ({ page, baseURL }) => {
+      const response = await page.request.get(`${baseURL}site.webmanifest`);
+      const manifest = (await response.json()) as {
+        shortcuts: { name: string; url: string }[];
+        share_target: { action: string; method: string; params: object };
+      };
+      expect(manifest.shortcuts.map((s) => [s.name, s.url])).toEqual([
+        ['Roll', './'],
+        ['Calculator', 'calculator/'],
+        ['Session', 'session/'],
+        ['New session', 'session/?new=1'],
+      ]);
+      expect(manifest.share_target).toMatchObject({
+        action: './',
+        method: 'GET',
+        params: { text: 'text' },
+      });
+    },
+  );
 
-  test('links work offline', async ({ page, context, browserName }) => {
+  test('links work offline', LIVE, async ({ page, context, browserName }) => {
     test.skip(
       browserName !== 'chromium',
       'Service workers under test automation are reliable in Chromium only.',

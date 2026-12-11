@@ -128,10 +128,13 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
-  # The suite against the live origin: a Node prerender masks failures only the browser bundle shows. Chromium only: the run is read-only (nothing leaves the browser) and must stay quick.
+  # The tests tagged @live, against the live origin: what only the deployed site can get wrong (the base path, every page,
+  # the manifest, links, offline mode, the secure-context APIs, no request to another origin). Not the whole suite: CI ran
+  # that on this commit already, and its hundreds of fresh service workers, each fetching every file, ran into GitHub Pages'
+  # rate limit, which answers with its own error page. Chromium only: the run is read-only and must stay quick.
   smoke_test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     needs: [gate, deploy]
     defaults:
       run:
@@ -147,7 +150,7 @@ jobs:
       # Through env, not the command line: `${{ }}` substitutes before the shell parses. E2E_BASE_URL also stops the config starting its own server.
       # On https: with "Enforce HTTPS" off, Pages reports a custom domain as http:// and serves it there too, but a plain-http
       # page is no secure context, so the camera, Bluetooth, motion sensors, clipboard and offline mode the suite tests are missing.
-      - run: E2E_BASE_URL="https://${PAGE_URL#*://}" npm run e2e -- --project=chromium
+      - run: E2E_BASE_URL="https://${PAGE_URL#*://}" npm run e2e -- --project=chromium --grep @live
         env:
           PAGE_URL: ${{ needs.deploy.outputs.page_url }}
 

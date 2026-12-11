@@ -7,6 +7,9 @@ import {
   whenReady,
 } from './fixture';
 
+// Also run against the live site after each deploy; see pages-deploy.yml.
+const LIVE = { tag: '@live' };
+
 test('switches to German and remembers it', async ({ page }) => {
   await page.goto('./');
   await chooseLanguage(page, 'de');
@@ -110,23 +113,24 @@ test.describe('the first visit', () => {
     });
   });
 
-  test('opens in the first browser language the app has, before and after it loads', async ({
-    context,
-    page,
-  }) => {
-    // Before any of the app's code runs, the head script alone sets it: a page of the context's own, without the
-    // suite's wait for the app, as the app never starts here.
-    const bare = await context.newPage();
-    await bare.route('**/_next/static/**/*.js', (route) => route.abort());
-    await bare.goto('./');
-    await expect(bare.locator('html')).toHaveAttribute('lang', 'de');
-    await expect(bare.getByTestId('roll-button')).toHaveText('Roll');
-    await bare.close();
-    // And the app agrees once it runs.
-    await page.goto('./');
-    await expect(page.getByTestId('roll-button')).toHaveText('Würfeln');
-    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
-  });
+  test(
+    'opens in the first browser language the app has, before and after it loads',
+    LIVE,
+    async ({ context, page }) => {
+      // Before any of the app's code runs, the head script alone sets it: a page of the context's own, without the
+      // suite's wait for the app, as the app never starts here.
+      const bare = await context.newPage();
+      await bare.route('**/_next/static/**/*.js', (route) => route.abort());
+      await bare.goto('./');
+      await expect(bare.locator('html')).toHaveAttribute('lang', 'de');
+      await expect(bare.getByTestId('roll-button')).toHaveText('Roll');
+      await bare.close();
+      // And the app agrees once it runs.
+      await page.goto('./');
+      await expect(page.getByTestId('roll-button')).toHaveText('Würfeln');
+      await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    },
+  );
 });
 
 test('switches theme and remembers it', async ({ page }) => {
@@ -145,7 +149,7 @@ test('switches theme and remembers it', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
 
-test('the bottom bar reaches every area', async ({ page }) => {
+test('the bottom bar reaches every area', LIVE, async ({ page }) => {
   await enableFeature(page, ['diceWorkshop', 'learn']);
   await page.goto('./');
   for (const [id, path] of [
@@ -163,80 +167,82 @@ test('the bottom bar reaches every area', async ({ page }) => {
   }
 });
 
-test('the app works offline after the first visit', async ({
-  page,
-  context,
-  browserName,
-}) => {
-  test.skip(
-    browserName !== 'chromium',
-    'Service workers under test automation are reliable in Chromium only.',
-  );
-  await page.goto('./');
-  await page.evaluate(() =>
-    navigator.serviceWorker.ready.then(() => undefined),
-  );
-  // The worker precaches every page at install; wait until it controls this page.
-  await page.reload();
-  await expect
-    .poll(() =>
-      page.evaluate(() => navigator.serviceWorker.controller !== null),
-    )
-    .toBe(true);
-  await context.setOffline(true);
-  await page.goto('calculator/');
-  await expect(page.getByTestId('chances')).toBeVisible();
-  await page.goto('./');
-  await page.getByTestId('roll-button').click();
-  await expect(page.getByTestId('roll-total')).toBeVisible();
-  await context.setOffline(false);
-});
+test(
+  'the app works offline after the first visit',
+  LIVE,
+  async ({ page, context, browserName }) => {
+    test.skip(
+      browserName !== 'chromium',
+      'Service workers under test automation are reliable in Chromium only.',
+    );
+    await page.goto('./');
+    await page.evaluate(() =>
+      navigator.serviceWorker.ready.then(() => undefined),
+    );
+    // The worker precaches every page at install; wait until it controls this page.
+    await page.reload();
+    await expect
+      .poll(() =>
+        page.evaluate(() => navigator.serviceWorker.controller !== null),
+      )
+      .toBe(true);
+    await context.setOffline(true);
+    await page.goto('calculator/');
+    await expect(page.getByTestId('chances')).toBeVisible();
+    await page.goto('./');
+    await page.getByTestId('roll-button').click();
+    await expect(page.getByTestId('roll-total')).toBeVisible();
+    await context.setOffline(false);
+  },
+);
 
 test.describe('opening the app on a German phone', () => {
   test.use({ locale: 'de-DE' });
 
-  test('shows each page in German from its first frame, and nothing moves once it is there', async ({
-    page,
-  }) => {
-    // Two extras on: their tabs come from what the device saved, so they are there only once that is read.
-    await enableFeature(page, ['diceWorkshop', 'learn']);
-    // Every frame from the first one: is any English on screen (innerText leaves out what is hidden), and how far
-    // does what is visible move?
-    await page.addInitScript(() => {
-      const opening = { english: [] as string[], shift: 0 };
-      Object.assign(window, { opening });
-      new PerformanceObserver((list) => {
-        for (const entry of list.getEntries())
-          opening.shift += (
-            entry as PerformanceEntry & { value: number }
-          ).value;
-      }).observe({ type: 'layout-shift', buffered: true });
-      const look = () => {
-        const english = /\b(Your dice|Session|Calculator|Settings)\b/.exec(
-          document.body?.innerText ?? '',
-        );
-        if (english) opening.english.push(english[0]);
+  test(
+    'shows each page in German from its first frame, and nothing moves once it is there',
+    LIVE,
+    async ({ page }) => {
+      // Two extras on: their tabs come from what the device saved, so they are there only once that is read.
+      await enableFeature(page, ['diceWorkshop', 'learn']);
+      // Every frame from the first one: is any English on screen (innerText leaves out what is hidden), and how far
+      // does what is visible move?
+      await page.addInitScript(() => {
+        const opening = { english: [] as string[], shift: 0 };
+        Object.assign(window, { opening });
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries())
+            opening.shift += (
+              entry as PerformanceEntry & { value: number }
+            ).value;
+        }).observe({ type: 'layout-shift', buffered: true });
+        const look = () => {
+          const english = /\b(Your dice|Session|Calculator|Settings)\b/.exec(
+            document.body?.innerText ?? '',
+          );
+          if (english) opening.english.push(english[0]);
+          requestAnimationFrame(look);
+        };
         requestAnimationFrame(look);
-      };
-      requestAnimationFrame(look);
-    });
-    for (const route of ['', 'session/', 'settings/']) {
-      await page.goto(route);
-      await whenReady(page);
-      await expect(page.locator('html')).not.toHaveAttribute('data-booting');
-      await expect(page.getByTestId('nav-learn')).toBeVisible();
-      // A moment on screen, for anything that would still move.
-      await page.waitForTimeout(500);
-      const opening = await page.evaluate(
-        () =>
-          (
-            window as unknown as {
-              opening: { english: string[]; shift: number };
-            }
-          ).opening,
-      );
-      expect(opening.english, `/${route}`).toEqual([]);
-      expect(opening.shift, `/${route}`).toBeLessThan(0.001);
-    }
-  });
+      });
+      for (const route of ['', 'session/', 'settings/']) {
+        await page.goto(route);
+        await whenReady(page);
+        await expect(page.locator('html')).not.toHaveAttribute('data-booting');
+        await expect(page.getByTestId('nav-learn')).toBeVisible();
+        // A moment on screen, for anything that would still move.
+        await page.waitForTimeout(500);
+        const opening = await page.evaluate(
+          () =>
+            (
+              window as unknown as {
+                opening: { english: string[]; shift: number };
+              }
+            ).opening,
+        );
+        expect(opening.english, `/${route}`).toEqual([]);
+        expect(opening.shift, `/${route}`).toBeLessThan(0.001);
+      }
+    },
+  );
 });

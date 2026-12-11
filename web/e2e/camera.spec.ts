@@ -8,6 +8,9 @@ import AxeBuilder from '@axe-core/playwright';
 import { decodePng } from '../src/camera/png';
 import { enableFeature, expect, storedRecords, test } from './fixture';
 
+// Also run against the live site after each deploy; see pages-deploy.yml.
+const LIVE = { tag: '@live' };
+
 /**
  * Chromium's fake camera plays a file: e2e/camera-dice.png (three white dice showing 4, 2 and 5 from left to right,
  * made by scripts/make-dice-images.mjs), turned into the one-frame Y4M video it reads (YUV 4:2:0, full range).
@@ -101,61 +104,68 @@ declare global {
 }
 
 test.describe('camera dice reader', () => {
-  test('reads the dice, takes a correction and saves them as a roll; the camera stops on leaving', async ({
-    page,
-    context,
-  }) => {
-    await context.grantPermissions(['camera']);
-    await page.addInitScript(recordStreams);
-    await enableFeature(page, 'cameraReader');
-    await page.goto('./');
-    await page.getByTestId('camera-start').click();
-    await expect
-      .poll(() =>
-        page
-          .getByTestId('camera-video')
-          .evaluate((video: HTMLVideoElement) => video.videoWidth),
-      )
-      .toBeGreaterThan(0);
-    await page.getByTestId('camera-read').click();
+  test(
+    'reads the dice, takes a correction and saves them as a roll; the camera stops on leaving',
+    LIVE,
+    async ({ page, context }) => {
+      await context.grantPermissions(['camera']);
+      await page.addInitScript(recordStreams);
+      await enableFeature(page, 'cameraReader');
+      await page.goto('./');
+      await page.getByTestId('camera-start').click();
+      await expect
+        .poll(() =>
+          page
+            .getByTestId('camera-video')
+            .evaluate((video: HTMLVideoElement) => video.videoWidth),
+        )
+        .toBeGreaterThan(0);
+      await page.getByTestId('camera-read').click();
 
-    const dice = page.getByTestId('camera-die');
-    await expect(dice).toHaveText(['4', '2', '5']);
-    await expect(page.getByTestId('camera-result')).toContainText('4, 2, 5');
-    await expect(dice.nth(1)).toHaveAccessibleName('Die 2: 2. Tap to change.');
-    const { violations } = await new AxeBuilder({ page })
-      .include('[data-testid="camera-card"]')
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-      .analyze();
-    expect(violations.map((v) => v.id)).toEqual([]);
+      const dice = page.getByTestId('camera-die');
+      await expect(dice).toHaveText(['4', '2', '5']);
+      await expect(page.getByTestId('camera-result')).toContainText('4, 2, 5');
+      await expect(dice.nth(1)).toHaveAccessibleName(
+        'Die 2: 2. Tap to change.',
+      );
+      const { violations } = await new AxeBuilder({ page })
+        .include('[data-testid="camera-card"]')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      expect(violations.map((v) => v.id)).toEqual([]);
 
-    // One tap corrects a die: 2 becomes 3.
-    await dice.nth(1).click();
-    await expect(dice).toHaveText(['4', '3', '5']);
-    await page.getByTestId('camera-save').click();
-    await expect(page.getByTestId('roll-total')).toHaveText('12');
-    await expect(page.getByTestId('result-card')).toContainText(
-      'Read with the camera',
-    );
-    await expect
-      .poll(async () =>
-        (
-          await storedRecords<{
-            source: string;
-            via?: string;
-            dice: { face: number }[];
-          }>(page, 'rolls')
-        ).map((roll) => [roll.source, roll.via, roll.dice.map((d) => d.face)]),
-      )
-      .toEqual([['manual', 'camera', [4, 3, 5]]]);
+      // One tap corrects a die: 2 becomes 3.
+      await dice.nth(1).click();
+      await expect(dice).toHaveText(['4', '3', '5']);
+      await page.getByTestId('camera-save').click();
+      await expect(page.getByTestId('roll-total')).toHaveText('12');
+      await expect(page.getByTestId('result-card')).toContainText(
+        'Read with the camera',
+      );
+      await expect
+        .poll(async () =>
+          (
+            await storedRecords<{
+              source: string;
+              via?: string;
+              dice: { face: number }[];
+            }>(page, 'rolls')
+          ).map((roll) => [
+            roll.source,
+            roll.via,
+            roll.dice.map((d) => d.face),
+          ]),
+        )
+        .toEqual([['manual', 'camera', [4, 3, 5]]]);
 
-    // Back to the live picture for the next roll; leaving the page lets the camera go.
-    await expect(page.getByTestId('camera-read')).toBeVisible();
-    expect(await page.evaluate(() => window.liveTracks())).toBe(1);
-    await page.getByTestId('nav-session').click();
-    await expect(page.getByTestId('log-entry')).toContainText('camera');
-    expect(await page.evaluate(() => window.liveTracks())).toBe(0);
-  });
+      // Back to the live picture for the next roll; leaving the page lets the camera go.
+      await expect(page.getByTestId('camera-read')).toBeVisible();
+      expect(await page.evaluate(() => window.liveTracks())).toBe(1);
+      await page.getByTestId('nav-session').click();
+      await expect(page.getByTestId('log-entry')).toContainText('camera');
+      expect(await page.evaluate(() => window.liveTracks())).toBe(0);
+    },
+  );
 
   test('the test bench takes what the camera reads', async ({
     page,
