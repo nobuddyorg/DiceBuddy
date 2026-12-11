@@ -47,7 +47,11 @@ export interface SkinFont {
   /** Families to show until the file has arrived, or if it never does. */
   readonly fallback: string;
   /** Whether to ask for the file's lining figures, where its own are old style: a 1 that reads as an I has no place on a die. */
-  readonly lining?: boolean;
+  readonly lining?: boolean; /**
+   * How much larger to draw the face than its nominal size, in per cent (`size-adjust`): a face with small lower case
+   * (Cormorant, Grenze) would otherwise set a card's title smaller than the text beside it.
+   */
+  readonly size?: number;
 }
 
 /** A piece of artwork: SVG markup in a `width` × `height` box, drawn in `currentColor` at `opacity`. */
@@ -94,6 +98,11 @@ export interface WorldSkin {
   readonly ornament: SkinArt;
   /** Under each page's title. */
   readonly divider: SkinArt;
+  /**
+   * A silhouette along the foot of the page when the skin is turned all the way up (appearance.ts `extreme`): the
+   * dwarves' halls, the elves' forest, a dragon asleep, a drowned city, mesas.
+   */
+  readonly scenery?: SkinArt;
   readonly motion?: SkinMotion;
   /** The 3D dice: a material and a table from the roll3d registry. */
   readonly dice: { readonly material: string; readonly table: string };
@@ -117,6 +126,7 @@ export const FONT_FILES = {
     style: 'normal',
     fallback: "Garamond, 'Palatino Linotype', Georgia, serif",
     lining: true,
+    size: 112,
   },
   grenze: {
     family: 'Grenze Gotisch',
@@ -124,6 +134,7 @@ export const FONT_FILES = {
     weight: 600,
     style: 'normal',
     fallback: "'Old English Text MT', Georgia, serif",
+    size: 110,
   },
   fell: {
     family: 'IM Fell English',
@@ -131,6 +142,7 @@ export const FONT_FILES = {
     weight: 400,
     style: 'normal',
     fallback: "'Iowan Old Style', 'Palatino Linotype', Georgia, serif",
+    size: 106,
   },
   rye: {
     family: 'Rye',
@@ -155,8 +167,8 @@ const DWARF = {
       'muted-foreground': '#574a3e',
       border: '#d2c8bc',
       'control-border': '#877765',
-      danger: '#b91c1c',
-      accent: '#983d0b',
+      danger: '#a81a1a',
+      accent: '#8f390a',
       'accent-hover': '#7d3209',
       'accent-foreground': '#ffffff',
       'chart-bar': '#8c7e6f',
@@ -210,6 +222,13 @@ const DWARF = {
     markup:
       "<g fill='none' stroke='currentColor' stroke-width='1.5'><path d='M0 7H70M98 7H168M84 1l7 6-7 6-7-6zM62 3l-4 4 4 4M106 3l4 4-4 4'/></g><path fill='currentColor' d='M84 4l3 3-3 3-3-3z'/>",
   },
+  scenery: {
+    width: 480,
+    height: 120,
+    opacity: 1,
+    markup:
+      "<path fill='currentColor' fill-rule='evenodd' d='M0 120V96l30-18 22 12 40-40 28 24 26-14 34 24 34-20 26-24 26 24 34 18 30-24 26 14 36-28 32 34 28-12 28 20v34zM222 119V94a18 18 0 0 1 36 0v25zM208 96V82l5 3v11zM267 96V82l5 3v11z'/>",
+  },
   motion: 'forge',
   dice: { material: 'runestone', table: 'slate' },
   sound: 'stone',
@@ -244,7 +263,7 @@ const ELVEN = {
       'muted-foreground': '#a3b8b0',
       border: '#22342f',
       'control-border': '#5f7d74',
-      danger: '#f87171',
+      danger: '#ff8f8f',
       accent: '#9fd8c0',
       'accent-hover': '#c0e8d6',
       'accent-foreground': '#06140f',
@@ -282,6 +301,13 @@ const ELVEN = {
     opacity: 0.8,
     markup:
       "<path fill='none' stroke='currentColor' stroke-width='1.2' stroke-linecap='round' d='M2 8C20 2 34 14 52 8S70 4 74 8M166 8C148 2 134 14 116 8S98 4 94 8'/><path fill='currentColor' d='M84 1a7 7 0 1 0 6 11 6 6 0 1 1-6-11zM30 6c2-4 6-5 9-4-2 4-6 5-9 4zM138 6c-2-4-6-5-9-4 2 4 6 5 9 4z'/>",
+  },
+  scenery: {
+    width: 480,
+    height: 120,
+    opacity: 1,
+    markup:
+      "<g fill='currentColor'><path d='M0 120v-8q60-10 120-2t120 0 120-2 120 2v10zM44 114V58h4v56zM112 114V44h5v70zM196 114V70h3v44zM300 114V40h5v74zM372 114V62h4v52zM436 114V50h4v64z'/><ellipse cx='46' cy='56' rx='13' ry='30'/><ellipse cx='114.5' cy='40' rx='16' ry='34'/><ellipse cx='197.5' cy='66' rx='10' ry='22'/><ellipse cx='302.5' cy='36' rx='17' ry='32'/><ellipse cx='374' cy='58' rx='12' ry='26'/><ellipse cx='438' cy='46' rx='14' ry='32'/></g>",
   },
   motion: 'moon',
   dice: { material: 'moonstone', table: 'mat' },
@@ -356,6 +382,13 @@ const DRAGON = {
     markup:
       "<path fill='none' stroke='currentColor' stroke-width='1.4' d='M0 13H168'/><path fill='currentColor' d='M58 13l6-7 2 7zM70 13l7-11 3 11zM84 13l7-12 3 12zM98 13l7-11 3 11zM112 13l6-7 2 7z'/>",
   },
+  scenery: {
+    width: 480,
+    height: 120,
+    opacity: 1,
+    markup:
+      "<path fill='currentColor' d='M0 120v-14c50-12 92-4 132-10s74-30 124-18 86 26 122 14 70-20 102-8v36zM52 104l9-20 7 18zM92 100l11-24 7 22zM136 94l12-26 7 24zM176 82l13-28 8 26zM222 76l13-26 7 25zM268 82l12-24 7 22zM316 94l10-20 6 18zM362 96l9-18 6 16zM404 88l8-16 5 14zM330 90l42-72 8 34 26-24 4 34 30-14-8 40z'/>",
+  },
   motion: 'embers',
   dice: { material: 'dragonscale', table: 'slate' },
   sound: 'bone',
@@ -374,7 +407,7 @@ const COSMIC_HORROR = {
       'muted-foreground': '#3c5852',
       border: '#cbdcd6',
       'control-border': '#627f78',
-      danger: '#b91c1c',
+      danger: '#a51818',
       accent: '#0f5e57',
       'accent-hover': '#0b4a44',
       'accent-foreground': '#ffffff',
@@ -430,6 +463,13 @@ const COSMIC_HORROR = {
     markup:
       "<g fill='none' stroke='currentColor' stroke-linecap='round'><path stroke-width='1.6' d='M2 9c10-6 18 6 28 0s18 6 28 0 14 4 16 0M166 9c-10-6-18 6-28 0s-18 6-28 0-14 4-16 0'/><path stroke-width='1.4' d='M74 9c6-7 14-7 20 0-6 7-14 7-20 0z'/></g><circle fill='currentColor' cx='84' cy='9' r='2.6'/>",
   },
+  scenery: {
+    width: 480,
+    height: 120,
+    opacity: 1,
+    markup:
+      "<path fill='currentColor' d='M0 120v-16q20-8 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0v16zM286 108l14-72 18 4-10 68zM322 108l26-58 14 8-22 50zM366 108l4-40 12 2-2 38zM246 108l-10-46 12-2 12 48zM88 110c-6-30 10-52 2-74-4-12 6-20 14-14 6 5 2 12-3 10 6 10-4 28 2 46 3 12 0 22-4 32z'/>",
+  },
   motion: 'abyss',
   dice: { material: 'abyssal', table: 'none' },
   sound: 'abyss',
@@ -448,7 +488,7 @@ const WESTERN = {
       'muted-foreground': '#5b442e',
       border: '#d9c39e',
       'control-border': '#8c704d',
-      danger: '#a8201a',
+      danger: '#9c1e18',
       accent: '#7c3f12',
       'accent-hover': '#64320d',
       'accent-foreground': '#ffffff',
@@ -502,6 +542,13 @@ const WESTERN = {
     opacity: 0.8,
     markup:
       "<path fill='none' stroke='currentColor' stroke-width='1.2' d='M0 4.5H72M96 4.5H168M0 11.5H72M96 11.5H168'/><path fill='currentColor' d='M84 1L85.7 5.7L90.7 5.8L86.8 8.9L88.1 13.7L84 10.9L79.9 13.7L81.2 8.9L77.3 5.8L82.3 5.7z'/>",
+  },
+  scenery: {
+    width: 480,
+    height: 120,
+    opacity: 1,
+    markup:
+      "<circle fill='currentColor' fill-opacity='0.45' cx='232' cy='76' r='26'/><path fill='currentColor' d='M0 120V98h30l8-30h64l10 30h46l6-14h52l6 14h258v22zM330 98V44a7 7 0 0 1 14 0v54zM330 76h-10a6 6 0 0 1-6-6V56a4 4 0 0 1 8 0v12h8zM344 70h8V54a4 4 0 0 1 8 0v14a6 6 0 0 1-6 6h-10zM420 98V66a5 5 0 0 1 10 0v32zM420 84h-6a4 4 0 0 1-4-4v-8a3 3 0 0 1 6 0v6h4z'/>",
   },
   motion: 'dust',
   dice: { material: 'oak', table: 'wood' },

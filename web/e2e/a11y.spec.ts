@@ -247,3 +247,32 @@ for (const skin of WORLD_SKINS)
           await expectNoViolations(page);
         });
     });
+
+// And turned all the way up: the stronger pattern, the scenery, the frames and the bigger titles keep every text clear.
+for (const skin of WORLD_SKINS)
+  for (const scheme of ['light', 'dark'] as const)
+    test.describe(`accessibility, the ${skin.id} skin all the way up, ${scheme}`, () => {
+      test.use({ colorScheme: scheme, reducedMotion: 'reduce' });
+
+      for (const route of ['', 'settings/'])
+        test(`/${route} has no WCAG violations`, async ({ page }) => {
+          await page.goto('settings/');
+          await page.getByTestId(`skin-${skin.id}`).click();
+          await page.getByTestId('setting-extreme').check();
+          await expect(page.locator('html')).toHaveAttribute(
+            'data-extreme',
+            '',
+          );
+          if (route === '') await rollOnce(page);
+          else await page.goto(route);
+          await expect(page.locator('html')).toHaveAttribute(
+            'data-extreme',
+            '',
+          );
+          await expect(page.locator('html')).toHaveAttribute(
+            'data-theme',
+            scheme,
+          );
+          await expectNoViolations(page);
+        });
+    });

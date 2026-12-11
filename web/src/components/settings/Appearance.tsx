@@ -140,6 +140,19 @@ export function AppearanceSettings() {
             />
           ))}
         </div>
+        {skin && (
+          <div className="mt-3 border-y border-border">
+            <Switch
+              label={t('appearance.extreme')}
+              description={t('appearance.extremeHelp', {
+                skin: skinName(t, appearance.skin),
+              })}
+              checked={appearance.extreme}
+              onChange={(extreme) => change({ extreme })}
+              testId="setting-extreme"
+            />
+          </div>
+        )}
         <Link
           href="/settings/skins/"
           className={`${secondaryButton} mt-3`}
@@ -375,7 +388,7 @@ function SkinOption({
           <span className="block text-sm font-semibold break-words">
             {skinName(t, skin)}
           </span>
-          <span className="block text-xs leading-snug text-muted-foreground">
+          <span className="block text-xs leading-snug break-words hyphens-auto text-muted-foreground">
             {isCustomSkinId(skin)
               ? t('skinEditor.yours')
               : t(`skins.${skin}.description`)}

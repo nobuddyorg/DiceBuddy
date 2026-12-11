@@ -18,7 +18,7 @@ export function SkeletonCard({
   return (
     <div
       aria-hidden="true"
-      className="skeleton-group surface space-y-3 p-4 sm:p-5"
+      className="skeleton-group surface card space-y-3 p-4 sm:p-5"
       data-testid={testId}
     >
       <Skeleton className="h-4 w-1/3" />

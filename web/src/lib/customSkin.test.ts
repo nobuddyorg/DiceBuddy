@@ -115,6 +115,8 @@ describe('toWorldSkin', () => {
     expect(skin.pattern).toBe(ELVEN.pattern);
     expect(skin.ornament).toBe(WESTERN.ornament);
     expect(skin.divider).toBe(WESTERN.divider);
+    // The land along the foot of the page comes with the pattern over it.
+    expect(skin.scenery).toBe(ELVEN.scenery);
     expect(skin.dice).toEqual({ material: 'glass', table: 'mat' });
     expect(skin.sound).toBe('felt');
     expect([skin.radius, skin.ambient, skin.motion, skin.effect]).toEqual([
@@ -140,6 +142,7 @@ describe('toWorldSkin', () => {
       empty,
       empty,
     ]);
+    expect(skin.scenery).toBeUndefined();
     expect(checkSkin(skin)).toEqual([]);
   });
 });

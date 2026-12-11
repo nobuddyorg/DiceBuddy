@@ -210,12 +210,12 @@ test.describe('3D dice', () => {
       1,
       CANVAS,
     );
-    // What the dice land showing is the roll the table then shows: a tap gives way to it.
+    // What the dice land showing is the roll the table then shows, once they give way. Not a tap to hurry them: a
+    // throw can end by itself before the tap lands, and the tap would then wait for dice that are gone.
     const showing = await page
       .getByTestId('dice-3d')
       .getAttribute('data-showing');
-    await page.getByTestId('dice-3d').click();
-    await expect(page.getByTestId('dice-3d')).toHaveCount(0);
+    await expect(page.getByTestId('dice-3d')).toHaveCount(0, CANVAS);
     await expect(total).toBeVisible();
     const sum = showing!
       .split(' ')
