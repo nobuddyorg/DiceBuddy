@@ -95,6 +95,16 @@ describe('lab entries', () => {
     ]);
   });
 
+  it('take a smart die’s rolls of a named die like ones entered by hand', () => {
+    const smart = {
+      ...roll('r6', 'play', 6, [[red, 2]]),
+      via: 'bluetooth',
+    } as const;
+    expect(
+      labEntries(red, [...rolls, smart], sessions).map((e) => e.rollId),
+    ).toEqual(['r2', 'r1', 'r6']);
+  });
+
   it('take only the bench run of a standard die', () => {
     expect(labEntries(d6, rolls, sessions).map((e) => e.rollId)).toEqual([
       'r4',

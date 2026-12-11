@@ -117,6 +117,7 @@ export function withDefaults(
       settings.diceTable,
       DEFAULT_SETTINGS.diceTable,
     ),
+    smartDiceLinks: stringRecord(settings.smartDiceLinks),
     gameMaster: normalizeGameMaster(settings.gameMaster),
     // Added later: anything but a list keeps the default; entries that are no text are dropped, the list capped.
     sheetPools: Array.isArray(settings.sheetPools)
@@ -178,6 +179,15 @@ export function normalizeGameMaster(value: unknown): GameMasterSetup {
       }),
     ),
   };
+}
+
+/** A map of text to text; anything else in it (or no map at all) is dropped. */
+function stringRecord(value: unknown): Readonly<Record<string, string>> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value))
+    return {};
+  return Object.fromEntries(
+    Object.entries(value).filter(([, entry]) => typeof entry === 'string'),
+  );
 }
 
 function oneOf<T extends string>(

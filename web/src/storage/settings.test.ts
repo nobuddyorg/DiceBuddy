@@ -421,6 +421,27 @@ describe('the 3D dice settings', () => {
   });
 });
 
+describe('the smart dice links', () => {
+  it('start empty, also for settings stored before they existed', () => {
+    expect(DEFAULT_SETTINGS.smartDiceLinks).toEqual({});
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { smartDiceLinks, ...stored } = DEFAULT_SETTINGS;
+    expect(withDefaults(stored).smartDiceLinks).toEqual({});
+  });
+
+  it('keep device ids linked to named dice and drop anything else', () => {
+    expect(
+      withDefaults({
+        smartDiceLinks: { abc: 'named:1', def: 2, ghi: null } as never,
+      }).smartDiceLinks,
+    ).toEqual({ abc: 'named:1' });
+    for (const smartDiceLinks of [null, 'abc', ['named:1'], 3])
+      expect(withDefaults({ smartDiceLinks } as never).smartDiceLinks).toEqual(
+        {},
+      );
+  });
+});
+
 describe('the game master set-up', () => {
   it('starts empty, also for settings stored before it existed', () => {
     expect(DEFAULT_SETTINGS.gameMaster).toEqual({ pools: {} });

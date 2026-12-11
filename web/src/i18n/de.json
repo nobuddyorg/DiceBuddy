@@ -110,6 +110,7 @@
     "rareLow": "Selten! So niedrig oder niedriger kommt etwa 1 von {n} Würfen.",
     "source": "Zufallsquelle: {source}",
     "sourceManual": "Von Hand eingetragen",
+    "sourceBluetooth": "Von einem smarten Würfel",
     "sourceTitle": "Woher kommen die Zahlen?",
     "groups": "Würfel nach Art",
     "groupAtLeast": "{value} oder mehr: {percent}"
@@ -201,6 +202,29 @@
     "die": "Würfel {number} ({die})",
     "save": "Wurf speichern"
   },
+  "smart": {
+    "title": "Smarte Würfel",
+    "intro": "Verbinde smarte Bluetooth-Würfel: Jeder Wurf landet als echter Wurf in deiner Runde, mit seinen Chancen.",
+    "connect": "Smarten Würfel verbinden",
+    "vendors": "Klappt mit Pixels-Würfeln. Weck einen Würfel mit einem Schütteln auf, bevor du ihn verbindest.",
+    "privacy": "Der Würfel spricht direkt mit diesem Gerät: kein Konto, keine Hersteller-App, nichts geht ins Netz.",
+    "unsupported": "Dieser Browser kann keine Bluetooth-Würfel verbinden. Nimm Chrome oder Edge auf Android oder am Computer – Safari auf iPhone und iPad und Firefox bieten kein Web Bluetooth.",
+    "insecure": "Bluetooth-Würfel brauchen eine sichere Seite (https).",
+    "failed": "Der Würfel hat sich nicht verbunden. Weck ihn mit einem Schütteln, geh näher ran und versuch es nochmal.",
+    "status": {
+      "connecting": "Verbinde …",
+      "connected": "Verbunden",
+      "reconnecting": "Verbinde neu …",
+      "disconnected": "Getrennt"
+    },
+    "battery": "Akku {percent}",
+    "charging": "Akku {percent}, lädt",
+    "countsAs": "Zählt als",
+    "unknownType": "Diese Würfelart kann DiceBuddy noch nicht zählen.",
+    "reconnect": "Neu verbinden",
+    "disconnect": "Trennen",
+    "rolled": "{die} zeigt {value}"
+  },
   "fallacy": {
     "label": "Hinweis zum Spielerfehlschluss",
     "text": "{value} kam seit {missing} Würfen nicht. Die Chance beim nächsten Wurf ist trotzdem {chance} – Würfel haben kein Gedächtnis.",
@@ -213,7 +237,8 @@
   "source": {
     "digital": "digital",
     "manual": "von Hand",
-    "shared": "geteilt"
+    "shared": "geteilt",
+    "bluetooth": "smarter Würfel"
   },
   "players": {
     "title": "Spielende",
@@ -676,6 +701,10 @@
       "label": "Echte Würfel",
       "help": "Würfle mit deinen eigenen Würfeln und trag ein, was sie zeigen – mit denselben Chancen und Statistiken."
     },
+    "smartDice": {
+      "label": "Smarte Würfel",
+      "help": "Verbinde smarte Bluetooth-Würfel (Pixels): Ihre Würfe kommen von selbst an, als echte Würfe."
+    },
     "tableMode": {
       "label": "Tischmodus",
       "help": "Ein großes Ergebnis für die Tischmitte, von beiden Seiten lesbar."
@@ -1008,6 +1037,10 @@
     "stun": {
       "title": "STUN-Server",
       "text": "Um einen Weg zwischen den Geräten zu finden, kann ein öffentlicher STUN-Server von Google nach deiner öffentlichen IP-Adresse gefragt werden. Er sieht keine Würfe oder Namen. Schalte ihn in den Einstellungen ab; dann können sich nur Geräte im selben Netz verbinden."
+    },
+    "bluetooth": {
+      "title": "Smarte Würfel",
+      "text": "Smarte Würfel sprechen per Bluetooth direkt mit diesem Gerät: Der Browser fragt dich, welchen Würfel du verbinden willst, und die App erfährt nur seine Würfe und den Akkustand. Keine Hersteller-App, kein Konto, kein Server."
     }
   },
   "diceSkin": {

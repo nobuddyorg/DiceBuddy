@@ -12,6 +12,7 @@ const SECTIONS = [
   'delete',
   'share',
   'stun',
+  'bluetooth',
 ] as const;
 
 export default function PrivacyPage() {

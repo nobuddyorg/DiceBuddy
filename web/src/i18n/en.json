@@ -110,6 +110,7 @@
     "rareLow": "Rare! A result this low or lower comes up about 1 in {n} rolls.",
     "source": "Random source: {source}",
     "sourceManual": "Entered by hand",
+    "sourceBluetooth": "From a smart die",
     "sourceTitle": "Where do the numbers come from?",
     "groups": "Dice by kind",
     "groupAtLeast": "{value} or more: {percent}"
@@ -201,6 +202,29 @@
     "die": "Die {number} ({die})",
     "save": "Save roll"
   },
+  "smart": {
+    "title": "Smart dice",
+    "intro": "Connect Bluetooth smart dice: every roll lands in your session as a real-dice roll, with its odds.",
+    "connect": "Connect a smart die",
+    "vendors": "Works with Pixels dice. Wake a die with a shake before you connect it.",
+    "privacy": "The die talks to this device directly: no account, no vendor app, nothing goes online.",
+    "unsupported": "This browser can't connect Bluetooth dice. Use Chrome or Edge on Android or a computer – Safari on iPhone and iPad and Firefox don't offer Web Bluetooth.",
+    "insecure": "Bluetooth dice need a secure page (https).",
+    "failed": "The die didn't connect. Wake it with a shake, bring it closer and try again.",
+    "status": {
+      "connecting": "Connecting …",
+      "connected": "Connected",
+      "reconnecting": "Reconnecting …",
+      "disconnected": "Disconnected"
+    },
+    "battery": "Battery {percent}",
+    "charging": "Battery {percent}, charging",
+    "countsAs": "Counts as",
+    "unknownType": "DiceBuddy can't count this kind of die yet.",
+    "reconnect": "Reconnect",
+    "disconnect": "Disconnect",
+    "rolled": "{die} rolled {value}"
+  },
   "fallacy": {
     "label": "Gambler's fallacy hint",
     "text": "{value} hasn't come up for {missing} rolls. It is still {chance} on the next roll – dice have no memory.",
@@ -213,7 +237,8 @@
   "source": {
     "digital": "digital",
     "manual": "by hand",
-    "shared": "shared"
+    "shared": "shared",
+    "bluetooth": "smart die"
   },
   "players": {
     "title": "Players",
@@ -676,6 +701,10 @@
       "label": "Real dice",
       "help": "Roll your own dice and enter what they show, with the same odds and statistics."
     },
+    "smartDice": {
+      "label": "Smart dice",
+      "help": "Connect Bluetooth smart dice (Pixels): their rolls arrive by themselves, as real-dice rolls."
+    },
     "tableMode": {
       "label": "Table mode",
       "help": "A big result for the middle of the table, readable from both sides."
@@ -1008,6 +1037,10 @@
     "stun": {
       "title": "STUN server",
       "text": "To find a path between devices, a public STUN server by Google may be asked for your public IP address. It sees no rolls or names. Turn it off in Settings; then only devices on the same network can connect."
+    },
+    "bluetooth": {
+      "title": "Smart dice",
+      "text": "Smart dice talk to this device directly over Bluetooth: the browser asks you which die to connect, and the app hears only its rolls and battery. No vendor app, account or server is involved."
     }
   },
   "diceSkin": {
