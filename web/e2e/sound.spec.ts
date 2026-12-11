@@ -1,6 +1,21 @@
 import type { Page } from '@playwright/test';
 
-import { expect, test } from './fixture';
+import { expect, storedRecords, test } from './fixture';
+
+/** Settings are saved in the background: wait until the database holds them before leaving the page. */
+async function settingsStored(
+  page: Page,
+  check: (settings: Record<string, unknown>) => boolean,
+) {
+  await expect
+    .poll(async () => {
+      const [record] = await storedRecords<{
+        value?: Record<string, unknown>;
+      }>(page, 'settings');
+      return check(record?.value ?? {});
+    })
+    .toBe(true);
+}
 
 interface SoundLog {
   contexts: number;
@@ -172,6 +187,7 @@ test.describe('sound and haptics', () => {
   }) => {
     await page.goto('settings/');
     await page.getByTestId('sound-pack-wood').check();
+    await settingsStored(page, (settings) => settings.soundPack === 'wood');
     await page.goto('./');
     await page.getByTestId('pool-builder-input').fill('3d6');
     await page.getByTestId('roll-button').click();
@@ -200,6 +216,7 @@ test.describe('sound and haptics', () => {
   test('sound off: a roll schedules nothing', async ({ page }) => {
     await page.goto('settings/');
     await page.getByTestId('setting-sound').uncheck();
+    await settingsStored(page, (settings) => settings.sound === false);
     await page.goto('./');
     await page.getByTestId('roll-button').click();
     await expect(page.getByTestId('roll-total')).toBeVisible();
@@ -218,6 +235,7 @@ test('the preview and a roll run on the real Web Audio API without an error', as
     await page.getByTestId('sound-preview').click();
   }
   await page.getByTestId('setting-result-cues').check();
+  await settingsStored(page, (settings) => settings.resultCues === true);
   await page.goto('./');
   await page.getByTestId('roll-button').click();
   await expect(page.getByTestId('roll-total')).toBeVisible();
