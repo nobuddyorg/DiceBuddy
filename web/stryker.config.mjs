@@ -48,6 +48,8 @@ const config = {
   ],
   // Over the default 5 s: a mutant that slows a fast-check property down is not an infinite loop.
   timeoutMS: 10_000,
+  // The initial run goes through the whole suite on instrumented code, slow on a CI runner (default 5 minutes).
+  dryRunTimeoutMinutes: 30,
   // The same list as vitest.config.mts's coverage include, so the two cannot drift.
   mutate: shardOf(mutationTargets(), process.env.MUTATION_SHARD),
   // Blind to non-mutated, non-test files and dependencies, so the weekly run forces a full one.
