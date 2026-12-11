@@ -3,6 +3,7 @@ import en from './en.json';
 import fr from './fr.json';
 import es from './es.json';
 import italian from './it.json';
+import nl from './nl.json';
 import type { TranslationTree } from './translate';
 
 /** One language the app speaks: its code, its name in itself, and every string of the app in it. */
@@ -35,6 +36,7 @@ export const LANGUAGE_REGISTRY = [
   { code: 'fr', name: 'Français', dictionary: fr },
   { code: 'es', name: 'Español', dictionary: es },
   { code: 'it', name: 'Italiano', dictionary: italian },
+  { code: 'nl', name: 'Nederlands', dictionary: nl },
 ] as const satisfies readonly LanguageEntry[];
 
 export type Language = (typeof LANGUAGE_REGISTRY)[number]['code'];
