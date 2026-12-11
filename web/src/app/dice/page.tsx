@@ -1,5 +1,6 @@
 'use client';
 
+import { CompareLab } from '@/components/dice/CompareLab';
 import { NamedDice } from '@/components/dice/NamedDice';
 import { TestBench } from '@/components/dice/TestBench';
 import { FeatureGate } from '@/components/settings/Features';
@@ -7,7 +8,7 @@ import { Segmented } from '@/components/ui/Segmented';
 import { useI18n } from '@/i18n/useI18n';
 import { useHashTab } from '@/lib/useHashTab';
 
-const TABS = ['set', 'bench'] as const;
+const TABS = ['set', 'bench', 'compare'] as const;
 
 export default function DicePage() {
   return (
@@ -33,7 +34,13 @@ function DiceWorkshop() {
         onChange={setTab}
         testId="dice-tabs"
       />
-      {tab === 'set' ? <NamedDice /> : <TestBench />}
+      {tab === 'set' ? (
+        <NamedDice />
+      ) : tab === 'bench' ? (
+        <TestBench />
+      ) : (
+        <CompareLab />
+      )}
     </div>
   );
 }

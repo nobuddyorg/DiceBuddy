@@ -63,6 +63,34 @@ export const ROUTES = [
 
 export { FEATURES, type Feature };
 
+/** The extras' switches as the app's database holds them now (the app has opened it already). */
+async function storedFeatures(page: Page): Promise<Record<string, boolean>> {
+  return page.evaluate(
+    () =>
+      new Promise<Record<string, boolean>>((resolve) => {
+        const open = indexedDB.open('dicebuddy');
+        open.onerror = () => resolve({});
+        open.onsuccess = () => {
+          const database = open.result;
+          const read = database
+            .transaction('settings')
+            .objectStore('settings')
+            .get('settings');
+          read.onerror = () => {
+            database.close();
+            resolve({});
+          };
+          read.onsuccess = () => {
+            database.close();
+            const record = read.result as
+              { value?: { features?: Record<string, boolean> } } | undefined;
+            resolve(record?.value?.features ?? {});
+          };
+        };
+      }),
+  );
+}
+
 /**
  * Switches extras on through Settings → Features, as a person would: they start off. `base` is the app's address when
  * the page belongs to a context without the suite's base URL.
@@ -75,10 +103,17 @@ export async function enableFeature(
   const list = typeof features === 'string' ? [features] : features;
   await page.goto(`${base}settings/`);
   await whenReady(page);
-  // Checked, then read back after a reload: the next page load must find them stored.
+  // Checked, then read back after a reload: the next page load must find them stored. Settings are saved in the
+  // background and a reload can cut that short, so it waits until the database holds them first.
   await expect(async () => {
     for (const feature of list)
       await page.getByTestId(`feature-${feature}`).check();
+    await expect
+      .poll(async () => {
+        const stored = await storedFeatures(page);
+        return list.every((feature) => stored[feature] === true);
+      })
+      .toBe(true);
     await page.reload();
     await whenReady(page);
     for (const feature of list)

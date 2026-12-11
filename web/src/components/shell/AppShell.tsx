@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, ViewTransition } from 'react';
 
+import { useQuickRollPress } from '@/components/palette/PaletteButton';
 import { useI18n } from '@/i18n/useI18n';
 import { INTRO_STORAGE_KEY } from '@/lib/appearance';
 import { useReducedMotion } from '@/lib/useMotion';
@@ -24,6 +25,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useAppearance();
   const moved = useHasMoved(pathname);
   const { ready, settings } = useAppState();
+  // A long press on the Roll tab rolls from wherever one is (the power tools' quick roll).
+  const quickRollPress = useQuickRollPress();
   // Table mode has no bar; switched off, its page is an ordinary one that offers to switch it on.
   const tableMode =
     pathname.startsWith('/table') && (!ready || settings.features.tableMode);
@@ -72,6 +75,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     transitionTypes={[transitionFor(pathname, area.href)]}
                     className="press group flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg text-xs font-semibold text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground"
                     data-testid={area.testId}
+                    {...(area.href === '/' ? quickRollPress : {})}
                   >
                     <span className="nav-pill flex h-8 w-14 items-center justify-center rounded-full group-hover:bg-muted group-aria-[current=page]:bg-accent group-aria-[current=page]:text-accent-foreground">
                       <Icon name={area.icon} className="h-5 w-5" />

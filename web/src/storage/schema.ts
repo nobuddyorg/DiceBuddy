@@ -114,6 +114,8 @@ export interface Settings {
   readonly features: Features;
   /** The look: palette, accent, grain and motion (Settings → Appearance); see lib/appearance.ts. */
   readonly appearance: Appearance;
+  /** The Roll page's "Save this set? Switch on favourites" hint was waved away: it does not come back. */
+  readonly favouritesHintDismissed?: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {

@@ -38,6 +38,7 @@ import {
 
 import { rollRecord, type NewRoll } from './rolls';
 import { newId } from '@/lib/id';
+import { toasts } from '@/lib/toasts';
 
 export const PLAYER_COLOURS = [
   '#0072b2',
@@ -49,6 +50,11 @@ export const PLAYER_COLOURS = [
 ];
 
 export type StorageProblem = 'unavailable' | 'full' | 'failed';
+
+/** For deletions that offer an Undo: `quiet` deletes without (when the deletion is itself an undo). */
+export interface DeleteOptions {
+  readonly quiet?: boolean;
+}
 
 export interface AppState {
   readonly ready: boolean;
@@ -70,14 +76,14 @@ export interface AppState {
 
   readonly savedPools: readonly SavedPoolRecord[];
   savePool(name: string, notation: string): Promise<void>;
-  deletePool(id: string): Promise<void>;
+  deletePool(id: string, options?: DeleteOptions): Promise<void>;
 
   readonly sessions: readonly SessionRecord[];
   readonly session: SessionRecord | undefined;
   newSession(name?: string): Promise<SessionRecord>;
   selectSession(id: string): void;
   updateSession(session: SessionRecord): Promise<void>;
-  deleteSession(id: string): Promise<void>;
+  deleteSession(id: string, options?: DeleteOptions): Promise<void>;
 
   readonly rolls: readonly RollRecord[];
   /** Adds a roll to the current session (or to `sessionId`), attributed to the active player unless `playerId` is given. */
@@ -87,7 +93,7 @@ export interface AppState {
       readonly sessionId?: string;
     },
   ): Promise<RollRecord>;
-  deleteRoll(id: string): Promise<void>;
+  deleteRoll(id: string, options?: DeleteOptions): Promise<void>;
   readonly lastRoll: RollRecord | undefined;
   /** Hidden rolls uncovered in this visit; the stored roll does not change when it is revealed. */
   readonly revealed: ReadonlySet<string>;
@@ -107,8 +113,17 @@ export interface AppState {
   removePlayer(id: string): Promise<void>;
   setActivePlayer(id: string | undefined): Promise<void>;
 
-  /** Test bench: each tapped result is a manual roll of the die in a bench session of its own. */
-  addBenchRoll(die: Die, faceIndex: number): Promise<void>;
+  /** Test bench: each tapped result is a manual roll of the die in a bench session of its own; `id` lets a caller show it at once. */
+  addBenchRoll(
+    die: Die,
+    faceIndex: number,
+    options?: { readonly id?: string; readonly time?: number },
+  ): Promise<RollRecord>;
+  /** Several bench results at once (an imported list), in one write. */
+  addBenchRolls(
+    die: Die,
+    entries: readonly { readonly faceIndex: number; readonly time?: number }[],
+  ): Promise<void>;
   /** Starts the bench over for a die: deletes its bench session and the results in it. */
   resetBench(dieId: string): Promise<void>;
 
@@ -143,6 +158,9 @@ export function lookupFor(dice: readonly NamedDieRecord[]): NamedDiceLookup {
   };
 }
 
+const byCreation = <T extends { readonly createdAt: number }>(list: T[]) =>
+  list.sort((a, b) => a.createdAt - b.createdAt);
+
 export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const { t } = useI18n();
   const [store, setStore] = useState<Store>();
@@ -159,8 +177,12 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [revealed, setRevealed] = useState<ReadonlySet<string>>(new Set());
   const random = useMemo(() => cryptoSource(), []);
   const settingsRef = useRef(settings);
+  const sessionsRef = useRef(sessions);
+  // A bench session being created: rapid taps before it is stored must not create a second one.
+  const benchCreation = useRef(new Map<string, Promise<SessionRecord>>());
   useLayoutEffect(() => {
     settingsRef.current = settings;
+    sessionsRef.current = sessions;
   });
 
   const guard = useCallback(async <T,>(write: () => Promise<T>): Promise<T> => {
@@ -282,6 +304,49 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     const activePlayer = settings.features.players
       ? players.find((player) => player.id === session?.activePlayerId)
       : undefined;
+    const benchSession = async (die: Die): Promise<SessionRecord> => {
+      const existing = sessionsRef.current.find(
+        (s) => s.kind === 'bench' && s.benchDieId === die.id,
+      );
+      if (existing) return existing;
+      const pending = benchCreation.current.get(die.id);
+      if (pending) return pending;
+      const created: SessionRecord = {
+        id: newId(),
+        name: t('bench.sessionName', { die: die.name ?? die.id }),
+        createdAt: Date.now(),
+        kind: 'bench',
+        benchDieId: die.id,
+        passAndPlay: false,
+      };
+      const creation = (async () => {
+        sessionsRef.current = [...sessionsRef.current, created];
+        setSessions((list) => [...list, created]);
+        await persist((s) => s.saveSession(created));
+        return created;
+      })();
+      benchCreation.current.set(die.id, creation);
+      try {
+        return await creation;
+      } finally {
+        benchCreation.current.delete(die.id);
+      }
+    };
+    const benchRecord = (
+      die: Die,
+      bench: SessionRecord,
+      faceIndex: number,
+      { id, time }: { readonly id?: string; readonly time?: number },
+    ) =>
+      rollRecord({
+        id: id ?? newId(),
+        sessionId: bench.id,
+        time: time ?? Date.now(),
+        pool: { entries: [{ die, count: 1 }] },
+        results: [{ die, faceIndex, face: die.faces[faceIndex] }],
+        source: 'manual',
+        hidden: false,
+      });
     return {
       ready,
       store,
@@ -318,9 +383,18 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         setSavedPools((list) => [...list, pool]);
         await persist((s) => s.savePool(pool));
       },
-      async deletePool(id) {
+      async deletePool(id, options = {}) {
+        const removed = savedPools.find((pool) => pool.id === id);
         setSavedPools((list) => list.filter((pool) => pool.id !== id));
         await persist((s) => s.deletePool(id));
+        if (removed && !options.quiet)
+          toasts.show(
+            t('undo.favouriteDeleted', { name: removed.name }),
+            async () => {
+              setSavedPools((list) => byCreation([...list, removed]));
+              await persist((s) => s.savePool(removed));
+            },
+          );
       },
       sessions,
       session,
@@ -335,15 +409,38 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         );
         await persist((s) => s.saveSession(changed));
       },
-      async deleteSession(id) {
+      async deleteSession(id, options = {}) {
+        const removed = sessions.find((s) => s.id === id);
+        // What goes with it, read before it goes, so an Undo can put it all back.
+        const [removedRolls, removedPlayers] =
+          store && removed && !options.quiet
+            ? await Promise.all([store.listRolls(id), store.listPlayers(id)])
+            : [[], []];
         const remaining = sessions.filter((s) => s.id !== id);
+        const wasCurrent = id === settings.currentSessionId;
         setSessions(remaining);
         await persist((s) => s.deleteSession(id));
-        if (id === settings.currentSessionId) {
+        if (wasCurrent) {
           const next = remaining.filter((s) => s.kind === 'play').at(-1);
           updateSettings({ currentSessionId: next?.id });
           if (store) await loadSession(store, next?.id);
         }
+        if (removed && !options.quiet)
+          toasts.show(
+            t('undo.sessionDeleted', { name: removed.name }),
+            async () => {
+              setSessions((list) => byCreation([...list, removed]));
+              await persist(async (s) => {
+                await s.saveSession(removed);
+                for (const roll of removedRolls) await s.saveRoll(roll);
+                for (const player of removedPlayers) await s.savePlayer(player);
+              });
+              if (wasCurrent) {
+                updateSettings({ currentSessionId: removed.id });
+                if (store) await loadSession(store, removed.id);
+              }
+            },
+          );
       },
       rolls,
       lastRoll: rolls.at(-1),
@@ -379,9 +476,19 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         await persist((s) => s.saveRoll(record));
         return record;
       },
-      async deleteRoll(id) {
+      async deleteRoll(id, options = {}) {
+        const removed = rolls.find((roll) => roll.id === id);
         setRolls((list) => list.filter((roll) => roll.id !== id));
         await persist((s) => s.deleteRoll(id));
+        if (removed && !options.quiet)
+          toasts.show(t('undo.rollRemoved'), async () => {
+            // Back into the log only if its session is still the one shown.
+            if (settingsRef.current.currentSessionId === removed.sessionId)
+              setRolls((list) =>
+                [...list, removed].sort((a, b) => a.time - b.time),
+              );
+            await persist((s) => s.saveRoll(removed));
+          });
       },
       players,
       activePlayer,
@@ -426,39 +533,34 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         );
         await persist((s) => s.saveSession(updated));
       },
-      async addBenchRoll(die, faceIndex) {
-        let bench = sessions.find(
-          (s) => s.kind === 'bench' && s.benchDieId === die.id,
-        );
-        if (!bench) {
-          bench = {
-            id: newId(),
-            name: t('bench.sessionName', { die: die.name ?? die.id }),
-            createdAt: Date.now(),
-            kind: 'bench',
-            benchDieId: die.id,
-            passAndPlay: false,
-          };
-          const created = bench;
-          setSessions((list) => [...list, created]);
-          await persist((s) => s.saveSession(created));
-        }
-        const record = rollRecord({
-          id: newId(),
-          sessionId: bench.id,
-          time: Date.now(),
-          pool: { entries: [{ die, count: 1 }] },
-          results: [{ die, faceIndex, face: die.faces[faceIndex] }],
-          source: 'manual',
-          hidden: false,
-        });
+      async addBenchRoll(die, faceIndex, options = {}) {
+        const bench = await benchSession(die);
+        const record = benchRecord(die, bench, faceIndex, options);
         await persist((s) => s.saveRoll(record));
+        return record;
+      },
+      async addBenchRolls(die, entries) {
+        if (entries.length === 0) return;
+        const bench = await benchSession(die);
+        const now = Date.now();
+        // Without times of their own, imported results keep their order a millisecond apart.
+        const records = entries.map((entry, index) =>
+          benchRecord(die, bench, entry.faceIndex, {
+            time: entry.time ?? now - entries.length + index,
+          }),
+        );
+        await persist(async (s) => {
+          for (const record of records) await s.saveRoll(record);
+        });
       },
       async resetBench(dieId) {
         const bench = sessions.find(
           (s) => s.kind === 'bench' && s.benchDieId === dieId,
         );
         if (!bench) return;
+        sessionsRef.current = sessionsRef.current.filter(
+          (s) => s.id !== bench.id,
+        );
         setSessions((list) => list.filter((s) => s.id !== bench.id));
         await persist((s) => s.deleteSession(bench.id));
       },

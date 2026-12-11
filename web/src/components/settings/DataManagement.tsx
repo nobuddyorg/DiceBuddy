@@ -3,6 +3,7 @@
 import { useId, useState } from 'react';
 
 import { useI18n } from '@/i18n/useI18n';
+import { download, stamp } from '@/lib/download';
 import { useAppState } from '@/state/AppState';
 import { toCsv } from '@/storage/csv';
 import { ImportError } from '@/storage/migrations';
@@ -10,17 +11,6 @@ import { ImportError } from '@/storage/migrations';
 import { dangerButton, secondaryButton } from '../ui/classes';
 import { Dialog } from '../ui/Dialog';
 import { Segmented } from '../ui/Segmented';
-
-function download(name: string, type: string, content: string) {
-  const url = URL.createObjectURL(new Blob([content], { type }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-const stamp = () => new Date().toISOString().slice(0, 10);
 
 /** Export (CSV and JSON), import (any schema version) and delete everything. */
 export function DataManagement() {
