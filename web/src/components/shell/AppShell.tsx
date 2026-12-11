@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 
+import { useQuickRollPress } from '@/components/palette/PaletteButton';
 import { useI18n } from '@/i18n/useI18n';
 import { useServiceWorker } from '@/lib/useServiceWorker';
 import { useAppState } from '@/state/AppState';
@@ -18,6 +19,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useServiceWorker();
   useFocusOnNavigation(pathname);
   const { ready, settings } = useAppState();
+  // A long press on the Roll tab rolls from wherever one is (the power tools' quick roll).
+  const quickRollPress = useQuickRollPress();
   // Table mode and the start player picker have no bar; switched off, their pages are ordinary ones that offer to switch them on.
   const tableMode =
     (pathname.startsWith('/table') &&
@@ -62,6 +65,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     aria-current={current ? 'page' : undefined}
                     className="group flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:text-foreground"
                     data-testid={area.testId}
+                    {...(area.href === '/' ? quickRollPress : {})}
                   >
                     <span className="flex h-8 w-14 items-center justify-center rounded-full transition-colors group-aria-[current=page]:bg-accent group-aria-[current=page]:text-accent-foreground">
                       <Icon name={area.icon} className="h-5 w-5" />

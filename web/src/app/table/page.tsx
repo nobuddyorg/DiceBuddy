@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 
 import { useClientValue } from '@/lib/useClientValue';
 
+import { usePageShortcut } from '@/components/palette/PowerTools';
 import { announcement } from '@/components/roll/RollResult';
 import { primaryButton, secondaryButton } from '@/components/ui/classes';
 import { InfoButton } from '@/components/ui/Info';
@@ -13,12 +14,12 @@ import { FeatureGate } from '@/components/settings/Features';
 import { Switch } from '@/components/ui/Switch';
 import { diceCount } from '@/engine/dice';
 import { formatPool } from '@/engine/notation';
-import { rollOdds } from '@/engine/odds';
 import { useShakeToRoll } from '@/feedback/useRollFeedback';
 import { useI18n } from '@/i18n/useI18n';
-import { formatPercent } from '@/lib/format';
+import { formatNumber, formatPercent } from '@/lib/format';
 import { useWakeLock } from '@/lib/useWakeLock';
 import { useAppState } from '@/state/AppState';
+import { cachedRollOdds, diceGroups, showGrouped } from '@/state/rolls';
 import { useRoller } from '@/state/useRoller';
 import type { RollRecord } from '@/storage/schema';
 
@@ -38,18 +39,16 @@ function TableResult({ roll }: { roll: RollRecord }) {
       </button>
     );
   }
-  const odds = rollOdds(
-    roll.pool,
-    roll.dice.map((d) => d.face),
-  );
+  const odds = cachedRollOdds(roll);
   if (odds.kind === 'sum') {
+    const groups = diceGroups(roll);
     return (
       <div className="text-center" data-figure>
         <div
           className="text-[min(40vw,14rem)] font-black leading-none tabular"
           data-testid="table-total"
         >
-          {odds.total.value}
+          {formatNumber(odds.total.value, locale)}
         </div>
         <div className="flex items-center justify-center gap-2 text-2xl font-semibold">
           {t('table.chance', {
@@ -70,8 +69,15 @@ function TableResult({ roll }: { roll: RollRecord }) {
           </InfoButton>
         </div>
         <div className="mt-1 text-lg text-muted-foreground">
-          {formatPool(roll.pool)} · [
-          {roll.dice.map((d) => String(d.face)).join(', ')}]
+          {[
+            formatPool(roll.pool),
+            // A big or mixed roll by its subtotals per kind of die; its single faces are on the Roll page.
+            showGrouped(roll.pool)
+              ? groups
+                  .map((group) => formatNumber(group.subtotal ?? 0, locale))
+                  .join(' + ')
+              : `[${roll.dice.map((d) => String(d.face)).join(', ')}]`,
+          ].join(' · ')}
         </div>
       </div>
     );
@@ -132,6 +138,13 @@ function TableMode() {
     if (record) setMessage(announcement(record, t, locale));
   };
   useShakeToRoll(app.settings.shake && canRoll, () => void roll());
+  // Space, Enter or R rolls here too, H covers the next roll (lib/shortcuts.ts).
+  usePageShortcut('roll', () => void roll(), canRoll);
+  usePageShortcut(
+    'toggleHidden',
+    () => setHidden(!hidden),
+    app.settings.features.hiddenRolls,
+  );
 
   useEffect(() => {
     const update = () => setFullscreen(document.fullscreenElement !== null);
