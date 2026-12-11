@@ -39,6 +39,7 @@ const sum = (value: number, exactly: number): RollOdds => ({
 const twelve: SpokenRoll = {
   hidden: false,
   faces: [6, 6],
+  modifier: 0,
   odds: sum(12, 1 / 36),
 };
 const plain = { dice: false };
@@ -65,7 +66,7 @@ describe('a roll read aloud', () => {
   });
 
   it('says one die in the singular', () => {
-    const one = { hidden: false, faces: [4], odds: sum(4, 1 / 6) };
+    const one = { hidden: false, modifier: 0, faces: [4], odds: sum(4, 1 / 6) };
     expect(rollPhrase(one, english, withDice)).toBe(
       'Total 4. 1 die: 4. Chance of exactly this: 16.7 percent.',
     );
@@ -75,7 +76,12 @@ describe('a roll read aloud', () => {
   });
 
   it('writes numbers the way the locale does', () => {
-    const big = { hidden: false, faces: [1234, 1], odds: sum(1235, 0.5) };
+    const big = {
+      hidden: false,
+      modifier: 0,
+      faces: [1234, 1],
+      odds: sum(1235, 0.5),
+    };
     expect(rollPhrase(big, english, withDice)).toBe(
       'Total 1,235. 2 dice: 1,234 and 1. Chance of exactly this: 50 percent.',
     );
@@ -84,9 +90,47 @@ describe('a roll read aloud', () => {
     );
   });
 
+  it('reads a modifier after the dice, so the total adds up', () => {
+    const up = {
+      hidden: false,
+      faces: [6, 7],
+      modifier: 1,
+      odds: sum(14, 0.04),
+    };
+    expect(rollPhrase(up, english, withDice)).toBe(
+      'Total 14. 2 dice: 6 and 7, plus 1. Chance of exactly this: 4 percent.',
+    );
+    expect(rollPhrase(up, german, withDice)).toBe(
+      'Summe 14. 2 Würfel: 6 und 7, plus 1. Chance auf genau das: 4 Prozent.',
+    );
+    const down = { hidden: false, faces: [3], modifier: -2, odds: sum(1, 0.1) };
+    expect(rollPhrase(down, english, withDice)).toBe(
+      'Total 1. 1 die: 3, minus 2. Chance of exactly this: 10 percent.',
+    );
+    expect(rollPhrase(down, german, withDice)).toBe(
+      'Summe 1. 1 Würfel: 3, minus 2. Chance auf genau das: 10 Prozent.',
+    );
+    const below = { ...down, modifier: -1500, odds: sum(-1497, 0.1) };
+    expect(rollPhrase(below, english, withDice)).toBe(
+      'Total -1,497. 1 die: 3, minus 1,500. Chance of exactly this: 10 percent.',
+    );
+  });
+
+  it('reads only the total of a roll with a modifier when the dice are not asked for', () => {
+    const up = {
+      hidden: false,
+      faces: [6, 7],
+      modifier: 1,
+      odds: sum(14, 0.04),
+    };
+    expect(rollPhrase(up, english, plain)).toBe(
+      'Total 14. Chance of exactly this: 4 percent.',
+    );
+  });
+
   it('leaves the dice out past the limit, however they were asked for', () => {
     const faces = Array<number>(MAX_SPOKEN_DICE).fill(1);
-    const most = { hidden: false, faces, odds: sum(20, 0.25) };
+    const most = { hidden: false, modifier: 0, faces, odds: sum(20, 0.25) };
     expect(rollPhrase(most, english, withDice)).toContain(
       `${MAX_SPOKEN_DICE} dice: 1, 1,`,
     );
@@ -115,6 +159,7 @@ describe('a roll read aloud', () => {
     const symbols: SpokenRoll = {
       hidden: false,
       faces: ['Hit', 'Blank', 'Hit'],
+      modifier: 0,
       odds: {
         kind: 'symbols',
         symbols: [
@@ -136,7 +181,12 @@ describe('a roll read aloud', () => {
         fc.boolean(),
         (faces, dice) => {
           const total = faces.reduce((a, b) => a + b, 0);
-          const hidden = { hidden: true, faces, odds: sum(total, 0.1) };
+          const hidden = {
+            hidden: true,
+            modifier: 0,
+            faces,
+            odds: sum(total, 0.1),
+          };
           expect(rollPhrase(hidden, english, { dice })).toBeUndefined();
           expect(rollPhrase(hidden, german, { dice })).toBeUndefined();
         },
@@ -153,6 +203,7 @@ describe('the preview in Settings', () => {
     expect(PREVIEW_ROLL).toEqual({
       hidden: false,
       faces: [3, 4],
+      modifier: 0,
       odds: {
         kind: 'sum',
         total: { value: 7, exactly: 1 / 6, atLeast: 7 / 12, atMost: 7 / 12 },

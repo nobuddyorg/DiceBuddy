@@ -193,6 +193,27 @@ test.describe('reading results aloud', () => {
     expect(faces).toHaveLength(2);
   });
 
+  test('reads a modifier after the dice, so the total adds up', async ({
+    page,
+  }) => {
+    await stubSpeech(page);
+    await switchOn(page);
+    await page.getByTestId('setting-read-aloud-dice').check();
+    await settingsStored(page, (settings) => settings.readAloudDice === true);
+    await page.goto('./');
+    await page.getByTestId('pool-builder-input').fill('1d6-2');
+    await page.getByTestId('roll-button').click();
+    await expect.poll(() => spoken(page)).toHaveLength(1);
+    const face = Number(
+      /^Rolled (\d+)/.exec(
+        (await page.getByTestId('roll-announcement').textContent()) ?? '',
+      )?.[1],
+    );
+    expect((await spoken(page))[0]).toMatch(
+      new RegExp(`^Total ${face - 2}\\. 1 die: ${face}, minus 2\\. Chance`),
+    );
+  });
+
   test('never reads a hidden roll, not even once it is uncovered, and a new roll silences the last one', async ({
     page,
   }) => {

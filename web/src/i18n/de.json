@@ -1446,6 +1446,8 @@
     "symbol": "{label}: {count}",
     "dice": "{count} Würfel: {faces}.",
     "dice_one": "{count} Würfel: {faces}.",
+    "plus": "{faces}, plus {modifier}",
+    "minus": "{faces}, minus {modifier}",
     "chance": "Chance auf genau das: {percent} Prozent.",
     "chanceUnder": "Chance auf genau das: unter {percent} Prozent."
   },

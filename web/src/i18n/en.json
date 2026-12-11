@@ -1446,6 +1446,8 @@
     "symbol": "{label}: {count}",
     "dice": "{count} dice: {faces}.",
     "dice_one": "{count} die: {faces}.",
+    "plus": "{faces}, plus {modifier}",
+    "minus": "{faces}, minus {modifier}",
     "chance": "Chance of exactly this: {percent} percent.",
     "chanceUnder": "Chance of exactly this: under {percent} percent."
   },

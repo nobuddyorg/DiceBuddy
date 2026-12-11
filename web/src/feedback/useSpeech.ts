@@ -8,6 +8,7 @@ import {
   useSyncExternalStore,
 } from 'react';
 
+import { poolModifier } from '@/engine/dice';
 import type { Language } from '@/i18n/I18nProvider';
 import { useI18n } from '@/i18n/useI18n';
 import { useAppState } from '@/state/AppState';
@@ -119,6 +120,7 @@ function spoken(roll: RollRecord) {
   return {
     hidden: roll.hidden,
     faces: roll.dice.map((die) => die.face),
+    modifier: poolModifier(roll.pool),
     odds: cachedRollOdds(roll),
   };
 }

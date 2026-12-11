@@ -19,6 +19,8 @@ export interface Words {
 export interface SpokenRoll {
   readonly hidden: boolean;
   readonly faces: readonly Face[];
+  /** The pool's flat modifier (`2d10+1`), 0 for none; the total in `odds` already holds it. */
+  readonly modifier: number;
   readonly odds: RollOdds;
 }
 
@@ -34,8 +36,9 @@ export const DEFAULT_RATE = 1;
 export const MAX_VOICE_ID = 500;
 
 /**
- * A roll as one or a few spoken sentences, in plain words: "Total 12. 2 dice: 6 and 6. Chance of exactly this:
- * 2.8 percent." Numbers in the locale's form, "percent" instead of "%", a list read with "and". None for a hidden roll.
+ * A roll as one or a few spoken sentences, in plain words: "Total 14. 2 dice: 6 and 7, plus 1. Chance of exactly this:
+ * 4 percent." Numbers in the locale's form, "percent" instead of "%", a list read with "and", a modifier read after the
+ * dice as "plus 1" or "minus 2" so the total adds up. None for a hidden roll.
  */
 export function rollPhrase(
   roll: SpokenRoll,
@@ -64,15 +67,23 @@ export function rollPhrase(
         ];
   if (options.dice && faces.length <= MAX_SPOKEN_DICE) {
     const one = new Intl.PluralRules(locale).select(faces.length) === 'one';
+    const shown = list(
+      faces.map((face) =>
+        typeof face === 'number' ? number.format(face) : face,
+      ),
+      locale,
+    );
+    const { modifier } = roll;
+    const amount = number.format(Math.abs(modifier));
     parts.push(
       t(one ? 'speech.dice_one' : 'speech.dice', {
         count: number.format(faces.length),
-        faces: list(
-          faces.map((face) =>
-            typeof face === 'number' ? number.format(face) : face,
-          ),
-          locale,
-        ),
+        faces:
+          modifier > 0
+            ? t('speech.plus', { faces: shown, modifier: amount })
+            : modifier < 0
+              ? t('speech.minus', { faces: shown, modifier: amount })
+              : shown,
       }),
     );
   }
@@ -97,6 +108,7 @@ function chance(probability: number, locale: string, t: Translate): string {
 export const PREVIEW_ROLL: SpokenRoll = {
   hidden: false,
   faces: [3, 4],
+  modifier: 0,
   odds: {
     kind: 'sum',
     total: { value: 7, exactly: 1 / 6, atLeast: 7 / 12, atMost: 7 / 12 },
