@@ -17,6 +17,19 @@ describe('odds of a rolled result', () => {
     expect(odds.total.atMost).toBeCloseTo(30 / 36);
   });
 
+  it('adds the modifier to the faces for the total', () => {
+    const odds = rollOdds({ ...twoD6, modifier: 1 }, [4, 5]);
+    expect(odds).toEqual({
+      kind: 'sum',
+      total: {
+        value: 10,
+        exactly: expect.closeTo(4 / 36, 12) as number,
+        atLeast: expect.closeTo(10 / 36, 12) as number,
+        atMost: expect.closeTo(30 / 36, 12) as number,
+      },
+    });
+  });
+
   it('gives each symbol count its odds', () => {
     const pool = { entries: [{ die: customDie(['★', '☐', '☐']), count: 2 }] };
     const odds = rollOdds(pool, ['★', '★']);

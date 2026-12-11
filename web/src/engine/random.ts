@@ -1,4 +1,10 @@
-import { expandPool, type Die, type Face, type Pool } from './dice';
+import {
+  expandPool,
+  poolModifier,
+  type Die,
+  type Face,
+  type Pool,
+} from './dice';
 
 /** Where randomness comes from: uniformly distributed unsigned 32-bit integers. Injected, never global. */
 export interface RandomSource {
@@ -47,6 +53,14 @@ export function totalOf(results: readonly { readonly face: Face }[]): number {
     (sum, result) => sum + (typeof result.face === 'number' ? result.face : 0),
     0,
   );
+}
+
+/** A roll's total: the sum of its faces and the pool's modifier. */
+export function rollTotal(
+  pool: Pool,
+  results: readonly { readonly face: Face }[],
+): number {
+  return totalOf(results) + poolModifier(pool);
 }
 
 interface CryptoLike {

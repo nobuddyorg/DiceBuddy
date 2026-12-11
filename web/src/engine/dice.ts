@@ -17,6 +17,11 @@ export interface PoolEntry {
 
 export interface Pool {
   readonly entries: readonly PoolEntry[];
+  /**
+   * A flat number added to the dice's total, as in `2d10+1` or `1d20-2`; left out when there is none. Only a numeric
+   * pool has one: symbol dice have no total to add it to. It moves the total, never what a die shows.
+   */
+  readonly modifier?: number;
 }
 
 export const STANDARD_SIDES = [4, 6, 8, 10, 12, 20] as const;
@@ -25,6 +30,8 @@ export const STANDARD_SIDES = [4, 6, 8, 10, 12, 20] as const;
 export const MAX_SIDES = 1000;
 export const MAX_DICE = 100;
 export const MAX_FACES = 100;
+/** The largest flat modifier, up or down: far beyond any roll's, and keeps the totals' range small. */
+export const MAX_MODIFIER = 1000;
 
 export function isNumericFace(face: Face): face is number {
   return typeof face === 'number';
@@ -65,6 +72,25 @@ export function isNumericPool(pool: Pool): boolean {
   return pool.entries.every((entry) => isNumericDie(entry.die));
 }
 
+/** The pool's flat modifier: 0 when it has none. */
+export function poolModifier(pool: Pool): number {
+  return pool.modifier ?? 0;
+}
+
+/** The pool with this modifier, or without one when it is 0, so a pool reads the same however it was built. */
+export function withModifier(pool: Pool, modifier: number): Pool {
+  return modifier === 0
+    ? { entries: pool.entries }
+    : { entries: pool.entries, modifier };
+}
+
+/** A modifier as it is written after the dice: `+1`, `-2`, nothing for 0. */
+export function formatModifier(modifier: number): string {
+  if (modifier === 0) return '';
+  // Stryker disable next-line EqualityOperator: modifier is never 0 here (returned above), so > 0 and >= 0 agree.
+  return modifier > 0 ? `+${modifier}` : `${modifier}`;
+}
+
 export function diceCount(pool: Pool): number {
   return pool.entries.reduce((total, entry) => total + entry.count, 0);
 }
@@ -98,7 +124,7 @@ export function poolNumericFaces(pool: Pool): number[] {
   return [...values].sort((a, b) => a - b);
 }
 
-/** Merges entries of the same die, drops empty ones, keeps first-seen order. */
+/** Merges entries of the same die, drops empty ones, keeps first-seen order and the modifier. */
 export function normalizePool(pool: Pool): Pool {
   const merged = new Map<string, PoolEntry>();
   for (const entry of pool.entries) {
@@ -109,5 +135,5 @@ export function normalizePool(pool: Pool): Pool {
       count: (existing?.count ?? 0) + entry.count,
     });
   }
-  return { entries: [...merged.values()] };
+  return withModifier({ entries: [...merged.values()] }, poolModifier(pool));
 }

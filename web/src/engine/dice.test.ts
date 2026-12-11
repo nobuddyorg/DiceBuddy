@@ -5,13 +5,16 @@ import {
   diceCount,
   expandPool,
   faceList,
+  formatModifier,
   isNumericDie,
   isNumericPool,
   isStandardDie,
   normalizePool,
+  poolModifier,
   poolNumericFaces,
   poolSymbols,
   standardDie,
+  withModifier,
 } from './dice';
 
 describe('dice', () => {
@@ -75,5 +78,29 @@ describe('dice', () => {
       ],
     });
     expect(pool.entries).toEqual([{ die: standardDie(6), count: 3 }]);
+    expect(pool).not.toHaveProperty('modifier');
+    expect(
+      normalizePool({
+        entries: [
+          { die: standardDie(6), count: 1 },
+          { die: standardDie(6), count: 1 },
+        ],
+        modifier: -2,
+      }),
+    ).toEqual({ entries: [{ die: standardDie(6), count: 2 }], modifier: -2 });
+  });
+
+  it('keeps a flat modifier with the pool, and none at all when it is 0', () => {
+    const d10 = { entries: [{ die: standardDie(10), count: 2 }] };
+    expect(poolModifier(d10)).toBe(0);
+    expect(poolModifier({ ...d10, modifier: 3 })).toBe(3);
+    expect(withModifier(d10, 1)).toEqual({ ...d10, modifier: 1 });
+    expect(withModifier({ ...d10, modifier: 4 }, 0)).toEqual(d10);
+    expect(withModifier({ ...d10, modifier: 4 }, 0)).not.toHaveProperty(
+      'modifier',
+    );
+    expect(formatModifier(1)).toBe('+1');
+    expect(formatModifier(-2)).toBe('-2');
+    expect(formatModifier(0)).toBe('');
   });
 });

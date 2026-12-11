@@ -54,6 +54,7 @@
     "custom": "Eigener Würfel …",
     "inPool": "Würfel im Pool",
     "removeDie": "Einen {die} entfernen",
+    "removeModifier": "Die {modifier} entfernen",
     "clear": "Leeren",
     "diceCount": "{count} Würfel",
     "customTitle": "Eigener Würfel",
@@ -82,7 +83,10 @@
     "tooManyFaces": "Ein eigener Würfel kann höchstens 100 Seiten haben.",
     "fraction": "Zahlen auf Seiten müssen ganze Zahlen sein (Position {position}).",
     "unknownDie": "Es gibt keinen Würfel namens „{text}“.",
-    "jailedDie": "„{text}“ sitzt im Würfelknast. Lass ihn erst auf der Würfel-Seite frei."
+    "jailedDie": "„{text}“ sitzt im Würfelknast. Lass ihn erst auf der Würfel-Seite frei.",
+    "modifier": "Die Zahl zu den Würfeln darf höchstens 1000 sein, nach oben wie nach unten.",
+    "subtractDice": "Würfel kannst du nur dazuzählen, abziehen geht nur mit einer Zahl (Position {position}).",
+    "modifierSymbols": "Würfel mit Symbolen haben keine Summe, also kann keine Zahl dazukommen (Position {position})."
   },
   "roll": {
     "title": "Würfeln",
@@ -121,6 +125,7 @@
   "explain": {
     "odds": "Die Chance wird exakt über alle Kombinationen der Würfel gezählt, nicht simuliert. Sie beschreibt {what} vor dem Wurf.",
     "convolution": "Jeder Würfel ist eine Liste gleich wahrscheinlicher Seiten. Beim Kombinieren (Faltung) wird jedes Paar von Ergebnissen addiert und ihre Chancen multipliziert.",
+    "modifier": "Die {modifier} kommt zu jeder Summe dazu: Sie verschiebt die Summen, ihre Chancen bleiben die der Würfel.",
     "pool": "Pool",
     "value": "Wert",
     "result": "Ergebnis",
@@ -858,7 +863,7 @@
     },
     "notation": {
       "title": "Würfelnotation",
-      "text": "2d6+1d8 – zwei sechsseitige und ein achtseitiger Würfel (auch 2w6)\nd% – ein W100\n3d[1,1,2] – drei Würfel mit den Seiten 1, 1, 2\nd[★,☐] – ein Würfel mit Symbolen\n2{Roter W20} – zwei deiner benannten Würfel"
+      "text": "2d6+1d8 – zwei sechsseitige und ein achtseitiger Würfel (auch 2w6)\n2d10+1 – zwei zehnseitige Würfel plus 1 (1d20-2: minus 2)\nd% – ein W100\n3d[1,1,2] – drei Würfel mit den Seiten 1, 1, 2\nd[★,☐] – ein Würfel mit Symbolen\n2{Roter W20} – zwei deiner benannten Würfel"
     },
     "session": {
       "title": "Runden und Glück",
