@@ -552,6 +552,8 @@
       "glass": "Glas",
       "metal": "Metallwürfel",
       "stone": "Stein",
+      "bone": "Drachenknochen",
+      "abyss": "Abgrund",
       "silent": "Stumm"
     },
     "soundPackHelp": {
@@ -561,6 +563,8 @@
       "glass": "Glas auf Glas, hell und klingend.",
       "metal": "Schwere Metallwürfel, die nachklingen.",
       "stone": "Stein auf Stein, schwer und dumpf.",
+      "bone": "Knochenwürfel, die auf einen Hort klacken, trocken und hohl.",
+      "abyss": "Etwas sinkt in tiefes Wasser, mit dumpfem Nachhall.",
       "silent": "Kein Würfelgeräusch."
     },
     "soundPreview": "Probehören",
@@ -603,7 +607,9 @@
     "data": "Deine Daten",
     "storageMemory": "Speicher ist nicht verfügbar: Daten gehen beim Schließen verloren.",
     "storagePersisted": "Auf diesem Gerät gespeichert; der Browser behält die Daten.",
-    "storageBestEffort": "Auf diesem Gerät gespeichert. Der Browser kann sie bei Platzmangel löschen – exportiere ab und zu."
+    "storageBestEffort": "Auf diesem Gerät gespeichert. Der Browser kann sie bei Platzmangel löschen – exportiere ab und zu.",
+    "skinSetsDice": "Der Skin {skin} bringt eigene Würfel und einen eigenen Tisch mit; deine kommen zurück, wenn der Skin aus ist.",
+    "skinSetsSound": "Der Skin {skin} bringt seinen eigenen Klang mit; deiner kommt zurück, wenn der Skin aus ist."
   },
   "appearance": {
     "style": "Stil",
@@ -645,7 +651,10 @@
       "amber": "Bernstein",
       "rose": "Rosé",
       "ink": "Tinte"
-    }
+    },
+    "skins": "Skins",
+    "skinsHelp": "Eine ganze Spielwelt: Farben, Schrift, Verzierungen, Würfel, Klang und der Effekt beim Startspieler. Mit „Keiner“ bleibt alles so, wie du es oben eingestellt hast.",
+    "skinOn": "Solange der Skin {skin} an ist, bestimmt er Farben und Schrift; dein Stil und deine Akzentfarbe kommen mit „Keiner“ zurück."
   },
   "features": {
     "title": "Funktionen",
@@ -1643,5 +1652,31 @@
       "limited": "begrenzt"
     },
     "markerLabel": "Von der Spielleitung gelenkt: {how}"
+  },
+  "skins": {
+    "none": {
+      "name": "Keiner",
+      "description": "Der eigene Look von DiceBuddy."
+    },
+    "dwarf": {
+      "name": "Zwerge",
+      "description": "Behauener Stein, Runen und Essenglut. Runensteinwürfel, Steinklang, Funken aus der Esse."
+    },
+    "elven": {
+      "name": "Elfen",
+      "description": "Blattfiligran im Mondlicht. Mondsteinwürfel, gläserner Klang, fallende Blätter."
+    },
+    "dragon": {
+      "name": "Drache",
+      "description": "Schuppen und Glut. Drachenschuppenwürfel, Knochenklappern, ein Stoß Drachenfeuer."
+    },
+    "cosmic-horror": {
+      "name": "Kosmischer Horror",
+      "description": "Tiefseegrün, Tentakel und etwas, das sich regt. Abgrundwürfel, Klang aus der Tiefe, ein Riss, der sich auftut."
+    },
+    "western": {
+      "name": "Western",
+      "description": "Holz, Leder und Steckbrief-Schrift. Eichenwürfel auf Dielen, eine Wolke Pulverdampf."
+    }
   }
 }

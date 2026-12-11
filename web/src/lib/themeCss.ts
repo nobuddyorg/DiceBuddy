@@ -20,7 +20,7 @@ import {
 const BASE = THEMES[0];
 const DEFAULT_ACCENT = ACCENT_DEFINITIONS[0];
 
-function declarations(tokens: Readonly<Record<string, string>>): string {
+export function declarations(tokens: Readonly<Record<string, string>>): string {
   return Object.entries(tokens)
     .map(([name, value]) => `--${name}:${value};`)
     .join('');

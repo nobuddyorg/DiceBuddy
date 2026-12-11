@@ -6,7 +6,10 @@ import { atlasLayout, cellUv, roundedMesh } from './mesh';
 import { polyhedron, SHAPES } from './shapes';
 import {
   contrast,
+  hasDiceSkin,
+  hasSurface,
   luminance,
+  MOTIFS,
   prepareLook,
   registerDiceSkin,
   registerSurface,
@@ -16,6 +19,7 @@ import {
   tableLook,
   tensLook,
   tinted,
+  WORLD_DICE,
 } from './skins';
 import { dot, normalize } from './vec';
 
@@ -334,5 +338,166 @@ describe('the rounded meshes', () => {
     expect(atlasLayout(20)).toEqual({ columns: 5, rows: 5, cells: 21 });
     expect(atlasLayout(6)).toEqual({ columns: 3, rows: 3, cells: 7 });
     expect(cellUv(atlasLayout(6), 0, 0, 0)).toEqual([1 / 6, 1 - 1 / 6]);
+  });
+});
+
+describe('the world skins’ dice', () => {
+  const label = (fontFamily: string, fontWeight: number) => ({
+    fontFamily,
+    fontWeight,
+  });
+  const RUNESTONE = {
+    ...STANDARD,
+    finish: 'runestone',
+    body: '#3b3631',
+    ink: '#ffb25c',
+    accent: '#ffe0a8',
+    roughness: 0.74,
+    inkRoughness: 0.35,
+    clearcoat: 0.12,
+    motif: { kind: 'veins', colour: '#7a7068' },
+    label: label("'Cinzel', Georgia, serif", 700),
+  };
+  const MOONSTONE = {
+    ...STANDARD,
+    finish: 'moonstone',
+    body: '#e6ecf2',
+    ink: '#1f3a52',
+    accent: '#2f6b4f',
+    roughness: 0.24,
+    inkRoughness: 0.55,
+    clearcoat: 1,
+    clearcoatRoughness: 0.08,
+    sheen: 0.8,
+    motif: { kind: 'pearl', colour: '#bcd0f2' },
+    label: label("'Cormorant Garamond', Garamond, Georgia, serif", 600),
+  };
+  const DRAGONSCALE = {
+    ...STANDARD,
+    finish: 'dragonscale',
+    body: '#5c0f0c',
+    ink: '#f3c25a',
+    accent: '#ffe7a3',
+    roughness: 0.36,
+    inkRoughness: 0.3,
+    clearcoat: 0.8,
+    clearcoatRoughness: 0.18,
+    motif: { kind: 'scales', colour: '#2b0605' },
+    label: label(
+      "'Grenze Gotisch', 'Old English Text MT', Georgia, serif",
+      600,
+    ),
+  };
+  const ABYSSAL = {
+    ...STANDARD,
+    finish: 'abyssal',
+    body: '#0d3b36',
+    ink: '#7dffd0',
+    accent: '#d2fff1',
+    roughness: 0.2,
+    inkRoughness: 0.4,
+    clearcoat: 1,
+    clearcoatRoughness: 0.05,
+    motif: { kind: 'swirl', colour: '#061f1c' },
+    label: label("'Cormorant Garamond', Garamond, Georgia, serif", 600),
+  };
+  const OAK = {
+    ...STANDARD,
+    finish: 'oak',
+    body: '#c08a52',
+    ink: '#2a170a',
+    accent: '#6b1d0b',
+    roughness: 0.66,
+    inkRoughness: 0.9,
+    clearcoat: 0.25,
+    clearcoatRoughness: 0.4,
+    motif: { kind: 'grain', colour: '#8a5a2e' },
+    label: label("'Rye', Rockwell, Georgia, serif", 400),
+  };
+  const DICE = {
+    runestone: [
+      RUNESTONE,
+      {
+        ...RUNESTONE,
+        body: '#5a4a3c',
+        motif: { kind: 'veins', colour: '#8c7a68' },
+      },
+    ],
+    moonstone: [
+      MOONSTONE,
+      {
+        ...MOONSTONE,
+        body: '#cfe3d6',
+        motif: { kind: 'pearl', colour: '#a6d3bd' },
+      },
+    ],
+    dragonscale: [
+      DRAGONSCALE,
+      {
+        ...DRAGONSCALE,
+        body: '#211a17',
+        motif: { kind: 'scales', colour: '#0d0a09' },
+      },
+    ],
+    abyssal: [
+      ABYSSAL,
+      {
+        ...ABYSSAL,
+        body: '#2a1f3d',
+        motif: { kind: 'swirl', colour: '#150f20' },
+      },
+    ],
+    oak: [
+      OAK,
+      {
+        ...OAK,
+        body: '#5a3a22',
+        ink: '#f2e4cc',
+        accent: '#ffd9a0',
+        motif: { kind: 'grain', colour: '#3a2414' },
+      },
+    ],
+  };
+
+  it('are cut from the same stone, scale or wood in either theme, with a tens die of their own', () => {
+    expect([...WORLD_DICE]).toEqual(Object.keys(DICE));
+    for (const theme of THEMES)
+      for (const [skin, [look, tens]] of Object.entries(DICE)) {
+        expect({ skin, look: skinLook(skin, theme) }).toEqual({ skin, look });
+        expect({ skin, tens: tensLook(skin, theme) }).toEqual({ skin, tens });
+      }
+  });
+
+  it('keep every label legible: ink against body at least 4.5 : 1', () => {
+    for (const theme of THEMES)
+      for (const skin of WORLD_DICE)
+        for (const look of [skinLook(skin, theme), tensLook(skin, theme)])
+          expect(contrast(look.ink, look.body)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('paint only motifs the textures know', () => {
+    expect(MOTIFS).toEqual(['veins', 'pearl', 'scales', 'swirl', 'grain']);
+    for (const skin of WORLD_DICE)
+      expect(MOTIFS).toContain(skinLook(skin, 'dark').motif!.kind);
+  });
+
+  it('land the western dice on saloon planks', () => {
+    expect(tableLook('wood', 'light')).toEqual({
+      surface: 'wood',
+      colour: '#8a5a36',
+      roughness: 0.7,
+      grain: 0.08,
+      shadow: 1,
+    });
+    expect(tableLook('wood', 'dark').colour).toBe('#4a2f1c');
+  });
+
+  it('say which skins and surfaces are registered', () => {
+    for (const skin of [...WORLD_DICE, ...DICE_SKINS])
+      expect(hasDiceSkin(skin)).toBe(true);
+    for (const table of [...DICE_TABLES, 'wood'])
+      expect(hasSurface(table)).toBe(true);
+    expect(hasDiceSkin('jade')).toBe(false);
+    expect(hasSurface('velvet')).toBe(false);
   });
 });

@@ -33,9 +33,19 @@ export interface SkinLook {
   readonly sheen: number;
   /** Fine streaks in the roughness, as on brushed metal. */
   readonly brushed: boolean;
+  /** Something painted into the body under the labels: a stone's veins, a dragon's scales, wood grain (textures.ts). */
+  readonly motif?: Motif;
   /** How dark the shadow under a die is, as a share of a solid one; glass lets light through. */
   readonly shadow: number;
   readonly label: LabelStyle;
+}
+
+/** The motifs textures.ts can paint into a body, each in one colour over the body's. */
+export const MOTIFS = ['veins', 'pearl', 'scales', 'swirl', 'grain'] as const;
+
+export interface Motif {
+  readonly kind: (typeof MOTIFS)[number];
+  readonly colour: string;
 }
 
 /** The painted faces a material is made from (textures.ts): colour, surface (r transmission, g roughness, b metalness), labels. */
@@ -216,8 +226,175 @@ const auto: DiceSkinDefinition = {
   look: (theme) => (theme === 'light' ? ivory : graphite).look(theme),
 };
 
-for (const definition of [graphite, ivory, glass, metal, resin, auto])
+// The world skins' dice (lib/worldSkins.ts): not offered on their own, each comes with its world. Their labels are set
+// in the world's numeral font, which is loaded while that world is on; the fallbacks stand in until it has arrived.
+
+const RUNESTONE: SkinLook = {
+  ...base,
+  finish: 'runestone',
+  body: '#3b3631',
+  ink: '#ffb25c',
+  accent: '#ffe0a8',
+  roughness: 0.74,
+  inkRoughness: 0.35,
+  clearcoat: 0.12,
+  motif: { kind: 'veins', colour: '#7a7068' },
+  label: { fontFamily: "'Cinzel', Georgia, serif", fontWeight: 700 },
+};
+
+/** Dwarf: dark granite shot with paler veins, the numbers glowing like metal fresh from the forge. */
+const runestone: DiceSkinDefinition = {
+  id: 'runestone',
+  look: () => RUNESTONE,
+  tens: () => ({
+    ...RUNESTONE,
+    body: '#5a4a3c',
+    motif: { kind: 'veins', colour: '#8c7a68' },
+  }),
+};
+
+const MOONSTONE: SkinLook = {
+  ...base,
+  finish: 'moonstone',
+  body: '#e6ecf2',
+  ink: '#1f3a52',
+  accent: '#2f6b4f',
+  roughness: 0.24,
+  inkRoughness: 0.55,
+  clearcoat: 1,
+  clearcoatRoughness: 0.08,
+  sheen: 0.8,
+  motif: { kind: 'pearl', colour: '#bcd0f2' },
+  label: {
+    fontFamily: "'Cormorant Garamond', Garamond, Georgia, serif",
+    fontWeight: 600,
+  },
+};
+
+/** Elven: pale moonstone with a pearly sheen, the numbers in deep night blue. */
+const moonstone: DiceSkinDefinition = {
+  id: 'moonstone',
+  look: () => MOONSTONE,
+  tens: () => ({
+    ...MOONSTONE,
+    body: '#cfe3d6',
+    motif: { kind: 'pearl', colour: '#a6d3bd' },
+  }),
+};
+
+const DRAGONSCALE: SkinLook = {
+  ...base,
+  finish: 'dragonscale',
+  body: '#5c0f0c',
+  ink: '#f3c25a',
+  accent: '#ffe7a3',
+  roughness: 0.36,
+  inkRoughness: 0.3,
+  clearcoat: 0.8,
+  clearcoatRoughness: 0.18,
+  motif: { kind: 'scales', colour: '#2b0605' },
+  label: {
+    fontFamily: "'Grenze Gotisch', 'Old English Text MT', Georgia, serif",
+    fontWeight: 600,
+  },
+};
+
+/** Dragon: deep crimson scales under a lacquer, the numbers in hoard gold. */
+const dragonscale: DiceSkinDefinition = {
+  id: 'dragonscale',
+  look: () => DRAGONSCALE,
+  tens: () => ({
+    ...DRAGONSCALE,
+    body: '#211a17',
+    motif: { kind: 'scales', colour: '#0d0a09' },
+  }),
+};
+
+const ABYSSAL: SkinLook = {
+  ...base,
+  finish: 'abyssal',
+  body: '#0d3b36',
+  ink: '#7dffd0',
+  accent: '#d2fff1',
+  roughness: 0.2,
+  inkRoughness: 0.4,
+  clearcoat: 1,
+  clearcoatRoughness: 0.05,
+  motif: { kind: 'swirl', colour: '#061f1c' },
+  // The world's numeral face: lining figures, where its display face has old-style ones.
+  label: {
+    fontFamily: "'Cormorant Garamond', Garamond, Georgia, serif",
+    fontWeight: 600,
+  },
+};
+
+/** Cosmic horror: glossy deep-sea green with dark currents, the numbers bioluminescent. */
+const abyssal: DiceSkinDefinition = {
+  id: 'abyssal',
+  look: () => ABYSSAL,
+  tens: () => ({
+    ...ABYSSAL,
+    body: '#2a1f3d',
+    motif: { kind: 'swirl', colour: '#150f20' },
+  }),
+};
+
+const OAK: SkinLook = {
+  ...base,
+  finish: 'oak',
+  body: '#c08a52',
+  ink: '#2a170a',
+  accent: '#6b1d0b',
+  roughness: 0.66,
+  inkRoughness: 0.9,
+  clearcoat: 0.25,
+  clearcoatRoughness: 0.4,
+  motif: { kind: 'grain', colour: '#8a5a2e' },
+  label: { fontFamily: "'Rye', Rockwell, Georgia, serif", fontWeight: 400 },
+};
+
+/** Western: honey oak with its grain, the numbers burnt in. */
+const oak: DiceSkinDefinition = {
+  id: 'oak',
+  look: () => OAK,
+  // Dark walnut beside the oak, branded in pale ink.
+  tens: () => ({
+    ...OAK,
+    body: '#5a3a22',
+    ink: '#f2e4cc',
+    accent: '#ffd9a0',
+    motif: { kind: 'grain', colour: '#3a2414' },
+  }),
+};
+
+/** The world skins' dice, by id. */
+export const WORLD_DICE = [
+  'runestone',
+  'moonstone',
+  'dragonscale',
+  'abyssal',
+  'oak',
+] as const;
+
+for (const definition of [
+  graphite,
+  ivory,
+  glass,
+  metal,
+  resin,
+  auto,
+  runestone,
+  moonstone,
+  dragonscale,
+  abyssal,
+  oak,
+])
   registerDiceSkin(definition.id, definition);
+
+/** Whether a skin (or a loader for one) is registered under this id. */
+export function hasDiceSkin(id: string): boolean {
+  return skins.has(id);
+}
 
 /** A registered skin, or 'auto' while one that loads in its own chunk has not arrived (or is unknown). */
 function skinDefinition(id: string): DiceSkinDefinition {
@@ -298,8 +475,25 @@ const slate: SurfaceDefinition = {
   }),
 };
 
-for (const definition of [none, mat, slate])
+/** Planks of a saloon table, for the western world. */
+const wood: SurfaceDefinition = {
+  id: 'wood',
+  look: (theme) => ({
+    surface: 'wood',
+    colour: theme === 'light' ? '#8a5a36' : '#4a2f1c',
+    roughness: 0.7,
+    grain: 0.08,
+    shadow: 1,
+  }),
+};
+
+for (const definition of [none, mat, slate, wood])
   registerSurface(definition.id, definition);
+
+/** Whether a surface (or a loader for one) is registered under this id. */
+export function hasSurface(id: string): boolean {
+  return surfaces.has(id);
+}
 
 function surfaceDefinition(id: string): SurfaceDefinition {
   const entry = surfaces.get(id);

@@ -15,6 +15,8 @@ export const LOGIC_INCLUDE = [
   'src/lib/themes.ts',
   'src/lib/themeCss.ts',
   'src/lib/themeCheck.ts',
+  'src/lib/worldSkins.ts',
+  'src/lib/skinCss.ts',
   'src/lib/deepLink.ts',
   'src/lib/paletteQuery.ts',
   'src/lib/shortcuts.ts',
