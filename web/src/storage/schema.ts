@@ -101,6 +101,7 @@ export const FEATURES = [
   'learn',
   'oddsLab',
   'gameMaster',
+  'cheatSheets',
 ] as const;
 export type Feature = (typeof FEATURES)[number];
 export type Features = Readonly<Record<Feature, boolean>>;
@@ -119,6 +120,7 @@ export const DEFAULT_FEATURES: Features = {
   learn: false,
   oddsLab: false,
   gameMaster: false,
+  cheatSheets: false,
 };
 
 /** What a game master set up for one pool: results to force, and a range limit. */
@@ -177,9 +179,14 @@ export interface Settings {
   readonly appearance: Appearance;
   /** Forced results and range limits; they only apply while the game master extra is on. */
   readonly gameMaster: GameMasterSetup;
+  /** The pools on the printable cheat sheet (Calculator → Cheat sheet), as notation, in the order they are printed. */
+  readonly sheetPools: readonly string[];
   /** The Roll page's "Save this set? Switch on favourites" hint was waved away: it does not come back. */
   readonly favouritesHintDismissed?: boolean;
 }
+
+/** At most this many pools go on a cheat sheet: a few pages of odds, not a book. */
+export const MAX_SHEET_POOLS = 12;
 
 export const DEFAULT_SETTINGS: Settings = {
   sound: true,
@@ -194,6 +201,7 @@ export const DEFAULT_SETTINGS: Settings = {
   fallacyHint: false,
   stun: true,
   lastPool: '2d6',
+  sheetPools: ['2d6'],
   features: DEFAULT_FEATURES,
   appearance: DEFAULT_APPEARANCE,
   gameMaster: { pools: {} },
