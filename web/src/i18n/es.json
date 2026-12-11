@@ -604,7 +604,8 @@
       "bone": "Hueso de dragón",
       "abyss": "Abismo",
       "surf": "Oleaje",
-      "clay": "Arcilla sobre arenisca"
+      "clay": "Arcilla sobre arenisca",
+      "chrome": "Cromo"
     },
     "soundPackHelp": {
       "classic": "El repiqueteo original.",
@@ -617,7 +618,8 @@
       "bone": "Dados de hueso chocando sobre un tesoro, secos y huecos.",
       "abyss": "Algo que se hunde en aguas profundas, con un eco grave.",
       "surf": "Dados de nácar sobre arena mojada: un tintineo cristalino y acuoso y el susurro de la espuma.",
-      "clay": "Arcilla cocida sobre arenisca, seca y breve, con un siseo de arena."
+      "clay": "Arcilla cocida sobre arenisca, seca y breve, con un siseo de arena.",
+      "chrome": "Dados de cromo chasqueando sobre una placa de circuito, cada golpe con un breve pitido electrónico."
     },
     "soundPreview": "Escuchar",
     "soundVolume": "Volumen",
@@ -1078,7 +1080,8 @@
     "abyssal": "Abisal",
     "oak": "Roble",
     "nacre": "Nácar",
-    "lapis": "Lapislázuli"
+    "lapis": "Lapislázuli",
+    "neon": "Acrílico neón"
   },
   "diceTable": {
     "none": "Ninguna",
@@ -1086,7 +1089,8 @@
     "slate": "Pizarra",
     "wood": "Madera",
     "sand": "Arena",
-    "sandstone": "Arenisca"
+    "sandstone": "Arenisca",
+    "circuit": "Placa de circuito"
   },
   "roll3d": {
     "skip": "Toca o pulsa una tecla para saltar",
@@ -1893,6 +1897,10 @@
     "desert": {
       "name": "Desierto",
       "description": "Dunas, relieves de arenisca y un sol abrasador. Dados de lapislázuli sobre una losa de arenisca, un repiqueteo seco de arcilla, un remolino de arena."
+    },
+    "cyberpunk": {
+      "name": "Ciberpunk",
+      "description": "Neón bajo la lluvia, pistas de circuito y cromo. Dados de acrílico neón sobre una placa de circuito, chasquidos electrónicos, un fallo de imagen."
     }
   },
   "skinEditor": {

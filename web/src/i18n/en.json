@@ -604,7 +604,8 @@
       "bone": "Dragon bone",
       "abyss": "Abyss",
       "surf": "Surf",
-      "clay": "Clay on sandstone"
+      "clay": "Clay on sandstone",
+      "chrome": "Chrome"
     },
     "soundPackHelp": {
       "classic": "The original clatter.",
@@ -617,7 +618,8 @@
       "bone": "Bone dice clacking on a hoard, dry and hollow.",
       "abyss": "Something sinking into deep water, with a low echo.",
       "surf": "Pearl dice on wet sand: a glassy, watery ring and the hush of foam.",
-      "clay": "Fired clay on sandstone, dry and short, with a hiss of sand."
+      "clay": "Fired clay on sandstone, dry and short, with a hiss of sand.",
+      "chrome": "Chrome dice clicking on a circuit board, each knock with a short electronic blip."
     },
     "soundPreview": "Preview",
     "soundVolume": "Volume",
@@ -1078,7 +1080,8 @@
     "abyssal": "Abyssal",
     "oak": "Oak",
     "nacre": "Mother-of-pearl",
-    "lapis": "Lapis"
+    "lapis": "Lapis",
+    "neon": "Neon acrylic"
   },
   "diceTable": {
     "none": "None",
@@ -1086,7 +1089,8 @@
     "slate": "Slate",
     "wood": "Wood",
     "sand": "Sand",
-    "sandstone": "Sandstone"
+    "sandstone": "Sandstone",
+    "circuit": "Circuit board"
   },
   "roll3d": {
     "skip": "Tap or press any key to skip",
@@ -1891,6 +1895,10 @@
     "desert": {
       "name": "Desert",
       "description": "Dunes, sandstone carvings and a blazing sun. Lapis dice on a sandstone slab, a dry clay clatter, a swirling sandstorm."
+    },
+    "cyberpunk": {
+      "name": "Cyberpunk",
+      "description": "Neon in the rain, circuit traces and chrome. Neon acrylic dice on a circuit board, electronic clicks, a glitch."
     }
   },
   "skinEditor": {

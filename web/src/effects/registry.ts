@@ -23,6 +23,7 @@ export const EFFECT_IDS = [
   'gunsmoke',
   'splash',
   'sandstorm',
+  'glitch',
 ] as const;
 export type EffectId = (typeof EFFECT_IDS)[number];
 
@@ -98,6 +99,11 @@ export const EFFECTS: Readonly<Record<EffectId, EffectDefinition>> = {
     tint: '#a16207',
     load: () => import('./renderers/sandstorm').then((m) => m.create),
   },
+  glitch: {
+    id: 'glitch',
+    tint: '#be185d',
+    load: () => import('./renderers/glitch').then((m) => m.create),
+  },
 };
 
 /** The palettes and skins known today, and their effects. Ids are matched case-insensitively. */
@@ -119,6 +125,7 @@ const BUILT_IN: Readonly<Record<string, EffectId>> = {
   western: 'gunsmoke',
   ocean: 'splash',
   desert: 'sandstorm',
+  cyberpunk: 'glitch',
 };
 
 const declared = new Map<string, EffectId>();

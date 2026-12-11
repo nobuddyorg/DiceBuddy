@@ -604,7 +604,8 @@
       "bone": "Drakenbot",
       "abyss": "Afgrond",
       "surf": "Branding",
-      "clay": "Klei op zandsteen"
+      "clay": "Klei op zandsteen",
+      "chrome": "Chroom"
     },
     "soundPackHelp": {
       "classic": "Het oorspronkelijke gerammel.",
@@ -617,7 +618,8 @@
       "bone": "Dobbelstenen van bot die op een schat kletteren, droog en hol.",
       "abyss": "Iets dat in diep water zinkt, met een lage echo.",
       "surf": "Parelmoeren dobbelstenen op nat zand: een glazige, waterige klank en het ruisen van schuim.",
-      "clay": "Gebakken klei op zandsteen, droog en kort, met ruisend zand."
+      "clay": "Gebakken klei op zandsteen, droog en kort, met ruisend zand.",
+      "chrome": "Chromen dobbelstenen die tikken op een printplaat, elke klap met een korte elektronische piep."
     },
     "soundPreview": "Beluisteren",
     "soundVolume": "Volume",
@@ -1078,7 +1080,8 @@
     "abyssal": "Afgrond",
     "oak": "Eiken",
     "nacre": "Parelmoer",
-    "lapis": "Lapis lazuli"
+    "lapis": "Lapis lazuli",
+    "neon": "Neonacryl"
   },
   "diceTable": {
     "none": "Geen",
@@ -1086,7 +1089,8 @@
     "slate": "Leisteen",
     "wood": "Hout",
     "sand": "Zand",
-    "sandstone": "Zandsteen"
+    "sandstone": "Zandsteen",
+    "circuit": "Printplaat"
   },
   "roll3d": {
     "skip": "Tik of druk op een toets om over te slaan",
@@ -1891,6 +1895,10 @@
     "desert": {
       "name": "Woestijn",
       "description": "Duinen, reliëfs in zandsteen en een brandende zon. Dobbelstenen van lapis lazuli op een zandstenen plaat, droog geratel van klei, een wervelende zandstorm."
+    },
+    "cyberpunk": {
+      "name": "Cyberpunk",
+      "description": "Neon in de regen, printsporen en chroom. Dobbelstenen van neonacryl op een printplaat, elektronische klikjes, een glitch."
     }
   },
   "skinEditor": {

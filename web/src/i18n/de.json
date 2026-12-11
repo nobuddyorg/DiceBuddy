@@ -604,7 +604,8 @@
       "bone": "Drachenknochen",
       "abyss": "Abgrund",
       "surf": "Brandung",
-      "clay": "Ton auf Sandstein"
+      "clay": "Ton auf Sandstein",
+      "chrome": "Chrom"
     },
     "soundPackHelp": {
       "classic": "Das ursprüngliche Klappern.",
@@ -617,7 +618,8 @@
       "bone": "Knochenwürfel, die auf einen Hort klacken, trocken und hohl.",
       "abyss": "Etwas sinkt in tiefes Wasser, mit dumpfem Nachhall.",
       "surf": "Perlmuttwürfel auf nassem Sand: ein gläserner, wässriger Klang und das Rauschen der Gischt.",
-      "clay": "Gebrannter Ton auf Sandstein, trocken und kurz, mit rieselndem Sand."
+      "clay": "Gebrannter Ton auf Sandstein, trocken und kurz, mit rieselndem Sand.",
+      "chrome": "Chromwürfel klicken auf einer Platine, jeder Aufschlag mit einem kurzen elektronischen Piepen."
     },
     "soundPreview": "Probehören",
     "soundVolume": "Lautstärke",
@@ -1078,7 +1080,8 @@
     "abyssal": "Abgrund",
     "oak": "Eiche",
     "nacre": "Perlmutt",
-    "lapis": "Lapislazuli"
+    "lapis": "Lapislazuli",
+    "neon": "Neon-Acryl"
   },
   "diceTable": {
     "none": "Keine",
@@ -1086,7 +1089,8 @@
     "slate": "Schiefer",
     "wood": "Holz",
     "sand": "Sand",
-    "sandstone": "Sandstein"
+    "sandstone": "Sandstein",
+    "circuit": "Platine"
   },
   "roll3d": {
     "skip": "Tippen oder Taste drücken zum Überspringen",
@@ -1891,6 +1895,10 @@
     "desert": {
       "name": "Wüste",
       "description": "Dünen, Reliefs in Sandstein und eine glühende Sonne. Lapislazuli-Würfel auf Sandstein, trockenes Tonklappern, ein wirbelnder Sandsturm."
+    },
+    "cyberpunk": {
+      "name": "Cyberpunk",
+      "description": "Neon im Regen, Leiterbahnen und Chrom. Würfel aus Neon-Acryl auf einer Platine, elektronisches Klicken, ein Glitch."
     }
   },
   "skinEditor": {

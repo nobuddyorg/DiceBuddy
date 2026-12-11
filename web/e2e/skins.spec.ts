@@ -222,6 +222,57 @@ test.describe('cosmic horror’s motion', () => {
   });
 });
 
+test.describe('cyberpunk’s rain', () => {
+  /** The running animations of the moving layer: the sign, the scan line and the rain. */
+  const rainMotion = (page: Page) =>
+    page.evaluate(() =>
+      [
+        ...new Set(
+          [
+            ...document.querySelectorAll(
+              '.skin-rain :is(.neon-sign, .scan-line, .raindrop)',
+            ),
+          ].map((element) => getComputedStyle(element).animationName),
+        ),
+      ].sort(),
+    );
+
+  test.describe('with motion welcome', () => {
+    test.use({ reducedMotion: 'no-preference' });
+
+    test('falls under a flickering sign and a sweeping scan line, twice as hard all the way up, and holds still once animations are reduced', async ({
+      page,
+    }) => {
+      await chooseSkin(page, 'cyberpunk');
+      await expect(page.locator('.raindrop')).toHaveCount(12);
+      await expect(page.locator('.neon-sign')).toHaveCount(1);
+      expect(await rainMotion(page)).toEqual([
+        'neon-flicker',
+        'rain-fall',
+        'scan-sweep',
+      ]);
+      await goAllTheWay(page);
+      await expect(page.locator('.raindrop')).toHaveCount(24);
+      await expect(page.locator('.neon-sign')).toHaveCount(2);
+      await page.getByTestId('setting-reduce-motion').check();
+      await expect(page.locator('html')).toHaveAttribute(
+        'data-motion',
+        'reduce',
+      );
+      await expect(page.locator('.raindrop')).toHaveCount(12);
+      expect(await rainMotion(page)).toEqual(['none']);
+    });
+  });
+
+  test('holds still when the system asks for reduced motion', async ({
+    page,
+  }) => {
+    await chooseSkin(page, 'cyberpunk');
+    await expect(page.locator('.raindrop')).toHaveCount(12);
+    expect(await rainMotion(page)).toEqual(['none']);
+  });
+});
+
 /** Turns the skin on screen all the way up in Settings, and waits until that is stored for the head script. */
 async function goAllTheWay(page: Page) {
   await page.getByTestId('setting-extreme').check();
@@ -319,6 +370,7 @@ test.describe('going all the way', () => {
       western: 'dashed',
       ocean: 'groove',
       desert: 'groove',
+      cyberpunk: 'solid',
     });
   });
 

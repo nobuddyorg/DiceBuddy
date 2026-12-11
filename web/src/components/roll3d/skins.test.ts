@@ -441,6 +441,19 @@ describe('the world skins’ dice', () => {
     motif: { kind: 'veins', colour: '#d4a93c' },
     label: label("'El Messiri', Optima, Georgia, serif", 600),
   };
+  const NEON = {
+    ...STANDARD,
+    finish: 'neon',
+    body: '#120d1c',
+    ink: '#ff5cc8',
+    accent: '#7af7ff',
+    roughness: 0.18,
+    inkRoughness: 0.25,
+    clearcoat: 1,
+    clearcoatRoughness: 0.04,
+    motif: { kind: 'circuit', colour: '#1f6f86' },
+    label: label("'Oxanium', Eurostile, 'Arial Narrow', sans-serif", 600),
+  };
   const DICE = {
     runestone: [
       RUNESTONE,
@@ -507,6 +520,18 @@ describe('the world skins’ dice', () => {
         motif: { kind: 'strata', colour: '#a77d45' },
       },
     ],
+    neon: [
+      NEON,
+      {
+        ...NEON,
+        body: '#b9c0cc',
+        ink: '#24082c',
+        accent: '#a3136b',
+        roughness: 0.22,
+        metalness: 1,
+        motif: { kind: 'circuit', colour: '#8b93a3' },
+      },
+    ],
   };
 
   it('are cut from the same stone, scale or wood in either theme, with a tens die of their own', () => {
@@ -534,6 +559,7 @@ describe('the world skins’ dice', () => {
       'grain',
       'nacre',
       'strata',
+      'circuit',
     ]);
     for (const skin of WORLD_DICE) {
       expect(MOTIFS).toContain(skinLook(skin, 'dark').motif!.kind);
@@ -574,10 +600,31 @@ describe('the world skins’ dice', () => {
     expect(tableLook('sandstone', 'dark').colour).toBe('#5c4526');
   });
 
+  it('land the cyberpunk dice on a circuit board that builds itself, once its chunk has arrived', async () => {
+    // Until then it is no table at all, as any surface still on its way.
+    expect(tableLook('circuit', 'dark').surface).toBe('none');
+    await prepareLook('neon', 'circuit');
+    expect(tableLook('circuit', 'light')).toEqual({
+      surface: 'circuit',
+      colour: '#2a2533',
+      roughness: 0.45,
+      grain: 0,
+      shadow: 1,
+    });
+    expect(tableLook('circuit', 'dark').colour).toBe('#120e18');
+    expect(surfaceFactory('circuit')).toBeTypeOf('function');
+  });
+
   it('say which skins and surfaces are registered', () => {
     for (const skin of [...WORLD_DICE, ...DICE_SKINS])
       expect(hasDiceSkin(skin)).toBe(true);
-    for (const table of [...DICE_TABLES, 'wood', 'sand', 'sandstone'])
+    for (const table of [
+      ...DICE_TABLES,
+      'wood',
+      'sand',
+      'sandstone',
+      'circuit',
+    ])
       expect(hasSurface(table)).toBe(true);
     expect(hasDiceSkin('jade')).toBe(false);
     expect(hasSurface('velvet')).toBe(false);

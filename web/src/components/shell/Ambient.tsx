@@ -46,6 +46,7 @@ const SKIN_LAYERS: Record<SkinMotion, (props: LayerProps) => React.ReactNode> =
     dust: DustLayer,
     tide: TideLayer,
     heat: HeatLayer,
+    rain: RainLayer,
   };
 
 /**
@@ -408,6 +409,56 @@ function TideLayer({ extreme }: LayerProps) {
           </svg>
         </div>
       )}
+    </div>
+  );
+}
+
+// Rain falling through the neon: quick, thin and slanting a little, each drop on its own pace.
+const RAIN: readonly Particle[] = [
+  [3, 1.9, 0.3, -40],
+  [11, 2.3, 1.4, -46],
+  [19, 1.7, 0.8, -36],
+  [27, 2.1, 1.9, -44],
+  [36, 1.8, 0.5, -38],
+  [44, 2.4, 1.1, -48],
+  [53, 2, 1.7, -42],
+  [61, 1.6, 0.2, -34],
+  [70, 2.2, 1.3, -46],
+  [78, 1.9, 0.9, -40],
+  [87, 2.3, 1.6, -44],
+  [95, 1.7, 0.6, -36],
+];
+
+// Turned all the way up: as many again, in the gaps between the others.
+const MORE_RAIN: readonly Particle[] = [
+  [7, 2.2, 1.2, -44],
+  [15, 1.8, 0.4, -38],
+  [23, 2.4, 1.8, -48],
+  [32, 1.9, 0.7, -40],
+  [40, 2.1, 1.5, -42],
+  [49, 1.7, 0.1, -36],
+  [57, 2.3, 1, -46],
+  [66, 1.8, 1.6, -38],
+  [74, 2, 0.5, -42],
+  [83, 2.4, 1.3, -48],
+  [91, 1.6, 0.9, -34],
+  [99, 2.2, 1.7, -44],
+];
+
+/**
+ * Cyberpunk: a neon sign's glow over the page that flickers now and then (gently: a slight dip in brightness, never a
+ * flash), a scan line sweeping slowly down the screen, and rain. Turned all the way up: twice the rain, and a cyan
+ * sign answering the pink one.
+ */
+function RainLayer({ extreme }: LayerProps) {
+  return (
+    <div className="ambient-layer skin-layer skin-rain">
+      <div className="neon-sign" />
+      {extreme && <div className="neon-sign neon-sign-cyan" />}
+      <div className="scan-line" />
+      {(extreme ? [...RAIN, ...MORE_RAIN] : RAIN).map((drop) => (
+        <span key={drop[0]} className="raindrop" style={particleStyle(drop)} />
+      ))}
     </div>
   );
 }

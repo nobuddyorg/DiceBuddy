@@ -45,6 +45,7 @@ describe('choosing the effect', () => {
     expect(resolveEffect({ skin: 'Western' })).toBe('gunsmoke');
     expect(resolveEffect({ skin: 'ocean' })).toBe('splash');
     expect(resolveEffect({ skin: 'desert' })).toBe('sandstorm');
+    expect(resolveEffect({ skin: 'cyberpunk' })).toBe('glitch');
   });
 
   it('lets an explicit effect win over the skin, and the skin over the palette', () => {
@@ -133,6 +134,7 @@ describe('choosing the effect', () => {
       gunsmoke: '#92400e',
       splash: '#1e5aa8',
       sandstorm: '#a16207',
+      glitch: '#be185d',
     });
   });
 

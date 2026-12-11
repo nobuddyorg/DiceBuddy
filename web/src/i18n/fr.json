@@ -604,7 +604,8 @@
       "bone": "Os de dragon",
       "abyss": "Abysses",
       "surf": "Ressac",
-      "clay": "Argile sur grès"
+      "clay": "Argile sur grès",
+      "chrome": "Chrome"
     },
     "soundPackHelp": {
       "classic": "Le cliquetis d’origine.",
@@ -617,7 +618,8 @@
       "bone": "Des dés en os qui claquent sur un trésor, sec et creux.",
       "abyss": "Quelque chose qui sombre en eau profonde, avec un écho grave.",
       "surf": "Des dés de nacre sur le sable mouillé : un tintement cristallin et liquide, et le murmure de l’écume.",
-      "clay": "De l’argile cuite sur du grès, sèche et brève, avec un souffle de sable."
+      "clay": "De l’argile cuite sur du grès, sèche et brève, avec un souffle de sable.",
+      "chrome": "Des dés chromés qui cliquettent sur un circuit imprimé, chaque choc suivi d’un bref bip électronique."
     },
     "soundPreview": "Écouter",
     "soundVolume": "Volume",
@@ -1078,7 +1080,8 @@
     "abyssal": "Abyssal",
     "oak": "Chêne",
     "nacre": "Nacre",
-    "lapis": "Lapis-lazuli"
+    "lapis": "Lapis-lazuli",
+    "neon": "Acrylique néon"
   },
   "diceTable": {
     "none": "Aucune",
@@ -1086,7 +1089,8 @@
     "slate": "Ardoise",
     "wood": "Bois",
     "sand": "Sable",
-    "sandstone": "Grès"
+    "sandstone": "Grès",
+    "circuit": "Circuit imprimé"
   },
   "roll3d": {
     "skip": "Appuie sur l’écran ou une touche pour passer",
@@ -1893,6 +1897,10 @@
     "desert": {
       "name": "Désert",
       "description": "Dunes, reliefs dans le grès et soleil de plomb. Dés en lapis-lazuli sur une dalle de grès, un claquement sec d’argile, une tempête de sable."
+    },
+    "cyberpunk": {
+      "name": "Cyberpunk",
+      "description": "Néons sous la pluie, pistes de circuit et chrome. Dés en acrylique néon sur un circuit imprimé, clics électroniques, un glitch."
     }
   },
   "skinEditor": {

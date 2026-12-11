@@ -299,6 +299,7 @@ describe('fonts', () => {
         "normal 600 1em 'Cormorant Garamond'",
       ],
       desert: ["normal 600 1em 'El Messiri'"],
+      cyberpunk: ["normal 600 1em 'Oxanium'"],
     });
   });
 
@@ -336,6 +337,10 @@ describe('fonts', () => {
       [
         "'El Messiri', Optima, Candara, 'Palatino Linotype', Georgia, serif",
         "'El Messiri', Optima, Candara, 'Palatino Linotype', Georgia, serif",
+      ],
+      [
+        "'Oxanium', Eurostile, 'Bank Gothic', 'Arial Narrow', sans-serif",
+        "'Oxanium', Eurostile, 'Bank Gothic', 'Arial Narrow', sans-serif",
       ],
     ]);
   });
@@ -565,7 +570,7 @@ describe('checkSkin', () => {
           dice: { material: 'jade', table: 'velvet' },
           sound: 'kazoo',
           effect: 'fireworks',
-          motion: 'rain',
+          motion: 'blizzard',
         }),
       ),
     ).toEqual([
@@ -573,7 +578,7 @@ describe('checkSkin', () => {
       { kind: 'reference', part: 'table', value: 'velvet' },
       { kind: 'reference', part: 'sound', value: 'kazoo' },
       { kind: 'reference', part: 'effect', value: 'fireworks' },
-      { kind: 'reference', part: 'motion', value: 'rain' },
+      { kind: 'reference', part: 'motion', value: 'blizzard' },
     ]);
     expect(checkSkin(variant({ motion: undefined }))).toEqual([]);
     expect(
@@ -603,6 +608,7 @@ describe('turned all the way up', () => {
       [0.26, 0.41],
       [0.3, 0.45],
       [0.13, 0.33],
+      [0.25, 0.25],
     ]);
     const colours = DWARF.schemes.dark;
     // No more than asked for, in hundredths.
@@ -649,6 +655,7 @@ describe('turned all the way up', () => {
       [0.19, 0.19],
       [0.21, 0.21],
       [0.13, 0.18],
+      [0.21, 0.21],
     ]);
     // A scheme with no room left keeps its pattern as it is.
     const tight = variant({
