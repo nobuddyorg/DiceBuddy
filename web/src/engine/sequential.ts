@@ -168,11 +168,10 @@ export function withinTolerance(
   // The interval holds the observed share and is convex: it fits when the share does and both edges are excluded.
   return counts.every((hits) => {
     const share = hits / rolls;
-    // A share exactly on an edge has its ratio there at the minimum, below the threshold, so the edges' > and ≥ agree.
     return (
-      // Stryker disable next-line EqualityOperator: see above.
+      // Stryker disable next-line EqualityOperator: a share exactly on the edge has its ratio there at the minimum, below the threshold, so > and ≥ agree.
       share > low &&
-      // Stryker disable next-line EqualityOperator: see above.
+      // Stryker disable next-line EqualityOperator: a share exactly on the edge has its ratio there at the minimum, below the threshold, so < and ≤ agree.
       share < high &&
       // Stryker disable next-line EqualityOperator: the ratio never lands exactly on the threshold.
       logMixtureRatio(hits, rolls, low, faces) >= threshold &&
