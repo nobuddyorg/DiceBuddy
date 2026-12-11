@@ -248,10 +248,10 @@
     "rolled": "{die} toont {value}"
   },
   "fallacy": {
-    "label": "Tip over de gokkersdwaling",
+    "label": "Tip over de gokkersdrogreden",
     "text": "{value} is al {missing} worpen niet gevallen. De kans bij de volgende worp is nog steeds {chance} – dobbelstenen hebben geen geheugen.",
-    "infoTitle": "De gokkersdwaling",
-    "explain": "Elke worp is onafhankelijk. Lang wachten laat een waarde ‘aan de beurt’ lijken, maar de kans erop verandert nooit.",
+    "infoTitle": "De gokkersdrogreden",
+    "explain": "Elke worp is onafhankelijk. Door lang wachten lijkt een waarde ‘aan de beurt’, maar de kans erop verandert nooit.",
     "missing": "Worpen zonder die waarde",
     "threshold": "Getoond als de kans op zo’n droogte lager is dan",
     "dismiss": "Begrepen"
@@ -499,7 +499,7 @@
     "notEnough": "Nog niet genoeg worpen: er zijn er minstens {needed} nodig.",
     "fair": "Geen aanwijzing voor onzuiverheid (p = {p}).",
     "often": "Verdacht: {face} valt te vaak (p = {p}).",
-    "rarely": "Verdacht: {face} valt te weinig (p = {p}).",
+    "rarely": "Verdacht: {face} valt te zelden (p = {p}).",
     "deviating": "Meest afwijkende zijde: {face}",
     "deviatingTitle": "Welke zijde wijkt het meest af?",
     "compare": "Dobbelstenen vergelijken",
@@ -612,7 +612,7 @@
       "metal": "Zware metalen dobbelstenen die nagalmen.",
       "stone": "Steen op steen, zwaar en dof.",
       "silent": "Geen werpgeluid.",
-      "bone": "Benen dobbelstenen die op een schat kletteren, droog en hol.",
+      "bone": "Dobbelstenen van bot die op een schat kletteren, droog en hol.",
       "abyss": "Iets dat in diep water zinkt, met een lage echo."
     },
     "soundPreview": "Beluisteren",
@@ -636,7 +636,7 @@
     "shakeUnsupported": "Dit apparaat heeft geen bewegingssensor die de browser kan lezen.",
     "shakeDenied": "Toegang tot bewegingsgegevens is geweigerd.",
     "hints": "Tips",
-    "fallacy": "Tips over de gokkersdwaling",
+    "fallacy": "Tips over de gokkersdrogreden",
     "fallacyHelp": "Uitleg als een waarde die lang wegblijft ‘aan de beurt’ lijkt.",
     "sharing": "Gedeelde sessies",
     "stun": "Een STUN-server gebruiken",
@@ -785,7 +785,7 @@
     },
     "turnTimer": {
       "label": "Beurttimer",
-      "help": "Een schaakklok voor aan tafel: tik om de beurt door te geven, een tijdslimiet per beurt met een zachte waarschuwing als je wilt, en een rondeteller met ongedaan maken. Gebruikt de spelers van de sessie of de gekozen volgorde."
+      "help": "Een schaakklok voor aan tafel: tik om de beurt door te geven, een optionele tijdslimiet per beurt met een zachte waarschuwing, en een rondeteller met ongedaan maken. Gebruikt de spelers van de sessie of de gekozen volgorde."
     },
     "cheatSheets": {
       "label": "Spiekbriefjes",
@@ -905,12 +905,12 @@
   "fair": {
     "title": "Eerlijke worpen",
     "commitment": "Vastlegging",
-    "explain": "Voor de eerste worp legt de host zich vast op een geheime seed door de SHA-256-hash ervan te publiceren. Elke worp mengt die seed met de seed van elke gast. Aan het eind wordt de seed onthuld, en elke gast controleert de hash en rekent elke worp na.",
+    "explain": "Vóór de eerste worp legt de host zich vast op een geheime seed door de SHA-256-hash ervan te publiceren. Elke worp mengt die seed met de seed van elke gast. Aan het eind wordt de seed onthuld, en elke gast controleert de hash en rekent elke worp na.",
     "end": "Sessie beëindigen",
     "endHelp": "Door de seed te onthullen kan elke gast alle worpen controleren. Daarna kan er niet meer worden gegooid.",
     "reveal": "Beëindigen en onthullen",
     "revealedHost": "Seed onthuld:",
-    "verified": "Gecontroleerd: alle {rolls} worpen kloppen met de vastlegging.",
+    "verified": "Bevestigd: alle {rolls} worpen kloppen met de vastlegging.",
     "badSeed": "Niet bevestigd: de onthulde seed klopt niet met de vastlegging.",
     "mismatch": "Niet bevestigd: worp {roll} klopt niet."
   },
@@ -971,7 +971,7 @@
     "version": "Versie",
     "roll": {
       "title": "Gooien",
-      "text": "Kies dobbelstenen met de knoppen of typ notatie, en gooi. Elk resultaat toont de kans op precies dit, minstens dit en hoogstens dit. Gooi verborgen om het resultaat bedekt te houden, of schakel over op echte dobbelstenen en voer in wat ze tonen."
+      "text": "Kies dobbelstenen met de knoppen of typ de notatie en gooi. Elk resultaat toont de kans op precies dit, minstens dit en hoogstens dit. Gooi verborgen om het resultaat bedekt te houden, of schakel over op echte dobbelstenen en voer in wat ze tonen."
     },
     "notation": {
       "title": "Dobbelsteennotatie",
@@ -991,7 +991,7 @@
     },
     "learn": {
       "title": "Leren",
-      "text": "Laat echte worpen door het dobbelbord vallen en zie ze zich opstapelen tot de exacte verdeling, zie de som van steeds meer dobbelstenen een klokkromme worden, en zie gesimuleerde frequenties naar de exacte kansen toe groeien."
+      "text": "Laat echte worpen door het dobbelbord vallen en zie ze zich opstapelen tot de exacte verdeling, zie de som van steeds meer dobbelstenen een klokkromme worden, en zie gesimuleerde frequenties zich rond de exacte kansen stabiliseren."
     },
     "table": {
       "title": "Tafelmodus",
@@ -1003,11 +1003,11 @@
     },
     "power": {
       "title": "Voor gevorderden",
-      "text": "Druk op Ctrl+K (⌘K op een Mac) of de zoekknop voor het opdrachtenpalet: het vindt elke pagina, instelling, sessie en favoriet, gooit dobbelstenen die je typt (3d6+1d8) en beantwoordt vragen zoals 3d6 >= 15 of ‘minstens 15 met 3d6’ meteen.\nDruk op Q, of houd het tabblad Gooien ingedrukt, voor een snelle worp vanaf elke pagina: totaal, kansen en de curve, zonder weg te gaan bij waar je mee bezig bent.\nPer ongeluk een worp, een sessie of een favoriet verwijderd? Maak het ongedaan via de melding onderaan, of met Ctrl+Z."
+      "text": "Druk op Ctrl+K (⌘K op een Mac) of de zoekknop voor het opdrachtenpalet: het vindt elke pagina, instelling, sessie en favoriet, gooit dobbelstenen die je typt (3d6+1d8) en beantwoordt vragen zoals 3d6 >= 15 of ‘minstens 15 met 3d6’ meteen.\nDruk op Q, of houd het tabblad Gooien ingedrukt, voor een snelle worp vanaf elke pagina: totaal, kansen en de curve, zonder te onderbreken waar je mee bezig bent.\nPer ongeluk een worp, een sessie of een favoriet verwijderd? Maak het ongedaan via de melding onderaan, of met Ctrl+Z."
     },
     "links": {
       "title": "Links en het beginscherm",
-      "text": "Een link kan dobbelstenen meenemen: …/?dice=2d6%2B1d8 zet ze klaar, &roll=1 gooit ze ook meteen. …/calculator/?dice=3d6&atLeast=15 opent de calculator met de vraag al gesteld. ‘Link kopiëren’ maakt zo’n link voor de dobbelstenen of de vraag die je voor je hebt. Met het kansenlab zet …/calculator/?vs=3d6:2d10 twee pools tegenover elkaar, vraagt ?tries=1d20&atLeast=20&n=10&k=2 naar 2 treffers in 10 worpen, en openen ?goal=d6&atLeast=20&chance=90 of ?reach=3d6&chance=90 Welke dobbelstenen?\nGeïnstalleerd op het beginscherm biedt lang drukken op het icoon Gooien, Calculator, Sessie en Nieuwe sessie, en tekst met dobbelstenen erin kun je rechtstreeks met DiceBuddy delen."
+      "text": "Een link kan dobbelstenen meenemen: …/?dice=2d6%2B1d8 zet ze klaar, &roll=1 gooit ze ook meteen. …/calculator/?dice=3d6&atLeast=15 opent de calculator met de vraag al gesteld. ‘Link kopiëren’ maakt zo’n link voor de dobbelstenen of de vraag die je voor je hebt. Met het kansenlab zet …/calculator/?vs=3d6:2d10 twee pools tegenover elkaar, vraagt ?tries=1d20&atLeast=20&n=10&k=2 naar 2 treffers in 10 worpen, en openen ?goal=d6&atLeast=20&chance=90 of ?reach=3d6&chance=90 Welke dobbelstenen?\nStaat DiceBuddy op je beginscherm, dan biedt lang drukken op het icoon Gooien, Calculator, Sessie en Nieuwe sessie, en kun je tekst met dobbelstenen erin rechtstreeks met DiceBuddy delen."
     },
     "offline": {
       "title": "Offline en installeren",
@@ -1015,11 +1015,11 @@
     },
     "timer": {
       "title": "Beurttimer",
-      "text": "Een schaakklok voor de spelavond: één grote tik geeft de beurt door, en na de laatste speler telt de ronde verder. Stel een tijd per beurt in voor een zachte waarschuwing als er nog een vijfde over is. Ongedaan maken neemt een verkeerde tik terug. Start hem vanuit Wie begint? om de getrokken volgorde te houden; hij loopt door in tafelmodus en na herladen."
+      "text": "Een schaakklok voor de spelavond: één grote tik geeft de beurt door, en na de laatste speler begint de volgende ronde. Stel een tijd per beurt in voor een zachte waarschuwing als er nog een vijfde van de tijd over is. Ongedaan maken neemt een verkeerde tik terug. Start hem vanuit Wie begint? om de getrokken volgorde te houden; hij loopt door in tafelmodus en na herladen."
     },
     "overlay": {
       "title": "Stream-overlay",
-      "text": "Voor gestreamde spellen: zet de stream-overlay aan, kies een indeling in Instellingen en voeg het adres dat daar staat in OBS toe als browserbron. Elke worp verschijnt in de stream met zijn kans, zijn geluk en een accent als hij zeldzaam is; een verborgen worp pas als je hem onthult. De worpen gaan binnen de browser over (een BroadcastChannel), nooit via internet, dus gooi in dezelfde browser – in OBS in een eigen browserdock."
+      "text": "Voor gestreamde spellen: zet de stream-overlay aan, kies een indeling in Instellingen en voeg het adres dat daar staat in OBS toe als browserbron. Elke worp verschijnt in de stream met zijn kans, zijn geluk en een accent als hij zeldzaam is; een verborgen worp pas als je hem onthult. De worpen blijven binnen de browser (een BroadcastChannel), nooit via internet, dus gooi in dezelfde browser – in OBS in een eigen browserdock."
     }
   },
   "privacy": {
@@ -1074,7 +1074,7 @@
   },
   "diceTable": {
     "none": "Geen",
-    "mat": "Mat",
+    "mat": "Speelmat",
     "slate": "Leisteen",
     "wood": "Hout"
   },
@@ -1108,7 +1108,7 @@
       "biased": "De bewijskracht tegen een eerlijke dobbelsteen heeft {evidence} bereikt (voorbij 20 : 1 bij worp {roll}). Een eerlijke dobbelsteen komt zo ver in minder dan 1 op de 20 tests, hoe lang je ook gooit.",
       "slightlyBiased": "De dobbelsteen wijkt meetbaar af (bewijskracht {evidence}, voorbij 20 : 1 bij worp {roll}), maar elke zijde blijft binnen ±{tolerance} van eerlijk.",
       "often": "Valt te vaak: {faces}.",
-      "rarely": "Valt te weinig: {faces}."
+      "rarely": "Valt te zelden: {faces}."
     },
     "and": "en",
     "compact": "{rolls} worpen · bewijskracht {evidence} van {needed} : 1",
@@ -1117,14 +1117,14 @@
       "biased": "Onzuiver vanaf {odds} : 1"
     },
     "evidence": "Bewijskracht",
-    "pValue": "Altijd-geldige p-waarde",
+    "pValue": "Altijd geldige p-waarde",
     "pValueInfo": "De p-waarde die geldig blijft, hoe vaak je ook kijkt: één gedeeld door de hoogste bewijskracht tot nu toe. Hij gaat alleen maar omlaag. Onder 0,05 geldt de dobbelsteen als onzuiver.",
     "peak": "Hoogste bewijskracht",
     "peakAt": "Bereikt bij worp",
     "bias": "Grootste afwijking",
     "biasValue": "{lower} – {upper}",
     "biasBound": "≤ {upper}",
-    "biasInfo": "Hoe ver de kans van de slechtste zijde van eerlijk kan liggen, relatief daaraan, met 95% betrouwbaarheid voor alle zijden tegelijk: van de laagste waarde die de intervallen toelaten tot de hoogste. Een eerlijke dobbelsteen heeft 0%.",
+    "biasInfo": "Hoe ver de kans van de slechtste zijde relatief van de eerlijke kans kan afwijken, met 95% betrouwbaarheid voor alle zijden tegelijk: van de laagste waarde die de intervallen toelaten tot de hoogste. Een eerlijke dobbelsteen heeft 0%.",
     "observed": "Waargenomen",
     "lowerBound": "Minstens",
     "upperBound": "Hoogstens",
@@ -1135,12 +1135,12 @@
     "outlookLong": "Heel lang",
     "outlookFair": "Tot ‘lijkt eerlijk’",
     "outlookBiased": "Tot ‘waarschijnlijk onzuiver’",
-    "outlookInfo": "Typische aantallen verdere worpen, berekend uit de huidige tellingen, eerst richting eerlijk gekrompen met wat toeval alleen al verklaart (kleine steekproeven lijken onzuiverder dan ze zijn). Het zijn schattingen voor een typisch verloop, geen beloftes: echte verlopen spreiden eromheen.",
+    "outlookInfo": "Typische aantallen verdere worpen, berekend uit de huidige tellingen, eerst richting eerlijk gekrompen met wat toeval alleen al verklaart (kleine steekproeven lijken onzuiverder dan ze zijn). Het zijn schattingen voor een typisch verloop, geen beloftes: echte verlopen schommelen eromheen.",
     "toleranceLabel": "Eerlijk betekent elke zijde binnen",
     "toleranceNote": "Je kunt dit altijd veilig aanpassen: alle drie worden afgelezen van dezelfde intervallen, die voor elke tolerantie tegelijk gelden.",
     "method": {
       "title": "Hoe de livetest werkt",
-      "why": "Een klassieke test (chikwadraat) is alleen geldig als je één keer kijkt, bij een vooraf vastgelegd aantal worpen. Wie na elke worp kijkt en stopt bij het eerste ‘significante’ resultaat, krijgt veel meer dan 5% vals alarm. Deze test is gemaakt om naar te kijken: hij blijft geldig, hoe vaak je ook kijkt en wanneer je ook stopt.",
+      "why": "Een klassieke test (chikwadraat) is alleen geldig als je één keer kijkt, bij een vooraf vastgelegd aantal worpen. Wie na elke worp kijkt en stopt bij het eerste ‘significante’ resultaat, krijgt veel meer dan 5% vals alarm. Deze test is gemaakt om te volgen: hij blijft geldig, hoe vaak je ook kijkt en wanneer je ook stopt.",
       "how": "Voor elke zijde houdt hij een wedscore bij tegen ‘deze zijde valt 1 op de k keer’: een bèta-binomiale mengsel-likelihoodratio, met een prior die gecentreerd is op eerlijk en vier worpen van elke zijde waard is. De bewijskracht is het gemiddelde over de zijden – één zijde die te zwaar of te licht is, drijft hem op.",
       "stop": "Bij een eerlijke dobbelsteen blijft de bewijskracht gemiddeld op 1, wat er ook eerder kwam, dus haalt hij {odds} : 1 ooit met een kans van hoogstens 1 op 20 (ongelijkheid van Ville). Dan geldt de dobbelsteen als onzuiver.",
       "fair": "‘Lijkt eerlijk’ werkt andersom: dezelfde scores, omgekeerd, geven voor de kans van elke zijde een interval dat op elk moment voor alle zijden samen met 95% geldt. Als ze allemaal binnen de tolerantie liggen, is een afwijking van die grootte uitgesloten.",
@@ -1157,7 +1157,7 @@
     "views": {
       "title": "Afwijking per zijde",
       "intervals": "Intervallen",
-      "net": "Uitslag",
+      "net": "Uitgevouwen",
       "time": "In de tijd"
     },
     "face": "Zijde",
@@ -1165,7 +1165,7 @@
     "relative": "Afwijking",
     "roll": "Worp",
     "legend": {
-      "rarely": "te weinig",
+      "rarely": "te zelden",
       "fair": "zoals verwacht",
       "often": "te vaak"
     },
@@ -1175,12 +1175,12 @@
       "kindLabel": "Interval",
       "kind": {
         "anytime": "Altijd geldig (oordeel)",
-        "wilson": "Wilson (één blik)"
+        "wilson": "Wilson (eenmalig)"
       },
       "legend": "Stippellijn: de eerlijke kans. Gekleurde band: binnen ±{tolerance} van eerlijk. Een zijde waarvan het interval de stippellijn mist, wordt gemarkeerd.",
       "info": "Stip: het aandeel worpen met die zijde. Balk: het bereik waarin de echte kans ligt.",
       "infoKind": {
-        "anytime": "Altijd-geldige intervallen gelden voor alle zijden tegelijk en bij elk aantal worpen, met 95%: hierop is het oordeel gebaseerd. Ze zijn breder dan de klassieke – de prijs voor het altijd mogen kijken.",
+        "anytime": "Altijd geldige intervallen gelden voor alle zijden tegelijk en bij elk aantal worpen, met 95%: hierop is het oordeel gebaseerd. Ze zijn breder dan de klassieke – de prijs voor het altijd mogen kijken.",
         "wilson": "Wilson-intervallen zijn het klassieke 95%-interval voor één zijde bij één vaste blik. Smaller, maar niet om live naar te kijken, en niet voor alle zijden tegelijk: bij 20 zijden mist er ongeveer één puur door toeval."
       },
       "detail": "{face}: {count} worpen, {share} – de kans ligt tussen {lower} en {upper}."
@@ -1225,7 +1225,7 @@
     },
     "split": {
       "label": "Eerste helft tegen tweede helft",
-      "info": "Vergelijkt de zijden van de eerste helft van de worpen met de tweede helft (chikwadraattoets op homogeniteit; de splitsing ligt vast en is niet gekozen om dramatisch te lijken). Een kleine p wijst erop dat de dobbelsteen veranderd is. Dit is een getal voor één blik: het is niet altijd geldig, dus een lage waarde na vaak kijken betekent minder.",
+      "info": "Vergelijkt de zijden van de eerste helft van de worpen met de tweede helft (chikwadraattoets op homogeniteit; de splitsing ligt vast en is niet gekozen om dramatisch te lijken). Een kleine p wijst erop dat de dobbelsteen veranderd is. Dit getal is bedoeld om één keer te bekijken: het is niet ‘altijd geldig’, dus een lage waarde na vaak kijken zegt minder.",
       "early": "Eerste helft",
       "late": "Tweede helft"
     },
@@ -1276,13 +1276,13 @@
     "place": "Plaats",
     "estimate": "Schatting",
     "interval": "95%-interval",
-    "contender": "Kan eerste zijn",
-    "bonferroni": "Er worden {count} dobbelstenen tegelijk vergeleken, dus elk interval wordt getekend op {alpha} in plaats van 5% (Bonferroni): samen gelden ze nog steeds met 95%.",
+    "contender": "Mogelijk eerste",
+    "bonferroni": "Er worden {count} dobbelstenen tegelijk vergeleken, dus wordt elk interval berekend met {alpha} in plaats van 5% (Bonferroni): samen gelden ze nog steeds met 95%.",
     "fairest": {
       "title": "Eerlijkst",
       "description": "De grootste afwijking van een zijde per dobbelsteen, met interval; kleiner is eerlijker.",
       "info": "De grootste afwijking per dobbelsteen: hoe ver zijn slechtste zijde van eerlijk ligt, relatief ten opzichte van eerlijk, met een altijd geldig interval. Gerangschikt op de waargenomen waarde; een dobbelsteen is pas duidelijk de eerlijkste als zijn interval helemaal onder alle andere ligt.",
-      "clear": "{name} is de eerlijkste van deze, met 95% betrouwbaarheid.",
+      "clear": "{name} is hiervan de eerlijkste, met 95% betrouwbaarheid.",
       "unclear": "Nog niet te zeggen: {name} staat voor, maar {others} kan nog eerlijker zijn. Meer worpen halen ze uit elkaar.",
       "chart": "Grootste afwijking per dobbelsteen, met interval"
     },
@@ -1290,7 +1290,7 @@
       "title": "Meeste geluk",
       "description": "Het gemiddelde geluk per dobbelsteen in standaardafwijkingen, met interval; hoger is meer geluk.",
       "info": "Geluk is de gemiddelde zijde in standaardafwijkingen van de dobbelsteen: 0 is wat een eerlijke dobbelsteen gemiddeld gooit, +0,2 is een vijfde standaardafwijking daarboven. Het interval is altijd geldig (een normaal-mengselgrens), dus je mag zo vaak kijken als je wilt.",
-      "clear": "{name} heeft van deze het meeste geluk, met 95% betrouwbaarheid.",
+      "clear": "{name} heeft hiervan het meeste geluk, met 95% betrouwbaarheid.",
       "unclear": "Nog niet te zeggen: {name} staat voor, maar {others} kan nog meer geluk hebben. Meer worpen halen ze uit elkaar.",
       "chart": "Gemiddeld geluk per dobbelsteen in standaardafwijkingen, met interval"
     }
@@ -1391,7 +1391,7 @@
   },
   "quickRoll": {
     "title": "Snelle worp",
-    "choices": "Wat gooien",
+    "choices": "Wat gooi je?",
     "current": "Huidige dobbelstenen",
     "again": "Nog eens",
     "saved": "Opgeslagen in ‘{session}’.",
@@ -1416,7 +1416,7 @@
       "spread": "Spreiding van de voorsprong",
       "chart": "Verdeling van de voorsprong {a} − {b}",
       "chartDescription": "Hoe ver {a} voor (positief) of achter (negatief) eindigt. Gearceerde staven zijn overwinningen voor {a}; een bereik dat 0 bevat, is gearceerd voor zover het overwinningen bevat.",
-      "symbols": "Tegen elkaar vergelijkt totalen, en een pool met symbooldobbelstenen heeft er geen."
+      "symbols": "‘Tegen elkaar’ vergelijkt totalen, en een pool met symbooldobbelstenen heeft er geen."
     },
     "fewest": {
       "title": "Minste dobbelstenen van één soort",
@@ -1513,7 +1513,7 @@
     "open": "Beurttimer",
     "exit": "Terug",
     "setup": "Nieuw spel",
-    "intro": "Een klok per speler, zoals bij schaken: tik op de grote knop om de beurt door te geven. Na de laatste speler telt de ronde verder.",
+    "intro": "Een klok per speler, zoals bij schaken: tik op de grote knop om de beurt door te geven. Na de laatste speler begint de volgende ronde.",
     "sessionPlayers": "De spelers van de sessie, in deze volgorde",
     "pickedPlayers": "In de net gekozen volgorde",
     "dropPick": "De spelers van de sessie gebruiken",
@@ -1538,7 +1538,7 @@
     "end": "Spel beëindigen",
     "ended": "Spel beëindigd.",
     "turnTime": "Deze beurt",
-    "left": "Over deze beurt",
+    "left": "Resterende beurttijd",
     "warning": "De tijd raakt op",
     "over": "De tijd is om",
     "tapToPass": "Tik: {name} is aan de beurt",
@@ -1629,7 +1629,7 @@
     "explain": {
       "rareTotal": "De zeldzamere staart van het totaal: hoe vaak een totaal dat minstens zo extreem is voorkomt – hetzelfde getal als bij de melding ‘Zeldzaam!’ en de zeldzaamste worp.",
       "allSame": "Het meest extreme totaal vraagt om elke dobbelsteen op zijn meest extreme zijde, dus de kans erop is het product van de kansen van de dobbelstenen.",
-      "streak": "Hoe waarschijnlijk een reeks van deze lengte ergens in de worpen van de sessie was, niet alleen op deze plek: de reeks had bij elke worp kunnen beginnen, en elke worp heeft zijn eigen kans om boven (of onder) zijn gemiddelde uit te komen. Exact berekend, worp voor worp, met bijhouden hoe lang de huidige reeks is. Niet simpelweg pᵏ, want dat negeert de vele plekken waar een reeks kan beginnen.",
+      "streak": "Hoe waarschijnlijk een reeks van deze lengte ergens in de worpen van de sessie was, niet alleen op deze plek: de reeks had bij elke worp kunnen beginnen, en elke worp heeft zijn eigen kans om boven (of onder) zijn gemiddelde uit te komen. Exact berekend, worp voor worp, waarbij wordt bijgehouden hoe lang de huidige reeks is. Niet simpelweg pᵏ, want dat negeert de vele plekken waar een reeks kan beginnen.",
       "session": "Hoe waarschijnlijk het is dat deze worpen, met deze dobbelstenen, samen zoveel of meer opleveren: de exacte verdeling van de som van alle dobbelstenen die in de sessie zijn gegooid.",
       "run": "Reeks",
       "rolls": "Worpen",
@@ -1733,12 +1733,12 @@
     "explain": {
       "total": "Elke manier waarop de dobbelstenen kunnen vallen wordt geteld, en elke combinatie van zijden is even waarschijnlijk. Totalen in het midden kun je op meer manieren maken dan die aan de randen, dus met meer dobbelstenen klonteren de totalen samen tot een klok. De grafiek toont de exacte kans op elk totaal; de gemarkeerde samen vormen het antwoord.",
       "compare": "Beide kansen worden exact geteld, combinatie voor combinatie. Meer dobbelstenen spreiden de totalen over een breder bereik, dus elk afzonderlijk totaal wordt zeldzamer, terwijl het midden van het bereik het waarschijnlijkst blijft.",
-      "hits": "Elke worp toont een {face} met een kans van 1 op {sides}, wat de andere ook deden. Het aantal keer {face} in {rolls} worpen volgt een binomiale verdeling: de grafiek toont de kans op elk aantal, en het antwoord is de som van de gemarkeerde. Voor ‘minstens één keer’ is er een kortere weg: 1 − (1 − 1/{sides})^{rolls}. De kansen gewoon optellen ({rolls} × 1/{sides}) schiet erover.",
-      "fallacy": "Dobbelstenen hebben geen geheugen: na lang wachten is een {face} precies even waarschijnlijk als altijd, 1 op {sides}. Een droogte voelt alsof die snel moet eindigen – dat gevoel is de gokkersdwaling. Over veel worpen valt elke zijde wel ongeveer even vaak, maar door de grote aantallen, niet doordat er iets wordt ingehaald."
+      "hits": "Elke worp toont een {face} met een kans van 1 op {sides}, wat de andere ook deden. Het aantal keer {face} in {rolls} worpen volgt een binomiale verdeling: de grafiek toont de kans op elk aantal, en het antwoord is de som van de gemarkeerde. Voor ‘minstens één keer’ is er een kortere weg: 1 − (1 − 1/{sides})^{rolls}. De kansen gewoon optellen ({rolls} × 1/{sides}) komt te hoog uit.",
+      "fallacy": "Dobbelstenen hebben geen geheugen: na lang wachten is een {face} precies even waarschijnlijk als altijd, 1 op {sides}. Een droogte voelt alsof die snel moet eindigen – dat gevoel is de gokkersdrogreden. Over veel worpen valt elke zijde wel ongeveer even vaak, maar door de grote aantallen, niet doordat er iets wordt ingehaald."
     },
     "learnBell": "Zie de klokkromme ontstaan",
     "learnLln": "Zie de wet van de grote aantallen aan het werk",
-    "fallacyHint": "Tips over de gokkersdwaling aanzetten bij het gooien",
+    "fallacyHint": "Tips over de gokkersdrogreden aanzetten bij het gooien",
     "chart": {
       "total": "Kans op elk totaal van {pool}",
       "totalDescription": "Staven: de exacte kans op elk totaal. Gemarkeerd: de totalen waar de vraag over gaat.",
@@ -1761,7 +1761,7 @@
     "calibrationEmpty": "Beantwoord een paar vragen om te zien hoe goed je gevoel voor kansen klopt met de exacte getallen.",
     "score": "Kalibratiescore",
     "scoreValue": "{score} van 100",
-    "estimatesOff": "Schattingen ernaast met",
+    "estimatesOff": "Afwijking van schattingen",
     "points": "gemiddeld {points} punten",
     "choicesRight": "Goed gekozen",
     "ofCount": "{right} van {count}",
