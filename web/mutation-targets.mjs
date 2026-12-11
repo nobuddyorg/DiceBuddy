@@ -22,14 +22,17 @@ export const LOGIC_INCLUDE = [
   'src/components/charts/scale.ts',
   'src/components/shell/nav.ts',
   'src/feedback/shake.ts',
-  // The sound: its packs, the plan of a roll's impacts and cues, the synthesis, and the engine's scheduling.
-  'src/feedback/{packs,plan,synth,sound}.ts',
+  // The sound: its packs, the plan of a roll's impacts and cues, the synthesis, and the engine's scheduling; and the
+  // words a roll is read aloud in.
+  'src/feedback/{packs,plan,synth,sound,speech}.ts',
   // The 3D roll's pure parts: shapes, the orientation that shows a face, the plan, the motion, the skins.
   'src/components/roll3d/{vec,shapes,orientation,plan,motion,mesh,skins}.ts',
   'src/components/pick/selection.ts',
   'src/components/pick/machine.ts',
   'src/components/pick/announce.ts',
   'src/components/pick/colours.ts',
+  // The game-night turn clock and the order a pick hands to it.
+  'src/components/timer/{clock,order}.ts',
   'src/effects/**/*.ts',
   // Smart dice: the vendors' protocols and what a value means for a die of the app.
   'src/smartdice/{pixels,dice}.ts',

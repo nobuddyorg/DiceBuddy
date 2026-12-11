@@ -2,6 +2,7 @@ import {
   expandPool,
   isNumericFace,
   isNumericPool,
+  poolModifier,
   type Die,
   type Face,
   type Pool,
@@ -62,13 +63,16 @@ export type SumResult =
   | { readonly kind: 'sum'; readonly distribution: Distribution }
   | { readonly kind: 'symbols' };
 
-/** The exact distribution of the pool's total, or `symbols` when a die has symbol faces and there is nothing to sum. */
+/**
+ * The exact distribution of the pool's total, its modifier included, or `symbols` when a die has symbol faces and
+ * there is nothing to sum. A modifier moves every total by the same amount: the chances stay exactly those of the dice.
+ */
 export function sumDistribution(pool: Pool): SumResult {
   if (!isNumericPool(pool)) return { kind: 'symbols' };
   const distribution = pool.entries.reduce<Distribution>(
     (total, entry) =>
       convolve(total, power(dieDistribution(entry.die), entry.count)),
-    { min: 0, probabilities: [1] },
+    { min: poolModifier(pool), probabilities: [1] },
   );
   return { kind: 'sum', distribution };
 }

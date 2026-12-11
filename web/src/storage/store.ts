@@ -5,6 +5,7 @@ import {
   type Backend,
 } from './backend';
 import { MIGRATIONS, upgradeExport, type Migration } from './migrations';
+import { pendingWrites, type PendingWrites } from './pending';
 import {
   SCHEMA_VERSION,
   STORE_NAMES,
@@ -38,6 +39,8 @@ export interface Store {
   listRolls(sessionId: string): Promise<RollRecord[]>;
   listAllRolls(): Promise<RollRecord[]>;
   saveRoll(roll: RollRecord): Promise<void>;
+  /** Several rolls in one write: all or none. */
+  saveRolls(rolls: readonly RollRecord[]): Promise<void>;
   deleteRoll(id: string): Promise<void>;
 
   listDice(): Promise<NamedDieRecord[]>;
@@ -54,6 +57,8 @@ export interface Store {
   importAll(raw: unknown, mode: 'replace' | 'merge'): Promise<ExportData>;
   clearAll(): Promise<void>;
   close(): void;
+  /** The writes in flight: each write and delete above counts until it is done, an import or a delete as a whole. */
+  readonly pending: Pick<PendingWrites, 'count' | 'watch'>;
 }
 
 const byTime = <T extends { time: number }>(list: T[]) =>
@@ -65,8 +70,15 @@ export function createStore(
   backend: Backend,
   migrations: readonly Migration[] = MIGRATIONS,
 ): Store {
+  const pending = pendingWrites();
+  // A write that counts while in flight; the arguments go through unchanged.
+  const tracked =
+    <A extends unknown[]>(write: (...args: A) => Promise<void>) =>
+    (...args: A) =>
+      pending.track(write(...args));
   const store: Store = {
     kind: backend.kind,
+    pending,
     async readSettings() {
       const stored = await backend.get<{
         key: string;
@@ -89,18 +101,19 @@ export function createStore(
       await store.writeSettings(settings).catch(() => undefined);
       return settings;
     },
-    writeSettings: (settings) =>
+    writeSettings: tracked((settings) =>
       backend.put('settings', { key: SETTINGS_KEY, value: settings }),
+    ),
 
     listPools: async () =>
       byCreation(await backend.getAll<SavedPoolRecord>('pools')),
-    savePool: (pool) => backend.put('pools', pool),
-    deletePool: (id) => backend.delete('pools', id),
+    savePool: tracked((pool) => backend.put('pools', pool)),
+    deletePool: tracked((id) => backend.delete('pools', id)),
 
     listSessions: async () =>
       byCreation(await backend.getAll<SessionRecord>('sessions')),
-    saveSession: (session) => backend.put('sessions', session),
-    async deleteSession(id) {
+    saveSession: tracked((session) => backend.put('sessions', session)),
+    deleteSession: tracked(async (id) => {
       const rolls = await backend.getAllByIndex<RollRecord>(
         'rolls',
         'sessionId',
@@ -114,7 +127,7 @@ export function createStore(
       await backend.delete('rolls', ...rolls.map((roll) => roll.id));
       await backend.delete('players', ...players.map((player) => player.id));
       await backend.delete('sessions', id);
-    },
+    }),
 
     listRolls: async (sessionId) =>
       byTime(
@@ -125,13 +138,14 @@ export function createStore(
         ),
       ),
     listAllRolls: async () => byTime(await backend.getAll<RollRecord>('rolls')),
-    saveRoll: (roll) => backend.put('rolls', roll),
-    deleteRoll: (id) => backend.delete('rolls', id),
+    saveRoll: tracked((roll) => backend.put('rolls', roll)),
+    saveRolls: tracked((rolls) => backend.put('rolls', ...rolls)),
+    deleteRoll: tracked((id) => backend.delete('rolls', id)),
 
     listDice: async () =>
       byCreation(await backend.getAll<NamedDieRecord>('dice')),
-    saveDie: (die) => backend.put('dice', die),
-    deleteDie: (id) => backend.delete('dice', id),
+    saveDie: tracked((die) => backend.put('dice', die)),
+    deleteDie: tracked((id) => backend.delete('dice', id)),
 
     listPlayers: async (sessionId) =>
       (
@@ -142,8 +156,8 @@ export function createStore(
         )
       ).sort((a, b) => a.order - b.order),
     listAllPlayers: () => backend.getAll<PlayerRecord>('players'),
-    savePlayer: (player) => backend.put('players', player),
-    deletePlayer: (id) => backend.delete('players', id),
+    savePlayer: tracked((player) => backend.put('players', player)),
+    deletePlayer: tracked((id) => backend.delete('players', id)),
 
     async exportAll(now) {
       return {
@@ -158,34 +172,37 @@ export function createStore(
         players: await backend.getAll('players'),
       };
     },
-    async importAll(raw, mode) {
-      const data = upgradeExport(raw, migrations);
-      // Merged-in favourites, named dice or players would hide behind a switch that is off, so those switches come on.
-      // A replacing import keeps the export's switches; an export from before them gets them worked out the same way.
-      const inUse = featuresInUse(data);
-      if (mode === 'replace') {
-        await backend.clear(...STORE_NAMES);
-        await store.writeSettings(
-          withDefaults(
-            data.settings,
-            lacksFeatures(data.settings) ? inUse : {},
-          ),
-        );
-      } else {
-        const current = await store.readSettings();
-        await store.writeSettings({
-          ...current,
-          features: { ...current.features, ...inUse },
-        });
-      }
-      await backend.put('pools', ...data.pools);
-      await backend.put('sessions', ...data.sessions);
-      await backend.put('rolls', ...data.rolls);
-      await backend.put('dice', ...data.dice);
-      await backend.put('players', ...data.players);
-      return data;
-    },
-    clearAll: () => backend.clear(...STORE_NAMES),
+    importAll: (raw, mode) =>
+      pending.track(
+        (async () => {
+          const data = upgradeExport(raw, migrations);
+          // Merged-in favourites, named dice or players would hide behind a switch that is off, so those switches come on.
+          // A replacing import keeps the export's switches; an export from before them gets them worked out the same way.
+          const inUse = featuresInUse(data);
+          if (mode === 'replace') {
+            await backend.clear(...STORE_NAMES);
+            await store.writeSettings(
+              withDefaults(
+                data.settings,
+                lacksFeatures(data.settings) ? inUse : {},
+              ),
+            );
+          } else {
+            const current = await store.readSettings();
+            await store.writeSettings({
+              ...current,
+              features: { ...current.features, ...inUse },
+            });
+          }
+          await backend.put('pools', ...data.pools);
+          await backend.put('sessions', ...data.sessions);
+          await backend.put('rolls', ...data.rolls);
+          await backend.put('dice', ...data.dice);
+          await backend.put('players', ...data.players);
+          return data;
+        })(),
+      ),
+    clearAll: tracked(() => backend.clear(...STORE_NAMES)),
     close: () => backend.close(),
   };
   return store;

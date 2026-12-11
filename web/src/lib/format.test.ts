@@ -4,6 +4,7 @@ import {
   formatBin,
   formatBinTick,
   formatExpectedCount,
+  formatModifierTerm,
   formatNumber,
   formatPercent,
   formatSigned,
@@ -41,6 +42,13 @@ describe('format', () => {
     expect(formatSigned(0.8, 'en')).toBe('+0.8');
     expect(formatSigned(-1.25, 'en')).toBe('−1.25');
     expect(formatSigned(0.001, 'en')).toBe('0');
+  });
+
+  it('writes a modifier as the last term of a sum', () => {
+    expect(formatModifierTerm(1, 'en')).toBe(' + 1');
+    expect(formatModifierTerm(-2, 'en')).toBe(' − 2');
+    expect(formatModifierTerm(1000, 'de')).toBe(' + 1.000');
+    expect(formatModifierTerm(0, 'en')).toBe('');
   });
 
   it('never shows a small expected count as 0', () => {

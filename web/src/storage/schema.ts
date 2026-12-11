@@ -1,6 +1,7 @@
 import type { Face, Pool } from '@/engine/dice';
 import { DEFAULT_SOUND_PACK, type SoundPackId } from '@/feedback/packs';
 import { DEFAULT_APPEARANCE, type Appearance } from '@/lib/appearance';
+import { DEFAULT_QUIZ, type QuizProgress } from '@/state/quiz';
 
 /** The version of the stored data and of the export format; every change comes with a migration (migrations.ts). */
 export const SCHEMA_VERSION = 1;
@@ -20,6 +21,13 @@ export interface DieOutcome {
   readonly face: Face;
 }
 
+/**
+ * How a game master steered a roll (issue #74): fudged after a hidden roll, forced to set faces, drawn from a loaded
+ * die or within a range limit. Such rolls stay out of luck, statistics, fairness tests and long-term figures.
+ */
+export const CHEATS = ['fudge', 'forced', 'loaded', 'limited'] as const;
+export type Cheat = (typeof CHEATS)[number];
+
 export interface RollRecord {
   readonly id: string;
   readonly sessionId: string;
@@ -29,7 +37,10 @@ export interface RollRecord {
   /** The pool as rolled, with every die's definition, so the roll still means the same after a named die is edited. */
   readonly pool: Pool;
   readonly dice: readonly DieOutcome[];
-  /** The sum, for numeric pools. */
+  /**
+   * The sum, for numeric pools: the faces plus the pool's modifier (`2d10+1`). Rolls stored before modifiers existed
+   * have none in their pool, so their total is still just the faces: they read as they are, with no migration.
+   */
   readonly total?: number;
   readonly source: RollSource;
   /** Set for a physical roll that came from a device; absent for those entered by hand (and in data written before). */
@@ -37,6 +48,10 @@ export interface RollRecord {
   readonly hidden: boolean;
   /** The roll's number in a provably fair shared session. */
   readonly rollNumber?: number;
+  /** Set only on this device's own record of a steered roll; never shared. */
+  readonly cheat?: Cheat;
+  /** For a fudged roll: the dice as they really fell. */
+  readonly fudgedFrom?: readonly DieOutcome[];
 }
 
 export type SessionKind = 'play' | 'bench';
@@ -69,6 +84,8 @@ export interface NamedDieRecord {
   readonly faces: readonly Face[];
   readonly createdAt: number;
   readonly jailed: boolean;
+  /** A loaded die: how much each face weighs (engine/steer.ts). Absent for a fair die, and on records from before. */
+  readonly weights?: readonly number[];
 }
 
 export interface SavedPoolRecord {
@@ -92,9 +109,13 @@ export const FEATURES = [
   'stats',
   'share',
   'startPlayer',
+  'turnTimer',
   'diceWorkshop',
   'learn',
   'oddsLab',
+  'gameMaster',
+  'cheatSheets',
+  'trophies',
   'smartDice',
 ] as const;
 export type Feature = (typeof FEATURES)[number];
@@ -110,11 +131,30 @@ export const DEFAULT_FEATURES: Features = {
   stats: false,
   share: false,
   startPlayer: false,
+  turnTimer: false,
   diceWorkshop: false,
   learn: false,
   oddsLab: false,
+  gameMaster: false,
+  cheatSheets: false,
+  trophies: false,
   smartDice: false,
 };
+
+/** What a game master set up for one pool: results to force, and a range limit. */
+export interface PoolSteering {
+  /** Results the next rolls show, oldest first: each the face index of every die, in dice order. */
+  readonly next: readonly (readonly number[])[];
+  /** Per kind of die (its id), the face indices it may show; absent for a die that may show any. */
+  readonly allowed?: Readonly<Record<string, readonly number[]>>;
+  readonly min?: number;
+  readonly max?: number;
+}
+
+/** The game master's set-up, per pool (state/rolls.ts poolKey). */
+export interface GameMasterSetup {
+  readonly pools: Readonly<Record<string, PoolSteering>>;
+}
 
 /** The looks of the 3D dice; 'auto' follows the theme (ivory on light, graphite on dark). */
 export const DICE_SKINS = [
@@ -141,6 +181,14 @@ export interface Settings {
   readonly resultCues: boolean;
   /** Haptics: taps in time with the clatter, where the device can vibrate. */
   readonly vibration: boolean;
+  /** Each result read aloud by a voice on this device, after the dice land (feedback/speech.ts); never a hidden one. */
+  readonly readAloud: boolean;
+  /** Read each die as well as the total. */
+  readonly readAloudDice: boolean;
+  /** The chosen voice's `voiceURI`; '' lets the app pick an on-device voice for the language. */
+  readonly readAloudVoice: string;
+  /** How fast the voice reads, 0.5–2 times its normal speed. */
+  readonly readAloudRate: number;
   /** Rolls are thrown as 3D dice first (never under reduced motion); the numbers stay the result. */
   readonly dice3d: boolean;
   readonly diceSkin: DiceSkin;
@@ -157,9 +205,18 @@ export interface Settings {
   readonly appearance: Appearance;
   /** Smart dice linked to named dice: the browser's device id to the named die's id (smartdice/dice.ts). */
   readonly smartDiceLinks: Readonly<Record<string, string>>;
+  /** Forced results and range limits; they only apply while the game master extra is on. */
+  readonly gameMaster: GameMasterSetup;
+  /** The pools on the printable cheat sheet (Calculator → Cheat sheet), as notation, in the order they are printed. */
+  readonly sheetPools: readonly string[];
   /** The Roll page's "Save this set? Switch on favourites" hint was waved away: it does not come back. */
   readonly favouritesHintDismissed?: boolean;
+  /** Learn → Quiz: the answers given, each as its question's seed (state/quiz.ts); scores are worked out from them. */
+  readonly quiz: QuizProgress;
 }
+
+/** At most this many pools go on a cheat sheet: a few pages of odds, not a book. */
+export const MAX_SHEET_POOLS = 12;
 
 export const DEFAULT_SETTINGS: Settings = {
   sound: true,
@@ -167,6 +224,10 @@ export const DEFAULT_SETTINGS: Settings = {
   soundVolume: 0.8,
   resultCues: false,
   vibration: true,
+  readAloud: false,
+  readAloudDice: false,
+  readAloudVoice: '',
+  readAloudRate: 1,
   dice3d: true,
   diceSkin: 'auto',
   diceTable: 'mat',
@@ -174,9 +235,12 @@ export const DEFAULT_SETTINGS: Settings = {
   fallacyHint: false,
   stun: true,
   lastPool: '2d6',
+  sheetPools: ['2d6'],
   features: DEFAULT_FEATURES,
   appearance: DEFAULT_APPEARANCE,
   smartDiceLinks: {},
+  gameMaster: { pools: {} },
+  quiz: DEFAULT_QUIZ,
 };
 
 /** The complete data, as exported and imported; the field names are the stores'. */

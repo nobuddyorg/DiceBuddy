@@ -5,6 +5,9 @@ import type { ExportData, RollRecord, SessionRecord } from '@/storage/schema';
 
 import { dieOutcomes } from './evaluation';
 
+/** The standard dice the test bench offers. */
+export const BENCH_SIDES = [4, 6, 8, 10, 12, 20] as const;
+
 /** One result a fairness test runs on, in the order it was rolled. */
 export interface LabEntry {
   readonly rollId: string;

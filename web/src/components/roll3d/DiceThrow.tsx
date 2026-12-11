@@ -74,7 +74,8 @@ type Phase = 'idle' | 'throwing' | 'fading';
 
 /**
  * The 3D throw on the Roll page. `willThrow(pool)` says before a roll whether its dice will be thrown (the roll then
- * leaves sound and vibration to the landing); `start(record)` throws the decided roll. While `hidesResult`, the result
+ * leaves sound and vibration to the landing); `start(record, onLanded)` throws the decided roll and calls `onLanded` once
+ * its dice have landed (or the throw was skipped or could not be drawn). While `hidesResult`, the result
  * card waits under the dice; it is in the page all along, and the live region announces the roll at once.
  */
 export function useDiceThrow() {
@@ -84,6 +85,8 @@ export function useDiceThrow() {
   const [phase, setPhase] = useState<Phase>('idle');
   const [thrown, setThrown] = useState(false);
   const active = useRef<string | null>(null);
+  // What to do once the thrown dice have landed (read the result aloud); run once, for the throw still in the air.
+  const landing = useRef<(() => void) | undefined>(undefined);
   const settingsRef = useRef(settings);
   useEffect(() => {
     settingsRef.current = settings;
@@ -122,16 +125,29 @@ export function useDiceThrow() {
     [app.namedDice],
   );
 
+  // The roll is decided and on the page before it is saved, while start waits for the save: the numbers are held back
+  // from the press on, so they never show before the dice fly.
+  const hold = useCallback(() => setPhase('throwing'), []);
+  /** No throw after all: lets go of a hold, unless an earlier throw is still in the air. */
+  const release = useCallback(() => {
+    if (active.current === null) setPhase('idle');
+  }, []);
+
   const start = useCallback(
-    (record: RollRecord): boolean => {
-      if (!canThrow(settingsRef.current) || record.source === 'manual')
+    (record: RollRecord, onLanded?: () => void): boolean => {
+      const none = () => {
+        release();
         return false;
+      };
+      if (!canThrow(settingsRef.current) || record.source === 'manual')
+        return none();
       // A hidden roll is planned from its pool alone: its values never reach the 3D layer.
       const plan = planThrow(record.pool, record.hidden ? null : record.dice, {
         colourOf,
       });
-      if (!plan) return false;
+      if (!plan) return none();
       active.current = record.id;
+      landing.current = onLanded;
       setCurrent({
         key: record.id,
         plan,
@@ -143,11 +159,15 @@ export function useDiceThrow() {
       setThrown(true);
       return true;
     },
-    [colourOf],
+    [colourOf, release],
   );
 
   const onSettled = useCallback((key: string) => {
-    if (active.current === key) setPhase('fading');
+    if (active.current !== key) return;
+    setPhase('fading');
+    const landed = landing.current;
+    landing.current = undefined;
+    landed?.();
   }, []);
   const onDone = useCallback((key: string) => {
     if (active.current !== key) return;
@@ -173,6 +193,8 @@ export function useDiceThrow() {
 
   return {
     willThrow,
+    hold,
+    release,
     start,
     overlay,
     hidesResult: phase === 'throwing',

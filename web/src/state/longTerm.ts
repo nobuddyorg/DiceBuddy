@@ -3,7 +3,7 @@ import type { PlayerRecord, RollRecord, SessionRecord } from '@/storage/schema';
 
 import { rarestRoll } from './card';
 import { dieLuck } from './evaluation';
-import { scoredRolls } from './rolls';
+import { honestRolls, scoredRolls } from './rolls';
 
 export interface AllTime {
   readonly sessions: number;
@@ -30,7 +30,7 @@ export function allTime(
   const play = playRolls(rolls, sessions);
   return {
     sessions: sessions.filter((s) => s.kind === 'play').length,
-    rolls: play.length,
+    rolls: honestRolls(play).length,
     luck: sessionLuck(scoredRolls(play)),
     rarest: rarestRoll(play),
   };

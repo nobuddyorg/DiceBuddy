@@ -464,6 +464,73 @@ describe('store details', () => {
     store.close();
   });
 
+  it('saves several rolls in one write', async () => {
+    const store = await openStore({ indexedDB: new IDBFactory() });
+    await store.saveRolls([roll('r2', 's', 2), roll('r1', 's', 1)]);
+    expect((await store.listRolls('s')).map((r) => r.id)).toEqual(['r1', 'r2']);
+    await store.saveRolls([]);
+    expect(await store.listAllRolls()).toHaveLength(2);
+    store.close();
+  });
+
+  it('counts every write while it is in flight, an import or a session delete as one', async () => {
+    const store = await openStore({ indexedDB: new IDBFactory() });
+    const exported = await store.exportAll(1);
+    const heard: boolean[] = [];
+    store.pending.watch((busy) => heard.push(busy));
+    const die = {
+      id: 'named:red',
+      name: 'Red',
+      colour: '#f00',
+      faces: [1, 2],
+      createdAt: 1,
+      jailed: false,
+    };
+    const player = {
+      id: 'a',
+      sessionId: 's',
+      name: 'Al',
+      colour: '#000',
+      order: 1,
+    };
+    const writes: [string, () => Promise<unknown>][] = [
+      ['writeSettings', () => store.writeSettings(DEFAULT_SETTINGS)],
+      [
+        'savePool',
+        () =>
+          store.savePool({ id: 'p', name: 'P', notation: '2d6', createdAt: 1 }),
+      ],
+      ['deletePool', () => store.deletePool('p')],
+      ['saveSession', () => store.saveSession(session('s'))],
+      ['saveRoll', () => store.saveRoll(roll('r', 's', 1))],
+      ['saveRolls', () => store.saveRolls([roll('q', 's', 2)])],
+      ['deleteRoll', () => store.deleteRoll('q')],
+      ['saveDie', () => store.saveDie(die)],
+      ['deleteDie', () => store.deleteDie(die.id)],
+      ['savePlayer', () => store.savePlayer(player)],
+      ['deletePlayer', () => store.deletePlayer('a')],
+      ['deleteSession', () => store.deleteSession('s')],
+      ['importAll', () => store.importAll(exported, 'merge')],
+      ['clearAll', () => store.clearAll()],
+    ];
+    for (const [name, start] of writes) {
+      const write = start();
+      expect(store.pending.count, name).toBe(1);
+      await write;
+      expect(store.pending.count, name).toBe(0);
+    }
+    expect(heard).toEqual(writes.flatMap(() => [true, false]));
+    store.close();
+  });
+
+  it('counts a failed import until it has failed', async () => {
+    const store = await openStore({ indexedDB: undefined });
+    const failed = store.importAll({ app: 'Other' }, 'replace');
+    expect(store.pending.count).toBe(1);
+    await expect(failed).rejects.toThrow();
+    expect(store.pending.count).toBe(0);
+  });
+
   it('keeps its data in the "dicebuddy" database, settings under "settings"', async () => {
     const factory = new IDBFactory();
     const store = await openStore({ indexedDB: factory });
@@ -580,5 +647,60 @@ describe('persistence and quota details', () => {
       code: 22,
     });
     expect(isQuotaError(lookalike)).toBe(false);
+  });
+});
+
+describe('a game master’s data', () => {
+  it('keeps steered rolls, their flag and loaded dice through an export and an import', async () => {
+    const store = await openStore({ indexedDB: new IDBFactory() });
+    const fudged: RollRecord = {
+      ...roll('f', 's', 1),
+      hidden: true,
+      cheat: 'fudge',
+      fudgedFrom: [
+        { dieId: 'd6', faceIndex: 0, face: 1 },
+        { dieId: 'd6', faceIndex: 0, face: 1 },
+      ],
+    };
+    const forced: RollRecord = { ...roll('g', 's', 2), cheat: 'forced' };
+    const loaded = {
+      id: 'named:x',
+      name: 'Lucky',
+      colour: '#000',
+      faces: [1, 2, 3],
+      createdAt: 1,
+      jailed: false,
+      weights: [1, 1, 4],
+    };
+    const setup = { pools: { '2×d6': { next: [[5, 5]], min: 4 } } };
+    await store.saveSession(session('s'));
+    await store.saveRoll(fudged);
+    await store.saveRoll(forced);
+    await store.saveDie(loaded);
+    await store.writeSettings({ ...DEFAULT_SETTINGS, gameMaster: setup });
+    const exported: unknown = JSON.parse(
+      JSON.stringify(await store.exportAll(1)),
+    );
+    await store.clearAll();
+    await store.importAll(exported, 'replace');
+    expect(await store.listAllRolls()).toEqual([fudged, forced]);
+    expect(await store.listDice()).toEqual([loaded]);
+    expect((await store.readSettings()).gameMaster).toEqual(setup);
+  });
+
+  it('reads a named die stored before dice could be loaded as a fair one', async () => {
+    const store = await openStore({ indexedDB: new IDBFactory() });
+    const old = {
+      id: 'named:old',
+      name: 'Old',
+      colour: '#000',
+      faces: [1, 2],
+      createdAt: 1,
+      jailed: false,
+    };
+    await store.saveDie(old);
+    const [read] = await store.listDice();
+    expect(read).toEqual(old);
+    expect(read.weights).toBeUndefined();
   });
 });

@@ -7,12 +7,14 @@ import {
   DEFAULT_FEATURES,
   DEFAULT_SETTINGS,
   FEATURES,
+  MAX_SHEET_POOLS,
   type RollRecord,
   type SessionRecord,
 } from './schema';
 import {
   featuresInUse,
   lacksFeatures,
+  normalizeGameMaster,
   withDefaults,
   type DataInUse,
 } from './settings';
@@ -123,6 +125,51 @@ describe('withDefaults, sound settings', () => {
   });
 });
 
+describe('withDefaults, reading aloud', () => {
+  it('is off by default, without the dice, with no chosen voice, at the normal speed', () => {
+    expect(withDefaults({ sound: false })).toMatchObject({
+      readAloud: false,
+      readAloudDice: false,
+      readAloudVoice: '',
+      readAloudRate: 1,
+    });
+  });
+
+  it('keeps what was chosen', () => {
+    expect(
+      withDefaults({
+        readAloud: true,
+        readAloudDice: true,
+        readAloudVoice: 'urn:voice:anna',
+        readAloudRate: 1.4,
+      }),
+    ).toMatchObject({
+      readAloud: true,
+      readAloudDice: true,
+      readAloudVoice: 'urn:voice:anna',
+      readAloudRate: 1.4,
+    });
+  });
+
+  it('reads values of the wrong kind as the defaults and keeps the speed in reach', () => {
+    expect(
+      withDefaults({
+        readAloud: 'yes' as never,
+        readAloudDice: 1 as never,
+        readAloudVoice: 7 as never,
+        readAloudRate: 'fast' as never,
+      }),
+    ).toMatchObject({
+      readAloud: false,
+      readAloudDice: false,
+      readAloudVoice: '',
+      readAloudRate: 1,
+    });
+    expect(withDefaults({ readAloudRate: 9 }).readAloudRate).toBe(2);
+    expect(withDefaults({ readAloudRate: 0 }).readAloudRate).toBe(0.5);
+  });
+});
+
 describe('withDefaults', () => {
   it('gives nothing stored the defaults', () => {
     expect(withDefaults(undefined)).toEqual(DEFAULT_SETTINGS);
@@ -162,6 +209,37 @@ describe('withDefaults', () => {
       { players: true },
     );
     expect(stored.features.players).toBe(false);
+  });
+});
+
+describe('withDefaults and the cheat sheet', () => {
+  it('starts the sheet with 2d6 and keeps a stored list', () => {
+    expect(DEFAULT_SETTINGS.sheetPools).toEqual(['2d6']);
+    expect(withDefaults({}).sheetPools).toEqual(['2d6']);
+    expect(withDefaults({ sheetPools: ['3d6', '1d20'] }).sheetPools).toEqual([
+      '3d6',
+      '1d20',
+    ]);
+    expect(withDefaults({ sheetPools: [] }).sheetPools).toEqual([]);
+  });
+
+  it('drops what is no text, caps the list and treats anything else as missing', () => {
+    expect(
+      withDefaults({ sheetPools: ['3d6', 4, null, '1d4'] as never }).sheetPools,
+    ).toEqual(['3d6', '1d4']);
+    const many = Array.from(
+      { length: MAX_SHEET_POOLS + 3 },
+      (_, i) => `${i + 1}d6`,
+    );
+    expect(withDefaults({ sheetPools: many }).sheetPools).toEqual(
+      many.slice(0, MAX_SHEET_POOLS),
+    );
+    expect(withDefaults({ sheetPools: '3d6' as never }).sheetPools).toEqual([
+      '2d6',
+    ]);
+    expect(
+      withDefaults({ sheetPools: { 0: '3d6' } as never }).sheetPools,
+    ).toEqual(['2d6']);
   });
 });
 
@@ -205,6 +283,27 @@ describe('withDefaults and the look', () => {
     expect(withDefaults({ appearance: null as never }).appearance).toEqual(
       DEFAULT_SETTINGS.appearance,
     );
+  });
+});
+
+describe('withDefaults and the quiz', () => {
+  const answer = { seed: 7, kind: 'total', answer: 0.4, time: 1 } as const;
+
+  it('starts with no answers, and settings from before the quiz get none', () => {
+    expect(DEFAULT_SETTINGS.quiz).toEqual({ answers: [] });
+    expect(withDefaults({ sound: false }).quiz).toEqual({ answers: [] });
+    expect(withDefaults(undefined).quiz).toEqual({ answers: [] });
+  });
+
+  it('keeps the answers stored and drops what this version cannot read', () => {
+    expect(
+      withDefaults({
+        quiz: { answers: [answer, { ...answer, kind: 'riddle' }] } as never,
+      }).quiz,
+    ).toEqual({ answers: [answer] });
+    expect(withDefaults({ quiz: 'lots' as never }).quiz).toEqual({
+      answers: [],
+    });
   });
 });
 
@@ -322,5 +421,54 @@ describe('the smart dice links', () => {
       expect(withDefaults({ smartDiceLinks } as never).smartDiceLinks).toEqual(
         {},
       );
+  });
+});
+
+describe('the game master set-up', () => {
+  it('starts empty, also for settings stored before it existed', () => {
+    expect(DEFAULT_SETTINGS.gameMaster).toEqual({ pools: {} });
+    expect(DEFAULT_FEATURES.gameMaster).toBe(false);
+    expect(withDefaults({ sound: false }).gameMaster).toEqual({ pools: {} });
+  });
+
+  it('keeps a stored set-up', () => {
+    const gameMaster = {
+      pools: {
+        '2×d6': { next: [[5, 5]], allowed: { d6: [1, 2] }, min: 4, max: 9 },
+        '1×d20': { next: [], min: 2 },
+        '1×d8': { next: [], max: 7 },
+        '1×d4': { next: [], allowed: { d4: [3] } },
+      },
+    };
+    expect(withDefaults({ gameMaster }).gameMaster).toEqual(gameMaster);
+  });
+
+  it('drops what does not have the stored shape', () => {
+    expect(normalizeGameMaster(undefined)).toEqual({ pools: {} });
+    expect(normalizeGameMaster('x')).toEqual({ pools: {} });
+    expect(normalizeGameMaster({ pools: [] })).toEqual({ pools: {} });
+    expect(normalizeGameMaster({ pools: null })).toEqual({ pools: {} });
+    expect(
+      normalizeGameMaster({
+        pools: {
+          a: 'nonsense',
+          b: null,
+          c: { next: 'x' },
+          d: { next: [] },
+          e: { next: [[1, -1], [1.5], 'x', [2]] },
+          f: { allowed: { d6: [0, 1], d8: 'x', d4: [-1] }, min: 1.5, max: 'x' },
+          g: { allowed: [], min: 3 },
+          h: { allowed: { d6: 'x' } },
+          i: { max: -4 },
+        },
+      }),
+    ).toEqual({
+      pools: {
+        e: { next: [[2]] },
+        f: { next: [], allowed: { d6: [0, 1] } },
+        g: { next: [], min: 3 },
+        i: { next: [], max: -4 },
+      },
+    });
   });
 });

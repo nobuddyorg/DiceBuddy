@@ -1,11 +1,13 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect } from 'react';
 
 import { Chances } from '@/components/calculator/Chances';
 import { Reverse } from '@/components/calculator/Reverse';
 import { UntilItWorks } from '@/components/calculator/UntilItWorks';
 import { FeatureNote } from '@/components/settings/Features';
+import { secondaryButton } from '@/components/ui/classes';
 import { Segmented } from '@/components/ui/Segmented';
 import { useCalculatorLink } from '@/components/palette/links';
 import { useI18n } from '@/i18n/useI18n';
@@ -37,7 +39,18 @@ export default function CalculatorPage() {
       (link.tab === 'reverse' && link.dice.length > 0));
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">{t('calculator.title')}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-2xl font-bold">{t('calculator.title')}</h1>
+        {app.settings.features.cheatSheets && (
+          <Link
+            href="/calculator/sheet/"
+            className={secondaryButton}
+            data-testid="calc-sheet-link"
+          >
+            {t('sheet.open')}
+          </Link>
+        )}
+      </div>
       <Segmented
         label={t('calculator.tabs')}
         options={TABS.map((value) => ({

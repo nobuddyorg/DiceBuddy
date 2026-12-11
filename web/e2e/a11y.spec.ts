@@ -77,6 +77,54 @@ for (const theme of ['light', 'dark'] as const) {
       await expectNoViolations(page);
     });
 
+    test('the game master panel and a loaded die have no WCAG violations', async ({
+      page,
+    }) => {
+      await enableFeature(page, ['gameMaster', 'hiddenRolls', 'diceWorkshop']);
+      await page.goto('dice/');
+      await page.getByTestId('die-new').click();
+      await page.getByTestId('die-name').fill('Lucky');
+      await page
+        .getByTestId('die-weights')
+        .fill('1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 5');
+      await expectNoViolations(page);
+      await page.getByTestId('die-save').click();
+      await expect(page.getByTestId('loaded-odds')).toBeVisible();
+      await expectNoViolations(page);
+      // A hidden roll to fudge, a result waiting and a limit: every part of the panel shows.
+      await page.goto('./');
+      await page.getByTestId('pool-builder-input').fill('2d6');
+      await page.getByTestId('hidden-switch').check();
+      await page.getByTestId('roll-button').click();
+      await expect(page.getByTestId('hidden-result')).toBeVisible();
+      await page.getByTestId('gm-open').click();
+      await page.getByTestId('gm-next-add').click();
+      await page.getByTestId('gm-open').click();
+      await page.getByTestId('gm-limit-min').fill('13');
+      await page.getByTestId('gm-limit-apply').click();
+      await expect(page.getByTestId('gm-limit-problem')).toBeVisible();
+      await expect(page.getByTestId('gm-fudge')).toBeVisible();
+      await expect(page.getByTestId('gm-queue')).toBeVisible();
+      await expectNoViolations(page);
+    });
+
+    test('the trophy cabinet with a moment, and the callout that links to it, have no WCAG violations', async ({
+      page,
+    }) => {
+      await enableFeature(page, ['manualEntry', 'trophies']);
+      await page.goto('./');
+      await page.getByTestId('pool-builder-input').fill('3d6');
+      await page.getByTestId('manual-switch').check();
+      for (const position of [0, 1, 2])
+        await page.getByTestId(`manual-face-${position}-6`).click();
+      await page.getByTestId('manual-save').click();
+      await expect(page.getByTestId('rare-trophy-link')).toBeVisible();
+      await expectNoViolations(page);
+      await page.goto('trophies/');
+      await expect(page.getByTestId('trophy-moment')).toHaveCount(1);
+      await expectNoViolations(page);
+    });
+
     test('a switched-off page and the extras off have no WCAG violations', async ({
       page,
     }) => {
@@ -86,6 +134,22 @@ for (const theme of ['light', 'dark'] as const) {
         if (route) await expect(page.getByTestId('feature-off')).toBeVisible();
         await expectNoViolations(page);
       }
+    });
+
+    test('the odds quiz, a question and an answer with its chart, has no WCAG violations', async ({
+      page,
+    }) => {
+      await enableFeature(page, 'learn');
+      await page.goto('learn/#quiz');
+      await expect(page.getByTestId('quiz-question')).toBeVisible();
+      await expectNoViolations(page);
+      const slider = page.getByTestId('quiz-slider');
+      if (await slider.isVisible())
+        await page.getByTestId('quiz-check').click();
+      else await page.locator('[data-testid^="quiz-choice-"]').first().click();
+      await expect(page.getByTestId('quiz-chart')).toBeVisible();
+      await expect(page.getByTestId('quiz-score')).toBeVisible();
+      await expectNoViolations(page);
     });
   });
 }

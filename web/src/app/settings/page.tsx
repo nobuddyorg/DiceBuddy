@@ -6,6 +6,7 @@ import { DiceSettings } from '@/components/roll3d/DiceSettings';
 import { AppearanceSettings } from '@/components/settings/Appearance';
 import { DataManagement } from '@/components/settings/DataManagement';
 import { FeatureSettings } from '@/components/settings/Features';
+import { ReadAloudSettings } from '@/components/settings/ReadAloudSettings';
 import { SoundSettings } from '@/components/settings/SoundSettings';
 import { Card } from '@/components/ui/Card';
 import { Segmented } from '@/components/ui/Segmented';
@@ -79,6 +80,7 @@ export default function SettingsPage() {
       <FeatureSettings />
       <Card title={t('settings.feedback')}>
         <SoundSettings />
+        <ReadAloudSettings />
         <DiceSettings />
         <Switch
           label={t('settings.shake')}
@@ -93,15 +95,18 @@ export default function SettingsPage() {
           </p>
         )}
       </Card>
-      <Card title={t('settings.hints')}>
-        <Switch
-          label={t('settings.fallacy')}
-          description={t('settings.fallacyHelp')}
-          checked={settings.fallacyHint}
-          onChange={(fallacyHint) => app.updateSettings({ fallacyHint })}
-          testId="setting-fallacy"
-        />
-      </Card>
+      {/* The odds quiz links here (#hints). */}
+      <div id="hints" className="scroll-mt-20">
+        <Card title={t('settings.hints')}>
+          <Switch
+            label={t('settings.fallacy')}
+            description={t('settings.fallacyHelp')}
+            checked={settings.fallacyHint}
+            onChange={(fallacyHint) => app.updateSettings({ fallacyHint })}
+            testId="setting-fallacy"
+          />
+        </Card>
+      </div>
       {/* Only matters for shared sessions, so only there with them. */}
       {settings.features.share && (
         <Card title={t('settings.sharing')}>
