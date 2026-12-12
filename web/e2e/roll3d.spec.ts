@@ -167,7 +167,7 @@ test.describe('3D dice', () => {
     await expect(dice).toHaveAttribute('data-state', 'resting', CANVAS);
     await page.waitForTimeout(3_000);
     await expect(dice).toHaveAttribute('data-state', 'resting');
-    // Landed, the dice no longer hide the result: it shows under them, behind the clear glass, before the tap.
+    // Landed, the dice no longer hide the result: it is in place under them, behind the glass, before the tap.
     await expect(page.getByTestId('roll-total')).toBeVisible();
     await expect(dice).toHaveAttribute('data-landed', 'true');
     // The page under the dice stays put: the wheel does not scroll it.
