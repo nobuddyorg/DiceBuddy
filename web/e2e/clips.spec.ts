@@ -82,6 +82,11 @@ test.describe('roll clips', () => {
     expect(text).toContain(`2d6 · ${total} · `);
     expect(text).toContain('Exactly this: ');
 
+    // After a rare result the page scrolls further down to show it, which can leave the card's buttons under the sticky
+    // header; axe judges what is in view, so bring the card there first, as a person would to save the clip.
+    await page
+      .getByTestId('clip-card')
+      .evaluate((card) => card.scrollIntoView({ block: 'center' }));
     await expectNoViolations(page, { include: '[data-testid="clip-card"]' });
 
     const [download] = await Promise.all([
