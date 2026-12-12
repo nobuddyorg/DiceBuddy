@@ -1,7 +1,7 @@
-import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 
 import { enableFeature, expect, test } from './fixture';
+import { expectNoViolations } from './axe';
 
 const LAB = [
   'oddslab-versus',
@@ -18,18 +18,6 @@ async function expectExplained(page: Page, section: string) {
   expect(count).toBeGreaterThan(0);
   for (let index = 0; index < count; index++)
     await expect(figures.nth(index).locator('[data-info]')).toHaveCount(1);
-}
-
-async function expectNoViolations(page: Page) {
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-  expect(
-    violations.map(
-      (v) =>
-        `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(' ')).join(', ')})`,
-    ),
-  ).toEqual([]);
 }
 
 test.describe('odds lab', () => {

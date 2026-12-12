@@ -1,7 +1,7 @@
-import AxeBuilder from '@axe-core/playwright';
 import type { CDPSession, Page } from '@playwright/test';
 
 import { enableFeature, expect, test } from './fixture';
+import { expectNoViolations } from './axe';
 
 // The firing effects are motion: they run as for anyone who has not asked for less (the suite's default is reduced
 // motion, playwright.config.ts). The reduced-motion case has its own describe below.
@@ -55,19 +55,6 @@ class Fingers {
       touchPoints: lifted,
     });
   }
-}
-
-/** WCAG 2.2 AA, as the shared accessibility suite checks every route. */
-async function expectNoViolations(page: Page) {
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-  expect(
-    violations.map(
-      (v) =>
-        `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(' ')).join(', ')})`,
-    ),
-  ).toEqual([]);
 }
 
 async function openPicker(page: Page) {

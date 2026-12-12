@@ -3,10 +3,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { inflateSync } from 'node:zlib';
 
-import AxeBuilder from '@axe-core/playwright';
-
 import { decodePng } from '../src/camera/png';
 import { enableFeature, expect, storedRecords, test } from './fixture';
+import { expectNoViolations } from './axe';
 
 // Also run against the live site after each deploy; see pages-deploy.yml.
 const LIVE = { tag: '@live' };
@@ -128,11 +127,9 @@ test.describe('camera dice reader', () => {
       await expect(dice.nth(1)).toHaveAccessibleName(
         'Die 2: 2. Tap to change.',
       );
-      const { violations } = await new AxeBuilder({ page })
-        .include('[data-testid="camera-card"]')
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-        .analyze();
-      expect(violations.map((v) => v.id)).toEqual([]);
+      await expectNoViolations(page, {
+        include: '[data-testid="camera-card"]',
+      });
 
       // One tap corrects a die: 2 becomes 3.
       await dice.nth(1).click();

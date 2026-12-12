@@ -1,16 +1,15 @@
 import type { Page } from '@playwright/test';
 
-import { enableFeature, expect, storedRecords, test } from './fixture';
+import {
+  enableFeature,
+  expect,
+  hasWebGL,
+  settingsStored,
+  test,
+} from './fixture';
 
 // The rest of the suite rolls under reduced motion (playwright.config.ts); here the dice fly.
 test.use({ reducedMotion: 'no-preference' });
-
-/** Whether this browser can draw the dice at all; without WebGL every roll keeps its numbers-only path. */
-async function hasWebGL(page: Page): Promise<boolean> {
-  return page.evaluate(
-    () => document.createElement('canvas').getContext('webgl2') !== null,
-  );
-}
 
 /** The faces of the roll as the live region announced them: "Rolled 3, 5. Total 8, chance …". */
 async function announcedFaces(page: Page): Promise<string[]> {
@@ -24,21 +23,6 @@ async function announcedFaces(page: Page): Promise<string[]> {
  * no question until it is done, not even whether the dice are there.
  */
 const CANVAS = { timeout: 15_000 };
-
-/** Waits until the settings, which save in the background, hold what the test just chose: a reload could cut the write short. */
-async function settingsStored(
-  page: Page,
-  check: (settings: Record<string, unknown>) => boolean,
-) {
-  await expect
-    .poll(async () => {
-      const [record] = await storedRecords<{
-        value?: Record<string, unknown>;
-      }>(page, 'settings');
-      return record?.value !== undefined && check(record.value);
-    })
-    .toBe(true);
-}
 
 /**
  * Takes over the page's clock, so that freeze() can later hold it still, timers and animation frames included: a throw

@@ -1,9 +1,9 @@
 import { readFile } from 'node:fs/promises';
 
-import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 
 import { enableFeature, expect, storedRecords, test } from './fixture';
+import { expectNoViolations } from './axe';
 
 const verdict = (page: Page) =>
   page.getByTestId('lab-verdict').locator('[data-verdict]').first();
@@ -257,27 +257,21 @@ for (const theme of ['light', 'dark'] as const)
         page,
       }) => {
         await page.getByTestId('lab-view').getByText(view).click();
-        await expectNoViolations(page);
+        await expectNoViolationsFromTop(page);
       });
 
     test('comparing dice has no WCAG violations', async ({ page }) => {
       await page.goto('dice/#compare');
       await expect(page.getByTestId('compare-fairest')).toBeVisible();
-      await expectNoViolations(page);
+      await expectNoViolationsFromTop(page);
     });
   });
 
-async function expectNoViolations(page: Page) {
-  // Analyse from the top, as a visitor arrives: half-way down, the sticky header covers whatever scrolled under it,
-  // which axe counts as a too-small target although scrolling reveals it.
+/**
+ * Analysed from the top, as a visitor arrives: half-way down, the sticky header covers whatever scrolled under it,
+ * which axe counts as a too-small target although scrolling reveals it.
+ */
+async function expectNoViolationsFromTop(page: Page) {
   await page.evaluate(() => window.scrollTo(0, 0));
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-  expect(
-    violations.map(
-      (v) =>
-        `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(' ')).join(', ')})`,
-    ),
-  ).toEqual([]);
+  await expectNoViolations(page);
 }

@@ -5,7 +5,7 @@ import {
   chooseLanguage,
   enableFeature,
   expect,
-  storedRecords,
+  settingsStored,
   test,
 } from './fixture';
 
@@ -123,21 +123,6 @@ const speech = (page: Page) =>
   page.evaluate(() => (window as unknown as { __speech: SpeechLog }).__speech);
 const spoken = async (page: Page) =>
   (await speech(page)).spoken.map((entry) => entry.text);
-
-/** Settings are saved in the background: wait until the database holds them before leaving the page. */
-async function settingsStored(
-  page: Page,
-  check: (settings: Record<string, unknown>) => boolean,
-) {
-  await expect
-    .poll(async () => {
-      const [record] = await storedRecords<{
-        value?: Record<string, unknown>;
-      }>(page, 'settings');
-      return check(record?.value ?? {});
-    })
-    .toBe(true);
-}
 
 /** Settings → Feedback → Read results aloud, on. */
 async function switchOn(page: Page) {

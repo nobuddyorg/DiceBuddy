@@ -57,5 +57,7 @@ server code, so "backend" below means the browser's IndexedDB.
 
 - `src/**/*.test.ts(x)`: Vitest, next to the code. `scripts/*.test.ts` covers the build scripts.
 - `e2e/*.spec.ts`: Playwright against the built export (`npm run build` first), on desktop and phone Chromium, with axe
-  on every page. `@live` tests also run against the deployed site after a deploy.
+  on every page. `@live` tests also run against the deployed site after a deploy. What more than one spec needs lives in
+  `e2e/fixture.ts` (the fixture itself, stored records and settings, switching extras, language and look on) and
+  `e2e/axe.ts` (the WCAG 2.2 AA check); a spec keeps only the helpers that are its own.
 - `npm run test:mutation`: Stryker over `mutation-targets.mjs`; CI runs it in shards (`.github/workflows/mutation.yml`).

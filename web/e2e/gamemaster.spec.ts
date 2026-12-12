@@ -5,6 +5,7 @@ import type { Browser, Page } from '@playwright/test';
 import {
   enableFeature,
   expect,
+  readCode,
   storedRecords,
   test,
   whenReady,
@@ -380,11 +381,6 @@ async function device(browser: Browser, baseURL: string | undefined) {
     });
   }).toPass();
   return page;
-}
-
-async function readCode(page: Page, testId: string): Promise<string> {
-  await page.getByTestId(testId).locator('summary').click();
-  return page.getByTestId(`${testId}-text`).inputValue();
 }
 
 test.describe('game master, 3D dice', () => {

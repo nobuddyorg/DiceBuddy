@@ -1,7 +1,7 @@
-import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 
 import { chooseLanguage, enableFeature, expect, test } from './fixture';
+import { expectNoViolations } from './axe';
 
 // Also run against the live site after each deploy; see pages-deploy.yml.
 const LIVE = { tag: '@live' };
@@ -440,20 +440,6 @@ test.describe('quick roll', () => {
     );
   });
 });
-
-const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'];
-
-async function expectNoViolations(page: Page) {
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(WCAG_TAGS)
-    .analyze();
-  expect(
-    violations.map(
-      (v) =>
-        `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(' ')).join(', ')})`,
-    ),
-  ).toEqual([]);
-}
 
 for (const theme of ['light', 'dark'] as const) {
   test.describe(`power tools accessibility, ${theme} theme`, () => {

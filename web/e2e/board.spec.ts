@@ -1,7 +1,7 @@
-import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 
 import { enableFeature, expect, test } from './fixture';
+import { expectNoViolations } from './axe';
 
 /** The "Rolls" figure's number. */
 const rolls = (page: Page) =>
@@ -133,10 +133,7 @@ test.describe('the dice board', () => {
       await page.keyboard.press('Enter');
       await expect(rolls(page)).toHaveText('11');
 
-      const { violations } = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-        .analyze();
-      expect(violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+      await expectNoViolations(page);
     });
   });
 

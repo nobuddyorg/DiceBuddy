@@ -1,25 +1,19 @@
 import { readFile } from 'node:fs/promises';
 
-import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 
 import {
   enableFeature,
   expect,
+  hasWebGL,
   storedRecords,
   test,
   whenReady,
 } from './fixture';
+import { expectNoViolations } from './axe';
 
 // Clips record the 3D dice, which fly only when motion is welcome (playwright.config.ts reduces it for the rest).
 test.use({ reducedMotion: 'no-preference' });
-
-/** Whether this browser can draw the dice at all; without WebGL there is no throw to record. */
-async function hasWebGL(page: Page): Promise<boolean> {
-  return page.evaluate(
-    () => document.createElement('canvas').getContext('webgl2') !== null,
-  );
-}
 
 /** Shaders compile on a software GPU first, then the throw, then the end card: give it time. */
 const CLIP = { timeout: 30_000 };
@@ -88,13 +82,7 @@ test.describe('roll clips', () => {
     expect(text).toContain(`2d6 · ${total} · `);
     expect(text).toContain('Exactly this: ');
 
-    await new AxeBuilder({ page })
-      .include('[data-testid="clip-card"]')
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-      .analyze()
-      .then(({ violations }) =>
-        expect(violations.map((violation) => violation.id)).toEqual([]),
-      );
+    await expectNoViolations(page, { include: '[data-testid="clip-card"]' });
 
     const [download] = await Promise.all([
       page.waitForEvent('download'),

@@ -226,3 +226,34 @@ export async function chooseLook(
     .poll(() => page.evaluate(() => localStorage.getItem('appearance') ?? ''))
     .toContain(`"palette":"${look.palette}"`);
 }
+
+/**
+ * Settings are saved in the background: waits until the database holds what the test just chose, so a reload or
+ * navigation cannot cut the write short.
+ */
+export async function settingsStored(
+  page: Page,
+  check: (settings: Record<string, unknown>) => boolean,
+): Promise<void> {
+  await expect
+    .poll(async () => {
+      const [record] = await storedRecords<{
+        value?: Record<string, unknown>;
+      }>(page, 'settings');
+      return record?.value !== undefined && check(record.value);
+    })
+    .toBe(true);
+}
+
+/** Whether this browser can draw the 3D dice at all; without WebGL a roll keeps its numbers-only path. */
+export async function hasWebGL(page: Page): Promise<boolean> {
+  return page.evaluate(
+    () => document.createElement('canvas').getContext('webgl2') !== null,
+  );
+}
+
+/** Opens a sharing code's details and reads the code as text. */
+export async function readCode(page: Page, testId: string): Promise<string> {
+  await page.getByTestId(testId).locator('summary').click();
+  return page.getByTestId(`${testId}-text`).inputValue();
+}

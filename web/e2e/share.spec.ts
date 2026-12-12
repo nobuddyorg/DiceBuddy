@@ -1,6 +1,6 @@
 import type { Browser, Page } from '@playwright/test';
 
-import { expect, test, whenReady } from './fixture';
+import { expect, readCode, test, whenReady } from './fixture';
 
 // Two devices are two browser contexts; the codes travel as text, the camera's fallback.
 async function device(
@@ -38,11 +38,6 @@ async function device(
   await page.goto('share/');
   await whenReady(page);
   return page;
-}
-
-async function readCode(page: Page, testId: string): Promise<string> {
-  await page.getByTestId(testId).locator('summary').click();
-  return page.getByTestId(`${testId}-text`).inputValue();
 }
 
 test('a host and a guest share a session, and the guest verifies every roll', async ({
