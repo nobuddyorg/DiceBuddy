@@ -20,7 +20,7 @@ import {
   THEME_PREFERENCES,
   useTheme,
   type ThemePreference,
-} from '@/lib/useTheme';
+} from '@/appearance/useTheme';
 import { useAppState } from '@/state/AppState';
 
 export default function SettingsPage() {

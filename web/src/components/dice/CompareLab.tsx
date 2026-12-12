@@ -13,7 +13,8 @@ import {
 import { LAB_ALPHA, sequentialTest } from '@/engine/sequential';
 import { useI18n } from '@/i18n/useI18n';
 import { formatNumber, formatPercent } from '@/lib/format';
-import { namedDie, useAppState } from '@/state/AppState';
+import { useAppState } from '@/state/AppState';
+import { namedDie } from '@/state/collection';
 import { labEntries } from '@/state/fairness';
 import { useAllRolls } from '@/state/useAllRolls';
 import type { NamedDieRecord } from '@/storage/schema';

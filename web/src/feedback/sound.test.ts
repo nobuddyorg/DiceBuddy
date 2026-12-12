@@ -765,9 +765,9 @@ describe('the page’s environment', () => {
     expect(sound.soundEngine()).toBe(engine);
   });
 
-  it('plays the old API’s roll, a single impact and the 3D touch-downs on the page’s engine', async () => {
+  it('plays a roll, a single impact and the 3D touch-downs on the page’s engine', async () => {
     const { sound, sources, panners, gains } = await pageEngine();
-    const plan = sound.playRollSound(2);
+    const plan = sound.soundEngine().playRoll(2);
     expect(plan.impacts.length).toBeGreaterThan(1);
     expect(sources).toHaveLength(plan.impacts.length);
     expect(sound.playImpact({ velocity: 1 })).toBe(true);

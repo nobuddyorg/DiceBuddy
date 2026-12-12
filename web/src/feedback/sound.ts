@@ -372,11 +372,6 @@ export function soundEngine(): SoundEngine {
   return engine;
 }
 
-/** The roll sound of `dice` dice in the configured pack: kept for callers from before the packs. */
-export function playRollSound(dice: number): RollPlan {
-  return soundEngine().playRoll(dice);
-}
-
 /** A copy of the sound to record; see the engine's `capture`. */
 export function captureSound(): SoundCapture | undefined {
   return soundEngine().capture();

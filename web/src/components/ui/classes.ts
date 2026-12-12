@@ -27,4 +27,3 @@ export const inlineButton = `${secondaryButton} shrink-0`;
 /** A field for a few digits (how many players): the input's look, as wide as its number. */
 export const shortInput = `${field} w-24`;
 export const label = 'text-sm font-semibold text-foreground';
-export const sectionTitle = 'text-base font-semibold';

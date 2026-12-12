@@ -1,32 +1,9 @@
 // Photos of the dice collection in an export file: the image bytes as base64 in the JSON, and back. Pure but for
 // reading a Blob's bytes.
 
+import { fromBase64, toBase64 } from '@/lib/bytes';
+
 import type { ExportedPhoto, PhotoRecord } from './schema';
-
-/** Bytes per String.fromCharCode call: far below any engine's argument limit. */
-export const CHUNK = 0x8000;
-
-/** Bytes as base64. */
-export function toBase64(bytes: Uint8Array): string {
-  let binary = '';
-  // Stryker disable next-line EqualityOperator: a pass at the very end adds an empty string, which changes nothing.
-  for (let start = 0; start < bytes.length; start += CHUNK)
-    binary += String.fromCharCode(...bytes.subarray(start, start + CHUNK));
-  return btoa(binary);
-}
-
-/** Base64 as bytes; undefined for text that is not base64. */
-export function fromBase64(text: string): Uint8Array<ArrayBuffer> | undefined {
-  let binary: string | undefined;
-  try {
-    binary = atob(text);
-  } catch {
-    // Not base64: nothing to decode.
-  }
-  return binary === undefined
-    ? undefined
-    : Uint8Array.from(binary, (char) => char.charCodeAt(0));
-}
 
 /** A stored photo as it goes into an export. */
 export async function exportPhoto(photo: PhotoRecord): Promise<ExportedPhoto> {

@@ -1,6 +1,6 @@
 import { isSoundPackId } from '@/feedback/packs';
 import { normalizeRate, normalizeVoice } from '@/feedback/speech';
-import { normalizeAppearance } from '@/lib/appearance';
+import { normalizeAppearance } from '@/appearance/appearance';
 import { normalizeQuiz } from '@/state/quiz';
 
 import {

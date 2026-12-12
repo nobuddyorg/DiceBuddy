@@ -9,7 +9,7 @@ import { Segmented } from '@/components/ui/Segmented';
 import { Switch } from '@/components/ui/Switch';
 import { useI18n } from '@/i18n/useI18n';
 import { useClientValue } from '@/lib/useClientValue';
-import { useTheme } from '@/lib/useTheme';
+import { useTheme } from '@/appearance/useTheme';
 import { useAppState } from '@/state/AppState';
 
 import {

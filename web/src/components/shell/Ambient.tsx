@@ -4,18 +4,18 @@ import { useSyncExternalStore, type CSSProperties } from 'react';
 
 import { objectUrl } from '@/lib/objectUrl';
 import { useReducedMotion } from '@/lib/useMotion';
-import { useTheme } from '@/lib/useTheme';
-import { theme, type ThemeDefinition } from '@/lib/themes';
+import { useTheme } from '@/appearance/useTheme';
+import { theme, type ThemeDefinition } from '@/appearance/themes';
 import {
   listCustomSkins,
   subscribeCustomSkins,
   worldSkin,
   type SkinMotion,
-} from '@/lib/worldSkins';
+} from '@/appearance/worldSkins';
 import { useAppState } from '@/state/AppState';
 
 /**
- * The background components a theme can draw behind the page (lib/themes.ts `layer`). Only the active theme's is
+ * The background components a theme can draw behind the page (appearance/themes.ts `layer`). Only the active theme's is
  * mounted; a heavier one can be swapped for a lazily loaded component here without touching anything else.
  */
 const LAYERS: Record<
@@ -34,7 +34,7 @@ interface LayerProps {
 }
 
 /**
- * The motion of a world skin (lib/worldSkins.ts `motion`): sparks over a forge, moonlit motes, rising embers,
+ * The motion of a world skin (appearance/worldSkins.ts `motion`): sparks over a forge, moonlit motes, rising embers,
  * tentacles from the deep, dust in a sunbeam. Styled in themes/world.css; all of it holds still under reduced motion.
  */
 const SKIN_LAYERS: Record<SkinMotion, (props: LayerProps) => React.ReactNode> =
@@ -86,7 +86,7 @@ export function Ambient() {
 
 /**
  * A skin's own background image, behind everything, under a scrim of the page colour thick enough for the text over
- * it (lib/skinColours.ts minScrim). Kept on the device: an object URL of the Blob from IndexedDB.
+ * it (appearance/skinColours.ts minScrim). Kept on the device: an object URL of the Blob from IndexedDB.
  */
 function SkinImage({ image, scrim }: { image: Blob; scrim: number }) {
   return (

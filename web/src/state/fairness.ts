@@ -51,16 +51,6 @@ export function labEntries(
     .sort((a, b) => a.time - b.time);
 }
 
-/** Face counts of the entries. */
-export function entryCounts(
-  entries: readonly { readonly faceIndex: number }[],
-  faces: number,
-): number[] {
-  const counts = new Array<number>(faces).fill(0);
-  for (const entry of entries) counts[entry.faceIndex]++;
-  return counts;
-}
-
 /**
  * Everything a die's test rests on, as a DiceBuddy export: the die (if named) with its set and photos, the rolls with
  * its results, their sessions and players. Settings → Import reads it back, so a test moves to another device or

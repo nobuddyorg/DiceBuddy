@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 
 import { LANGUAGES, type Language } from '../src/i18n/languages';
-import { WORLD_SKINS } from '../src/lib/worldSkins';
+import { WORLD_SKINS } from '../src/appearance/worldSkins';
 import { enableFeature, expect, FEATURES, ROUTES, test } from './fixture';
 
 /**

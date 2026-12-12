@@ -21,15 +21,10 @@ import { DEFAULT_TOLERANCE, sequentialTest } from '@/engine/sequential';
 import { useI18n } from '@/i18n/useI18n';
 import { newId } from '@/lib/id';
 import { formatNumber, formatPercent } from '@/lib/format';
-import { namedDie, useAppState } from '@/state/AppState';
-import {
-  BENCH_SIDES,
-  entryCounts,
-  labEntries,
-  type LabEntry,
-} from '@/state/fairness';
+import { useAppState } from '@/state/AppState';
+import { namedDie } from '@/state/collection';
+import { BENCH_SIDES, labEntries, type LabEntry } from '@/state/fairness';
 import { useAllRolls } from '@/state/useAllRolls';
-import type { RollRecord, SessionRecord } from '@/storage/schema';
 
 import { Card } from '../ui/Card';
 import { dangerButton, input, label } from '../ui/classes';
@@ -44,15 +39,6 @@ import { ReportCard } from './ReportCard';
 
 const VIEWS = ['intervals', 'net', 'time'] as const;
 type View = (typeof VIEWS)[number];
-
-/** The face counts a fairness test runs on: for a named die every manual result anywhere, for a standard die its bench run. */
-export function benchCounts(
-  die: Die,
-  rolls: readonly RollRecord[],
-  sessions: readonly SessionRecord[],
-): number[] {
-  return entryCounts(labEntries(die, rolls, sessions), die.faces.length);
-}
 
 /**
  * The fairness lab: pick a die, enter what it rolls, and watch a sequential test that may be read after every roll –

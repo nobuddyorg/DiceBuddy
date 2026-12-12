@@ -9,7 +9,7 @@ import { hapticsSupported, soundEngine } from '@/feedback/sound';
 import { configureSound } from '@/feedback/useRollFeedback';
 import { useI18n } from '@/i18n/useI18n';
 import { useClientValue, useMediaQuery } from '@/lib/useClientValue';
-import { skinFeedback } from '@/lib/worldSkins';
+import { skinFeedback } from '@/appearance/worldSkins';
 import { useAppState } from '@/state/AppState';
 import { skinName } from '@/components/skins/names';
 

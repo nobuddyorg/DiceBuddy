@@ -1,30 +1,15 @@
 // Offer and answer travel as QR codes or pasted text: the SDP, deflated and base64url-encoded behind a short prefix.
 
+import {
+  deflateRaw,
+  fromBase64Url,
+  inflateRaw,
+  toBase64Url,
+} from '@/lib/bytes';
+
 export const SIGNAL_PREFIX = 'DB1';
 
 export type SignalKind = 'offer' | 'answer';
-
-export function toBase64Url(bytes: Uint8Array): string {
-  let binary = '';
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
-}
-
-// atob decodes base64 without its padding too (the HTML standard's forgiving-base64 decode).
-export function fromBase64Url(text: string): Uint8Array {
-  const binary = atob(text.replace(/-/g, '+').replace(/_/g, '/'));
-  return Uint8Array.from(binary, (char) => char.charCodeAt(0));
-}
-
-async function transform(
-  bytes: Uint8Array,
-  stream: CompressionStream | DecompressionStream,
-): Promise<Uint8Array> {
-  const response = new Response(
-    new Blob([bytes as BlobPart]).stream().pipeThrough(stream),
-  );
-  return new Uint8Array(await response.arrayBuffer());
-}
 
 /** Lines a data-channel-only connection can do without; dropping them keeps the QR code small enough to scan. */
 const DROPPABLE = /^a=(extmap|rtcp-fb|ssrc|msid|ice-options:trickle)/;
@@ -41,9 +26,8 @@ export async function encodeSignal(
   kind: SignalKind,
   sdp: string,
 ): Promise<string> {
-  const compressed = await transform(
+  const compressed = await deflateRaw(
     new TextEncoder().encode(minimizeSdp(sdp)),
-    new CompressionStream('deflate-raw'),
   );
   return `${SIGNAL_PREFIX}${kind === 'offer' ? 'O' : 'A'}${toBase64Url(compressed)}`;
 }
@@ -67,9 +51,8 @@ export async function decodeSignal(
     throw new SignalError('kind');
   let sdp: string;
   try {
-    const bytes = await transform(
+    const bytes = await inflateRaw(
       fromBase64Url(text.slice(SIGNAL_PREFIX.length + 1)),
-      new DecompressionStream('deflate-raw'),
     );
     sdp = new TextDecoder().decode(bytes);
   } catch {

@@ -14,7 +14,8 @@ import { useI18n } from '@/i18n/useI18n';
 import { useReducedMotion } from '@/lib/useMotion';
 import { toasts } from '@/lib/toasts';
 import { useWakeLock } from '@/lib/useWakeLock';
-import { PLAYER_COLOURS, useAppState } from '@/state/AppState';
+import { useAppState } from '@/state/AppState';
+import { colourFor } from '@/state/players';
 
 import {
   canUndo,
@@ -116,7 +117,7 @@ function Setup({ clock }: { clock: ReturnType<typeof useTurnClock> }) {
       : countValid
         ? Array.from({ length: parsed }, (_, index) => ({
             name: t('timer.playerN', { n: index + 1 }),
-            colour: PLAYER_COLOURS[index % PLAYER_COLOURS.length],
+            colour: colourFor(index),
           }))
         : [];
 

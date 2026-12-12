@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import {
   DIE_TYPES,
-  encodeRequestBatteryLevel,
   encodeWhoAreYou,
   faceValue,
   faceValues,
@@ -89,10 +88,6 @@ function identity({
 describe('Pixels: what the app sends', () => {
   it('asks who the die is with the single byte 0x01', () => {
     expect(encodeWhoAreYou()).toEqual(bytes(0x01));
-  });
-
-  it('asks for the battery with message 33', () => {
-    expect(encodeRequestBatteryLevel()).toEqual(bytes(33));
   });
 
   it('uses the services and characteristics the vendor publishes', () => {

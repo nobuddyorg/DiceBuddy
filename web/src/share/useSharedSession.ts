@@ -16,7 +16,8 @@ import {
   type Verification,
 } from '@/engine/fair';
 import { formatPool } from '@/engine/notation';
-import { PLAYER_COLOURS, useAppState } from '@/state/AppState';
+import { useAppState } from '@/state/AppState';
+import { colourFor, PLAYER_COLOURS } from '@/state/players';
 
 import { acceptAnswer, answerOffer, createOffer, type Pending } from './peer';
 import {
@@ -199,8 +200,7 @@ export function useSharedSession() {
           const participant = existing?.participant ?? {
             id: message.id,
             name: message.name,
-            colour:
-              PLAYER_COLOURS[(state.guests.size + 1) % PLAYER_COLOURS.length],
+            colour: colourFor(state.guests.size + 1),
           };
           // A rejoining guest keeps their seed from the first join, so earlier rolls still verify.
           state.guests.set(message.id, {

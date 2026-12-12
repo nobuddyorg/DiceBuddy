@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 
 import { useClientValue } from '@/lib/useClientValue';
 
-import { usePageShortcut } from '@/components/palette/PowerTools';
+import { usePageShortcut } from '@/components/palette/usePowerTools';
 import { announcement } from '@/components/roll/RollResult';
 import { canThrow, useDiceThrow } from '@/components/roll3d/DiceThrow';
 import { primaryButton, secondaryButton } from '@/components/ui/classes';

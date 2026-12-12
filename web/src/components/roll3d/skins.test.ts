@@ -1,14 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
+import { contrast } from '@/appearance/themeCheck';
 import { DICE_SKINS, DICE_TABLES } from '@/storage/schema';
 
 import { atlasLayout, cellUv, roundedMesh } from './mesh';
 import { polyhedron, SHAPES } from './shapes';
 import {
-  contrast,
   hasDiceSkin,
   hasSurface,
-  luminance,
   MOTIFS,
   prepareLook,
   registerDiceSkin,
@@ -239,17 +238,6 @@ describe('the skins, exactly', () => {
     for (const theme of THEMES)
       for (const [table, looks] of Object.entries(TABLES))
         expect(tableLook(table, theme)).toEqual(looks[theme]);
-  });
-
-  it('measure luminance and contrast as WCAG does', () => {
-    expect(luminance('#000000')).toBe(0);
-    expect(luminance('#ffffff')).toBeCloseTo(1, 12);
-    expect(luminance('#ff0000')).toBeCloseTo(0.2126, 12);
-    expect(luminance('#00ff00')).toBeCloseTo(0.7152, 12);
-    expect(luminance('#0000ff')).toBeCloseTo(0.0722, 12);
-    expect(luminance('#808080')).toBeCloseTo(0.2158605001138992, 12);
-    expect(contrast('#ffffff', '#000000')).toBeCloseTo(21, 12);
-    expect(contrast('#000000', '#ffffff')).toBeCloseTo(21, 12);
   });
 
   it('tint only with a whole #rrggbb colour', () => {

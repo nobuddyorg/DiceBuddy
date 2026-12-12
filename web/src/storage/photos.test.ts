@@ -1,52 +1,8 @@
-import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
-import {
-  CHUNK,
-  exportPhoto,
-  fromBase64,
-  importPhoto,
-  toBase64,
-} from './photos';
+import { exportPhoto, importPhoto } from './photos';
 
 const bytes = (...values: number[]) => new Uint8Array(values);
-
-describe('base64', () => {
-  it('encodes bytes as base64', () => {
-    expect(toBase64(bytes())).toBe('');
-    expect(toBase64(bytes(0))).toBe('AA==');
-    expect(toBase64(bytes(0, 255, 7))).toBe('AP8H');
-    expect(toBase64(new TextEncoder().encode('DiceBuddy'))).toBe(
-      'RGljZUJ1ZGR5',
-    );
-  });
-
-  it('encodes a photo larger than one chunk whole, in order', () => {
-    const large = Uint8Array.from(
-      { length: CHUNK * 2 + 3 },
-      (_, i) => (i * 7) % 256,
-    );
-    const encoded = toBase64(large);
-    expect(encoded.length).toBe(4 * Math.ceil(large.length / 3));
-    expect(fromBase64(encoded)).toEqual(large);
-    expect(CHUNK).toBe(0x8000);
-  });
-
-  it('decodes what it encoded, for any bytes', () => {
-    fc.assert(
-      fc.property(fc.uint8Array({ maxLength: 300 }), (data) => {
-        expect(fromBase64(toBase64(data))).toEqual(data);
-      }),
-    );
-  });
-
-  it('decodes base64, and nothing else', () => {
-    expect(fromBase64('AP8H')).toEqual(bytes(0, 255, 7));
-    expect(fromBase64('')).toEqual(bytes());
-    expect(fromBase64('%%%')).toBeUndefined();
-    expect(fromBase64('A')).toBeUndefined();
-  });
-});
 
 describe('a photo in an export', () => {
   it('carries its owner, type, size and bytes', async () => {

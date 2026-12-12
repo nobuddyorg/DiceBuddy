@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { PaletteButton } from '@/components/palette/PaletteButton';
 import { useI18n } from '@/i18n/useI18n';
-import { nextThemePreference, useTheme } from '@/lib/useTheme';
+import { nextThemePreference, useTheme } from '@/appearance/useTheme';
 
 import { Icon } from './Icon';
 import { LanguageMenu } from './LanguageMenu';

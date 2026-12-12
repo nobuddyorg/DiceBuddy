@@ -52,12 +52,6 @@ export const PALETTE_BACKGROUNDS: Readonly<
   ]),
 ) as Record<Palette, Partial<Record<Scheme, string>>>;
 
-/** Each accent's swatch colour as the picker shows it: its light-surface value. */
-export const ACCENT_SWATCHES: Readonly<Record<Accent, string>> =
-  Object.fromEntries(
-    ACCENT_DEFINITIONS.map((entry) => [entry.id, entry.light.accent]),
-  ) as Record<Accent, string>;
-
 export interface Appearance {
   readonly palette: Palette;
   readonly accent: Accent;

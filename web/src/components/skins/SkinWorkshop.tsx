@@ -17,20 +17,20 @@ import {
   recipeOf,
   type CustomSkin,
   type SkinRecipe,
-} from '@/lib/customSkin';
+} from '@/appearance/customSkin';
 import { newId } from '@/lib/id';
 import {
   imageBytes,
   readSkinCode,
   readSkinFile,
   type SkinRead,
-} from '@/lib/skinCodec';
-import { useTheme } from '@/lib/useTheme';
+} from '@/appearance/skinCodec';
+import { useTheme } from '@/appearance/useTheme';
 import {
   WORLD_SKINS,
   type CustomSkinId,
   type WorldSkin,
-} from '@/lib/worldSkins';
+} from '@/appearance/worldSkins';
 import { useAppState } from '@/state/AppState';
 import type { SkinRecord } from '@/storage/schema';
 

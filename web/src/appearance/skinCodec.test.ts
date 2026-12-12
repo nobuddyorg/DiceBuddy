@@ -1,7 +1,7 @@
 import { deflateRawSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 
-import { toBase64Url } from '@/share/signal';
+import { toBase64Url } from '@/lib/bytes';
 
 import { copySkin, recipeOf, type CustomSkin } from './customSkin';
 import {
@@ -17,7 +17,6 @@ import {
   readSkinFile,
   SKIN_CODE_PREFIX,
   skinFile,
-  toBase64,
 } from './skinCodec';
 import { WORLD_SKINS } from './worldSkins';
 
@@ -85,13 +84,17 @@ describe('image data URLs', () => {
 
   it('turns bytes into a data URL and back', () => {
     const bytes = Uint8Array.from([0, 1, 2, 250, 255, 128]);
-    expect(toBase64(bytes)).toBe('AAEC+v+A');
-    expect(toBase64(new Uint8Array())).toBe('');
     const url = imageDataUrl('image/webp', bytes);
     expect(url).toBe('data:image/webp;base64,AAEC+v+A');
     expect(isImageDataUrl(url)).toBe(true);
     expect(imageBytes(url)).toEqual({ type: 'image/webp', bytes });
     expect(imageBytes(PNG).type).toBe('image/png');
+  });
+
+  it('refuses a data URL whose base64 does not decode', () => {
+    expect(() => imageBytes('data:image/png;base64,A')).toThrow(
+      new SyntaxError('not base64'),
+    );
   });
 });
 

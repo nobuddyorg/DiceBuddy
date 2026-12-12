@@ -3,6 +3,8 @@ import nextTypescript from 'eslint-config-next/typescript';
 import tseslint from 'typescript-eslint';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 
+import { LOGIC_EXCLUDE, LOGIC_INCLUDE } from './mutation-targets.mjs';
+
 const REACT_VERSION = '19.3.0';
 
 const eslintConfig = [
@@ -62,9 +64,11 @@ const eslintConfig = [
       ...jsxA11y.flatConfigs.strict.rules,
     },
   },
-  // The engine is the maths: pure TypeScript, no React, no browser storage, testable in Node.
+  // The logic (mutation-targets.mjs) is plain TypeScript, unit- and mutation-tested in Node: no React, no Next, no
+  // hooks and no app state, which would tie it to a page.
   {
-    files: ['src/engine/**/*.ts'],
+    files: LOGIC_INCLUDE,
+    ignores: [...LOGIC_EXCLUDE, '**/*.test.ts'],
     rules: {
       'no-restricted-imports': [
         'error',
@@ -74,15 +78,51 @@ const eslintConfig = [
               group: [
                 'react',
                 'react-dom',
+                'react/*',
                 'next',
                 'next/*',
+                '**/state/AppState',
+                '**/use[A-Z]*',
+              ],
+              message:
+                'This module is pure logic (mutation-targets.mjs): no React, no Next, no hooks, no app state.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  // The engine is the maths: it imports nothing of the app around it (its tests may use the shared test helpers).
+  {
+    files: ['src/engine/**/*.ts'],
+    ignores: ['**/*.test.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: [
+                'react',
+                'react-dom',
+                'react/*',
+                'next',
+                'next/*',
+                '**/app/**',
+                '**/appearance/**',
+                '**/camera/**',
                 '**/components/**',
+                '**/effects/**',
+                '**/feedback/**',
                 '**/i18n/**',
+                '**/lib/**',
+                '**/share/**',
+                '**/smartdice/**',
                 '**/state/**',
                 '**/storage/**',
               ],
               message:
-                'src/engine/ is pure logic: no React, no Next, no UI, no storage.',
+                'src/engine/ is the maths: it imports only from src/engine/, no React, no Next, nothing of the app.',
             },
           ],
         },

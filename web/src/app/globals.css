@@ -10,15 +10,15 @@
 @custom-variant reduce-transparency (@media (prefers-reduced-transparency: reduce));
 
 /*
- * The tokens (--background, --accent, --card-shadow, …) come from the theme registry, lib/themes.ts, as data, compiled
- * into themes/tokens.css (lib/themeCss.ts; a unit test keeps the file in step) and keyed on three attributes of <html>:
+ * The tokens (--background, --accent, --card-shadow, …) come from the theme registry, appearance/themes.ts, as data, compiled
+ * into themes/tokens.css (appearance/themeCss.ts; a unit test keeps the file in step) and keyed on three attributes of <html>:
  *   data-theme    light or dark: the base theme (Graphite) and the default accent (indigo) in that scheme;
  *   data-palette  another theme's tokens;
  *   data-accent   another accent, in the scheme's variant;
- *   data-skin     a world skin's tokens (themes/skins.css, from lib/worldSkins.ts), over palette and accent, with
+ *   data-skin     a world skin's tokens (themes/skins.css, from appearance/worldSkins.ts), over palette and accent, with
  *                 what tokens cannot say in themes/world.css.
- * Every text and mark colour clears WCAG's minimums for every theme × scheme × accent (lib/themeCheck.ts, run by
- * lib/contrast.test.ts). This file holds what every theme shares: how surfaces, motion and transitions use them.
+ * Every text and mark colour clears WCAG's minimums for every theme × scheme × accent (appearance/themeCheck.ts, run by
+ * appearance/contrast.test.ts). This file holds what every theme shares: how surfaces, motion and transitions use them.
  */
 
 /* Animatable numbers: a gauge's fill and the celebration ring's sweep interpolate instead of jumping. */
@@ -791,7 +791,7 @@
 }
 
 @media print {
-  /* The colours are Mono's light ones (themes/tokens.css, printRule in lib/themeCss.ts); no theme's pattern either. */
+  /* The colours are Mono's light ones (themes/tokens.css, printRule in appearance/themeCss.ts); no theme's pattern either. */
   :root {
     --pattern: none !important;
   }

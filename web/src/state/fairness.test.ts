@@ -13,7 +13,6 @@ import {
   benchSessionOf,
   dieExport,
   entriesCsv,
-  entryCounts,
   labEntries,
   parseCsv,
   parseEntries,
@@ -120,12 +119,6 @@ describe('lab entries', () => {
       'r4',
     ]);
     expect(labEntries(standardDie(20), rolls, sessions)).toEqual([]);
-  });
-
-  it('count faces', () => {
-    expect(entryCounts([{ faceIndex: 1 }, { faceIndex: 1 }], 3)).toEqual([
-      0, 2, 0,
-    ]);
   });
 });
 

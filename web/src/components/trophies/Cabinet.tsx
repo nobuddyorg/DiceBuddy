@@ -22,7 +22,7 @@ import { shareCard } from '../session/cardCanvas';
 import { Card } from '../ui/Card';
 import { quietButton, secondaryButton } from '../ui/classes';
 import { Formula, InfoButton, Inputs } from '../ui/Info';
-import { drawMomentCard } from './MomentCard';
+import { drawMomentCard } from './momentCanvas';
 
 /** The cabinet opens with this many moments; the rest are one tap away. */
 const FIRST = 10;

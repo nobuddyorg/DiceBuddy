@@ -26,8 +26,8 @@ import {
   toWorldSkin,
   type ArtChoice,
   type CustomSkin,
-} from '@/lib/customSkin';
-import { artUrl, fontFaceRule, fontStack } from '@/lib/skinCss';
+} from '@/appearance/customSkin';
+import { artUrl, fontFaceRule, fontStack } from '@/appearance/skinCss';
 import {
   COLOUR_PICKS,
   editColours,
@@ -36,15 +36,15 @@ import {
   SCRIM_STEPS,
   type Adjustment,
   type ColourPick,
-} from '@/lib/skinColours';
-import type { Scheme } from '@/lib/themes';
-import { useTheme } from '@/lib/useTheme';
+} from '@/appearance/skinColours';
+import type { Scheme } from '@/appearance/themes';
+import { useTheme } from '@/appearance/useTheme';
 import {
   FONT_FILES,
   SKIN_IDS,
   worldSkin,
   type CustomSkinId,
-} from '@/lib/worldSkins';
+} from '@/appearance/worldSkins';
 
 import { downscaleImage } from './image';
 import { skinName } from './names';

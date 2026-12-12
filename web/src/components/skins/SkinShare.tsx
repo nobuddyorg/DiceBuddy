@@ -12,7 +12,7 @@ import {
   imageDataUrl,
   MAX_CODE_LENGTH,
   skinFile,
-} from '@/lib/skinCodec';
+} from '@/appearance/skinCodec';
 import type { SkinRecord } from '@/storage/schema';
 
 /** A skin's image as a data URL, for the file that carries it. */

@@ -1,5 +1,5 @@
 /*
- * Aurora's own stylesheet, for what its tokens (lib/themes.ts) cannot say: the moving background and its still
+ * Aurora's own stylesheet, for what its tokens (appearance/themes.ts) cannot say: the moving background and its still
  * preview. Every rule is scoped by [data-palette='aurora'], so it can be split out and loaded with the theme.
  */
 

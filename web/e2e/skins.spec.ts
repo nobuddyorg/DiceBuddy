@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import { WORLD_SKINS } from '../src/lib/worldSkins';
+import { WORLD_SKINS } from '../src/appearance/worldSkins';
 
 import { chooseLook, expect, storedRecords, test } from './fixture';
 

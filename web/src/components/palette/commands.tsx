@@ -15,7 +15,7 @@ import {
   type Searchable,
 } from '@/lib/paletteQuery';
 import type { ShortcutId } from '@/lib/shortcuts';
-import { THEME_PREFERENCES, useTheme } from '@/lib/useTheme';
+import { THEME_PREFERENCES, useTheme } from '@/appearance/useTheme';
 import { LANGUAGE_REGISTRY, LANGUAGES, nativeName } from '@/i18n/languages';
 import { answer } from '@/state/calculator';
 import { useAppState } from '@/state/AppState';
@@ -23,7 +23,7 @@ import { FEATURES, type Feature } from '@/storage/schema';
 
 import { MiniDistribution } from './MiniDistribution';
 import type { PowerIconName } from './PowerIcon';
-import { usePowerTools } from './PowerTools';
+import { usePowerTools } from './usePowerTools';
 
 export type CommandGroup =
   | 'dice'

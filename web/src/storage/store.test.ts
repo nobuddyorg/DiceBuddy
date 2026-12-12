@@ -2,8 +2,8 @@ import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { standardDie } from '@/engine/dice';
-import { copySkin } from '@/lib/customSkin';
-import { WORLD_SKINS } from '@/lib/worldSkins';
+import { copySkin } from '@/appearance/customSkin';
+import { WORLD_SKINS } from '@/appearance/worldSkins';
 
 import { openDatabase } from './backend';
 import {

@@ -18,7 +18,7 @@ import type { RollRecord } from '@/storage/schema';
 import { chipButton, input, primaryButton, quietButton } from '../ui/classes';
 import { MiniDistribution } from './MiniDistribution';
 import { PowerIcon } from './PowerIcon';
-import type { QuickRollRequest } from './PowerTools';
+import type { QuickRollRequest } from './usePowerTools';
 import { Sheet } from './Sheet';
 import { useRollNotation } from './useRollNotation';
 

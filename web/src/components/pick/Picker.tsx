@@ -18,7 +18,7 @@ import { EFFECTS } from '@/effects/registry';
 import type { Burst } from '@/effects/types';
 import { cryptoSource } from '@/engine/random';
 import { useI18n } from '@/i18n/useI18n';
-import { burstPower } from '@/lib/appearance';
+import { burstPower } from '@/appearance/appearance';
 import { useClientValue, useMediaQuery } from '@/lib/useClientValue';
 import { useWakeLock } from '@/lib/useWakeLock';
 import { useAppState } from '@/state/AppState';

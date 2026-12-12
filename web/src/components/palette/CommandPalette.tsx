@@ -8,7 +8,7 @@ import { SHORTCUTS } from '@/lib/shortcuts';
 
 import { COMMAND_GROUPS, useCommands, type Command } from './commands';
 import { PowerIcon } from './PowerIcon';
-import { usePowerTools } from './PowerTools';
+import { usePowerTools } from './usePowerTools';
 import { Keys } from './ShortcutSheet';
 import { Sheet } from './Sheet';
 

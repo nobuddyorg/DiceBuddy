@@ -23,7 +23,8 @@ import {
   type ParseResult,
 } from '@/engine/notation';
 import { useI18n } from '@/i18n/useI18n';
-import { namedDie, useAppState } from '@/state/AppState';
+import { useAppState } from '@/state/AppState';
+import { namedDie } from '@/state/collection';
 
 import {
   chipButton,

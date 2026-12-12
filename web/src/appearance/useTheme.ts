@@ -9,7 +9,7 @@ import {
   parseAppearance,
   type Appearance,
 } from './appearance';
-import { readStored, writeStored } from './siteStorage';
+import { readStored, writeStored } from '@/lib/siteStorage';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
 export type ResolvedTheme = 'light' | 'dark';

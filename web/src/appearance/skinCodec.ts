@@ -6,7 +6,15 @@
  * markup, CSS or script: only colours and references to what the app ships.
  */
 
-import { fromBase64Url, toBase64Url } from '@/share/signal';
+import {
+  deflateRaw,
+  fromBase64,
+  fromBase64Url,
+  inflateRaw,
+  InflateLimitError,
+  toBase64,
+  toBase64Url,
+} from '@/lib/bytes';
 
 import {
   checkCustomSkin,
@@ -52,26 +60,16 @@ export function isImageDataUrl(value: unknown): value is string {
   );
 }
 
-/** Bytes as standard base64. */
-export function toBase64(bytes: Uint8Array): string {
-  let binary = '';
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary);
-}
-
 /** An image's bytes as a data URL. */
 export function imageDataUrl(type: string, bytes: Uint8Array): string {
   return `data:${type};base64,${toBase64(bytes)}`;
 }
 
-/** The type and bytes of an image data URL (isImageDataUrl's kind). */
+/** The type and bytes of an image data URL (isImageDataUrl's kind); throws on base64 that does not decode. */
 export function imageBytes(url: string): { type: string; bytes: Uint8Array } {
-  const comma = url.indexOf(',');
-  const binary = atob(url.slice(comma + 1));
-  return {
-    type: url.slice('data:'.length, url.indexOf(';')),
-    bytes: Uint8Array.from(binary, (char) => char.charCodeAt(0)),
-  };
+  const bytes = fromBase64(url.slice(url.indexOf(',') + 1));
+  if (!bytes) throw new SyntaxError('not base64');
+  return { type: url.slice('data:'.length, url.indexOf(';')), bytes };
 }
 
 /** The id a recipe is checked under: any id of the right shape will do, each device gives it its own. */
@@ -132,41 +130,9 @@ export function readSkinFile(text: string): SkinRead {
   return judge(file.skin, file.image);
 }
 
-async function deflate(text: string): Promise<Uint8Array> {
-  const stream = new Blob([text])
-    .stream()
-    .pipeThrough(new CompressionStream('deflate-raw'));
-  return new Uint8Array(await new Response(stream).arrayBuffer());
-}
-
-class TooLarge extends Error {}
-
-/** Inflates, but stops as soon as the output passes `limit` bytes: a small code cannot unpack into something huge. */
-async function inflate(bytes: Uint8Array, limit: number): Promise<string> {
-  const reader = new Blob([bytes as BlobPart])
-    .stream()
-    .pipeThrough(new DecompressionStream('deflate-raw'))
-    .getReader();
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    size += value.length;
-    if (size > limit) {
-      void reader.cancel().catch(() => undefined);
-      throw new TooLarge();
-    }
-    chunks.push(value);
-  }
-  return new TextDecoder('utf-8', { fatal: true }).decode(
-    await new Blob(chunks as BlobPart[]).arrayBuffer(),
-  );
-}
-
 /** A skin as a code for a QR code or to paste: its recipe, without the image. */
 export async function encodeSkinCode(skin: CustomSkin): Promise<string> {
-  return `${SKIN_CODE_PREFIX}${toBase64Url(await deflate(JSON.stringify(recipeOf(skin))))}`;
+  return `${SKIN_CODE_PREFIX}${toBase64Url(await deflateRaw(new TextEncoder().encode(JSON.stringify(recipeOf(skin)))))}`;
 }
 
 /** A skin code read back, scanned or pasted: refused if too long, not a skin code, or a skin that fails its checks. */
@@ -176,14 +142,16 @@ export async function readSkinCode(code: string): Promise<SkinRead> {
   if (!text.startsWith(SKIN_CODE_PREFIX)) return { ok: false, error: 'format' };
   let raw: unknown;
   try {
-    raw = JSON.parse(
-      await inflate(
-        fromBase64Url(text.slice(SKIN_CODE_PREFIX.length)),
-        MAX_RECIPE_BYTES,
-      ),
+    const recipe = await inflateRaw(
+      fromBase64Url(text.slice(SKIN_CODE_PREFIX.length)),
+      MAX_RECIPE_BYTES,
     );
+    raw = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(recipe));
   } catch (error) {
-    return { ok: false, error: error instanceof TooLarge ? 'size' : 'format' };
+    return {
+      ok: false,
+      error: error instanceof InflateLimitError ? 'size' : 'format',
+    };
   }
   return judge(raw);
 }

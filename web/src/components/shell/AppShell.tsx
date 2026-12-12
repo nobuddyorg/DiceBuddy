@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, ViewTransition } from 'react';
 import { useQuickRollPress } from '@/components/palette/PaletteButton';
 import { SmartDiceRolls } from '@/components/smartdice/SmartDice';
 import { useI18n } from '@/i18n/useI18n';
-import { INTRO_STORAGE_KEY } from '@/lib/appearance';
+import { INTRO_STORAGE_KEY } from '@/appearance/appearance';
 import { FONT_WAIT_MS, showPage } from '@/lib/boot';
 import { useReducedMotion } from '@/lib/useMotion';
 import { useServiceWorker } from '@/lib/useServiceWorker';

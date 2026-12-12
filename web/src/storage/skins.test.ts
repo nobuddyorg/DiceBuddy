@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { copySkin } from '@/lib/customSkin';
-import { WORLD_SKINS } from '@/lib/worldSkins';
+import { copySkin } from '@/appearance/customSkin';
+import { WORLD_SKINS } from '@/appearance/worldSkins';
 
 import type { SkinRecord } from './schema';
 import { exportSkin, importSkin } from './skins';

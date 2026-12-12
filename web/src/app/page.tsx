@@ -7,7 +7,7 @@ import { cameraRoll } from '@/camera/roll';
 import { CameraReader } from '@/components/camera/CameraReader';
 import { RareCelebration } from '@/components/fx/RareCelebration';
 import { CopyLinkButton } from '@/components/palette/CopyLinkButton';
-import { usePageShortcut } from '@/components/palette/PowerTools';
+import { usePageShortcut } from '@/components/palette/usePowerTools';
 import { CollectionPick } from '@/components/roll/CollectionPick';
 import { FallacyHint } from '@/components/roll/FallacyHint';
 import { GameMasterButton } from '@/components/roll/GameMaster';

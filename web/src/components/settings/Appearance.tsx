@@ -19,20 +19,20 @@ import {
   type Appearance,
   type Palette,
   type SkinChoice,
-} from '@/lib/appearance';
+} from '@/appearance/appearance';
 import { reducedMotionNow } from '@/lib/useMotion';
 import {
   mirrorAppearance,
   resolveTheme,
   THEME_MEDIA_QUERY,
   useTheme,
-} from '@/lib/useTheme';
+} from '@/appearance/useTheme';
 import {
   isCustomSkinId,
   NO_SKIN,
   SKIN_CHOICES,
   worldSkin,
-} from '@/lib/worldSkins';
+} from '@/appearance/worldSkins';
 import { useAppState } from '@/state/AppState';
 
 /**

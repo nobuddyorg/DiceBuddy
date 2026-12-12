@@ -10,7 +10,7 @@ import {
 } from '@/engine/reverse';
 import { CopyLinkButton } from '@/components/palette/CopyLinkButton';
 import { calculatorUrl, copyLink } from '@/components/palette/links';
-import { usePageShortcut } from '@/components/palette/PowerTools';
+import { usePageShortcut } from '@/components/palette/usePowerTools';
 import { useI18n } from '@/i18n/useI18n';
 import type { CalculatorLink } from '@/lib/deepLink';
 import { formatPercent } from '@/lib/format';

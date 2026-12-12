@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 
 import { useI18n } from '@/i18n/useI18n';
-import { PALETTES, schemeFor } from '@/lib/appearance';
+import { PALETTES, schemeFor } from '@/appearance/appearance';
 import { formatNumber, formatPercent } from '@/lib/format';
 import { useClientValue } from '@/lib/useClientValue';
 import { useReducedMotion } from '@/lib/useMotion';

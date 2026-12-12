@@ -79,7 +79,7 @@ describe('themeStylesheet', () => {
 
   it('is what src/app/themes/tokens.css holds (regenerate with `npx vitest run -u`)', async () => {
     await expect(
-      `/* Generated from src/lib/themes.ts by src/lib/themeCss.test.ts: edit the registry, then run \`npx vitest run -u\`. */\n${css}\n`,
+      `/* Generated from src/appearance/themes.ts by src/appearance/themeCss.test.ts: edit the registry, then run \`npx vitest run -u\`. */\n${css}\n`,
     ).toMatchFileSnapshot('../app/themes/tokens.css');
   });
 
