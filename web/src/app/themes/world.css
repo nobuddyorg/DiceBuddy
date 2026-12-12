@@ -34,6 +34,13 @@
   font-synthesis-weight: none;
 }
 
+/* A card's title a step larger than the body: a display face comes in one weight, often a light serif, and at the
+   body's size it read weaker than the bold labels under it ("Your dice" over "Dice"). */
+[data-skin] .card :is(h2, h3).text-base {
+  font-size: 1.125rem;
+  line-height: 1.5rem;
+}
+
 /* The big figures (a roll's total, the dice) in the skin's numeral face. */
 [data-skin] .numeral {
   font-family: var(--font-numeral);

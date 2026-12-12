@@ -93,7 +93,7 @@ export function CheatSheet() {
                   <button
                     key={saved.id}
                     type="button"
-                    className={chipButton}
+                    className={`${chipButton} [overflow-wrap:anywhere]`}
                     aria-pressed={sheet.includes(saved.notation)}
                     disabled={!room && !sheet.includes(saved.notation)}
                     onClick={() =>

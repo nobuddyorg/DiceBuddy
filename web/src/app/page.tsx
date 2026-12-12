@@ -24,7 +24,7 @@ import { Icon } from '@/components/shell/Icon';
 import { SmartDicePanel } from '@/components/smartdice/SmartDice';
 import { Card } from '@/components/ui/Card';
 import { SkeletonCard } from '@/components/ui/Skeleton';
-import { primaryButton, secondaryButton } from '@/components/ui/classes';
+import { panel, primaryButton, secondaryButton } from '@/components/ui/classes';
 import { InfoButton } from '@/components/ui/Info';
 import { Switch } from '@/components/ui/Switch';
 import { diceCount } from '@/engine/dice';
@@ -181,7 +181,7 @@ export default function RollPage() {
           </button>
         )}
         {(features.hiddenRolls || features.manualEntry) && (
-          <div className="divide-y divide-border rounded-xl border border-border bg-card px-4">
+          <div className={`${panel} divide-y divide-border`}>
             {features.hiddenRolls && (
               <Switch
                 label={t('roll.hidden')}
@@ -204,25 +204,7 @@ export default function RollPage() {
         )}
       </div>
 
-      {features.smartDice && <SmartDicePanel />}
-      {features.cameraReader && (
-        <Card title={t('camera.title')} testId="camera-card">
-          <CameraReader
-            saveLabel={t('camera.saveRoll')}
-            onSave={(values) =>
-              void app
-                .addRoll({
-                  ...cameraRoll(values),
-                  source: 'manual',
-                  via: 'camera',
-                  hidden,
-                })
-                .then((record) => setMessage(announcement(record, t, locale)))
-            }
-          />
-        </Card>
-      )}
-
+      {/* The result right under the button that made it; the other ways in (smart dice, the camera) follow. */}
       <div
         aria-live="polite"
         className="sr-only"
@@ -288,6 +270,25 @@ export default function RollPage() {
         >
           {t('roll.empty')}
         </p>
+      )}
+
+      {features.smartDice && <SmartDicePanel />}
+      {features.cameraReader && (
+        <Card title={t('camera.title')} testId="camera-card">
+          <CameraReader
+            saveLabel={t('camera.saveRoll')}
+            onSave={(values) =>
+              void app
+                .addRoll({
+                  ...cameraRoll(values),
+                  source: 'manual',
+                  via: 'camera',
+                  hidden,
+                })
+                .then((record) => setMessage(announcement(record, t, locale)))
+            }
+          />
+        </Card>
       )}
 
       <FallacyHint />

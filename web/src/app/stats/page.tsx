@@ -146,7 +146,8 @@ function Stats() {
         }
       >
         <BarChart
-          title={t('stats.perMonth', { year })}
+          // A year is a name, not a quantity: 2026, never "2,026".
+          title={t('stats.perMonth', { year: String(year) })}
           description={t('stats.perMonthDescription')}
           bars={months.map((count, month) => ({
             label: monthName.format(new Date(year, month, 1)),

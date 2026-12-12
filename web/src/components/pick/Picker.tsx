@@ -8,6 +8,7 @@ import {
   primaryButton,
   secondaryButton,
   chipButton,
+  shortInput,
 } from '@/components/ui/classes';
 import { turnOrder } from '@/components/timer/order';
 import { handOverRoster } from '@/components/timer/useTurnClock';
@@ -438,7 +439,7 @@ export function Picker() {
             max={MAX_FINGERS}
             value={count}
             onChange={(event) => setCount(event.target.value)}
-            className="min-h-11 w-20 rounded-lg border border-control-border bg-card px-3 text-base"
+            className={shortInput}
             data-testid="pick-count"
           />
         </div>

@@ -34,6 +34,17 @@
   initial-value: 0deg;
 }
 
+/*
+ * What every theme derives from its own colours, set wherever a theme's attributes are (the page, and a theme's or a
+ * skin's preview in Settings): the accent's glow behind the roll button, the bottom bar's pill and a rare roll's ring,
+ * and the two chance bands a chart shades (±1σ stronger than ±2σ). A skin may set its own (themes/skins.css).
+ */
+:where(:root, [data-theme], [data-palette], [data-accent], [data-skin]) {
+  --accent-glow: color-mix(in oklab, var(--accent) 55%, transparent);
+  --chart-band-1: color-mix(in oklab, var(--chart-highlight) 18%, transparent);
+  --chart-band-2: color-mix(in oklab, var(--chart-highlight) 9%, transparent);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -85,6 +96,10 @@
     background-size:
       auto,
       100% 100lvh;
+    /* What the page scrolls into view – a focused control, a linked section – lands clear of the sticky header and the
+       bottom bar instead of under them (WCAG 2.4.11, focus not obscured). */
+    scroll-padding-block: calc(3.5rem + env(safe-area-inset-top))
+      calc(5rem + env(safe-area-inset-bottom));
   }
 
   /* The stream overlay (/overlay/), an OBS browser source: nothing behind its cards but the stream. */
@@ -112,6 +127,14 @@
   /* A table keeps its figures whole: a wide one scrolls in its frame instead. */
   table {
     overflow-wrap: normal;
+  }
+
+  /* A control's own label ("Rename", "Add player", a segmented option) keeps its words whole and wraps between them:
+     breaking anywhere let a squeezed button read "Rena / me" and the language picker spell "English" down the screen.
+     A word still breaks if it alone is wider than the control. A control that shows a name someone typed opts back
+     into breaking anywhere (`[overflow-wrap:anywhere]`). */
+  :where(button, label, legend, summary) {
+    overflow-wrap: break-word;
   }
 
   *,

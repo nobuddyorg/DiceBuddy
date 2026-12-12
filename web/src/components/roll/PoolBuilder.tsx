@@ -25,7 +25,15 @@ import {
 import { useI18n } from '@/i18n/useI18n';
 import { namedDie, useAppState } from '@/state/AppState';
 
-import { chipButton, input, quietButton, secondaryButton } from '../ui/classes';
+import {
+  chipButton,
+  inlineButton,
+  inlineForm,
+  inlineInput,
+  input,
+  primaryButton,
+  quietButton,
+} from '../ui/classes';
 import { Dialog } from '../ui/Dialog';
 import { NumberField } from '../ui/NumberField';
 
@@ -145,7 +153,7 @@ export function PoolBuilder({
           <button
             key={record.id}
             type="button"
-            className={chipButton}
+            className={`${chipButton} [overflow-wrap:anywhere]`}
             disabled={full}
             onClick={() => add(namedDie(record))}
             aria-label={t('builder.addDie', { die: record.name })}
@@ -309,7 +317,7 @@ function CustomDieDialog({
       </label>
       <button
         type="button"
-        className={secondaryButton}
+        className={primaryButton}
         disabled={!die}
         onClick={() => {
           if (die) onAdd(die, count);
@@ -353,7 +361,8 @@ function Favourites({
             >
               <button
                 type="button"
-                className={`${quietButton} rounded-r-none`}
+                // A favourite's name is typed by someone: it may be one long word and breaks anywhere to fit.
+                className={`${quietButton} rounded-r-none [overflow-wrap:anywhere]`}
                 onClick={() => onPick(saved.notation)}
                 data-testid="favourite"
               >
@@ -375,7 +384,7 @@ function Favourites({
         </ul>
       )}
       <form
-        className="flex gap-2"
+        className={inlineForm}
         onSubmit={(event) => {
           event.preventDefault();
           if (!notation || !name.trim()) return;
@@ -388,7 +397,7 @@ function Favourites({
         </label>
         <input
           id={nameId}
-          className={input}
+          className={inlineInput}
           placeholder={t('builder.favouriteName')}
           value={name}
           onChange={(event) => setName(event.target.value)}
@@ -396,7 +405,7 @@ function Favourites({
         />
         <button
           type="submit"
-          className={secondaryButton}
+          className={inlineButton}
           disabled={!notation || !name.trim()}
           data-testid="favourite-save"
         >

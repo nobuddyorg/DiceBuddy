@@ -106,7 +106,7 @@ export function CompareLab() {
                 return (
                   <label
                     key={record.id}
-                    className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-control-border bg-card px-3 text-sm font-semibold transition-colors has-[:checked]:border-foreground has-[:checked]:bg-foreground has-[:checked]:text-background has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent"
+                    className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-control-border bg-card px-3 text-sm font-semibold [overflow-wrap:anywhere] transition-colors has-[:checked]:border-foreground has-[:checked]:bg-foreground has-[:checked]:text-background has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent"
                   >
                     <input
                       type="checkbox"

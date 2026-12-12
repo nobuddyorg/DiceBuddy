@@ -5,7 +5,9 @@ import { useState } from 'react';
 import { useI18n } from '@/i18n/useI18n';
 
 import { ChartFrame, DataTable, Tooltip } from './ChartFrame';
+import { useChartWidth } from './useChartWidth';
 import {
+  chartHeight,
   extent,
   linearScale,
   nearestIndex,
@@ -37,8 +39,10 @@ export interface Band {
   readonly strength: 1 | 2;
 }
 
-const WIDTH = 640;
-const HEIGHT = 260;
+/** The drawing's width before the chart has been measured, and its least and greatest height. */
+const FALLBACK_WIDTH = 640;
+const MIN_HEIGHT = 200;
+const MAX_HEIGHT = 260;
 const MARGIN = { top: 12, right: 12, bottom: 28, left: 48 };
 
 function MarkerShape({
@@ -123,6 +127,9 @@ export function LineChart({
   testId?: string;
 }) {
   const { t } = useI18n();
+  // Drawn in the page's own pixels, so its labels keep their size on a phone.
+  const [svgRef, width] = useChartWidth<SVGSVGElement>(FALLBACK_WIDTH);
+  const height = chartHeight(width, MIN_HEIGHT, MAX_HEIGHT);
   const [hoverX, setHoverX] = useState<number>();
   const xs = [
     ...new Set([
@@ -136,8 +143,8 @@ export function LineChart({
   ];
   const [xMin, xMax] = xs.length ? [xs[0], xs[xs.length - 1]] : [0, 1];
   const [yMin, yMax] = extent(ys, zeroLine ? [0] : []);
-  const x = linearScale([xMin, xMax], [MARGIN.left, WIDTH - MARGIN.right]);
-  const y = linearScale([yMin, yMax], [HEIGHT - MARGIN.bottom, MARGIN.top]);
+  const x = linearScale([xMin, xMax], [MARGIN.left, width - MARGIN.right]);
+  const y = linearScale([yMin, yMax], [height - MARGIN.bottom, MARGIN.top]);
   const yTicks = niceTicks(yMin, yMax, 5);
   const xTicks = niceTicks(xMin, xMax, 6).filter(
     (tick) => Number.isInteger(tick) || xMax - xMin < 10,
@@ -227,7 +234,7 @@ export function LineChart({
   const pick = (clientX: number, element: SVGSVGElement) => {
     if (xs.length === 0) return;
     const box = element.getBoundingClientRect();
-    const position = ((clientX - box.left) / box.width) * WIDTH;
+    const position = ((clientX - box.left) / box.width) * width;
     setHoverX(xs[nearestIndex(xs.map(x), position)]);
   };
 
@@ -240,7 +247,8 @@ export function LineChart({
       testId={testId}
     >
       <svg
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+        ref={svgRef}
+        viewBox={`0 0 ${width} ${height}`}
         className="h-auto w-full touch-pan-y select-none"
         onPointerMove={(event) => pick(event.clientX, event.currentTarget)}
         onPointerDown={(event) => pick(event.clientX, event.currentTarget)}
@@ -260,7 +268,7 @@ export function LineChart({
           <g key={tick}>
             <line
               x1={MARGIN.left}
-              x2={WIDTH - MARGIN.right}
+              x2={width - MARGIN.right}
               y1={y(tick)}
               y2={y(tick)}
               stroke={
@@ -285,7 +293,7 @@ export function LineChart({
           <text
             key={tick}
             x={x(tick)}
-            y={HEIGHT - MARGIN.bottom + 16}
+            y={height - MARGIN.bottom + 16}
             textAnchor="middle"
             fontSize="11"
             fill="var(--muted-foreground)"
@@ -323,14 +331,14 @@ export function LineChart({
             x1={x(hoverX)}
             x2={x(hoverX)}
             y1={MARGIN.top}
-            y2={HEIGHT - MARGIN.bottom}
+            y2={height - MARGIN.bottom}
             stroke="var(--control-border)"
             strokeDasharray="3 3"
           />
         )}
       </svg>
       {hoverX !== undefined && (
-        <Tooltip x={x(hoverX) / WIDTH}>
+        <Tooltip x={x(hoverX) / width}>
           <div className="font-bold">
             {xName} {formatX(hoverX)}
           </div>

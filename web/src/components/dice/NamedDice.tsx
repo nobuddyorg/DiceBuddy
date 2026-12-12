@@ -394,7 +394,7 @@ function NamedDieCard({
           />
           {die.name}
           {die.jailed && (
-            <span className="rounded bg-danger px-2 py-0.5 text-xs text-white">
+            <span className="rounded bg-danger px-2 py-0.5 text-xs font-semibold text-background">
               {t('jail.jailed')}
             </span>
           )}

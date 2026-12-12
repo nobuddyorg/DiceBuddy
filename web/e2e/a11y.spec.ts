@@ -99,6 +99,13 @@ for (const theme of ['light', 'dark'] as const) {
       await expectNoViolations(page);
       await page.getByTestId('die-save').click();
       await expect(page.getByTestId('loaded-odds')).toBeVisible();
+      // Filling the editor scrolled the page, and the shorter page after saving can leave a figure's info button half
+      // under the sticky header, which axe counts as a too-small target. The page is judged from its top.
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await expectNoViolations(page);
+      // In jail, its title carries a red badge: white on the dark theme's light red failed the contrast minimum.
+      await page.getByTestId('jail-toggle').click();
+      await expect(page.getByTestId('jail-bars')).toBeVisible();
       await expectNoViolations(page);
       // A hidden roll to fudge, a result waiting and a limit: every part of the panel shows.
       await page.goto('./');

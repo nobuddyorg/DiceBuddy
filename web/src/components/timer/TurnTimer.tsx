@@ -3,7 +3,11 @@
 import Link from 'next/link';
 import { useId, useState } from 'react';
 
-import { primaryButton, secondaryButton } from '@/components/ui/classes';
+import {
+  primaryButton,
+  secondaryButton,
+  shortInput,
+} from '@/components/ui/classes';
 import { Segmented } from '@/components/ui/Segmented';
 import { Switch } from '@/components/ui/Switch';
 import { useI18n } from '@/i18n/useI18n';
@@ -63,7 +67,10 @@ export function TurnTimer() {
       className="flex min-h-dvh flex-col bg-background text-foreground"
       data-testid="timer-page"
     >
-      <div className="flex flex-wrap items-center gap-2 px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2">
+      {/* Over a new game's form, the bar keeps to the form's column; over a running clock, to the screen's edges. */}
+      <div
+        className={`flex w-full flex-wrap items-center gap-2 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2 ${state ? 'px-3' : 'mx-auto max-w-xl px-4'}`}
+      >
         <Link
           href="/session/"
           className={secondaryButton}
@@ -184,7 +191,7 @@ function Setup({ clock }: { clock: ReturnType<typeof useTurnClock> }) {
             max={MAX_CLOCK_PLAYERS}
             value={count}
             onChange={(event) => setCount(event.target.value)}
-            className="min-h-11 w-24 rounded-lg border border-control-border bg-card px-3 text-base"
+            className={shortInput}
             data-testid="timer-count"
           />
           <p className="text-sm text-muted-foreground">

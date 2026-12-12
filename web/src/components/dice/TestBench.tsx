@@ -109,7 +109,7 @@ export function TestBench({ initialDie }: { initialDie?: string }) {
               <button
                 key={d.id}
                 type="button"
-                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-control-border bg-card px-3 text-sm font-semibold transition-colors hover:bg-muted aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-control-border bg-card px-3 text-sm font-semibold [overflow-wrap:anywhere] transition-colors hover:bg-muted aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background"
                 aria-pressed={choice === d.id}
                 onClick={() => setChoice(d.id)}
               >
