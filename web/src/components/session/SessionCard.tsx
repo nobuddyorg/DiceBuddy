@@ -101,7 +101,7 @@ function drawCard(
 
 /** Renders the session's key figures to a PNG and shares it, or downloads it where sharing files is not supported. */
 export function SessionCard() {
-  const { t, locale } = useI18n();
+  const { t, locale, tCount } = useI18n();
   const app = useAppState();
   const [status, setStatus] = useState('');
   const session = app.session;
@@ -110,7 +110,7 @@ export function SessionCard() {
   const create = async () => {
     const data = cardData(app.rolls, app.players);
     const lines = [
-      t('card.rolls', { count: data.rolls }),
+      tCount('card.rolls', data.rolls),
       t('card.luck', {
         percent: formatPercent(data.luck.percentile, locale),
         deviation: formatSigned(data.luck.averageStandardised, locale),

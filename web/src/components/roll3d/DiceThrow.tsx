@@ -8,7 +8,7 @@ import { prefersReducedMotion } from '@/feedback/sound';
 import { impactFeedback, rollFeedback } from '@/feedback/useRollFeedback';
 import { useI18n } from '@/i18n/useI18n';
 import { useAppState } from '@/state/AppState';
-import { skinFeedback } from '@/lib/worldSkins';
+import { skinFeedback } from '@/appearance/worldSkins';
 import { rollCue } from '@/state/useRoller';
 import type { RollRecord, Settings } from '@/storage/schema';
 

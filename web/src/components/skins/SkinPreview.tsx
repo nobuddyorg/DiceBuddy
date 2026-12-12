@@ -4,7 +4,7 @@ import type { CSSProperties } from 'react';
 
 import { useI18n } from '@/i18n/useI18n';
 import { objectUrl } from '@/lib/objectUrl';
-import type { Scheme } from '@/lib/themes';
+import type { Scheme } from '@/appearance/themes';
 
 /**
  * A skin as the page would wear it, in one scheme: its pattern and light (and image, under its scrim), a card with its

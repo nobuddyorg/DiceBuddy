@@ -129,9 +129,15 @@ export async function storedRecords<T = Record<string, unknown>>(
     (name) =>
       new Promise<T[]>((resolve) => {
         const open = indexedDB.open('dicebuddy');
+        // Before the app has made its database, opening it here would make an empty one the app then fails to upgrade.
+        open.onupgradeneeded = () => open.transaction?.abort();
         open.onerror = () => resolve([]);
         open.onsuccess = () => {
           const database = open.result;
+          if (!database.objectStoreNames.contains(name)) {
+            database.close();
+            return resolve([]);
+          }
           const read = database.transaction(name).objectStore(name).getAll();
           read.onerror = () => {
             database.close();
@@ -219,4 +225,35 @@ export async function chooseLook(
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem('appearance') ?? ''))
     .toContain(`"palette":"${look.palette}"`);
+}
+
+/**
+ * Settings are saved in the background: waits until the database holds what the test just chose, so a reload or
+ * navigation cannot cut the write short.
+ */
+export async function settingsStored(
+  page: Page,
+  check: (settings: Record<string, unknown>) => boolean,
+): Promise<void> {
+  await expect
+    .poll(async () => {
+      const [record] = await storedRecords<{
+        value?: Record<string, unknown>;
+      }>(page, 'settings');
+      return record?.value !== undefined && check(record.value);
+    })
+    .toBe(true);
+}
+
+/** Whether this browser can draw the 3D dice at all; without WebGL a roll keeps its numbers-only path. */
+export async function hasWebGL(page: Page): Promise<boolean> {
+  return page.evaluate(
+    () => document.createElement('canvas').getContext('webgl2') !== null,
+  );
+}
+
+/** Opens a sharing code's details and reads the code as text. */
+export async function readCode(page: Page, testId: string): Promise<string> {
+  await page.getByTestId(testId).locator('summary').click();
+  return page.getByTestId(`${testId}-text`).inputValue();
 }

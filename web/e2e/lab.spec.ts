@@ -1,9 +1,9 @@
 import { readFile } from 'node:fs/promises';
 
-import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 
 import { enableFeature, expect, storedRecords, test } from './fixture';
+import { expectNoViolations } from './axe';
 
 const verdict = (page: Page) =>
   page.getByTestId('lab-verdict').locator('[data-verdict]').first();
@@ -36,6 +36,24 @@ async function nameDie(page: Page, name: string) {
     )
     .toBe(true);
 }
+
+test('the bench counts one roll, then two, in the right form', async ({
+  page,
+}) => {
+  await enableFeature(page, 'diceWorkshop');
+  await page.goto('dice/#bench');
+  await page.getByTestId('bench-face-6').click();
+  await expect(page.getByTestId('lab-verdict')).toContainText('1 roll');
+  await expect(page.getByTestId('lab-verdict')).not.toContainText('1 rolls');
+  await expect(page.getByTestId('bench-face-6')).toHaveAccessibleName(
+    '6, entered 1 time',
+  );
+  await page.getByTestId('bench-face-6').click();
+  await expect(page.getByTestId('lab-verdict')).toContainText('2 rolls');
+  await expect(page.getByTestId('bench-face-6')).toHaveAccessibleName(
+    '6, entered 2 times',
+  );
+});
 
 test('rapid entry of a loaded die reaches “likely biased”, and undo takes entries back', async ({
   page,
@@ -239,27 +257,21 @@ for (const theme of ['light', 'dark'] as const)
         page,
       }) => {
         await page.getByTestId('lab-view').getByText(view).click();
-        await expectNoViolations(page);
+        await expectNoViolationsFromTop(page);
       });
 
     test('comparing dice has no WCAG violations', async ({ page }) => {
       await page.goto('dice/#compare');
       await expect(page.getByTestId('compare-fairest')).toBeVisible();
-      await expectNoViolations(page);
+      await expectNoViolationsFromTop(page);
     });
   });
 
-async function expectNoViolations(page: Page) {
-  // Analyse from the top, as a visitor arrives: half-way down, the sticky header covers whatever scrolled under it,
-  // which axe counts as a too-small target although scrolling reveals it.
+/**
+ * Analysed from the top, as a visitor arrives: half-way down, the sticky header covers whatever scrolled under it,
+ * which axe counts as a too-small target although scrolling reveals it.
+ */
+async function expectNoViolationsFromTop(page: Page) {
   await page.evaluate(() => window.scrollTo(0, 0));
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-  expect(
-    violations.map(
-      (v) =>
-        `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(' ')).join(', ')})`,
-    ),
-  ).toEqual([]);
+  await expectNoViolations(page);
 }

@@ -18,7 +18,7 @@ import type { RollRecord } from '@/storage/schema';
 import { chipButton, input, primaryButton, quietButton } from '../ui/classes';
 import { MiniDistribution } from './MiniDistribution';
 import { PowerIcon } from './PowerIcon';
-import type { QuickRollRequest } from './PowerTools';
+import type { QuickRollRequest } from './usePowerTools';
 import { Sheet } from './Sheet';
 import { useRollNotation } from './useRollNotation';
 
@@ -62,7 +62,7 @@ function QuickRollBody({
   titleId: string;
   onClose: () => void;
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, tCount } = useI18n();
   const app = useAppState();
   const rollNotation = useRollNotation();
   const message = useNotationMessage();
@@ -185,7 +185,7 @@ function QuickRollBody({
           className={`-mt-2 text-sm ${parsed.ok ? 'text-muted-foreground' : 'text-danger'}`}
         >
           {parsed.ok
-            ? t('builder.diceCount', { count: diceCount(parsed.pool) })
+            ? tCount('builder.diceCount', diceCount(parsed.pool))
             : message(parsed.error)}
         </p>
 

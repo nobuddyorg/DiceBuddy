@@ -5,7 +5,12 @@ import { useEffect, useId, useState } from 'react';
 import { faceList, type Die } from '@/engine/dice';
 import type { SequentialReport } from '@/engine/sequential';
 import { useI18n } from '@/i18n/useI18n';
-import { formatNumber, formatPercent } from '@/lib/format';
+import {
+  formatNumber,
+  formatPValue,
+  formatPercent,
+  formatWholePercent,
+} from '@/lib/format';
 import { useAppState } from '@/state/AppState';
 import {
   dieExport,
@@ -17,7 +22,7 @@ import {
 import { Card } from '../ui/Card';
 import { input, label, primaryButton, secondaryButton } from '../ui/classes';
 import { drawCertificate } from './certificate';
-import { biasText, formatEvidence, wholePercent } from './LabFrame';
+import { biasText, formatEvidence } from './LabFrame';
 
 function download(name: string, blob: Blob) {
   const url = URL.createObjectURL(blob);
@@ -44,7 +49,7 @@ export function ReportCard({
   entries: readonly LabEntry[];
   sentence: string;
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, tCount } = useI18n();
   const app = useAppState();
   const importId = useId();
   const [image, setImage] = useState<{ url: string; blob: Blob }>();
@@ -72,13 +77,13 @@ export function ReportCard({
         [t('dice.rolls'), formatNumber(report.rolls, locale)],
         [t('lab.evidence'), formatEvidence(report.peakLogEvidence, locale)],
         [t('lab.card.bound'), biasText(report, locale, t)],
-        [t('lab.pValue'), formatNumber(report.pValue, locale, 3)],
+        [t('lab.pValue'), formatPValue(report.pValue, locale, 3)],
       ],
       chart: t('lab.card.chart'),
       faceLabels: die.faces.map(String),
       footer: t('lab.card.footer', {
         alpha: formatPercent(report.alpha, locale),
-        tolerance: wholePercent(report.tolerance, locale),
+        tolerance: formatWholePercent(report.tolerance, locale),
       }),
     });
     const blob = await new Promise<Blob | null>((resolve) =>
@@ -137,7 +142,7 @@ export function ReportCard({
     }
     await app.addBenchRolls(die, parsed.entries);
     setPasted('');
-    setStatus(t('lab.import.done', { count: parsed.entries.length }));
+    setStatus(tCount('lab.import.done', parsed.entries.length));
   };
 
   return (

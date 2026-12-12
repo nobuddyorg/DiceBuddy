@@ -30,6 +30,59 @@ test.describe('rolling', () => {
     },
   );
 
+  // The pool above the button pushes the result below a phone's fold; with extras on, all of it. A tap that seems to
+  // do nothing is no answer: the new result comes into view, as far as the Roll button stays on screen for the next.
+  test('a new result comes into view, and the roll button stays in reach', async ({
+    page,
+  }) => {
+    await enableFeature(page, [
+      'favourites',
+      'hiddenRolls',
+      'manualEntry',
+      'tableMode',
+    ]);
+    await page.goto('./');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByTestId('roll-button').click();
+    await expect(page.getByTestId('odds-atMost')).toBeInViewport();
+    await expect(page.getByTestId('roll-button')).toBeInViewport();
+    // Rolling again from there keeps both in view.
+    await page.getByTestId('roll-button').click();
+    await expect(page.getByTestId('odds-atMost')).toBeInViewport();
+    await expect(page.getByTestId('roll-button')).toBeInViewport();
+    // A short screen: the button goes no higher than the top, and as much of the result as fits shows under it.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.setViewportSize({ width: 360, height: 560 });
+    await page.getByTestId('roll-button').click();
+    await expect(page.getByTestId('roll-button')).toBeInViewport();
+    await expect(page.getByTestId('roll-total')).toBeInViewport();
+  });
+
+  test('a first visit points to the extras, until something is rolled', async ({
+    page,
+  }) => {
+    await page.goto('./');
+    await expect(page.getByTestId('roll-extras-hint')).toBeVisible();
+    await page.getByTestId('roll-button').click();
+    await expect(page.getByTestId('roll-extras-hint')).toHaveCount(0);
+  });
+
+  test('the pointer to the extras leads to them, and goes once one is on', async ({
+    page,
+  }) => {
+    await page.goto('./');
+    await page
+      .getByTestId('roll-extras-hint')
+      .getByRole('link', { name: 'Choose extras' })
+      .click();
+    await expect(page).toHaveURL(/settings\/#features$/);
+    await expect(page.getByTestId('feature-settings')).toBeInViewport();
+    await page.getByTestId('feature-favourites').check();
+    await page.getByTestId('nav-roll').click();
+    await expect(page.getByTestId('roll-empty')).toBeVisible();
+    await expect(page.getByTestId('roll-extras-hint')).toHaveCount(0);
+  });
+
   test('a mistyped pool is explained, and the roll button waits for a valid one', async ({
     page,
   }) => {
@@ -51,6 +104,24 @@ test.describe('rolling', () => {
     await page.getByTestId('pool-builder-add-d4').click();
     await expect(page.getByTestId('pool-builder-input')).toHaveValue(
       '2d20+1d4',
+    );
+  });
+
+  test('a die added to notation with a typo keeps what was typed', async ({
+    page,
+  }) => {
+    await page.goto('./');
+    await page.getByTestId('pool-builder-input').fill('4d6+2d8+3dd10');
+    await expect(page.getByTestId('roll-button')).toBeDisabled();
+    await page.getByTestId('pool-builder-add-d20').click();
+    await expect(page.getByTestId('pool-builder-input')).toHaveValue(
+      '4d6+2d8+3dd10+1d20',
+    );
+    // Once the typo is mended, the buttons go back to tidying the pool up.
+    await page.getByTestId('pool-builder-input').fill('4d6+2d8+3d10+1d20');
+    await page.getByTestId('pool-builder-add-d20').click();
+    await expect(page.getByTestId('pool-builder-input')).toHaveValue(
+      '4d6+2d8+3d10+2d20',
     );
   });
 

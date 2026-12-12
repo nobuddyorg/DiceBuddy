@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import { customDie, standardDie } from '@/engine/dice';
 import { parsePool } from '@/engine/notation';
-import { LANGUAGE_REGISTRY } from '@/i18n/languages';
+import { LANGUAGE_REGISTRY, loadDictionary } from '@/i18n/languages';
 
 import {
   cheapToPreview,
@@ -14,6 +14,13 @@ import {
   parseVersus,
   rank,
 } from './paletteQuery';
+
+/** Every registered language with its dictionary, as the app loads it. */
+const DICTIONARIES = await Promise.all(
+  LANGUAGE_REGISTRY.map(
+    async ({ code }) => [code, await loadDictionary(code)] as const,
+  ),
+);
 
 const valid = (text: string) => parsePool(text).ok;
 
@@ -196,7 +203,7 @@ describe('parseIntent', () => {
     });
   });
 
-  it.each(LANGUAGE_REGISTRY.map(({ code, dictionary }) => [code, dictionary]))(
+  it.each(DICTIONARIES)(
     'answers the question the %s help gives as an example',
     (code, dictionary) => {
       const help = dictionary.help as { power: { text: string } };

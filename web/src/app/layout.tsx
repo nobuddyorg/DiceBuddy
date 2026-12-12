@@ -5,7 +5,7 @@ import { PowerTools } from '@/components/palette/PowerTools';
 import { AppShell } from '@/components/shell/AppShell';
 import { I18nProvider } from '@/i18n/I18nProvider';
 import { languageInitScript } from '@/i18n/languages';
-import { appearanceInitScript } from '@/lib/appearance';
+import { appearanceInitScript } from '@/appearance/appearance';
 import { bootScript } from '@/lib/boot';
 import { AppStateProvider } from '@/state/AppState';
 
@@ -19,7 +19,7 @@ const THEME_COLORS = [
 
 // Inline and blocking on purpose: anything deferred runs after first paint, the flash this prevents.
 // It sets light/dark, palette, accent, grain, motion and a world skin (with its fonts) from what localStorage holds
-// (lib/appearance.ts).
+// (appearance/appearance.ts).
 const THEME_INIT_SCRIPT = appearanceInitScript(basePath);
 
 // Same pre-paint trick for `<html lang>`, generated from the language registry and deciding as pickLanguage does

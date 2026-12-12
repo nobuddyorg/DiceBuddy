@@ -5,7 +5,14 @@ import { useId, useState } from 'react';
 import { useI18n } from '@/i18n/useI18n';
 import { useAppState } from '@/state/AppState';
 
-import { dangerButton, input, secondaryButton } from '../ui/classes';
+import {
+  dangerButton,
+  inlineButton,
+  inlineForm,
+  inlineInput,
+  input,
+  secondaryButton,
+} from '../ui/classes';
 import { Dialog } from '../ui/Dialog';
 
 /** Which session is current: switch, start a new one, rename or delete it. */
@@ -18,9 +25,21 @@ export function SessionPicker() {
   const [draft, setDraft] = useState<string>();
   const plays = app.sessions.filter((session) => session.kind === 'play');
   const session = app.session;
+  // A name half typed belongs to the session it was typed for: switching (here, from the palette, a new session) drops it,
+  // or Rename would give it to the session switched to.
+  const [draftFor, setDraftFor] = useState(session?.id);
+  if (draftFor !== session?.id) {
+    setDraftFor(session?.id);
+    setDraft(undefined);
+  }
 
   return (
     <div className="space-y-3" data-testid="session-picker">
+      {!session && (
+        <p className="text-sm text-muted-foreground" data-testid="session-none">
+          {t('session.noneHint')}
+        </p>
+      )}
       {plays.length > 1 && (
         <div>
           <label htmlFor={selectId} className="text-sm font-semibold">
@@ -43,7 +62,7 @@ export function SessionPicker() {
       )}
       {session && (
         <form
-          className="flex gap-2"
+          className={inlineForm}
           onSubmit={(event) => {
             event.preventDefault();
             if (draft?.trim())
@@ -56,14 +75,14 @@ export function SessionPicker() {
           </label>
           <input
             id={nameId}
-            className={input}
+            className={inlineInput}
             value={draft ?? session.name}
             onChange={(event) => setDraft(event.target.value)}
             data-testid="session-name"
           />
           <button
             type="submit"
-            className={secondaryButton}
+            className={inlineButton}
             disabled={draft === undefined}
             data-testid="session-rename"
           >

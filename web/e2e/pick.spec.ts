@@ -1,7 +1,7 @@
-import AxeBuilder from '@axe-core/playwright';
 import type { CDPSession, Page } from '@playwright/test';
 
 import { enableFeature, expect, test } from './fixture';
+import { expectNoViolations } from './axe';
 
 // The firing effects are motion: they run as for anyone who has not asked for less (the suite's default is reduced
 // motion, playwright.config.ts). The reduced-motion case has its own describe below.
@@ -57,19 +57,6 @@ class Fingers {
   }
 }
 
-/** WCAG 2.2 AA, as the shared accessibility suite checks every route. */
-async function expectNoViolations(page: Page) {
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-  expect(
-    violations.map(
-      (v) =>
-        `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(' ')).join(', ')})`,
-    ),
-  ).toEqual([]);
-}
-
 async function openPicker(page: Page) {
   await enableFeature(page, 'startPlayer');
   await page.goto('pick/');
@@ -100,7 +87,7 @@ async function spots(
 }
 
 test.describe('start player picker', () => {
-  test('is linked from the session page and the players panel', async ({
+  test('is linked from the session page, right under the players', async ({
     page,
   }) => {
     await enableFeature(page, ['players', 'startPlayer']);
@@ -109,7 +96,22 @@ test.describe('start player picker', () => {
       await page.getByTestId('player-name').fill(name);
       await page.getByTestId('player-add').click();
     }
-    await page.getByTestId('players-pick-link').click();
+    // With the table's other tools, between who plays and the log: in reach as the game starts, however long it runs.
+    const tools = page.getByTestId('session-table-tools');
+    await expect(tools.getByTestId('pick-link')).toBeVisible();
+    const order = await page
+      .locator(
+        '[data-testid="players-panel"], [data-testid="session-table-tools"], [data-testid="roll-log-empty"]',
+      )
+      .evaluateAll((nodes) =>
+        nodes.map((node) => node.getAttribute('data-testid')),
+      );
+    expect(order).toEqual([
+      'players-panel',
+      'session-table-tools',
+      'roll-log-empty',
+    ]);
+    await tools.getByTestId('pick-link').click();
     await expect(page.getByTestId('pick-stage')).toBeVisible();
     // A page of its own, without the app's bars: the whole screen is for fingers.
     await expect(page.getByTestId('nav-roll')).toHaveCount(0);

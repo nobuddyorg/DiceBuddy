@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 
-import { skinFeedback } from '@/lib/worldSkins';
+import { skinFeedback } from '@/appearance/worldSkins';
 import type { Settings } from '@/storage/schema';
 
 import type { ResultCue } from './plan';

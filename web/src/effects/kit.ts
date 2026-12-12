@@ -19,7 +19,6 @@ export function rgba(colour: string, alpha: number): string {
 export const clamp01 = (t: number) => Math.max(0, Math.min(1, t));
 export const easeOutCubic = (t: number) => 1 - (1 - clamp01(t)) ** 3;
 export const easeOutQuad = (t: number) => 1 - (1 - clamp01(t)) ** 2;
-export const easeInQuad = (t: number) => clamp01(t) ** 2;
 
 /** The size effects scale with: the shorter side of the stage. */
 export const unit = (size: { width: number; height: number }) =>

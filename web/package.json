@@ -48,7 +48,6 @@
     "mutation-testing-metrics": "^3.9.0",
     "playwright": "1.65",
     "prettier": "^3.10.2",
-    "serve": "^14.2.8",
     "typescript-eslint": "^8.75.0",
     "vitest": "^5.1.2"
   },

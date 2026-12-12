@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, ViewTransition } from 'react';
 import { useQuickRollPress } from '@/components/palette/PaletteButton';
 import { SmartDiceRolls } from '@/components/smartdice/SmartDice';
 import { useI18n } from '@/i18n/useI18n';
-import { INTRO_STORAGE_KEY } from '@/lib/appearance';
+import { INTRO_STORAGE_KEY } from '@/appearance/appearance';
 import { FONT_WAIT_MS, showPage } from '@/lib/boot';
 import { useReducedMotion } from '@/lib/useMotion';
 import { useServiceWorker } from '@/lib/useServiceWorker';
@@ -30,7 +30,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
 /** A page alone: no bars, no background, no skip link; the main landmark still says when the saved data is in. */
 function BareShell({ children }: { children: React.ReactNode }) {
-  const { ready } = useAppState();
+  const ready = useOpened();
   useShowWhenReady(ready);
   return (
     // The whole screen, though nothing on it shows: a browser source is sized as a screen.
@@ -57,7 +57,8 @@ function FullShell({
   useAppearance();
   const moved = useHasMoved(pathname);
   const { ready, settings } = useAppState();
-  const shown = useShowWhenReady(ready);
+  const opened = useOpened();
+  const shown = useShowWhenReady(opened);
   // A long press on the Roll tab rolls from wherever one is (the power tools' quick roll).
   const quickRollPress = useQuickRollPress();
   // Table mode, the start player picker and the turn timer have no bar; switched off, their pages are ordinary ones that
@@ -83,8 +84,8 @@ function FullShell({
       <main
         id="main-content"
         tabIndex={-1}
-        // Hydrated and the saved data loaded: what end-to-end tests wait for before they type.
-        data-app-ready={ready || undefined}
+        // Hydrated, in the reader's language and the saved data loaded: what end-to-end tests wait for before they type.
+        data-app-ready={opened || undefined}
         className={
           tableMode
             ? 'flex-1'
@@ -176,6 +177,13 @@ function PageTransition({
       </div>
     </ViewTransition>
   );
+}
+
+/** The app can open: the saved data is in, and the page is in the reader's language (its dictionary has arrived). */
+function useOpened(): boolean {
+  const app = useAppState();
+  const i18n = useI18n();
+  return app.ready && i18n.ready;
 }
 
 /**

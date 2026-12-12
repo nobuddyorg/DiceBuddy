@@ -1,13 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { customDie, standardDie } from '@/engine/dice';
+import { maxValue } from '@/engine/distribution';
 
-import {
-  answer,
-  chartBars,
-  defaultSumValue,
-  distributionRange,
-} from './calculator';
+import { answer, chartBars } from './calculator';
 
 const pool = { entries: [{ die: standardDie(6), count: 3 }] };
 
@@ -49,7 +45,8 @@ describe('calculator', () => {
     if (result.kind !== 'answer') throw new Error('expected an answer');
     expect(result.probability).toBeCloseTo(16 / 216);
     expect(result.inRange(3)).toBe(true);
-    expect(distributionRange(result.distribution)).toEqual([0, 3]);
+    expect(result.distribution.min).toBe(0);
+    expect(maxValue(result.distribution)).toBe(3);
   });
 
   it('refuses sums of symbol pools but counts their symbols', () => {
@@ -64,8 +61,6 @@ describe('calculator', () => {
         condition: { kind: 'symbol', label: '★' },
       }),
     ).toMatchObject({ probability: 0.75 });
-    expect(defaultSumValue(symbols)).toBe(0);
-    expect(defaultSumValue(pool)).toBe(10);
   });
 
   it('draws a wide pool in ranges, with the asked part of each range marked', () => {
@@ -107,7 +102,6 @@ describe('calculator', () => {
       reply.distribution,
     );
     expect(again.kind === 'answer' && again.summary).toBe(reply.summary);
-    expect(defaultSumValue(bigSet)).toBe(reply.summary.median);
   });
 
   it('keeps a bar per total for small pools', () => {

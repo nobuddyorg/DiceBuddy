@@ -7,17 +7,17 @@ import {
   type SequentialReport,
 } from '@/engine/sequential';
 import { useI18n } from '@/i18n/useI18n';
-import { formatNumber, formatPercent } from '@/lib/format';
+import {
+  formatNumber,
+  formatPValue,
+  formatPercent,
+  formatWholePercent,
+} from '@/lib/format';
 
 import { Card } from '../ui/Card';
 import { Figure, Formula, Inputs } from '../ui/Info';
 import { Segmented } from '../ui/Segmented';
-import {
-  biasText,
-  formatEvidence,
-  formatRelative,
-  wholePercent,
-} from './LabFrame';
+import { biasText, formatEvidence, formatRelative } from './LabFrame';
 
 /** The evidence gauge runs on a log scale from 1 : 30 to 300 : 1. */
 const GAUGE_MIN = -1.5;
@@ -68,7 +68,7 @@ export function verdictSentence(
   t: Translate,
   locale: string,
 ): string {
-  const tol = wholePercent(report.tolerance, locale);
+  const tol = formatWholePercent(report.tolerance, locale);
   const often = faceList(faces, report, 'often', t('lab.and'));
   const rarely = faceList(faces, report, 'rarely', t('lab.and'));
   const evidence = formatEvidence(report.logEvidence, locale);
@@ -81,7 +81,7 @@ export function verdictSentence(
         : report.verdict === 'looksFair'
           ? t('lab.sentence.looksFair', {
               tolerance: tol,
-              bound: wholePercent(report.deviation.upper, locale),
+              bound: formatWholePercent(report.deviation.upper, locale),
             })
           : t(
               report.verdict === 'biased'
@@ -116,8 +116,8 @@ export function LiveVerdict({
   onTolerance: (tolerance: number) => void;
   compact?: boolean;
 }) {
-  const { t, locale } = useI18n();
-  const tol = wholePercent(report.tolerance, locale);
+  const { t, locale, tCount } = useI18n();
+  const tol = formatWholePercent(report.tolerance, locale);
   const evidence = formatEvidence(report.logEvidence, locale);
   const needed = formatNumber(1 / report.alpha, locale);
   const sentence = verdictSentence(report, faces, t, locale);
@@ -166,8 +166,7 @@ export function LiveVerdict({
             {t(`lab.verdict.${report.verdict}`)}
           </p>
           <p className="text-xs text-muted-foreground tabular">
-            {t('lab.compact', {
-              rolls: report.rolls,
+            {tCount('lab.compact', report.rolls, {
               evidence,
               needed,
             })}
@@ -188,7 +187,7 @@ export function LiveVerdict({
         <div className="flex items-center justify-between gap-2">
           <span className="eyebrow">{t('lab.title')}</span>
           <span className="eyebrow tabular">
-            {t('lab.rollsSoFar', { rolls: report.rolls })}
+            {tCount('lab.rollsSoFar', report.rolls)}
           </span>
         </div>
         {headline}
@@ -204,7 +203,7 @@ export function LiveVerdict({
         />
         <Figure
           label={t('lab.pValue')}
-          value={formatNumber(report.pValue, locale, 3)}
+          value={formatPValue(report.pValue, locale, 3)}
           infoTitle={t('lab.pValue')}
           testId="lab-p"
           info={
@@ -218,7 +217,7 @@ export function LiveVerdict({
                     formatEvidence(report.peakLogEvidence, locale),
                   ],
                   [t('lab.peakAt'), String(report.peakAt)],
-                  ['p', formatNumber(report.pValue, locale, 4)],
+                  ['p', formatPValue(report.pValue, locale, 4)],
                 ]}
               />
             </>
@@ -287,7 +286,7 @@ export function LiveVerdict({
           label={t('lab.toleranceLabel')}
           options={TOLERANCES.map((value) => ({
             value: String(value),
-            label: `±${wholePercent(value, locale)}`,
+            label: `±${formatWholePercent(value, locale)}`,
           }))}
           value={String(tolerance)}
           onChange={(value) => onTolerance(Number(value))}

@@ -1,26 +1,13 @@
-import AxeBuilder from '@axe-core/playwright';
 import type { BrowserContext, Page } from '@playwright/test';
 
 import { enableFeature, expect, test, whenReady } from './fixture';
+import { expectNoViolations } from './axe';
 
 /**
  * WCAG 2.2 AA, as the shared accessibility suite checks every route. From the top of the page, as that suite does: after
  * the test's clicks the page can sit where a control is half under the sticky header, which axe's target-size rule then
  * counts as covered, and where that is depends on the fonts and the moment.
  */
-async function expectNoViolations(page: Page) {
-  await page.evaluate(() => window.scrollTo(0, 0));
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-  expect(
-    violations.map(
-      (v) =>
-        `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(' ')).join(', ')})`,
-    ),
-  ).toEqual([]);
-}
-
 /**
  * The overlay in a second page of the same browser, as OBS has it next to its browser dock. Every message that reaches
  * it on the channel is kept in `window.heard`, so a test can see what was sent, not only what is shown.
@@ -257,7 +244,7 @@ test.describe('stream overlay', () => {
     await page.getByTestId('overlay-layout').getByText('Corner badge').click();
     await page.getByTestId('overlay-placeholder').check();
     await expect(url).toHaveValue(/layout=corner&hidden=placeholder/);
-    await expectNoViolations(page);
+    await expectNoViolationsFromTop(page);
 
     const opened = context.waitForEvent('page');
     await page.getByTestId('overlay-open').click();
@@ -286,3 +273,12 @@ test.describe('stream overlay', () => {
     await expect(html).toHaveAttribute('data-accent', 'violet');
   });
 });
+
+/**
+ * Analysed from the top, as a visitor arrives: half-way down, the sticky header covers whatever scrolled under it,
+ * which axe counts as a too-small target although scrolling reveals it.
+ */
+async function expectNoViolationsFromTop(page: Page) {
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expectNoViolations(page);
+}

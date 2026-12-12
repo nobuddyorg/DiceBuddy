@@ -2,8 +2,8 @@ import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { standardDie } from '@/engine/dice';
-import { copySkin } from '@/lib/customSkin';
-import { WORLD_SKINS } from '@/lib/worldSkins';
+import { copySkin } from '@/appearance/customSkin';
+import { WORLD_SKINS } from '@/appearance/worldSkins';
 
 import { openDatabase } from './backend';
 import {
@@ -188,6 +188,12 @@ describe('store', () => {
     await exercise(store);
   });
 
+  it('closes its connection when asked: nothing is written after', async () => {
+    const store = await openStore({ indexedDB: new IDBFactory() });
+    store.close();
+    await expect(store.saveSession(session('late'))).rejects.toThrow();
+  });
+
   it('falls back to memory when IndexedDB is missing', async () => {
     const store = await openStore({ indexedDB: undefined });
     expect(store.kind).toBe('memory');
@@ -207,19 +213,79 @@ describe('store', () => {
     expect((await openStore({ indexedDB: broken })).kind).toBe('memory');
   });
 
-  it('reports an upgrade blocked by another tab', async () => {
+  it('lets a newer version in another tab have the database at once, and says so', async () => {
     const factory = new IDBFactory();
-    const first = await openDatabase(factory, 'blocked', MIGRATIONS);
-    first.onversionchange = () => undefined;
+    const told: string[] = [];
+    const older = await openStore({
+      indexedDB: factory,
+      name: 'update',
+      onVersionChange: () => told.push('newer version'),
+    });
+    await older.saveSession(session('kept'));
+    const newer = await openStore({
+      indexedDB: factory,
+      name: 'update',
+      migrations: [...MIGRATIONS, nextVersion],
+      // Long past the test's own timeout: the upgrade must not wait at all.
+      blockedTimeoutMs: 60_000,
+    });
+    expect(newer.kind).toBe('indexeddb');
+    expect(told).toEqual(['newer version']);
+    expect(await newer.listSessions()).toEqual([
+      { ...session('kept'), note: '' },
+    ]);
+    // The older tab's connection is closed: what it would still write fails rather than vanish.
+    await expect(older.saveSession(session('late'))).rejects.toThrow();
+    newer.close();
+  });
+
+  it('gives up on an upgrade another tab never lets go of, and lets go of the database should it open later', async () => {
+    const factory = new IDBFactory();
+    const stubborn = await openDatabase(factory, 'blocked', MIGRATIONS);
+    // An older build's tab: it has no handler that closes its connection.
+    stubborn.onversionchange = () => undefined;
     const next: Migration = {
       version: latestVersion(MIGRATIONS) + 1,
       upgrade: () => undefined,
       upgradeExport: (data) => data,
     };
+    const started = Date.now();
     await expect(
-      openDatabase(factory, 'blocked', [...MIGRATIONS, next]),
-    ).rejects.toThrow('blocked');
-    first.close();
+      openDatabase(factory, 'blocked', [...MIGRATIONS, next], {
+        blockedTimeoutMs: 50,
+      }),
+    ).rejects.toThrow('IndexedDB upgrade blocked by another tab');
+    expect(Date.now() - started).toBeGreaterThanOrEqual(40);
+    // The tab closes: the upgrade that was given up on goes through, and its connection does not linger to block the next.
+    stubborn.close();
+    const after = { ...next, version: next.version + 1 };
+    const later = await openDatabase(
+      factory,
+      'blocked',
+      [...MIGRATIONS, next, after],
+      { blockedTimeoutMs: 60_000 },
+    );
+    expect(later.version).toBe(after.version);
+    later.close();
+  });
+
+  it('waits for a tab that lets go of the database in its own time', async () => {
+    const factory = new IDBFactory();
+    const slow = await openDatabase(factory, 'slow', MIGRATIONS);
+    slow.onversionchange = () => setTimeout(() => slow.close(), 30);
+    const next: Migration = {
+      version: latestVersion(MIGRATIONS) + 1,
+      upgrade: () => undefined,
+      upgradeExport: (data) => data,
+    };
+    const database = await openDatabase(
+      factory,
+      'slow',
+      [...MIGRATIONS, next],
+      { blockedTimeoutMs: 5_000 },
+    );
+    expect(database.version).toBe(next.version);
+    database.close();
   });
 
   it('memory store hands out copies, not its own objects', async () => {
@@ -611,6 +677,24 @@ describe('store details', () => {
       expect(store.pending.count, name).toBe(0);
     }
     expect(heard).toEqual(writes.flatMap(() => [true, false]));
+    store.close();
+  });
+
+  it('refuses a file with a broken record before it changes anything, even when it replaces', async () => {
+    const store = await openStore({ indexedDB: new IDBFactory() });
+    await store.saveSession(session('a'));
+    await store.saveRoll(roll('r1', 'a', 1));
+    const before = await store.exportAll(1);
+    for (const broken of [
+      { id: 'r2', sessionId: 'a' },
+      42,
+      { ...roll('r3', 'a', 2), dice: [] },
+    ]) {
+      const file = { ...before, rolls: [...before.rolls, broken] };
+      for (const mode of ['replace', 'merge'] as const)
+        await expect(store.importAll(file, mode)).rejects.toThrow('malformed');
+    }
+    expect(await store.exportAll(1)).toEqual(before);
     store.close();
   });
 

@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import { WORLD_SKINS } from '../src/lib/worldSkins';
+import { WORLD_SKINS } from '../src/appearance/worldSkins';
 
 import { chooseLook, expect, storedRecords, test } from './fixture';
 
@@ -455,11 +455,12 @@ test.describe('going all the way', () => {
       await goAllTheWay(page);
       await expect(page.locator('.tentacle')).toHaveCount(5);
       await expect(page.locator('.abyss-eye')).toHaveCount(1);
+      // The strike is the total's own; 3D dice would only spend the test's time on a software renderer.
+      await withoutDice3d(page);
       await page.goto('./');
       await page.getByTestId('roll-button').click();
       const total = page.getByTestId('roll-total');
-      // The 3D dice land first (a few seconds on a software renderer), then the total is struck.
-      await expect(total).toBeVisible({ timeout: 15_000 });
+      await expect(total).toBeVisible();
       await expect(total).toHaveCSS('animation-name', 'abyss-warp');
 
       await page.goto('settings/');

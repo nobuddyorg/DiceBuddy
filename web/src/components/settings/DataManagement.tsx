@@ -14,12 +14,14 @@ import { Segmented } from '../ui/Segmented';
 
 /** Export (CSV and JSON), import (any schema version) and delete everything. */
 export function DataManagement() {
-  const { t } = useI18n();
+  const { t, tCount } = useI18n();
   const app = useAppState();
   const fileId = useId();
   const [mode, setMode] = useState<'merge' | 'replace'>('merge');
   const [status, setStatus] = useState('');
   const [confirming, setConfirming] = useState(false);
+  // A replacing import empties the device first: the file waits here until that is confirmed.
+  const [replacing, setReplacing] = useState<File>();
   const [images, setImages] = useState(true);
   // Photos of the dice collection make the file much larger, so they go along only when asked.
   const [withPhotos, setWithPhotos] = useState(false);
@@ -72,7 +74,11 @@ export function DataManagement() {
         skins: data.skins.length,
       };
       setStatus(
-        t(counts.skins > 0 ? 'data.importedSkins' : 'data.imported', counts),
+        t(counts.skins > 0 ? 'data.importedSkins' : 'data.imported', {
+          sessions: tCount('data.sessions', counts.sessions),
+          rolls: tCount('data.rolls', counts.rolls),
+          skins: tCount('data.skins', counts.skins),
+        }),
       );
     } catch (error) {
       setStatus(
@@ -124,6 +130,7 @@ export function DataManagement() {
             </>
           )}
         </div>
+        <p className="text-sm text-muted-foreground">{t('data.exportHint')}</p>
         {skinImages && (
           <label className="flex min-h-11 items-center gap-2 text-sm">
             <input
@@ -171,7 +178,8 @@ export function DataManagement() {
           className="sr-only"
           onChange={(event) => {
             const file = event.target.files?.[0];
-            if (file) void importFile(file);
+            if (file && mode === 'replace') setReplacing(file);
+            else if (file) void importFile(file);
             event.target.value = '';
           }}
           data-testid="import-file"
@@ -191,6 +199,34 @@ export function DataManagement() {
           {t('data.deleteAll')}
         </button>
       </div>
+      <Dialog
+        open={replacing !== undefined}
+        onClose={() => setReplacing(undefined)}
+        title={t('data.replaceTitle')}
+        testId="import-replace-dialog"
+      >
+        <p>{t('data.replaceConfirm', { file: replacing?.name ?? '' })}</p>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            className={dangerButton}
+            onClick={() => {
+              if (replacing) void importFile(replacing);
+              setReplacing(undefined);
+            }}
+            data-testid="import-replace-confirm"
+          >
+            {t('data.replace')}
+          </button>
+          <button
+            type="button"
+            className={secondaryButton}
+            onClick={() => setReplacing(undefined)}
+          >
+            {t('common.cancel')}
+          </button>
+        </div>
+      </Dialog>
       <Dialog
         open={confirming}
         onClose={() => setConfirming(false)}

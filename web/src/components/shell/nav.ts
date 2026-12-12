@@ -59,7 +59,7 @@ export function isInArea(pathname: string, href: string): boolean {
   return (
     normalized.startsWith(href) ||
     (href === '/session/' &&
-      ['/stats/', '/trophies/', '/pick/', '/timer/'].some((page) =>
+      ['/stats/', '/trophies/', '/pick/', '/timer/', '/share/'].some((page) =>
         normalized.startsWith(page),
       ))
   );

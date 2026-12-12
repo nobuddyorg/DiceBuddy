@@ -47,13 +47,30 @@ function commitNow(transaction: IDBTransaction): void {
   if ('commit' in transaction) transaction.commit();
 }
 
-/** Opens the database and runs every migration above the version it was at. */
+export interface OpenDatabaseOptions {
+  /** How long an upgrade waits for another tab to let go of the database before it gives up. */
+  readonly blockedTimeoutMs?: number;
+  /** Called once a newer version, in another tab, asked for the database and this connection let it go. */
+  readonly onVersionChange?: () => void;
+}
+
+/**
+ * Opens the database and runs every migration above the version it was at.
+ *
+ * An upgrade waits until every other tab has closed its connection. A tab of this code closes its own as soon as a
+ * newer version asks (and tells `onVersionChange`), so after an update the new tab opens at once rather than finding
+ * the data locked. A tab that never lets go (an older build) fails the open after `blockedTimeoutMs`; should the
+ * database open after all, later, that connection is closed again so it does not hold up the next tab in turn.
+ */
 export function openDatabase(
   factory: IDBFactory,
   name: string,
   migrations: readonly Migration[],
+  { blockedTimeoutMs = 3_000, onVersionChange }: OpenDatabaseOptions = {},
 ): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
+    let gaveUp = false;
+    let waiting: ReturnType<typeof setTimeout> | undefined;
     const request = factory.open(name, latestVersion(migrations));
     request.onupgradeneeded = (event) => {
       const transaction = request.transaction as IDBTransaction;
@@ -62,11 +79,30 @@ export function openDatabase(
           migration.upgrade(request.result, transaction);
       }
     };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () =>
+    request.onsuccess = () => {
+      clearTimeout(waiting);
+      const database = request.result;
+      if (gaveUp) {
+        database.close();
+        return;
+      }
+      database.onversionchange = () => {
+        database.close();
+        onVersionChange?.();
+      };
+      resolve(database);
+    };
+    request.onerror = () => {
+      clearTimeout(waiting);
       reject(request.error ?? new Error('IndexedDB open failed'));
-    request.onblocked = () =>
-      reject(new Error('IndexedDB upgrade blocked by another tab'));
+    };
+    // Fired once, if at all, for a request.
+    request.onblocked = () => {
+      waiting = setTimeout(() => {
+        gaveUp = true;
+        reject(new Error('IndexedDB upgrade blocked by another tab'));
+      }, blockedTimeoutMs);
+    };
   });
 }
 

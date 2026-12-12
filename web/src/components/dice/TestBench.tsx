@@ -20,16 +20,11 @@ import { standardDie, type Die } from '@/engine/dice';
 import { DEFAULT_TOLERANCE, sequentialTest } from '@/engine/sequential';
 import { useI18n } from '@/i18n/useI18n';
 import { newId } from '@/lib/id';
-import { formatNumber, formatPercent } from '@/lib/format';
-import { namedDie, useAppState } from '@/state/AppState';
-import {
-  BENCH_SIDES,
-  entryCounts,
-  labEntries,
-  type LabEntry,
-} from '@/state/fairness';
+import { formatNumber, formatPValue, formatPercent } from '@/lib/format';
+import { useAppState } from '@/state/AppState';
+import { namedDie } from '@/state/collection';
+import { BENCH_SIDES, labEntries, type LabEntry } from '@/state/fairness';
 import { useAllRolls } from '@/state/useAllRolls';
-import type { RollRecord, SessionRecord } from '@/storage/schema';
 
 import { Card } from '../ui/Card';
 import { dangerButton, input, label } from '../ui/classes';
@@ -45,15 +40,6 @@ import { ReportCard } from './ReportCard';
 const VIEWS = ['intervals', 'net', 'time'] as const;
 type View = (typeof VIEWS)[number];
 
-/** The face counts a fairness test runs on: for a named die every manual result anywhere, for a standard die its bench run. */
-export function benchCounts(
-  die: Die,
-  rolls: readonly RollRecord[],
-  sessions: readonly SessionRecord[],
-): number[] {
-  return entryCounts(labEntries(die, rolls, sessions), die.faces.length);
-}
-
 /**
  * The fairness lab: pick a die, enter what it rolls, and watch a sequential test that may be read after every roll –
  * keep rolling, looks fair or likely biased – with the faces' intervals, the die unfolded, its behaviour over time, a
@@ -65,9 +51,11 @@ export function TestBench({ initialDie }: { initialDie?: string }) {
   const selectId = useId();
   const [choice, setChoice] = useState(initialDie ?? 'd6');
   const named = app.namedDice.find((die) => die.id === choice);
-  const die: Die = named
-    ? namedDie(named)
-    : standardDie(Number(choice.slice(1)) || 6);
+  // One die object per pick, so what the lab works out from it is only worked out again for another die.
+  const die: Die = useMemo(
+    () => (named ? namedDie(named) : standardDie(Number(choice.slice(1)) || 6)),
+    [named, choice],
+  );
 
   return (
     <div className="space-y-4" data-testid="test-bench">
@@ -109,7 +97,7 @@ export function TestBench({ initialDie }: { initialDie?: string }) {
               <button
                 key={d.id}
                 type="button"
-                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-control-border bg-card px-3 text-sm font-semibold transition-colors hover:bg-muted aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background"
+                className="inline-flex min-h-11 items-center gap-2 rounded-full border border-control-border bg-card px-3 text-sm font-semibold [overflow-wrap:anywhere] transition-colors hover:bg-muted aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background"
                 aria-pressed={choice === d.id}
                 onClick={() => setChoice(d.id)}
               >
@@ -158,9 +146,7 @@ function Lab({
   const inflight = useRef(new Map<string, Promise<unknown>>());
   const stored = useMemo(
     () => labEntries(die, rolls, app.sessions),
-    // die is fixed for this component (keyed by its id).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [rolls, app.sessions],
+    [die, rolls, app.sessions],
   );
   const entries = useMemo(() => {
     const ids = new Set(stored.map((entry) => entry.rollId));
@@ -395,10 +381,10 @@ function Verdict({
     result.kind === 'notEnough'
       ? t('bench.notEnough', { needed: result.needed })
       : result.kind === 'fair'
-        ? t('bench.fair', { p: formatNumber(fit.pValue, locale, 3) })
+        ? t('bench.fair', { p: formatPValue(fit.pValue, locale, 3) })
         : t(result.direction === 'often' ? 'bench.often' : 'bench.rarely', {
             face: String(die.faces[result.face]),
-            p: formatNumber(fit.pValue, locale, 3),
+            p: formatPValue(fit.pValue, locale, 3),
           });
   return (
     <div className="space-y-3">
@@ -409,7 +395,7 @@ function Verdict({
         <div className="grid grid-cols-2 gap-3">
           <Figure
             label={t('bench.pValue')}
-            value={formatNumber(fit.pValue, locale, 4)}
+            value={formatPValue(fit.pValue, locale, 4)}
             infoTitle={t('bench.pValue')}
             testId="bench-p"
             info={
@@ -423,7 +409,7 @@ function Verdict({
                     ['n', String(fit.rolls)],
                     ['χ²', formatNumber(fit.statistic, locale, 3)],
                     [t('bench.df'), String(fit.degreesOfFreedom)],
-                    ['p', formatNumber(fit.pValue, locale, 4)],
+                    ['p', formatPValue(fit.pValue, locale, 4)],
                     [
                       t('bench.minimum'),
                       String(minimumRolls(die.faces.length)),

@@ -12,15 +12,16 @@ import {
 } from '@/engine/compare';
 import { LAB_ALPHA, sequentialTest } from '@/engine/sequential';
 import { useI18n } from '@/i18n/useI18n';
-import { formatNumber, formatPercent } from '@/lib/format';
-import { namedDie, useAppState } from '@/state/AppState';
+import { formatNumber, formatPercent, formatWholePercent } from '@/lib/format';
+import { useAppState } from '@/state/AppState';
+import { namedDie } from '@/state/collection';
 import { labEntries } from '@/state/fairness';
 import { useAllRolls } from '@/state/useAllRolls';
 import type { NamedDieRecord } from '@/storage/schema';
 
 import { Card } from '../ui/Card';
 import { Formula, Inputs } from '../ui/Info';
-import { LabFrame, wholePercent } from './LabFrame';
+import { LabFrame } from './LabFrame';
 
 interface Row {
   readonly record: NamedDieRecord;
@@ -106,7 +107,7 @@ export function CompareLab() {
                 return (
                   <label
                     key={record.id}
-                    className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-control-border bg-card px-3 text-sm font-semibold transition-colors has-[:checked]:border-foreground has-[:checked]:bg-foreground has-[:checked]:text-background has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent"
+                    className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-control-border bg-card px-3 text-sm font-semibold [overflow-wrap:anywhere] transition-colors has-[:checked]:border-foreground has-[:checked]:bg-foreground has-[:checked]:text-background has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent"
                   >
                     <input
                       type="checkbox"
@@ -147,7 +148,7 @@ export function CompareLab() {
             kind="fairest"
             alpha={alpha}
             format={(value) => formatPercent(Math.max(0, value), locale)}
-            axis={(value) => wholePercent(Math.max(0, value), locale)}
+            axis={(value) => formatWholePercent(Math.max(0, value), locale)}
           />
           {luckiest.ranked.length >= 2 && (
             <RankingCard

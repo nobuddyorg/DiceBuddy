@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { seededSource } from '@/engine/random';
 
 import {
-  easeInQuad,
   easeOutCubic,
   easeOutQuad,
   glow,
@@ -204,13 +203,12 @@ describe('rgba', () => {
 
 describe('the easing curves', () => {
   it('start at 0, end at 1, and hold outside 0…1', () => {
-    for (const ease of [easeInQuad, easeOutQuad, easeOutCubic]) {
+    for (const ease of [easeOutQuad, easeOutCubic]) {
       expect(ease(-1)).toBe(0);
       expect(ease(0)).toBe(0);
       expect(ease(1)).toBe(1);
       expect(ease(2)).toBe(1);
     }
-    expect(easeInQuad(0.5)).toBe(0.25);
     expect(easeOutQuad(0.5)).toBe(0.75);
     expect(easeOutCubic(0.5)).toBe(0.875);
   });

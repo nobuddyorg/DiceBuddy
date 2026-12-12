@@ -1,5 +1,5 @@
 // The messages a shared session sends over its data channels, and their validation: input from a peer is untrusted.
-import type { Face, Pool } from '@/engine/dice';
+import { expandPool, type Face, type Pool } from '@/engine/dice';
 import { parsePool } from '@/engine/notation';
 
 export interface Participant {
@@ -154,9 +154,7 @@ export function resolveRoll(
   | undefined {
   const parsed = parsePool(roll.notation);
   if (!parsed.ok) return undefined;
-  const dice = parsed.pool.entries.flatMap((entry) =>
-    Array.from({ length: entry.count }, () => entry.die),
-  );
+  const dice = expandPool(parsed.pool);
   if (
     dice.length !== roll.faceIndices.length ||
     roll.faceIndices.some((index, i) => index >= dice[i].faces.length)

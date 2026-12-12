@@ -1,7 +1,9 @@
-// The dice collection: sets grouping named dice, each die's track record (rolls, luck, fairness tests), the
-// highlights ("your luckiest die", "most tested set"), the pool a pick from the collection rolls, and the size a photo
-// is kept at. Pure.
+// The dice collection: named dice as the engine's dice and found by name, sets grouping named dice, each die's track
+// record (rolls, luck, fairness tests), the highlights ("your luckiest die", "most tested set"), the pool a pick from
+// the collection rolls, and the size a photo is kept at. Pure.
 
+import type { Die } from '@/engine/dice';
+import type { NamedDiceLookup } from '@/engine/notation';
 import { sequentialTest, type LabVerdict } from '@/engine/sequential';
 import type {
   DiceSetRecord,
@@ -12,6 +14,23 @@ import type {
 
 import { dieLuck, dieOutcomes } from './evaluation';
 import { labEntries } from './fairness';
+
+/** A die record as an engine die: id, faces and the name it is written with in notation. */
+export function namedDie(record: NamedDieRecord): Die {
+  return { id: record.id, name: record.name, faces: record.faces };
+}
+
+/** Finds a named die by the name it is written with, whatever its case, as the notation parser asks. */
+export function lookupFor(dice: readonly NamedDieRecord[]): NamedDiceLookup {
+  return {
+    find(name) {
+      const record = dice.find(
+        (die) => die.name.toLowerCase() === name.toLowerCase(),
+      );
+      return record && { die: namedDie(record), jailed: record.jailed };
+    },
+  };
+}
 
 /** The longest side a photo is kept at: plenty for a card on a phone, a few dozen kilobytes as JPEG. */
 export const PHOTO_MAX_SIDE = 512;
@@ -113,22 +132,30 @@ export function trackRecord(
 /** A die is ranked as the luckiest only after this many rolls: a lucky first roll proves nothing. */
 export const RANKED_MIN_ROLLS = 10;
 
+/** A die with the best luck of the collection, its luck taken out of its record as a sure number. */
+export interface LuckiestDie {
+  readonly die: NamedDieRecord;
+  readonly record: TrackRecord;
+  readonly luck: number;
+}
+
 /** The die with the highest luck, among those rolled often enough; more rolls, then the earlier one, break a tie. */
 export function luckiestDie(
   dice: readonly NamedDieRecord[],
   records: ReadonlyMap<string, TrackRecord>,
   minRolls = RANKED_MIN_ROLLS,
-): { readonly die: NamedDieRecord; readonly record: TrackRecord } | undefined {
-  let best: { die: NamedDieRecord; record: TrackRecord } | undefined;
+): LuckiestDie | undefined {
+  let best: LuckiestDie | undefined;
   for (const die of dice) {
     const record = records.get(die.id);
     if (record?.luck === undefined || record.rolls < minRolls) continue;
+    const { luck } = record;
     if (
       !best ||
-      record.luck > best.record.luck! ||
-      (record.luck === best.record.luck && record.rolls > best.record.rolls)
+      luck > best.luck ||
+      (luck === best.luck && record.rolls > best.record.rolls)
     )
-      best = { die, record };
+      best = { die, record, luck };
   }
   return best;
 }

@@ -1,13 +1,33 @@
 import type { Bin } from '@/engine/bins';
 
-/** A probability as a percentage with as many decimals as it needs to not read as 0 % or 100 %. */
+/** The smallest chance six decimals of a percent show: 0.000001 %. */
+const SMALLEST_SHOWN = 1e-8;
+
+/**
+ * A probability as a percentage with as many decimals as it needs to not read as 0 % or 100 %. Past six decimals
+ * (100 sixes on 100d6) it says so, "< 0.000001 %", rather than round a possible result to an impossible one.
+ */
 export function formatPercent(probability: number, locale: string): string {
-  const digits = percentDigits(probability);
+  const format = (value: number, digits: number) =>
+    new Intl.NumberFormat(locale, {
+      style: 'percent',
+      minimumFractionDigits: 1,
+      maximumFractionDigits: digits,
+    }).format(value);
+  // Within half the smallest step of 0 % or 100 %, six decimals round onto it.
+  const shown = Number((probability * 100).toFixed(6));
+  if (probability > 0 && shown === 0) return `< ${format(SMALLEST_SHOWN, 6)}`;
+  if (probability < 1 && shown === 100)
+    return `> ${format(1 - SMALLEST_SHOWN, 6)}`;
+  return format(probability, percentDigits(probability));
+}
+
+/** A share in whole percent, as a slider, a setting or a tolerance shows it: 35 %, 100 %. */
+export function formatWholePercent(value: number, locale: string): string {
   return new Intl.NumberFormat(locale, {
     style: 'percent',
-    minimumFractionDigits: 1,
-    maximumFractionDigits: digits,
-  }).format(probability);
+    maximumFractionDigits: 0,
+  }).format(value);
 }
 
 /** One decimal for ordinary values, more for tiny ones or ones next to certainty (0.0032 %, 99.97 %). */
@@ -24,6 +44,25 @@ export function formatNumber(
 ): string {
   if (!Number.isFinite(value)) return '∞';
   return new Intl.NumberFormat(locale, { maximumFractionDigits }).format(value);
+}
+
+/**
+ * A p-value with up to `digits` decimals, but never a non-zero one rounded to 0: "p = 0" would claim the result is
+ * impossible under a fair die. Smaller ones keep their first digit (0.00004), and past six decimals they go to
+ * scientific notation (3E-9) rather than a long run of zeros.
+ */
+export function formatPValue(
+  value: number,
+  locale: string,
+  digits: number,
+): string {
+  // Stryker disable next-line EqualityOperator: exactly 10^-digits reads the same either way (0.001).
+  if (value === 0 || value >= 10 ** -digits)
+    return formatNumber(value, locale, digits);
+  return new Intl.NumberFormat(locale, {
+    maximumSignificantDigits: 1,
+    notation: value < 1e-6 ? 'scientific' : 'standard',
+  }).format(value);
 }
 
 /** An expected count: one decimal (3.4), but a small one keeps its first digit (0.02) instead of reading as 0. */

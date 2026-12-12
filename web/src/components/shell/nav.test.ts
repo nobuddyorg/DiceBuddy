@@ -33,7 +33,7 @@ describe('visibleAreas', () => {
 });
 
 describe('isInArea', () => {
-  it('puts table mode under Roll, statistics, the trophy cabinet, the start player picker and the turn timer under Session', () => {
+  it('puts table mode under Roll, statistics, the trophy cabinet, the start player picker, the turn timer and the shared session under Session', () => {
     expect(isInArea('/', '/')).toBe(true);
     expect(isInArea('/table', '/')).toBe(true);
     expect(isInArea('/session', '/')).toBe(false);
@@ -45,6 +45,9 @@ describe('isInArea', () => {
     expect(isInArea('/pick/players/', '/session/')).toBe(true);
     expect(isInArea('/timer', '/session/')).toBe(true);
     expect(isInArea('/timer/', '/calculator/')).toBe(false);
+    expect(isInArea('/share/', '/session/')).toBe(true);
+    expect(isInArea('/share', '/session/')).toBe(true);
+    expect(isInArea('/share/', '/')).toBe(false);
     expect(isInArea('/table/', '/session/')).toBe(false);
     expect(isInArea('/dice/', '/dice/')).toBe(true);
     expect(isInArea('/learn/', '/dice/')).toBe(false);

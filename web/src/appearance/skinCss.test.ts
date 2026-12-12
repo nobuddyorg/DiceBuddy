@@ -62,7 +62,7 @@ const ART: SkinArt = {
 describe('skinStylesheet', () => {
   it('is what src/app/themes/skins.css holds (regenerate with `npx vitest run -u`)', async () => {
     await expect(
-      `/* Generated from src/lib/worldSkins.ts by src/lib/skinCss.test.ts: edit the registry, then run \`npx vitest run -u\`. */\n${skinStylesheet()}\n`,
+      `/* Generated from src/appearance/worldSkins.ts by src/appearance/skinCss.test.ts: edit the registry, then run \`npx vitest run -u\`. */\n${skinStylesheet()}\n`,
     ).toMatchFileSnapshot('../app/themes/skins.css');
   });
 

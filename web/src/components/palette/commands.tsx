@@ -1,5 +1,7 @@
 'use client';
 
+import { useEffect, useState } from 'react';
+
 import { diceCount, type Pool } from '@/engine/dice';
 import { summarize, sumDistribution } from '@/engine/distribution';
 import { formatPool } from '@/engine/notation';
@@ -15,15 +17,20 @@ import {
   type Searchable,
 } from '@/lib/paletteQuery';
 import type { ShortcutId } from '@/lib/shortcuts';
-import { THEME_PREFERENCES, useTheme } from '@/lib/useTheme';
-import { LANGUAGE_REGISTRY, LANGUAGES, nativeName } from '@/i18n/languages';
+import { THEME_PREFERENCES, useTheme } from '@/appearance/useTheme';
+import {
+  dictionaryFor,
+  LANGUAGES,
+  loadDictionary,
+  nativeName,
+} from '@/i18n/languages';
 import { answer } from '@/state/calculator';
 import { useAppState } from '@/state/AppState';
 import { FEATURES, type Feature } from '@/storage/schema';
 
 import { MiniDistribution } from './MiniDistribution';
 import type { PowerIconName } from './PowerIcon';
-import { usePowerTools } from './PowerTools';
+import { usePowerTools } from './usePowerTools';
 
 export type CommandGroup =
   | 'dice'
@@ -59,11 +66,25 @@ export interface Command extends Searchable {
 }
 
 // Every registered language's words find a command too: a German speaker who types "calculator" still gets there.
-const DICTIONARIES = LANGUAGE_REGISTRY.map((entry) => entry.dictionary);
+// The dictionaries not at hand yet are fetched when the palette opens (useAllDictionaries).
 const inEveryLanguage = (key: TranslationKey) =>
-  DICTIONARIES.map((dictionary) =>
-    resolveTranslationKey(dictionary, key),
-  ).filter((text): text is string => text !== undefined);
+  LANGUAGES.map(dictionaryFor)
+    .map((dictionary) => dictionary && resolveTranslationKey(dictionary, key))
+    .filter((text): text is string => text !== undefined);
+
+/** Fetches every language's dictionary, once the palette is open, and renders again when they are here. */
+function useAllDictionaries(): void {
+  const [, setArrived] = useState(false);
+  useEffect(() => {
+    let current = true;
+    void Promise.allSettled(LANGUAGES.map(loadDictionary)).then(() => {
+      if (current) setArrived(true);
+    });
+    return () => {
+      current = false;
+    };
+  }, []);
+}
 
 function PoolPreview({ pool }: { pool: Pool }) {
   const sum = sumDistribution(pool);
@@ -79,6 +100,7 @@ function PoolPreview({ pool }: { pool: Pool }) {
 
 /** Everything the palette offers for `query`: what the text itself asks for first, then every command there is. */
 export function useCommands(query: string, close: () => void): Command[] {
+  useAllDictionaries();
   const { t, locale, language, setLanguage } = useI18n();
   const app = useAppState();
   const { preference, setThemePreference } = useTheme();

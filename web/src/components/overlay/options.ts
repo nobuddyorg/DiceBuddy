@@ -1,5 +1,5 @@
-import { ACCENTS, PALETTES } from '@/lib/appearance';
-import type { Accent, Palette, Scheme } from '@/lib/themes';
+import { ACCENTS, PALETTES } from '@/appearance/appearance';
+import type { Accent, Palette, Scheme } from '@/appearance/themes';
 
 import type { HiddenChoice } from './protocol';
 

@@ -1,7 +1,7 @@
 import type { Face, Pool } from '@/engine/dice';
 import { DEFAULT_SOUND_PACK, type SoundPackId } from '@/feedback/packs';
-import { DEFAULT_APPEARANCE, type Appearance } from '@/lib/appearance';
-import type { CustomSkin } from '@/lib/customSkin';
+import { DEFAULT_APPEARANCE, type Appearance } from '@/appearance/appearance';
+import type { CustomSkin } from '@/appearance/customSkin';
 import { DEFAULT_QUIZ, type QuizProgress } from '@/state/quiz';
 
 /** The version of the stored data and of the export format; every change comes with a migration (migrations.ts). */
@@ -251,7 +251,7 @@ export interface Settings {
   readonly currentSessionId?: string;
   /** Which extras are switched on; settings stored before there were switches have none (see settings.ts). */
   readonly features: Features;
-  /** The look: palette, accent, grain and motion (Settings → Appearance); see lib/appearance.ts. */
+  /** The look: palette, accent, grain and motion (Settings → Appearance); see appearance/appearance.ts. */
   readonly appearance: Appearance;
   /** Smart dice linked to named dice: the browser's device id to the named die's id (smartdice/dice.ts). */
   readonly smartDiceLinks: Readonly<Record<string, string>>;
@@ -297,10 +297,10 @@ export const DEFAULT_SETTINGS: Settings = {
   quiz: DEFAULT_QUIZ,
 };
 
-/** A skin made on the device (lib/customSkin.ts), with the background image picked for it, kept only on this device. */
+/** A skin made on the device (appearance/customSkin.ts), with the background image picked for it, kept only on this device. */
 export interface SkinRecord extends CustomSkin {
   readonly createdAt: number;
-  /** Downscaled and compressed on the device (lib/imageFit.ts); never uploaded. */
+  /** Downscaled and compressed on the device (appearance/imageFit.ts); never uploaded. */
   readonly image?: Blob;
 }
 

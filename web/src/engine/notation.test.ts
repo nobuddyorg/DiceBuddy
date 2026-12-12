@@ -121,6 +121,42 @@ describe('parsePool', () => {
     ).toMatchObject({ code: 'tooManyFaces' });
   });
 
+  it('refuses faces and pools whose totals could not be worked out', () => {
+    // A face of a million either way is the most; beyond it the totals would leave the exact integers.
+    expect(
+      poolOf(parsePool('d[-1000000]+d[1000000]')).entries.map(
+        (entry) => entry.die.faces,
+      ),
+    ).toEqual([[-1000000], [1000000]]);
+    expect(errorOf(parsePool('d[1,1000001]'))).toEqual({
+      code: 'faceValue',
+      position: 4,
+      text: '1000001',
+    });
+    expect(errorOf(parsePool('d[-1000001,1]'))).toMatchObject({
+      code: 'faceValue',
+      position: 2,
+    });
+    expect(errorOf(parsePool('d[99999999999999999999,1]'))).toMatchObject({
+      code: 'faceValue',
+    });
+    // One die whose faces lie far apart needs an entry for every total in between: refused like 100d1000 and beyond.
+    expect(poolOf(parsePool('100d1000')).entries[0].count).toBe(100);
+    expect(poolOf(parsePool('d[1,99901]')).entries).toHaveLength(1);
+    expect(errorOf(parsePool('d[1,99902]'))).toEqual({
+      code: 'span',
+      position: 0,
+      text: '99900',
+    });
+    expect(errorOf(parsePool('2d[0,50000]'))).toMatchObject({ code: 'span' });
+    expect(errorOf(parsePool('99d1000+1d[0,1000]'))).toMatchObject({
+      code: 'span',
+    });
+    // Far-off faces are fine as long as they lie close together, and symbols have no totals at all.
+    expect(poolOf(parsePool('100d[999999,1000000]')).entries).toHaveLength(1);
+    expect(poolOf(parsePool('100d[★,☐]')).entries).toHaveLength(1);
+  });
+
   it('reads flat modifiers and adds them up into one', () => {
     const d10 = standardDie(10);
     expect(poolOf(parsePool('2d10+1'))).toEqual({
@@ -340,6 +376,10 @@ describe('formatPool', () => {
       expect(() => parseFace(fraction)).toThrow('fraction');
     }
     expect(parseFace('★')).toBe('★');
+    expect(parseFace('1000000')).toBe(1000000);
+    expect(parseFace('-1000000')).toBe(-1000000);
+    expect(() => parseFace('1000001')).toThrow('faceValue');
+    expect(() => parseFace('-1000001')).toThrow('faceValue');
     expect(() => parseFace(' ')).toThrow();
   });
 });

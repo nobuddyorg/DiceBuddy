@@ -53,6 +53,8 @@
     "removeDie": "Quitar un {die}",
     "clear": "Vaciar",
     "diceCount": "{count} dados",
+    "diceCount_one": "{count} dado",
+    "diceCount_many": "{count} dados",
     "customTitle": "Dado personalizado",
     "customHelp": "Escribe las caras separadas por comas. Los números se pueden sumar; las palabras o símbolos como ★ se cuentan.",
     "faces": "Caras",
@@ -79,6 +81,8 @@
     "faces": "Un dado personalizado necesita al menos 2 caras (posición {position}).",
     "tooManyFaces": "Un dado personalizado puede tener como máximo 100 caras.",
     "fraction": "Los números de las caras deben ser enteros (posición {position}).",
+    "faceValue": "Los números de las caras pueden ser como máximo un millón, en positivo o en negativo (posición {position}).",
+    "span": "Las sumas de estos dados están demasiado separadas para calcularlas: usa menos dados o caras más próximas entre sí.",
     "unknownDie": "No hay ningún dado llamado «{text}».",
     "jailedDie": "«{text}» está en la cárcel de dados. Libéralo antes en la página Dados.",
     "modifier": "El número que se suma a los dados puede ser como máximo 1000, en positivo o en negativo.",
@@ -111,7 +115,9 @@
     "sourceBluetooth": "De un dado inteligente",
     "sourceTitle": "¿De dónde salen los números?",
     "groups": "Dados por tipo",
-    "groupAtLeast": "{value} o más: {percent}"
+    "groupAtLeast": "{value} o más: {percent}",
+    "extrasHint": "Jugadores, modo mesa, pruebas de equidad y más son extras que empiezan desactivados.",
+    "extrasLink": "Elegir extras"
   },
   "odds": {
     "exactly": "Exactamente",
@@ -291,17 +297,26 @@
     "deleteConfirm": "«{name}» y todas sus tiradas se borrarán de este dispositivo.",
     "log": "Tiradas",
     "rollCount": "{count} tiradas",
+    "rollCount_one": "{count} tirada",
+    "rollCount_many": "{count} tiradas",
     "noRolls": "Aún no hay tiradas.",
     "deleteRoll": "Borrar la tirada {number}",
     "evaluation": "Evaluación",
     "evaluationEmpty": "Tira unas cuantas veces para ver cuánta suerte tiene esta sesión.",
     "histogram": "Tirado frente a esperado",
     "histogramPool": "Reserva",
-    "histogramChart": "{pool}: {rolls} tiradas frente a la distribución exacta",
+    "histogramChart": "{pool}: {count} tiradas frente a la distribución exacta",
+    "histogramChart_one": "{pool}: {count} tirada frente a la distribución exacta",
+    "histogramChart_many": "{pool}: {count} tiradas frente a la distribución exacta",
     "histogramDescription": "Las barras muestran cuántas veces salió cada total (en una reserva amplia, cada rango de totales); las marcas, cuántas veces se esperaba.",
     "rolled": "Tirado",
     "expected": "Esperado",
-    "showDice": "Ver cada dado"
+    "showDice": "Ver cada dado",
+    "atTable": "En la mesa",
+    "lookBack": "Retrospectiva",
+    "noRollsHint": "Aún no hay tiradas. Cada tirada de la página Tirar aparece aquí.",
+    "goRoll": "Tirar dados",
+    "noneHint": "Tu primera tirada empieza una sesión sola. O empieza una aquí y ponle nombre primero."
   },
   "luck": {
     "title": "Suerte",
@@ -313,7 +328,11 @@
     "sentenceAbove": "En promedio, {deviation} puntos ({sd} desviaciones estándar) por encima de lo esperado. Una sesión con tanta suerte o más: {percent}.",
     "sentenceBelow": "En promedio, {deviation} puntos ({sd} desviaciones estándar) por debajo de lo esperado. Una sesión con tan mala suerte o peor: {percent}.",
     "averageDeviation": "Desviación media",
-    "percentile": "Percentil de suerte"
+    "percentile": "Percentil de suerte",
+    "sentenceAbove_one": "En promedio, {deviation} punto ({sd} desviaciones estándar) por encima de lo esperado. Una sesión con tanta suerte o más: {percent}.",
+    "sentenceBelow_one": "En promedio, {deviation} punto ({sd} desviaciones estándar) por debajo de lo esperado. Una sesión con tan mala suerte o peor: {percent}.",
+    "sentenceAbove_many": "En promedio, {deviation} puntos ({sd} desviaciones estándar) por encima de lo esperado. Una sesión con tanta suerte o más: {percent}.",
+    "sentenceBelow_many": "En promedio, {deviation} puntos ({sd} desviaciones estándar) por debajo de lo esperado. Una sesión con tan mala suerte o peor: {percent}."
   },
   "notable": {
     "title": "Destacado en {pool}",
@@ -327,7 +346,9 @@
     "mean": "Total medio",
     "mostRange": "Rango más frecuente",
     "leastRange": "Rango menos frecuente",
-    "perRange": "Los totales sueltos de esta reserva son demasiado improbables para repetirse (el más probable tiene {percent}, menos de {threshold}), así que los totales se comparan por rangos y se omiten las rachas y sequías de totales sueltos."
+    "perRange": "Los totales sueltos de esta reserva son demasiado improbables para repetirse (el más probable tiene {percent}, menos de {threshold}), así que los totales se comparan por rangos y se omiten las rachas y sequías de totales sueltos.",
+    "droughtValue_one": "Ningún {value} en {missing} tirada",
+    "droughtValue_many": "Ningún {value} en {missing} tiradas"
   },
   "curve": {
     "title": "Curva de suerte",
@@ -345,6 +366,8 @@
     "shared": "Compartida.",
     "downloaded": "Guardada como imagen.",
     "rolls": "{count} tiradas",
+    "rolls_one": "{count} tirada",
+    "rolls_many": "{count} tiradas",
     "luck": "Suerte {percent} · {deviation} σ",
     "luckyOne": "Con más suerte: {name}",
     "rarest": "Tirada más improbable: {notation} = {total} ({percent})"
@@ -368,6 +391,8 @@
     "perPlayer": "Suerte por jugador",
     "perDie": "Suerte por dado con nombre",
     "rollCount": "{count} tiradas",
+    "rollCount_one": "{count} tirada",
+    "rollCount_many": "{count} tiradas",
     "year": "Año",
     "chooseYear": "Elige un año",
     "perMonth": "Tiradas por mes en {year}",
@@ -404,6 +429,8 @@
       "atMost": "suma ≤ {value}"
     },
     "countText": "al menos {count} dados con {face}",
+    "countText_one": "al menos {count} dado con {face}",
+    "countText_many": "al menos {count} dados con {face}",
     "poolLabel": "Reserva {letter}",
     "addPool": "Comparar otra reserva",
     "removePool": "Quitar {pool}",
@@ -417,7 +444,8 @@
     "chartDescription": "Las barras rayadas son los resultados por los que preguntas. Una reserva amplia se muestra en rangos de totales; un rango que la pregunta corta se raya en la parte que queda dentro.",
     "symbolsNoSum": "Estos dados tienen símbolos, así que no hay suma. Pregunta mejor cuántos dados muestran una cara.",
     "compare": "Comparación",
-    "best": "mejor"
+    "best": "mejor",
+    "answerFor": "{chance} con {pool}"
   },
   "until": {
     "setup": "¿Qué cuenta como éxito?",
@@ -427,7 +455,9 @@
     "perRoll": "Probabilidad por tirada",
     "average": "Media de tiradas",
     "withinLabel": "Tiradas permitidas",
-    "within": "En {n} tiradas",
+    "within": "En {count} tiradas",
+    "within_one": "En {count} tirada",
+    "within_many": "En {count} tiradas",
     "forChance": "Tiradas para {chance}"
   },
   "reverse": {
@@ -460,6 +490,7 @@
     "nameBraces": "Los nombres no pueden contener { ni }.",
     "nameTaken": "Ya hay otro dado con este nombre.",
     "notationHint": "En notación: 2{{name}}",
+    "notationExample": "d20 rojo",
     "luck": "Suerte",
     "luckTitle": "Suerte de {name}",
     "rolls": "Tiradas",
@@ -582,7 +613,9 @@
     "bin": "Casilla",
     "bins": "Casillas",
     "summaryEmpty": "Aún no hay tiradas. Suelta algunas para llenar las casillas.",
-    "summary": "{rolls} tiradas de {pool} soltadas. La mayoría cayó en {bin}: {share} (exacto {exact}). Distancia a la distribución exacta: {distance}."
+    "summary": "{count} tiradas de {pool} soltadas. La mayoría cayó en {bin}: {share} (exacto {exact}). Distancia a la distribución exacta: {distance}.",
+    "summary_one": "{count} tirada de {pool} soltada. La mayoría cayó en {bin}: {share} (exacto {exact}). Distancia a la distribución exacta: {distance}.",
+    "summary_many": "{count} de tiradas de {pool} soltadas. La mayoría cayó en {bin}: {share} (exacto {exact}). Distancia a la distribución exacta: {distance}."
   },
   "settings": {
     "title": "Ajustes",
@@ -669,7 +702,8 @@
     "diceUntilTap": "Dejar los dados hasta que los toque",
     "diceUntilTapHelp": "Los dados lanzados se quedan en pantalla hasta que tocas o pulsas una tecla. Si no, dejan paso a los números al poco rato.",
     "skinTable": "Mesa del aspecto",
-    "skinTableHelp": "Los dados caen sobre la mesa propia del aspecto. Si lo desactivas, caen sobre el fondo y solo proyectan sombras."
+    "skinTableHelp": "Los dados caen sobre la mesa propia del aspecto. Si lo desactivas, caen sobre el fondo y solo proyectan sombras.",
+    "sections": "Partes de los ajustes"
   },
   "appearance": {
     "style": "Estilo",
@@ -826,7 +860,7 @@
     "merge": "Añadir a mis datos",
     "replace": "Sustituir mis datos",
     "chooseFile": "Elegir un archivo JSON",
-    "imported": "Se importaron {sessions} sesiones con {rolls} tiradas.",
+    "imported": "Importado: {sessions}, {rolls}.",
     "importError": {
       "notDiceBuddy": "Esto no es una exportación de DiceBuddy.",
       "tooNew": "Esta exportación viene de un DiceBuddy más reciente. Actualiza antes la app.",
@@ -837,8 +871,20 @@
     "deleteTitle": "¿Borrarlo todo?",
     "deleteConfirm": "Se borrarán todas las sesiones, tiradas, dados y ajustes de este dispositivo. No se puede deshacer.",
     "deleted": "Todos los datos borrados.",
-    "importedSkins": "Se importaron {sessions} sesiones con {rolls} tiradas y {skins} aspectos.",
-    "includeImages": "Incluir las imágenes de fondo de los aspectos"
+    "importedSkins": "Importado: {sessions}, {rolls}, {skins}.",
+    "sessions": "{count} sesiones",
+    "sessions_one": "{count} sesión",
+    "sessions_many": "{count} sesiones",
+    "rolls": "{count} tiradas",
+    "rolls_one": "{count} tirada",
+    "rolls_many": "{count} tiradas",
+    "skins": "{count} aspectos",
+    "skins_one": "{count} aspecto",
+    "skins_many": "{count} aspectos",
+    "includeImages": "Incluir las imágenes de fondo de los aspectos",
+    "exportHint": "El JSON se puede volver a importar, en este o en otro dispositivo. El CSV es para una hoja de cálculo.",
+    "replaceTitle": "¿Sustituir tus datos?",
+    "replaceConfirm": "Se borrarán todas las sesiones, tiradas, dados y ajustes de este dispositivo y se sustituirán por los de «{file}». No se puede deshacer: exporta antes si quieres guardar una copia."
   },
   "table": {
     "title": "Modo mesa",
@@ -920,7 +966,9 @@
     "endHelp": "Revelar la semilla permite a cada invitado verificar todas las tiradas. Después ya no se puede tirar más.",
     "reveal": "Terminar y revelar",
     "revealedHost": "Semilla revelada:",
-    "verified": "Verificado: las {rolls} tiradas coinciden con el compromiso.",
+    "verified": "Verificado: las {count} tiradas coinciden con el compromiso.",
+    "verified_one": "Verificado: {count} tirada, coincide con el compromiso.",
+    "verified_many": "Verificado: las {count} tiradas coinciden con el compromiso.",
     "badSeed": "No verificado: la semilla revelada no coincide con el compromiso.",
     "mismatch": "No verificado: la tirada {roll} no coincide."
   },
@@ -975,7 +1023,7 @@
   "help": {
     "title": "Ayuda",
     "intro": "DiceBuddy tira dados y te dice lo probable que era el resultado.",
-    "extras": "Algunas funciones son extras y empiezan desactivadas para que la app sea sencilla: favoritos, tiradas ocultas, dados reales, modo mesa, jugadores, la tarjeta de sesión, las estadísticas a largo plazo, las sesiones compartidas, el taller de dados y Aprender.",
+    "extras": "Muchas funciones son extras y empiezan desactivadas para que la app sea sencilla. En Ajustes → Funciones están todas, cada una con lo que hace.",
     "extrasLink": "Actívalas en Ajustes",
     "about": "Acerca de",
     "version": "Versión",
@@ -1005,7 +1053,7 @@
     },
     "table": {
       "title": "Modo mesa",
-      "text": "Dados grandes para el centro de la mesa. Toca en cualquier sitio para tirar."
+      "text": "Un resultado grande para el centro de la mesa, con una copia del revés para quien se sienta enfrente. Tira con el botón o con la barra espaciadora."
     },
     "share": {
       "title": "Sesiones compartidas",
@@ -1106,7 +1154,9 @@
     "intro": "Tira tu dado físico e introduce lo que muestra. La prueba en vivo se puede consultar tras cada tirada: te dice cuándo parar y no exagera sus conclusiones.",
     "title": "Prueba en vivo",
     "myDice": "Mis dados",
-    "rollsSoFar": "{rolls} tiradas",
+    "rollsSoFar": "{count} tiradas",
+    "rollsSoFar_one": "{count} tirada",
+    "rollsSoFar_many": "{count} tiradas",
     "verdict": {
       "keepRolling": "Sigue tirando",
       "looksFair": "Parece justo",
@@ -1129,7 +1179,9 @@
       "rarely": "Sale demasiado poco: {faces}."
     },
     "and": "y",
-    "compact": "{rolls} tiradas · evidencia {evidence} de {needed} : 1",
+    "compact": "{count} tiradas · evidencia {evidence} de {needed} : 1",
+    "compact_one": "{count} tirada · evidencia {evidence} de {needed} : 1",
+    "compact_many": "{count} tiradas · evidencia {evidence} de {needed} : 1",
     "gauge": {
       "fair": "Apunta a justo",
       "biased": "Sesgado desde {odds} : 1"
@@ -1169,6 +1221,8 @@
     "rapidDocked": "Las caras están fijadas en la parte inferior de la pantalla. Teclas: las etiquetas de las caras; Retroceso deshace.",
     "keys": "Escribe la etiqueta de una cara para introducirla, Intro para confirmar una escrita a medias, Retroceso para deshacer la última entrada.",
     "enterFace": "{face}, introducida {count} veces",
+    "enterFace_one": "{face}, introducida {count} vez",
+    "enterFace_many": "{face}, introducida {count} veces",
     "undo": "Deshacer",
     "recent": "Últimas:",
     "noEntries": "Aún no hay entradas",
@@ -1201,14 +1255,18 @@
         "anytime": "Los intervalos siempre válidos valen para todas las caras a la vez y con cualquier número de tiradas, con un 95 %: son los que usa el veredicto. Son más anchos que los clásicos, el precio de poder mirar siempre que quieras.",
         "wilson": "Los intervalos de Wilson son el intervalo clásico del 95 % para una cara y una sola mirada fijada de antemano. Más estrechos, pero no sirven para seguirlos en vivo ni para todas las caras a la vez: con 20 caras, más o menos una falla por puro azar."
       },
-      "detail": "{face}: {count} tiradas, {share}; su probabilidad está entre {lower} y {upper}."
+      "detail": "{face}: {count} tiradas, {share}; su probabilidad está entre {lower} y {upper}.",
+      "detail_one": "{face}: {count} tirada, {share}; su probabilidad está entre {lower} y {upper}.",
+      "detail_many": "{face}: {count} tiradas, {share}; su probabilidad está entre {lower} y {upper}."
     },
     "net": {
       "title": "El dado desplegado",
       "descriptionCube": "Las seis caras del cubo extendidas en plano, las caras opuestas enfrentadas, cada una coloreada según lo lejos que está de lo justo.",
       "descriptionRing": "Cada cara como un segmento de un anillo que sobresale en proporción a su parte: el círculo discontinuo es lo justo. Coloreado según lo lejos que está cada cara de lo justo.",
       "info": "El color muestra a cuántas desviaciones estándar está el recuento de una cara de lo que da un dado justo: pálido, dentro de lo que explica el azar; color pleno, tres o más. Las caras marcadas llevan un contorno oscuro. Las caras opuestas se colocan enfrentadas, así que un lado lastrado se ve como una cara pesada frente a una ligera.",
-      "detail": "{face}: {count} tiradas, {relative} frente a lo justo ({z} σ)."
+      "detail": "{face}: {count} tiradas, {relative} frente a lo justo ({z} σ).",
+      "detail_one": "{face}: {count} tirada, {relative} frente a lo justo ({z} σ).",
+      "detail_many": "{face}: {count} tiradas, {relative} frente a lo justo ({z} σ)."
     },
     "funnel": {
       "title": "La proporción de cada cara en el tiempo",
@@ -1273,6 +1331,8 @@
       "file": "Elegir un archivo CSV",
       "note": "Acepta la propia exportación CSV del laboratorio o cualquier lista de caras. Los resultados se añaden en su orden, tras los que ya hay.",
       "done": "Se añadieron {count} resultados.",
+      "done_one": "Se añadió {count} resultado.",
+      "done_many": "Se añadieron {count} resultados.",
       "error": {
         "empty": "No se encontraron resultados.",
         "unknownFace": "«{value}» no es una cara de este dado.",
@@ -1461,15 +1521,27 @@
       "infoTitle": "Total alcanzable de {pool}"
     },
     "tries": {
-      "title": "Varios aciertos en {n} tiradas",
+      "title": "Varios aciertos en {count} tiradas",
+      "title_one": "Varios aciertos en {count} tirada",
+      "title_many": "Varios aciertos en {count} tiradas",
       "hits": "Aciertos buscados",
-      "atLeast": "Al menos {k} aciertos",
-      "exactly": "Exactamente {k} aciertos",
+      "atLeast": "Al menos {count} aciertos",
+      "atLeast_one": "Al menos {count} acierto",
+      "atLeast_many": "Al menos {count} aciertos",
+      "exactly": "Exactamente {count} aciertos",
+      "exactly_one": "Exactamente {count} acierto",
+      "exactly_many": "Exactamente {count} aciertos",
       "expectedHits": "Media de aciertos",
-      "expectedRolls": "Media de tiradas para {k} aciertos",
-      "forChance": "Tiradas para {k} aciertos con {chance}",
+      "expectedRolls": "Media de tiradas para {count} aciertos",
+      "expectedRolls_one": "Media de tiradas para {count} acierto",
+      "expectedRolls_many": "Media de tiradas para {count} aciertos",
+      "forChance": "Tiradas para {count} aciertos con {chance}",
+      "forChance_one": "Tiradas para {count} acierto con {chance}",
+      "forChance_many": "Tiradas para {count} aciertos con {chance}",
       "more": "más de {max}",
-      "chart": "Aciertos en {n} tiradas",
+      "chart": "Aciertos en {count} tiradas",
+      "chart_one": "Aciertos en {count} tirada",
+      "chart_many": "Aciertos en {count} tiradas",
       "chartDescription": "Cuántas de las tiradas son aciertos. Las barras rayadas tienen al menos los aciertos que buscas."
     },
     "fingerprint": {
@@ -1670,9 +1742,13 @@
     "addSet": "Añadir un juego",
     "highlights": "Tu colección",
     "luckiest": "Tu dado con más suerte",
-    "luckiestFigure": "suerte {luck} en {rolls} tiradas",
+    "luckiestFigure": "suerte {luck} en {count} tiradas",
+    "luckiestFigure_one": "suerte {luck} en {count} tirada",
+    "luckiestFigure_many": "suerte {luck} en {count} tiradas",
     "mostTested": "Juego más probado",
     "testedFigure": "{count} tiradas de prueba",
+    "testedFigure_one": "{count} tirada de prueba",
+    "testedFigure_many": "{count} tiradas de prueba",
     "madeOf": "De {material}",
     "from": "Origen: {origin}",
     "setLabel": "Juego {name}",
@@ -1683,6 +1759,8 @@
     "editSet": "Editar juego",
     "deleteSet": "Borrar juego",
     "tested": "Probado con {count} tiradas: {verdict}",
+    "tested_one": "Probado con {count} tirada: {verdict}",
+    "tested_many": "Probado con {count} tiradas: {verdict}",
     "untested": "Aún sin probar.",
     "test": "Probar",
     "material": "Material",
@@ -1785,6 +1863,8 @@
     "choicesRight": "Elecciones acertadas",
     "ofCount": "{right} de {count}",
     "basedOn": "De tus últimas {count} respuestas. Se guardan en este dispositivo con tus ajustes, así que una exportación las incluye.",
+    "basedOn_one": "De tu {count} respuesta hasta ahora. Se guarda en este dispositivo con tus ajustes, así que una exportación la incluye.",
+    "basedOn_many": "De tus últimas {count} respuestas. Se guardan en este dispositivo con tus ajustes, así que una exportación las incluye.",
     "explainScore": "La puntuación de Brier, la medida habitual para pronósticos, convertida en puntos. Cada respuesta cuesta una penalización de 0 a 1: en una estimación, el cuadrado de cuánto se desvió (10 puntos de diferencia cuestan 0,01; 30 puntos, 0,09); en una elección, 0 si acierta y 1 si falla, ya que una elección cuenta como segura al 100 %. La puntuación es 100 × (1 − la penalización media) en tus últimas 50 respuestas: 100 es perfecto.",
     "explainOff": "La distancia media entre tus estimaciones y las probabilidades exactas, en puntos porcentuales, en tus últimas 50 respuestas.",
     "explainRight": "Cuántas de tus elecciones entre tus últimas 50 respuestas fueron correctas.",

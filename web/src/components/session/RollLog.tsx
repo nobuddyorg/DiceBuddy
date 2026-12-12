@@ -1,12 +1,14 @@
 'use client';
 
+import Link from 'next/link';
+
 import { formatPool } from '@/engine/notation';
 import { useI18n } from '@/i18n/useI18n';
 import { useAppState } from '@/state/AppState';
 import { rollOrigin } from '@/state/rolls';
 
 import { RollFaces } from '../roll/RollFaces';
-import { quietButton } from '../ui/classes';
+import { quietButton, secondaryButton } from '../ui/classes';
 
 /** Every roll of the session, newest first, with who rolled, the faces and how it was rolled. */
 export function RollLog() {
@@ -18,9 +20,17 @@ export function RollLog() {
     second: '2-digit',
   });
   const rolls = [...app.rolls].reverse();
+  // An empty log says where rolls come from, and takes you there.
   if (rolls.length === 0)
     return (
-      <p className="text-sm text-muted-foreground">{t('session.noRolls')}</p>
+      <div className="space-y-3" data-testid="roll-log-empty">
+        <p className="text-sm text-muted-foreground">
+          {t('session.noRollsHint')}
+        </p>
+        <Link href="/" className={secondaryButton} data-testid="roll-log-go">
+          {t('session.goRoll')}
+        </Link>
+      </div>
     );
   return (
     <ol

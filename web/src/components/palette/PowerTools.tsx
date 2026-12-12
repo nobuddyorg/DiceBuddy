@@ -1,16 +1,7 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { visibleAreas } from '@/components/shell/nav';
 import { useI18n } from '@/i18n/useI18n';
@@ -37,49 +28,12 @@ import {
   withSlash,
   type PowerActions,
 } from './usePowerActions';
+import {
+  PowerToolsContext,
+  type PowerToolsApi,
+  type QuickRollRequest,
+} from './usePowerTools';
 import { useLatestApp } from './useRollNotation';
-
-export interface QuickRollRequest {
-  readonly notation?: string;
-  /** Roll at once, as the palette's "Quick roll 3d6 here" does. */
-  readonly roll?: boolean;
-}
-
-interface PowerToolsApi {
-  readonly openPalette: () => void;
-  readonly openShortcuts: () => void;
-  readonly openQuickRoll: (request?: QuickRollRequest) => void;
-  /** Takes on a page shortcut (Space rolls on the Roll page); returns the release. */
-  readonly register: (id: ShortcutId, handler: () => void) => () => void;
-  /** ⌘ or Ctrl, for the keys shown. */
-  readonly apple: boolean;
-  readonly actions: PowerActions;
-}
-
-const PowerToolsContext = createContext<PowerToolsApi | undefined>(undefined);
-
-export function usePowerTools(): PowerToolsApi {
-  const context = useContext(PowerToolsContext);
-  if (!context) throw new Error('usePowerTools must be used within PowerTools');
-  return context;
-}
-
-/** Lets a page handle a shortcut while it is open and `enabled`: the Roll page rolls on Space. */
-export function usePageShortcut(
-  id: ShortcutId,
-  handler: () => void,
-  enabled = true,
-): void {
-  const tools = useContext(PowerToolsContext);
-  const ref = useRef(handler);
-  useLayoutEffect(() => {
-    ref.current = handler;
-  });
-  useEffect(() => {
-    if (!tools || !enabled) return;
-    return tools.register(id, () => ref.current());
-  }, [tools, id, enabled]);
-}
 
 function describe(element: Element | null): FocusTarget | undefined {
   if (!element || element === document.body) return undefined;

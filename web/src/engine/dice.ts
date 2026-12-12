@@ -32,6 +32,14 @@ export const MAX_DICE = 100;
 export const MAX_FACES = 100;
 /** The largest flat modifier, up or down: far beyond any roll's, and keeps the totals' range small. */
 export const MAX_MODIFIER = 1000;
+/** The largest number on a face, up or down: every total of a full pool stays an exact integer. */
+export const MAX_FACE_VALUE = 1_000_000;
+/**
+ * How many totals apart a pool's lowest and highest total may lie: as far as 100d1000's. A custom die's faces can lie
+ * much further apart than a standard die's (`d[1,1000000]`), and the exact distribution has an entry for every total
+ * in between, so past this a pool would take the page's memory and minutes to work out.
+ */
+export const MAX_SPAN = MAX_DICE * (MAX_SIDES - 1);
 
 export function isNumericFace(face: Face): face is number {
   return typeof face === 'number';
@@ -93,6 +101,16 @@ export function formatModifier(modifier: number): string {
 
 export function diceCount(pool: Pool): number {
   return pool.entries.reduce((total, entry) => total + entry.count, 0);
+}
+
+/** How far apart the pool's lowest and highest total lie: each numeric die's highest face less its lowest, per die. */
+export function poolSpan(pool: Pool): number {
+  return pool.entries.reduce((span, entry) => {
+    const values = entry.die.faces.filter(isNumericFace);
+    return values.length === 0
+      ? span
+      : span + entry.count * (Math.max(...values) - Math.min(...values));
+  }, 0);
 }
 
 /** Every die of the pool in order, one element per physical die. */

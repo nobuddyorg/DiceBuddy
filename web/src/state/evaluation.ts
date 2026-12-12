@@ -1,4 +1,4 @@
-import { isNumericDie } from '@/engine/dice';
+import { expandPool, isNumericDie } from '@/engine/dice';
 import { dieDistribution } from '@/engine/distribution';
 import {
   luckCurve,
@@ -79,9 +79,7 @@ export function dieOutcomes(
 ) {
   return honestRolls(rolls).flatMap((roll) => {
     if (source !== undefined && roll.source !== source) return [];
-    const dice = roll.pool.entries.flatMap((entry) =>
-      Array.from({ length: entry.count }, () => entry.die),
-    );
+    const dice = expandPool(roll.pool);
     return roll.dice.flatMap((outcome, index) =>
       outcome.dieId === dieId ? [{ roll, die: dice[index], outcome }] : [],
     );

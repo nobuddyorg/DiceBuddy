@@ -12,7 +12,9 @@ import type {
 
 import {
   collectionGroups,
+  lookupFor,
   luckiestDie,
+  namedDie,
   mostTestedSet,
   oneOf,
   PHOTO_MAX_SIDE,
@@ -233,6 +235,7 @@ describe('the highlights', () => {
     expect(luckiestDie([a, b, c, d], records)).toEqual({
       die: c,
       record: record(50, 0.7),
+      luck: 0.7,
     });
     expect(luckiestDie([a, b, d], records)?.die).toBe(a);
     expect(luckiestDie([b, d], records)).toBeUndefined();
@@ -285,5 +288,30 @@ describe('the highlights', () => {
     expect(
       mostTestedSet([{ set: ruby, dice: [d] }], new Map([[d.id, record(9)]])),
     ).toBeUndefined();
+  });
+});
+
+describe('named dice for the engine', () => {
+  it('turn a record into a die with its id, name and faces', () => {
+    expect(
+      namedDie(named('Red', { faces: [1, 1, 2], colour: '#0f0' })),
+    ).toEqual({ id: 'named:Red', name: 'Red', faces: [1, 1, 2] });
+  });
+
+  it('are found by name, whatever its case, jailed or not', () => {
+    const lookup = lookupFor([
+      named('Red d20'),
+      named('Lucky', { jailed: true, faces: [6, 6] }),
+    ]);
+    expect(lookup.find('red D20')).toEqual({
+      die: { id: 'named:Red d20', name: 'Red d20', faces: [1, 2, 3, 4, 5, 6] },
+      jailed: false,
+    });
+    expect(lookup.find('LUCKY')).toEqual({
+      die: { id: 'named:Lucky', name: 'Lucky', faces: [6, 6] },
+      jailed: true,
+    });
+    expect(lookup.find('Blue')).toBeUndefined();
+    expect(lookupFor([]).find('Red d20')).toBeUndefined();
   });
 });

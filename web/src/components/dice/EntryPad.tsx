@@ -42,7 +42,7 @@ export function EntryPad({
   /** Shown docked with the pad in rapid mode: the live verdict in brief. */
   status: React.ReactNode;
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, tCount } = useI18n();
   const { settings } = useAppState();
   const padRef = useRef<HTMLDivElement>(null);
   const buffer = useRef('');
@@ -80,19 +80,21 @@ export function EntryPad({
   }, [rapid]);
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const commit = (text: string) => {
+  // Typed face labels are kept until they name one face, a key ends them, or a pause does.
+  const clearTyped = () => {
     clearTimeout(timer.current);
     buffer.current = '';
     setTyped('');
+  };
+  const commit = (text: string) => {
+    clearTyped();
     const index = labels.indexOf(text);
     if (index >= 0) enter(index);
   };
   const onKeyDown = (event: React.KeyboardEvent) => {
     if (event.key === 'Backspace' || event.key === 'z' || event.key === 'u') {
       event.preventDefault();
-      clearTimeout(timer.current);
-      buffer.current = '';
-      setTyped('');
+      clearTyped();
       undo();
       return;
     }
@@ -154,9 +156,8 @@ export function EntryPad({
                     : 'min-h-14 text-xl'
               }`}
               onClick={() => enter(index)}
-              aria-label={t('lab.enterFace', {
+              aria-label={tCount('lab.enterFace', counts[index], {
                 face: String(face),
-                count: counts[index],
               })}
               data-testid={`bench-face-${String(face)}`}
             >
@@ -232,7 +233,7 @@ export function EntryPad({
             className="fixed inset-x-0 bottom-[calc(4.6rem+env(safe-area-inset-bottom))] z-30 px-2 fade-up"
             data-testid="lab-dock"
           >
-            <div className="mx-auto max-w-3xl space-y-3 rounded-2xl border border-border bg-card/95 p-3 shadow-2xl shadow-black/30 backdrop-blur-md">
+            <div className="mx-auto max-w-3xl space-y-3 rounded-2xl border border-border bg-card/95 p-3 shadow-2xl shadow-black/30 backdrop-blur-md reduce-transparency:bg-card reduce-transparency:backdrop-blur-none">
               {status}
               {pad}
             </div>

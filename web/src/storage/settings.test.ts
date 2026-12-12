@@ -10,6 +10,7 @@ import {
   MAX_SHEET_POOLS,
   type RollRecord,
   type SessionRecord,
+  type Settings,
 } from './schema';
 import {
   featuresInUse,
@@ -27,6 +28,13 @@ const nothing: DataInUse = {
   sessions: [],
   rolls: [],
 };
+
+/** The settings as a version stored them before these keys existed. */
+function storedWithout(...keys: (keyof Settings)[]): Partial<Settings> {
+  const stored: Partial<Settings> = { ...DEFAULT_SETTINGS };
+  for (const key of keys) delete stored[key];
+  return stored;
+}
 
 const session = (id: string, kind: SessionRecord['kind']): SessionRecord => ({
   id,
@@ -277,6 +285,17 @@ describe('withDefaults and the cheat sheet', () => {
   });
 });
 
+describe('withDefaults and the last pool', () => {
+  it('keeps the notation last rolled, and reads anything but text as the default', () => {
+    expect(withDefaults({ lastPool: '4d6+1' }).lastPool).toBe('4d6+1');
+    expect(withDefaults({ lastPool: '' }).lastPool).toBe('');
+    for (const lastPool of [5, null, ['2d6'], { dice: '2d6' }])
+      expect(withDefaults({ lastPool } as never).lastPool).toBe(
+        DEFAULT_SETTINGS.lastPool,
+      );
+  });
+});
+
 describe('withDefaults and the look', () => {
   it('starts in Graphite with the indigo accent, no grain and the system motion', () => {
     expect(DEFAULT_SETTINGS.appearance).toEqual({
@@ -464,8 +483,7 @@ describe('the 3D dice settings', () => {
   });
 
   it('are filled in for settings stored before they existed', () => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { dice3d, diceSkin, diceTable, ...stored } = DEFAULT_SETTINGS;
+    const stored = storedWithout('dice3d', 'diceSkin', 'diceTable');
     expect(withDefaults(stored)).toMatchObject({
       dice3d: true,
       diceSkin: 'auto',
@@ -490,9 +508,7 @@ describe('the 3D dice settings', () => {
 describe('tilt the tray', () => {
   it('starts off, and settings stored before it existed get it off', () => {
     expect(DEFAULT_SETTINGS.trayTilt).toBe(false);
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { trayTilt, ...stored } = DEFAULT_SETTINGS;
-    expect(withDefaults(stored).trayTilt).toBe(false);
+    expect(withDefaults(storedWithout('trayTilt')).trayTilt).toBe(false);
   });
 
   it('keeps a stored choice and drops one that is not a switch', () => {
@@ -505,9 +521,9 @@ describe('tilt the tray', () => {
 describe('the smart dice links', () => {
   it('start empty, also for settings stored before they existed', () => {
     expect(DEFAULT_SETTINGS.smartDiceLinks).toEqual({});
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { smartDiceLinks, ...stored } = DEFAULT_SETTINGS;
-    expect(withDefaults(stored).smartDiceLinks).toEqual({});
+    expect(
+      withDefaults(storedWithout('smartDiceLinks')).smartDiceLinks,
+    ).toEqual({});
   });
 
   it('keep device ids linked to named dice and drop anything else', () => {

@@ -7,11 +7,25 @@ import {
   formatModifierTerm,
   formatNumber,
   formatPercent,
+  formatPValue,
   formatSigned,
+  formatWholePercent,
   percentDigits,
 } from './format';
 
 describe('format', () => {
+  it('never rounds a p-value that is not 0 down to 0', () => {
+    expect(formatPValue(0.0104, 'en', 3)).toBe('0.01');
+    expect(formatPValue(0.0104, 'en', 4)).toBe('0.0104');
+    expect(formatPValue(0.001, 'en', 3)).toBe('0.001');
+    expect(formatPValue(0.00049, 'en', 3)).toBe('0.0005');
+    expect(formatPValue(0.000042, 'de', 4)).toBe('0,00004');
+    expect(formatPValue(0.000001, 'en', 3)).toBe('0.000001');
+    expect(formatPValue(3.2e-9, 'en', 3)).toBe('3E-9');
+    expect(formatPValue(0, 'en', 3)).toBe('0');
+    expect(formatPValue(1, 'en', 3)).toBe('1');
+  });
+
   it('shows percentages with the decimals they need', () => {
     expect(formatPercent(1 / 6, 'en')).toBe('16.7%');
     expect(formatPercent(1 / 6, 'de')).toBe('16,7\u00a0%');
@@ -20,6 +34,28 @@ describe('format', () => {
     expect(formatPercent(1, 'en')).toBe('100.0%');
     expect(formatPercent(0, 'en')).toBe('0.0%');
     expect(percentDigits(0.5)).toBe(1);
+  });
+
+  it("shows a share in whole percent, in the reader's own way", () => {
+    expect(formatWholePercent(0.354, 'en')).toBe('35%');
+    expect(formatWholePercent(0.355, 'en')).toBe('36%');
+    expect(formatWholePercent(1, 'de')).toBe('100\u00a0%');
+    expect(formatWholePercent(0.004, 'fr')).toBe('0\u00a0%');
+  });
+
+  it('says a chance is under the smallest it can show rather than round it to 0 or 100 %', () => {
+    // 100 sixes on 100d6: possible, so never 0.0 %.
+    expect(formatPercent(6 ** -100, 'en')).toBe('< 0.000001%');
+    expect(formatPercent(1 - 1e-12, 'en')).toBe('> 99.999999%');
+    expect(formatPercent(4.9e-9, 'de')).toBe('< 0,000001\u00a0%');
+    // From half the smallest step on, six decimals show it.
+    expect(formatPercent(6e-9, 'en')).toBe('0.000001%');
+    expect(formatPercent(1 - 6e-9, 'en')).toBe('99.999999%');
+    expect(formatPercent(4e-9, 'en')).toBe('< 0.000001%');
+    expect(formatPercent(1 - 4e-9, 'en')).toBe('> 99.999999%');
+    expect(formatPercent(1e-8, 'en')).toBe('0.000001%');
+    expect(formatPercent(0, 'en')).toBe('0.0%');
+    expect(formatPercent(1, 'en')).toBe('100.0%');
   });
 
   it('adds decimals only below a tenth of a percent from 0 or 100 %', () => {

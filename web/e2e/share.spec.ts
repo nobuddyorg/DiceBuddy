@@ -1,6 +1,6 @@
 import type { Browser, Page } from '@playwright/test';
 
-import { expect, test, whenReady } from './fixture';
+import { expect, readCode, test, whenReady } from './fixture';
 
 // Two devices are two browser contexts; the codes travel as text, the camera's fallback.
 async function device(
@@ -38,11 +38,6 @@ async function device(
   await page.goto('share/');
   await whenReady(page);
   return page;
-}
-
-async function readCode(page: Page, testId: string): Promise<string> {
-  await page.getByTestId(testId).locator('summary').click();
-  return page.getByTestId(`${testId}-text`).inputValue();
 }
 
 test('a host and a guest share a session, and the guest verifies every roll', async ({
@@ -113,5 +108,26 @@ test('a wrong code is explained, not swallowed', async ({ page }) => {
   await page.getByTestId('join-offer-submit').click();
   await expect(page.getByTestId('share-error')).toContainText(
     'not a DiceBuddy code',
+  );
+});
+
+test('hosting without a name says what is missing and goes to the field', async ({
+  page,
+}) => {
+  await page.goto('share/');
+  await expect(page.getByTestId('share-host')).toBeEnabled();
+  await page.getByTestId('share-host').click();
+  await expect(page.getByTestId('share-error')).toHaveText(
+    'Enter your name first.',
+  );
+  await expect(page.getByTestId('share-name')).toBeFocused();
+  await expect(page.getByTestId('commitment')).toHaveCount(0);
+});
+
+test('belongs to the Session tab', async ({ page }) => {
+  await page.goto('share/');
+  await expect(page.getByTestId('nav-session')).toHaveAttribute(
+    'aria-current',
+    'page',
   );
 });

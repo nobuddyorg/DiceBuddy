@@ -5,8 +5,11 @@ import {
   useEffect,
   useMemo,
   useRef,
+  useState,
   useSyncExternalStore,
 } from 'react';
+
+import { readStored, writeStored } from '@/lib/siteStorage';
 
 import type en from './en.json';
 import {
@@ -15,6 +18,7 @@ import {
   dictionaryFor,
   formattingLocale,
   LANGUAGE_STORAGE_KEY,
+  loadDictionary,
   pickLanguage,
   type Language,
 } from './languages';
@@ -48,7 +52,10 @@ export type TranslateCount = (
 ) => string;
 
 type I18nContextType = {
+  /** The language the page is in: the one chosen, once its dictionary is here; until then the one before. */
   language: Language;
+  /** The chosen language's dictionary is here (or cannot be had): the opening waits for this (AppShell). */
+  ready: boolean;
   /** What numbers are formatted in: the app language, in the browser's own regional form of it when it has one. */
   locale: string;
   setLanguage: (language: Language) => void;
@@ -60,15 +67,12 @@ export const I18nContext = createContext<I18nContextType | undefined>(
   undefined,
 );
 
-/** The language the page should open in; storage that throws leaves the browser language deciding. */
+/** The language the page should open in: the one chosen (stored, or this visit's where storage refuses), else the browser's. */
 function detectLanguage(): Language {
-  let stored: string | null = null;
-  try {
-    stored = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-  } catch {
-    // localStorage can throw (private browsing); the browser language still decides.
-  }
-  return pickLanguage(stored, browserLocales(navigator));
+  return pickLanguage(
+    readStored(LANGUAGE_STORAGE_KEY),
+    browserLocales(navigator),
+  );
 }
 
 // localStorage fires `storage` only in other tabs, so a same-tab change needs its own event.
@@ -84,21 +88,45 @@ function subscribeLanguage(onChange: () => void) {
 }
 
 function storeLanguage(next: Language) {
-  try {
-    localStorage.setItem(LANGUAGE_STORAGE_KEY, next);
-  } catch {
-    // Site data blocked: the choice cannot be stored, so the language stays as detected.
-  }
+  writeStored(LANGUAGE_STORAGE_KEY, next);
   window.dispatchEvent(new Event(LANGUAGE_CHANGE_EVENT));
 }
 
+// The reader's dictionary is asked for as soon as this module runs, alongside hydration rather than after it.
+if (typeof window !== 'undefined')
+  void loadDictionary(detectLanguage()).catch(() => undefined);
+
 export const I18nProvider = ({ children }: { children: React.ReactNode }) => {
   // Read as an external store: hydration sees the prerendered default, the client re-renders with the detected language.
-  const language = useSyncExternalStore<Language>(
+  const chosen = useSyncExternalStore<Language>(
     subscribeLanguage,
     detectLanguage,
     () => DEFAULT_LANGUAGE,
   );
+  // A language whose dictionary is not here yet keeps the page in the one before until it arrives; one that cannot be
+  // fetched (offline before the app was cached) leaves it there, so the app still opens.
+  const [shown, setShown] = useState<Language>(DEFAULT_LANGUAGE);
+  const [unavailable, setUnavailable] = useState<Language>();
+  const arrived = dictionaryFor(chosen) !== undefined;
+  if (arrived && shown !== chosen) setShown(chosen);
+  const language = arrived ? chosen : shown;
+  const ready = arrived || unavailable === chosen;
+  useEffect(() => {
+    if (dictionaryFor(chosen)) return;
+    let current = true;
+    loadDictionary(chosen).then(
+      () => {
+        if (current) setShown(chosen);
+      },
+      (error: unknown) => {
+        console.error(`The ${chosen} dictionary did not load:`, error);
+        if (current) setUnavailable(chosen);
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, [chosen]);
   // t reads language through this ref so its identity survives a language change.
   const languageRef = useRef(language);
   // eslint-disable-next-line react-hooks/refs -- written during render so t never reads a stale language in this render
@@ -124,7 +152,7 @@ export const I18nProvider = ({ children }: { children: React.ReactNode }) => {
   const t = useCallback(
     (key: TranslationKey, values: TranslationValues = {}) =>
       translate(
-        dictionaryFor(languageRef.current),
+        dictionaryFor(languageRef.current)!,
         key,
         values,
         formatsRef.current.numbers,
@@ -132,18 +160,20 @@ export const I18nProvider = ({ children }: { children: React.ReactNode }) => {
     [],
   );
 
-  // Keeps <html lang> and the meta description with the language, or screen readers use the wrong phonetics.
+  // Keeps <html lang> and the meta description with the language the page is in, or screen readers use the wrong
+  // phonetics. Until the chosen language's dictionary is here, the head script's pick (languageInitScript) stands.
   useEffect(() => {
+    if (!ready) return;
     document.documentElement.lang = language;
     document
       .querySelector('meta[name="description"]')
       ?.setAttribute('content', t('app.description'));
-  }, [language, t]);
+  }, [language, ready, t]);
 
   const tCount = useCallback(
     (baseKey: TranslationKey, count: number, values: TranslationValues = {}) =>
       translateCount(
-        dictionaryFor(languageRef.current),
+        dictionaryFor(languageRef.current)!,
         baseKey,
         count,
         values,
@@ -154,8 +184,8 @@ export const I18nProvider = ({ children }: { children: React.ReactNode }) => {
   );
 
   const value = useMemo(
-    () => ({ language, locale, setLanguage: storeLanguage, t, tCount }),
-    [language, locale, t, tCount],
+    () => ({ language, ready, locale, setLanguage: storeLanguage, t, tCount }),
+    [language, ready, locale, t, tCount],
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

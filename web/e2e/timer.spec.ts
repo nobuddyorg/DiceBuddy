@@ -1,20 +1,7 @@
-import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 
 import { enableFeature, expect, test } from './fixture';
-
-/** WCAG 2.2 AA, as the shared accessibility suite checks every route. */
-async function expectNoViolations(page: Page) {
-  const { violations } = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-  expect(
-    violations.map(
-      (v) =>
-        `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(' ')).join(', ')})`,
-    ),
-  ).toEqual([]);
-}
+import { expectNoViolations } from './axe';
 
 /** Counts what the page asks of the device: vibrations and screen wake locks. */
 async function watchDevice(page: Page) {

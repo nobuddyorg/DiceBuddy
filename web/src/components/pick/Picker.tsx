@@ -8,6 +8,7 @@ import {
   primaryButton,
   secondaryButton,
   chipButton,
+  shortInput,
 } from '@/components/ui/classes';
 import { turnOrder } from '@/components/timer/order';
 import { handOverRoster } from '@/components/timer/useTurnClock';
@@ -17,7 +18,7 @@ import { EFFECTS } from '@/effects/registry';
 import type { Burst } from '@/effects/types';
 import { cryptoSource } from '@/engine/random';
 import { useI18n } from '@/i18n/useI18n';
-import { burstPower } from '@/lib/appearance';
+import { burstPower } from '@/appearance/appearance';
 import { useClientValue, useMediaQuery } from '@/lib/useClientValue';
 import { useWakeLock } from '@/lib/useWakeLock';
 import { useAppState } from '@/state/AppState';
@@ -438,7 +439,7 @@ export function Picker() {
             max={MAX_FINGERS}
             value={count}
             onChange={(event) => setCount(event.target.value)}
-            className="min-h-11 w-20 rounded-lg border border-control-border bg-card px-3 text-base"
+            className={shortInput}
             data-testid="pick-count"
           />
         </div>

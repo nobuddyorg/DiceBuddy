@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 
-import { poolModifier } from '@/engine/dice';
+import { expandPool, poolModifier } from '@/engine/dice';
 import { dieNotation } from '@/engine/notation';
 import { oneIn, rarity, type TotalOdds } from '@/engine/odds';
 import { useI18n } from '@/i18n/useI18n';
@@ -134,9 +134,7 @@ export function RollResult({
 }) {
   const { t, locale } = useI18n();
   const app = useAppState();
-  const dice = roll.pool.entries.flatMap((entry) =>
-    Array.from({ length: entry.count }, () => entry.die),
-  );
+  const dice = expandPool(roll.pool);
   const odds = cachedRollOdds(roll);
   const modifier = poolModifier(roll.pool);
   const colourOf = (dieId: string) =>

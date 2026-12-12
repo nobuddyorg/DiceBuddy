@@ -1,4 +1,10 @@
-import { enableFeature, expect, FEATURES, test } from './fixture';
+import {
+  enableFeature,
+  expect,
+  FEATURES,
+  storedRecords,
+  test,
+} from './fixture';
 
 test.describe('feature switches', () => {
   test('a first visit shows the core only', async ({ page }) => {
@@ -152,9 +158,169 @@ test.describe('feature switches', () => {
     await expect(entries.filter({ hasText: '#2' })).not.toContainText('Ana');
   });
 
+  test('removing the player whose turn it is passes the turn on', async ({
+    page,
+  }) => {
+    await enableFeature(page, 'players');
+    await page.goto('session/');
+    for (const name of ['Ana', 'Bo', 'Cy']) {
+      await page.getByTestId('player-name').fill(name);
+      await page.getByTestId('player-add').click();
+    }
+    await page.getByTestId('pass-and-play').check();
+    await page.getByRole('button', { name: 'Remove Ana' }).click();
+    await page.getByTestId('nav-roll').click();
+    const turn = page.getByTestId('player-turn');
+    await expect(turn.getByRole('radio', { name: 'Bo' })).toBeChecked();
+    // Pass-and-play goes on: after Bo's roll it is Cy's turn.
+    await page.getByTestId('roll-button').click();
+    await expect(turn.getByRole('radio', { name: 'Cy' })).toBeChecked();
+
+    // The last in line leaves: the turn goes round to the first.
+    await page.getByTestId('nav-session').click();
+    await page.getByRole('button', { name: 'Remove Cy' }).click();
+    await page.getByTestId('nav-roll').click();
+    await expect(turn.getByRole('radio', { name: 'Bo' })).toBeChecked();
+    await page.reload();
+    await expect(turn.getByRole('radio', { name: 'Bo' })).toBeChecked();
+  });
+
+  test('rolls tapped faster than the page shows them each go to the next player', async ({
+    page,
+  }) => {
+    await enableFeature(page, 'players');
+    await page.goto('session/');
+    for (const name of ['Ana', 'Bo', 'Cy']) {
+      await page.getByTestId('player-name').fill(name);
+      await page.getByTestId('player-add').click();
+    }
+    await page.getByTestId('pass-and-play').check();
+    await page.getByTestId('nav-roll').click();
+    // Three taps in one go, as a double tap or a held key gives: none waits for the page to show the one before.
+    await page.getByTestId('roll-button').evaluate((button: HTMLElement) => {
+      for (let tap = 0; tap < 4; tap++) button.click();
+    });
+    await expect(
+      page.getByTestId('player-turn').getByRole('radio', { name: 'Bo' }),
+    ).toBeChecked();
+    await page.getByTestId('nav-session').click();
+    const entries = page.getByTestId('log-entry');
+    await expect(entries).toHaveCount(4);
+    for (const [number, name] of [
+      ['#1', 'Ana'],
+      ['#2', 'Bo'],
+      ['#3', 'Cy'],
+      ['#4', 'Ana'],
+    ])
+      await expect(entries.filter({ hasText: number })).toContainText(name);
+  });
+
+  test('rolls tapped in one go on a first visit start one session, not one each', async ({
+    page,
+  }) => {
+    await page.goto('./');
+    await page.getByTestId('roll-button').evaluate((button: HTMLElement) => {
+      for (let tap = 0; tap < 3; tap++) button.click();
+    });
+    await page.getByTestId('nav-session').click();
+    await expect(page.getByTestId('log-entry')).toHaveCount(3);
+    await expect
+      .poll(async () => (await storedRecords(page, 'sessions')).length)
+      .toBe(1);
+    await expect
+      .poll(async () => (await storedRecords(page, 'rolls')).length)
+      .toBe(3);
+  });
+
+  test('a name half typed for one session is not given to the next one switched to', async ({
+    page,
+  }) => {
+    await page.goto('session/');
+    await page.getByTestId('session-new').click();
+    await page.getByTestId('session-name').fill('Dragons');
+    await page.getByTestId('session-rename').click();
+    await page.getByTestId('session-new').click();
+    await page.getByTestId('session-name').fill('Goblins');
+    await page.getByTestId('session-rename').click();
+    await page.getByTestId('session-name').fill('Half typed');
+    await page.getByTestId('session-select').selectOption({ label: 'Dragons' });
+    await expect(page.getByTestId('session-name')).toHaveValue('Dragons');
+    await expect(page.getByTestId('session-rename')).toBeDisabled();
+  });
+
   test('the help page points to the switches', async ({ page }) => {
     await page.goto('help/');
     await page.getByTestId('help-features-link').click();
     await expect(page.getByTestId('feature-settings')).toBeVisible();
+  });
+
+  test('an empty session says that a roll starts it, and leads to rolling', async ({
+    page,
+  }) => {
+    await page.goto('session/');
+    await expect(page.getByTestId('session-none')).toHaveText(
+      'Your first roll starts a session by itself. Or start one here and name it first.',
+    );
+    await expect(page.getByTestId('roll-log-empty')).toContainText(
+      'Every roll on the Roll page lands here.',
+    );
+    await page.getByTestId('roll-log-go').click();
+    await page.getByTestId('roll-button').click();
+    await page.getByTestId('nav-session').click();
+    await expect(page.getByTestId('session-none')).toHaveCount(0);
+    await expect(page.getByTestId('log-entry')).toHaveCount(1);
+  });
+
+  test('statistics and trophies come after the evaluation, for looking back', async ({
+    page,
+  }) => {
+    await enableFeature(page, ['stats', 'trophies']);
+    await page.goto('session/');
+    await expect(page.getByTestId('session-table-tools')).toHaveCount(0);
+    const order = await page
+      .locator(
+        '#evaluation-heading, [data-testid="stats-link"], [data-testid="trophies-link"]',
+      )
+      .evaluateAll((nodes) =>
+        nodes.map((node) => node.id || node.getAttribute('data-testid')),
+      );
+    expect(order).toEqual([
+      'evaluation-heading',
+      'stats-link',
+      'trophies-link',
+    ]);
+  });
+
+  // A phone's settings run to several screens of skins, extras and sounds: an index at the top jumps to each part.
+  test('the settings index jumps to each part, and lists the optional ones only when on', async ({
+    page,
+  }) => {
+    await page.goto('settings/');
+    const index = page.getByTestId('settings-index');
+    await expect(index.getByRole('link')).toHaveText([
+      'Appearance',
+      'Features',
+      'Feedback',
+      'Hints',
+      'Your data',
+    ]);
+    await index.getByRole('link', { name: 'Your data' }).click();
+    await expect(page).toHaveURL(/#data$/);
+    await expect(page.getByTestId('data-management')).toBeInViewport();
+    await index.getByRole('link', { name: 'Features' }).click();
+    await expect(page.getByTestId('feature-settings')).toBeInViewport();
+    await page.getByTestId('feature-share').check();
+    await page.getByTestId('feature-streamOverlay').check();
+    await expect(index.getByRole('link')).toHaveText([
+      'Appearance',
+      'Features',
+      'Feedback',
+      'Stream overlay',
+      'Hints',
+      'Shared sessions',
+      'Your data',
+    ]);
+    await index.getByRole('link', { name: 'Shared sessions' }).click();
+    await expect(page.getByTestId('setting-stun')).toBeInViewport();
   });
 });

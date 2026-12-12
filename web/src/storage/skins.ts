@@ -1,6 +1,10 @@
-import { checkCustomSkin, parseCustomSkin } from '@/lib/customSkin';
-import { imageBytes, imageDataUrl, isImageDataUrl } from '@/lib/skinCodec';
-import type { CustomSkinId } from '@/lib/worldSkins';
+import { checkCustomSkin, parseCustomSkin } from '@/appearance/customSkin';
+import {
+  imageBytes,
+  imageDataUrl,
+  isImageDataUrl,
+} from '@/appearance/skinCodec';
+import type { CustomSkinId } from '@/appearance/worldSkins';
 
 import type { ExportedSkin, SkinRecord } from './schema';
 
@@ -21,7 +25,7 @@ export async function exportSkin(
 }
 
 /**
- * A skin from an import, held to the same rules as one from a skin file (lib/skinCodec.ts): the schema, an id of a
+ * A skin from an import, held to the same rules as one from a skin file (appearance/skinCodec.ts): the schema, an id of a
  * skin made on a device, a raster image if any, and the checks; undefined if it fails any, so one bad skin is left
  * out rather than the whole import refused.
  */

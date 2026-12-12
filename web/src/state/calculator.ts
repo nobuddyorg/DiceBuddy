@@ -2,7 +2,6 @@ import { binProbability, binsFor, type Bin } from '@/engine/bins';
 import { isNumericPool, type Pool } from '@/engine/dice';
 import {
   countDistribution,
-  maxValue,
   probabilityAtLeast,
   summarize,
   type Distribution,
@@ -76,18 +75,6 @@ export function answer(pool: Pool, question: Question): Answer {
     summary: summarize(distribution),
     inRange: (x) => x >= question.atLeast,
   };
-}
-
-/** A sensible starting value for a sum question: the pool's median, or 0 for symbol pools. */
-export function defaultSumValue(pool: Pool): number {
-  const distribution = cachedSumDistribution(pool);
-  return distribution ? cachedSummary(distribution).median : 0;
-}
-
-export function distributionRange(
-  distribution: Distribution,
-): [number, number] {
-  return [distribution.min, maxValue(distribution)];
 }
 
 export interface ChartBar {

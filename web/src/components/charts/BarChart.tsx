@@ -5,7 +5,8 @@ import { useId, useState } from 'react';
 import { useI18n } from '@/i18n/useI18n';
 
 import { ChartFrame, DataTable, Tooltip } from './ChartFrame';
-import { linearScale, niceTicks } from './scale';
+import { useChartWidth } from './useChartWidth';
+import { chartHeight, linearScale, niceTicks } from './scale';
 
 export interface Bar {
   /** The bar's full name, for the table and the tooltip: "7", or a range of totals "1,300–1,349". */
@@ -21,8 +22,10 @@ export interface Bar {
   readonly highlightedPart?: number;
 }
 
-const WIDTH = 640;
-const HEIGHT = 240;
+/** The drawing's width before the chart has been measured, and its least and greatest height. */
+const FALLBACK_WIDTH = 640;
+const MIN_HEIGHT = 180;
+const MAX_HEIGHT = 240;
 const MARGIN = { top: 12, right: 8, bottom: 28, left: 44 };
 
 export function BarChart({
@@ -43,6 +46,9 @@ export function BarChart({
   testId?: string;
 }) {
   const { t } = useI18n();
+  // Drawn in the page's own pixels, so its labels keep their size on a phone.
+  const [svgRef, width] = useChartWidth<SVGSVGElement>(FALLBACK_WIDTH);
+  const height = chartHeight(width, MIN_HEIGHT, MAX_HEIGHT);
   const hatchId = useId();
   const [hovered, setHovered] = useState<number>();
   const top =
@@ -50,8 +56,8 @@ export function BarChart({
     1;
   const ticks = niceTicks(0, top, 4);
   const yMax = Math.max(top, ticks.at(-1) ?? top);
-  const y = linearScale([0, yMax], [HEIGHT - MARGIN.bottom, MARGIN.top]);
-  const slot = (WIDTH - MARGIN.left - MARGIN.right) / Math.max(1, bars.length);
+  const y = linearScale([0, yMax], [height - MARGIN.bottom, MARGIN.top]);
+  const slot = (width - MARGIN.left - MARGIN.right) / Math.max(1, bars.length);
   const barWidth = Math.max(1, slot * 0.78);
   const axisNames = bars.map((bar) => bar.tick ?? bar.label);
   // Every n-th name under the axis, so that the longest fits its slots (about 6.5 units per character at 11 px).
@@ -127,7 +133,7 @@ export function BarChart({
 
   const pick = (clientX: number, element: SVGSVGElement) => {
     const box = element.getBoundingClientRect();
-    const position = ((clientX - box.left) / box.width) * WIDTH;
+    const position = ((clientX - box.left) / box.width) * width;
     const index = Math.floor((position - MARGIN.left) / slot);
     setHovered(index >= 0 && index < bars.length ? index : undefined);
   };
@@ -142,7 +148,8 @@ export function BarChart({
       testId={testId}
     >
       <svg
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+        ref={svgRef}
+        viewBox={`0 0 ${width} ${height}`}
         className="h-auto w-full touch-pan-y select-none"
         onPointerMove={(event) => pick(event.clientX, event.currentTarget)}
         onPointerDown={(event) => pick(event.clientX, event.currentTarget)}
@@ -174,7 +181,7 @@ export function BarChart({
           <g key={tick}>
             <line
               x1={MARGIN.left}
-              x2={WIDTH - MARGIN.right}
+              x2={width - MARGIN.right}
               y1={y(tick)}
               y2={y(tick)}
               stroke="var(--border)"
@@ -229,7 +236,7 @@ export function BarChart({
               {index % labelEvery === 0 && (
                 <text
                   x={x + barWidth / 2}
-                  y={HEIGHT - MARGIN.bottom + 16}
+                  y={height - MARGIN.bottom + 16}
                   textAnchor="middle"
                   fontSize="11"
                   fill="var(--muted-foreground)"
@@ -242,7 +249,7 @@ export function BarChart({
         })}
       </svg>
       {active && (
-        <Tooltip x={(MARGIN.left + (hovered ?? 0) * slot + slot / 2) / WIDTH}>
+        <Tooltip x={(MARGIN.left + (hovered ?? 0) * slot + slot / 2) / width}>
           <div className="font-bold">{active.label}</div>
           <div>
             {valueName}: {formatValue(active.value)}

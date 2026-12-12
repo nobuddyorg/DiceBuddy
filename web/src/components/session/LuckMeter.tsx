@@ -54,7 +54,7 @@ export function LuckMeter({
   luck: SessionLuck;
   testId?: string;
 }) {
-  const { t, locale } = useI18n();
+  const { t, tCount, locale } = useI18n();
   const percent = Math.round(luck.percentile * 100);
   return (
     <div className="space-y-3" data-testid={testId}>
@@ -85,10 +85,12 @@ export function LuckMeter({
       <p className="font-semibold" data-testid={`${testId}-sentence`}>
         {luck.rolls === 0
           ? t('luck.noRolls')
-          : t(
+          : tCount(
               luck.averageDeviation >= 0
                 ? 'luck.sentenceAbove'
                 : 'luck.sentenceBelow',
+              // The form for the number as shown: 0.96 reads "1", and "1 point".
+              Math.round(Math.abs(luck.averageDeviation) * 10) / 10,
               {
                 deviation: formatNumber(
                   Math.abs(luck.averageDeviation),

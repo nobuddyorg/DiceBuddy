@@ -7,6 +7,7 @@ import {
   diceCount,
   formatModifier,
   MAX_DICE,
+  MAX_FACES,
   normalizePool,
   poolModifier,
   standardDie,
@@ -22,10 +23,20 @@ import {
   type ParseResult,
 } from '@/engine/notation';
 import { useI18n } from '@/i18n/useI18n';
-import { namedDie, useAppState } from '@/state/AppState';
+import { useAppState } from '@/state/AppState';
+import { namedDie } from '@/state/collection';
 
-import { chipButton, input, quietButton, secondaryButton } from '../ui/classes';
+import {
+  chipButton,
+  inlineButton,
+  inlineForm,
+  inlineInput,
+  input,
+  primaryButton,
+  quietButton,
+} from '../ui/classes';
 import { Dialog } from '../ui/Dialog';
+import { NumberField } from '../ui/NumberField';
 
 const QUICK_SIDES = [4, 6, 8, 10, 12, 20, 100];
 
@@ -58,7 +69,7 @@ export function PoolBuilder({
   testId?: string;
   label?: string;
 }) {
-  const { t } = useI18n();
+  const { t, tCount } = useI18n();
   const app = useAppState();
   const message = useNotationMessage();
   const inputId = useId();
@@ -78,6 +89,13 @@ export function PoolBuilder({
     onChange(next, app.parse(next));
   };
   const setPool = (next: Pool) => update(formatPool(next));
+  // A tapped die joins the pool; while the text does not read as one (a typo half way), it goes on the end of what was
+  // typed instead, which is kept rather than replaced by the one die.
+  const add = (die: Die) => {
+    const typed = text.trim();
+    if (parsed.ok || typed === '') setPool(addDie(pool, die));
+    else update(`${typed}+1${dieNotation(die)}`);
+  };
   const full = diceCount(pool) >= MAX_DICE;
   // Named dice are the dice workshop's: with it off they are not offered, though notation that names one still rolls.
   const usableNamed = app.settings.features.diceWorkshop
@@ -109,7 +127,7 @@ export function PoolBuilder({
           data-testid={`${testId}-message`}
         >
           {parsed.ok
-            ? t('builder.diceCount', { count: diceCount(pool) })
+            ? tCount('builder.diceCount', diceCount(pool))
             : message(parsed.error)}
         </p>
       </div>
@@ -125,7 +143,7 @@ export function PoolBuilder({
             type="button"
             className={chipButton}
             disabled={full}
-            onClick={() => setPool(addDie(pool, standardDie(sides)))}
+            onClick={() => add(standardDie(sides))}
             aria-label={t('builder.addDie', { die: `d${sides}` })}
             data-testid={`${testId}-add-d${sides}`}
           >
@@ -136,9 +154,9 @@ export function PoolBuilder({
           <button
             key={record.id}
             type="button"
-            className={chipButton}
+            className={`${chipButton} [overflow-wrap:anywhere]`}
             disabled={full}
-            onClick={() => setPool(addDie(pool, namedDie(record)))}
+            onClick={() => add(namedDie(record))}
             aria-label={t('builder.addDie', { die: record.name })}
           >
             <span
@@ -258,6 +276,9 @@ function CustomDieDialog({
   let problem = '';
   try {
     const list = faces.split(',').map((face) => parseFace(face));
+    // As the notation reads a custom die: 2 to MAX_FACES faces, each a face parseFace takes.
+    if (list.length < 2 || list.length > MAX_FACES)
+      throw new RangeError('faces');
     die = customDie(list);
   } catch {
     problem = t('builder.customProblem');
@@ -287,22 +308,17 @@ function CustomDieDialog({
       )}
       <label className="block text-sm font-semibold">
         {t('builder.count')}
-        <input
-          type="number"
+        <NumberField
           min={1}
           max={MAX_DICE}
           className={`${input} mt-1`}
           value={count}
-          onChange={(event) =>
-            setCount(
-              Math.max(1, Math.min(MAX_DICE, Number(event.target.value) || 1)),
-            )
-          }
+          onChange={setCount}
         />
       </label>
       <button
         type="button"
-        className={secondaryButton}
+        className={primaryButton}
         disabled={!die}
         onClick={() => {
           if (die) onAdd(die, count);
@@ -346,7 +362,8 @@ function Favourites({
             >
               <button
                 type="button"
-                className={`${quietButton} rounded-r-none`}
+                // A favourite's name is typed by someone: it may be one long word and breaks anywhere to fit.
+                className={`${quietButton} rounded-r-none [overflow-wrap:anywhere]`}
                 onClick={() => onPick(saved.notation)}
                 data-testid="favourite"
               >
@@ -368,7 +385,7 @@ function Favourites({
         </ul>
       )}
       <form
-        className="flex gap-2"
+        className={inlineForm}
         onSubmit={(event) => {
           event.preventDefault();
           if (!notation || !name.trim()) return;
@@ -381,7 +398,7 @@ function Favourites({
         </label>
         <input
           id={nameId}
-          className={input}
+          className={inlineInput}
           placeholder={t('builder.favouriteName')}
           value={name}
           onChange={(event) => setName(event.target.value)}
@@ -389,7 +406,7 @@ function Favourites({
         />
         <button
           type="submit"
-          className={secondaryButton}
+          className={inlineButton}
           disabled={!notation || !name.trim()}
           data-testid="favourite-save"
         >

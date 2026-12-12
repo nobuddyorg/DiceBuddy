@@ -8,23 +8,15 @@ export const LOGIC_INCLUDE = [
   'src/state/*.ts',
   'src/share/protocol.ts',
   'src/share/signal.ts',
-  'src/lib/format.ts',
   // The languages: their registry and pre-paint pick, the lookup and filling of a string, and the plural forms.
   'src/i18n/{languages,translate,plural}.ts',
-  'src/lib/id.ts',
-  'src/lib/appearance.ts',
-  'src/lib/motion.ts',
-  'src/lib/themes.ts',
-  'src/lib/themeCss.ts',
-  'src/lib/themeCheck.ts',
-  'src/lib/worldSkins.ts',
-  'src/lib/skinCss.ts',
-  // A skin of one's own: its recipe and checks, the contrast guard, the file and QR codec, the image's downscale sums.
-  'src/lib/{colourFit,skinColours,customSkin,skinCodec,imageFit}.ts',
-  'src/lib/deepLink.ts',
-  'src/lib/paletteQuery.ts',
-  'src/lib/shortcuts.ts',
-  'src/lib/toasts.ts',
+  // The look: themes and world skins as data and as CSS, the contrast checks, the visitor's appearance, and a skin of
+  // one's own with its colours, its file and QR codec and its image's downscale sums.
+  'src/appearance/*.ts',
+  // The opening without a flash, bytes as base64 and deflated, formatting, ids, the motion maths, links into the
+  // app, the palette's query and shortcuts, toasts, what a number field's text stands for, how far a new roll's result
+  // scrolls into view, and the language, theme and look kept for the visit where the browser refuses site data.
+  'src/lib/{boot,bytes,format,id,motion,deepLink,paletteQuery,shortcuts,toasts,numberText,reveal,siteStorage}.ts',
   'src/components/charts/scale.ts',
   'src/components/shell/nav.ts',
   'src/feedback/shake.ts',

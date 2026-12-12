@@ -9,9 +9,11 @@ import {
   isNumericDie,
   isNumericPool,
   isStandardDie,
+  MAX_SPAN,
   normalizePool,
   poolModifier,
   poolNumericFaces,
+  poolSpan,
   poolSymbols,
   standardDie,
   withModifier,
@@ -67,6 +69,25 @@ describe('dice', () => {
         entries: [{ die: customDie([5, 1, 10, 2]), count: 1 }],
       }),
     ).toEqual([1, 2, 5, 10]);
+  });
+
+  it('measures how far apart the lowest and highest total of a pool lie', () => {
+    expect(poolSpan({ entries: [] })).toBe(0);
+    expect(poolSpan({ entries: [{ die: standardDie(6), count: 3 }] })).toBe(15);
+    // Each kind adds its own; symbols have no numbers, a mixed die only its numeric faces' spread.
+    expect(
+      poolSpan({
+        entries: [
+          { die: customDie([-5, 3, 1]), count: 2 },
+          { die: customDie(['★', '☐']), count: 4 },
+          { die: customDie(['★', 2, 7]), count: 1 },
+        ],
+        modifier: 100,
+      }),
+    ).toBe(21);
+    expect(
+      poolSpan({ entries: [{ die: standardDie(1000), count: 100 }] }),
+    ).toBe(MAX_SPAN);
   });
 
   it('merges duplicate entries and drops empty ones', () => {

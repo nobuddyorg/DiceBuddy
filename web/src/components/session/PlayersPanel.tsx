@@ -1,12 +1,16 @@
 'use client';
 
-import Link from 'next/link';
 import { useId, useState } from 'react';
 
 import { useI18n } from '@/i18n/useI18n';
 import { useAppState } from '@/state/AppState';
 
-import { input, quietButton, secondaryButton } from '../ui/classes';
+import {
+  inlineButton,
+  inlineForm,
+  inlineInput,
+  quietButton,
+} from '../ui/classes';
 import { Switch } from '../ui/Switch';
 import { PlayerBadge } from './PlayerTurn';
 
@@ -41,7 +45,7 @@ export function PlayersPanel() {
         </ul>
       )}
       <form
-        className="flex gap-2"
+        className={inlineForm}
         onSubmit={(event) => {
           event.preventDefault();
           if (!name.trim()) return;
@@ -54,7 +58,7 @@ export function PlayersPanel() {
         </label>
         <input
           id={nameId}
-          className={input}
+          className={inlineInput}
           placeholder={t('players.name')}
           value={name}
           onChange={(event) => setName(event.target.value)}
@@ -63,22 +67,13 @@ export function PlayersPanel() {
         />
         <button
           type="submit"
-          className={secondaryButton}
+          className={inlineButton}
           disabled={!name.trim()}
           data-testid="player-add"
         >
           {t('players.add')}
         </button>
       </form>
-      {app.settings.features.startPlayer && app.players.length > 1 && (
-        <Link
-          href="/pick/"
-          className={secondaryButton}
-          data-testid="players-pick-link"
-        >
-          {t('pick.open')}
-        </Link>
-      )}
       {app.session && app.players.length > 1 && (
         <Switch
           label={t('players.passAndPlay')}

@@ -2,6 +2,7 @@ import {
   indexedDbBackend,
   memoryBackend,
   openDatabase,
+  type OpenDatabaseOptions,
   type Backend,
 } from './backend';
 import { MIGRATIONS, upgradeExport, type Migration } from './migrations';
@@ -294,7 +295,7 @@ export function createStore(
 
 export const DATABASE_NAME = 'dicebuddy';
 
-export interface OpenOptions {
+export interface OpenOptions extends OpenDatabaseOptions {
   readonly indexedDB?: IDBFactory;
   readonly name?: string;
   readonly migrations?: readonly Migration[];
@@ -311,6 +312,7 @@ export async function openStore(options: OpenOptions = {}): Promise<Store> {
       factory,
       options.name ?? DATABASE_NAME,
       migrations,
+      options,
     );
     return createStore(indexedDbBackend(database), migrations);
   } catch {

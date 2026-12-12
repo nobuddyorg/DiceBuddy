@@ -6,17 +6,19 @@
 
 /* Dark follows an explicit attribute, not the media query: a visitor on a dark OS may ask for light. */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+/* The system asks for less see-through surfaces (macOS, iOS, Windows "transparency effects" off). */
+@custom-variant reduce-transparency (@media (prefers-reduced-transparency: reduce));
 
 /*
- * The tokens (--background, --accent, --card-shadow, …) come from the theme registry, lib/themes.ts, as data, compiled
- * into themes/tokens.css (lib/themeCss.ts; a unit test keeps the file in step) and keyed on three attributes of <html>:
+ * The tokens (--background, --accent, --card-shadow, …) come from the theme registry, appearance/themes.ts, as data, compiled
+ * into themes/tokens.css (appearance/themeCss.ts; a unit test keeps the file in step) and keyed on three attributes of <html>:
  *   data-theme    light or dark: the base theme (Graphite) and the default accent (indigo) in that scheme;
  *   data-palette  another theme's tokens;
  *   data-accent   another accent, in the scheme's variant;
- *   data-skin     a world skin's tokens (themes/skins.css, from lib/worldSkins.ts), over palette and accent, with
+ *   data-skin     a world skin's tokens (themes/skins.css, from appearance/worldSkins.ts), over palette and accent, with
  *                 what tokens cannot say in themes/world.css.
- * Every text and mark colour clears WCAG's minimums for every theme × scheme × accent (lib/themeCheck.ts, run by
- * lib/contrast.test.ts). This file holds what every theme shares: how surfaces, motion and transitions use them.
+ * Every text and mark colour clears WCAG's minimums for every theme × scheme × accent (appearance/themeCheck.ts, run by
+ * appearance/contrast.test.ts). This file holds what every theme shares: how surfaces, motion and transitions use them.
  */
 
 /* Animatable numbers: a gauge's fill and the celebration ring's sweep interpolate instead of jumping. */
@@ -30,6 +32,17 @@
   syntax: '<angle>';
   inherits: false;
   initial-value: 0deg;
+}
+
+/*
+ * What every theme derives from its own colours, set wherever a theme's attributes are (the page, and a theme's or a
+ * skin's preview in Settings): the accent's glow behind the roll button, the bottom bar's pill and a rare roll's ring,
+ * and the two chance bands a chart shades (±1σ stronger than ±2σ). A skin may set its own (themes/skins.css).
+ */
+:where(:root, [data-theme], [data-palette], [data-accent], [data-skin]) {
+  --accent-glow: color-mix(in oklab, var(--accent) 55%, transparent);
+  --chart-band-1: color-mix(in oklab, var(--chart-highlight) 18%, transparent);
+  --chart-band-2: color-mix(in oklab, var(--chart-highlight) 9%, transparent);
 }
 
 @theme inline {
@@ -83,6 +96,10 @@
     background-size:
       auto,
       100% 100lvh;
+    /* What the page scrolls into view – a focused control, a linked section – lands clear of the sticky header and the
+       bottom bar instead of under them (WCAG 2.4.11, focus not obscured). */
+    scroll-padding-block: calc(3.5rem + env(safe-area-inset-top))
+      calc(5rem + env(safe-area-inset-bottom));
   }
 
   /* The stream overlay (/overlay/), an OBS browser source: nothing behind its cards but the stream. */
@@ -102,6 +119,22 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     -webkit-tap-highlight-color: transparent;
+    /* Names people type (a session, a player, a die, a pool) can be one long word or a run of emoji: such a word
+       breaks where it has to rather than push the page wider than the screen. */
+    overflow-wrap: anywhere;
+  }
+
+  /* A table keeps its figures whole: a wide one scrolls in its frame instead. */
+  table {
+    overflow-wrap: normal;
+  }
+
+  /* A control's own label ("Rename", "Add player", a segmented option) keeps its words whole and wraps between them:
+     breaking anywhere let a squeezed button read "Rena / me" and the language picker spell "English" down the screen.
+     A word still breaks if it alone is wider than the control. A control that shows a name someone typed opts back
+     into breaking anywhere (`[overflow-wrap:anywhere]`). */
+  :where(button, label, legend, summary) {
+    overflow-wrap: break-word;
   }
 
   *,
@@ -145,6 +178,14 @@
     background: var(--backdrop);
     -webkit-backdrop-filter: blur(6px) saturate(1.2);
     backdrop-filter: blur(6px) saturate(1.2);
+  }
+
+  /* The page behind an open dialog stays dimmed, not blurred, where the system asks for less transparency. */
+  @media (prefers-reduced-transparency: reduce) {
+    dialog::backdrop {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
   }
 }
 
@@ -225,6 +266,21 @@
   ) {
     .dialog-surface {
       background-color: var(--card);
+    }
+  }
+
+  /* Less see-through, as the system can ask: the bars and dialogs turn solid, nothing shows blurred behind them. */
+  @media (prefers-reduced-transparency: reduce) {
+    .glass {
+      background-color: var(--background);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    .dialog-surface {
+      background-color: var(--card);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
     }
   }
 
@@ -735,7 +791,7 @@
 }
 
 @media print {
-  /* The colours are Mono's light ones (themes/tokens.css, printRule in lib/themeCss.ts); no theme's pattern either. */
+  /* The colours are Mono's light ones (themes/tokens.css, printRule in appearance/themeCss.ts); no theme's pattern either. */
   :root {
     --pattern: none !important;
   }

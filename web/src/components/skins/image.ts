@@ -1,4 +1,8 @@
-import { acceptEncoded, fitWithin, IMAGE_ENCODINGS } from '@/lib/imageFit';
+import {
+  acceptEncoded,
+  fitWithin,
+  IMAGE_ENCODINGS,
+} from '@/appearance/imageFit';
 
 /** The image types read from a file: photos and screenshots. Never SVG, which can carry script. */
 export const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
@@ -6,7 +10,7 @@ export const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 export class ImageError extends Error {}
 
 /**
- * A picked image redrawn smaller on a canvas and compressed (lib/imageFit.ts): what a skin's background keeps. Drawn
+ * A picked image redrawn smaller on a canvas and compressed (appearance/imageFit.ts): what a skin's background keeps. Drawn
  * on the device, never uploaded; redrawing also means only pixels are kept, whatever else the file held.
  */
 export async function downscaleImage(file: Blob): Promise<Blob> {

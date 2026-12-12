@@ -1,11 +1,20 @@
 import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
 import en from './en.json';
-import { baseLanguage, LANGUAGE_REGISTRY } from './languages';
+import { baseLanguage, LANGUAGE_REGISTRY, loadDictionary } from './languages';
 import { pluralKey, pluralVariants, splitPluralKey } from './plural';
 import type { TranslationTree } from './translate';
+
+/** Every registered language with its dictionary, as the app loads it. */
+const DICTIONARIES = await Promise.all(
+  LANGUAGE_REGISTRY.map(async (entry) => ({
+    ...entry,
+    dictionary: await loadDictionary(entry.code),
+  })),
+);
 
 /**
  * Every registered dictionary is complete: exactly en.json's strings, each with the same placeholders, and every
@@ -102,7 +111,7 @@ describe('the language registry', () => {
     expect(files).toEqual(
       LANGUAGE_REGISTRY.map((entry) => `${entry.code}.json`).sort(),
     );
-    for (const { code, dictionary } of LANGUAGE_REGISTRY)
+    for (const { code, dictionary } of DICTIONARIES)
       expect(
         JSON.parse(
           readFileSync(`${import.meta.dirname}/${code}.json`, 'utf8'),
@@ -136,7 +145,7 @@ describe('en.json', () => {
   });
 });
 
-describe.each(LANGUAGE_REGISTRY.map((entry) => [entry.code, entry] as const))(
+describe.each(DICTIONARIES.map((entry) => [entry.code, entry] as const))(
   'the %s dictionary',
   (code, { dictionary }) => {
     const strings = new Map(entries(dictionary));
@@ -169,6 +178,87 @@ describe.each(LANGUAGE_REGISTRY.map((entry) => [entry.code, entry] as const))(
     });
   },
 );
+
+/**
+ * Strings with a `{count}` that read the same for any count they are given: a tally (`{count} ×`), a unit (`{count} s`),
+ * `+{count} more`, `{right} of {count}`, or a count that is never 1 (two or more fingers, players or dice compared).
+ */
+const COUNT_FREE = new Set([
+  'roll.symbolCount',
+  'notable.frequencyValue',
+  'quiz.chart.count',
+  'speech.symbol',
+  'timer.seconds',
+  'timer.minutes',
+  'roll3d.more',
+  'quickRoll.more',
+  'quiz.progress',
+  'quiz.ofCount',
+  'pick.status.still',
+  'pick.keyboard.pick',
+  'pick.keyboard.players',
+  'board.dropMany',
+  'compare.bonferroni',
+  'trophies.showAll',
+]);
+
+/** Every source file of the app, tests left out. */
+function sourceFiles(directory: string): string[] {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) return sourceFiles(path);
+    return /\.tsx?$/.test(entry.name) && !entry.name.includes('.test.')
+      ? [path]
+      : [];
+  });
+}
+
+describe('the counted strings in the code', () => {
+  const sources = sourceFiles(join(import.meta.dirname, '..')).map((file) => ({
+    file,
+    text: readFileSync(file, 'utf8'),
+  }));
+
+  it('reads each string that counts something in its plural form, or it is one that reads the same for any count', () => {
+    // `t('key', { …count… })` fills in a count but always takes the "other" form: "1 dice", "1 rolls".
+    const plain = sources.flatMap(({ file, text }) =>
+      [...text.matchAll(/\bt\(\s*'([\w.]+)',\s*\{([^{}]*)\}/g)]
+        .filter((match) => /\bcount\b/.test(match[2]))
+        .map((match) => ({ file, key: match[1] })),
+    );
+    expect(plain.length).toBeGreaterThan(0);
+    expect(plain.filter(({ key }) => !COUNT_FREE.has(key))).toEqual([]);
+  });
+
+  it('gives every string read with tCount its plural forms', () => {
+    const keys = sources.flatMap(({ text }) =>
+      [...text.matchAll(/\btCount\(\s*'([\w.]+)'/g)].map((match) => match[1]),
+    );
+    expect(keys).toContain('builder.diceCount');
+    expect(keys.filter((key) => !counted.has(key))).toEqual([]);
+  });
+
+  it('names only strings en.json has: a key it lacks would show on screen as the key itself', () => {
+    // Every literal key read with t() or tCount(); one read with tCount needs its base key or a plural form.
+    const read = sources.flatMap(({ file, text }) =>
+      [...text.matchAll(/\b(t|tCount)\(\s*'([\w.]+)'/g)].map((match) => ({
+        file,
+        key: match[2],
+        exists: english.has(match[2]) || counted.has(match[2]),
+      })),
+    );
+    expect(read.length).toBeGreaterThan(500);
+    expect(read.filter(({ exists }) => !exists)).toEqual([]);
+  });
+
+  it('leaves out of the count-free list only strings that exist and count', () => {
+    for (const key of COUNT_FREE)
+      expect({ key, counts: english.get(key)?.includes('{count}') }).toEqual({
+        key,
+        counts: true,
+      });
+  });
+});
 
 describe('the completeness check', () => {
   it('asks Polish for its few and many forms where English has one', () => {

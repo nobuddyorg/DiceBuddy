@@ -8,17 +8,11 @@ import type { Face } from '@/engine/dice';
 import { wilsonInterval } from '@/engine/drift';
 import type { SequentialReport } from '@/engine/sequential';
 import { useI18n } from '@/i18n/useI18n';
-import { formatNumber, formatPercent } from '@/lib/format';
+import { formatNumber, formatPercent, formatWholePercent } from '@/lib/format';
 
 import { Segmented } from '../ui/Segmented';
 import { Formula, Inputs } from '../ui/Info';
-import {
-  BiasLegend,
-  LabFrame,
-  biasFill,
-  formatRelative,
-  wholePercent,
-} from './LabFrame';
+import { BiasLegend, LabFrame, biasFill, formatRelative } from './LabFrame';
 
 const WIDTH = 400;
 const ROW = 30;
@@ -37,7 +31,7 @@ export function FaceIntervals({
   faces: readonly Face[];
   report: SequentialReport;
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, tCount } = useI18n();
   const [kind, setKind] = useState<Kind>('anytime');
   const [active, setActive] = useState<number>();
   const p = 1 / faces.length;
@@ -104,7 +98,7 @@ export function FaceIntervals({
             <BiasLegend />
             <p className="text-xs text-muted-foreground">
               {t('lab.intervals.legend', {
-                tolerance: wholePercent(report.tolerance, locale),
+                tolerance: formatWholePercent(report.tolerance, locale),
               })}
             </p>
           </div>
@@ -163,7 +157,7 @@ export function FaceIntervals({
                 fontSize="13"
                 fill="var(--muted-foreground)"
               >
-                {wholePercent(tick, locale)}
+                {formatWholePercent(tick, locale)}
               </text>
             </g>
           ))}
@@ -258,9 +252,8 @@ export function FaceIntervals({
         data-testid="lab-intervals-detail"
       >
         {shown && report.rolls > 0
-          ? t('lab.intervals.detail', {
+          ? tCount('lab.intervals.detail', shown.count, {
               face: shown.label,
-              count: shown.count,
               share: formatPercent(shown.share, locale),
               lower: formatPercent(shown.lower, locale),
               upper: formatPercent(shown.upper, locale),

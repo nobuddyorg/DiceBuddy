@@ -8,16 +8,16 @@ import {
   lookBackground,
   SKIN_FONTS_ID,
   type Appearance,
-} from '@/lib/appearance';
-import { customSkinStylesheet, skinPageCss } from '@/lib/customSkin';
-import { fontLoads } from '@/lib/skinCss';
+} from '@/appearance/appearance';
+import { customSkinStylesheet, skinPageCss } from '@/appearance/customSkin';
+import { fontLoads } from '@/appearance/skinCss';
 import {
   isCustomSkinId,
   listCustomSkins,
   worldSkin,
   type WorldSkin,
-} from '@/lib/worldSkins';
-import { mirrorAppearance, useTheme } from '@/lib/useTheme';
+} from '@/appearance/worldSkins';
+import { mirrorAppearance, useTheme } from '@/appearance/useTheme';
 import { useAppState } from '@/state/AppState';
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';

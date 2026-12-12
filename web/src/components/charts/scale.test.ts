@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   SERIES_STYLES,
+  chartHeight,
   extent,
   linearScale,
   nearestIndex,
@@ -77,5 +78,14 @@ describe('chart scales', () => {
     expect(seriesStyle(0)).toBe(SERIES_STYLES[0]);
     expect(seriesStyle(1).marker).toBe('square');
     expect(seriesStyle(7)).toEqual(seriesStyle(1));
+  });
+
+  it('makes a chart half as tall as wide, within its bounds', () => {
+    expect(chartHeight(400, 180, 240)).toBe(200);
+    expect(chartHeight(401, 180, 240)).toBe(201);
+    expect(chartHeight(300, 180, 240)).toBe(180);
+    expect(chartHeight(700, 180, 240)).toBe(240);
+    expect(chartHeight(361, 180, 240)).toBe(181);
+    expect(chartHeight(479, 180, 240)).toBe(240);
   });
 });

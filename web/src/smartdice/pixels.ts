@@ -93,11 +93,6 @@ export function encodeWhoAreYou(): Uint8Array<ArrayBuffer> {
   return Uint8Array.of(MESSAGE.whoAreYou);
 }
 
-/** Asks for the battery level; the die also sends it by itself whenever it changes. */
-export function encodeRequestBatteryLevel(): Uint8Array<ArrayBuffer> {
-  return Uint8Array.of(MESSAGE.requestBatteryLevel);
-}
-
 /** A notification from the die, read; undefined for messages a roll does not need and for malformed ones. */
 export function parseMessage(bytes: Uint8Array): PixelsMessage | undefined {
   const id = bytes[0];

@@ -10,14 +10,19 @@ import {
   showPage,
 } from './boot';
 
-/** An element's attributes, as far as the opening touches them. */
+/** An element's attributes, as far as the opening touches them: their names, and the value each was set to. */
 function fakeRoot(initial: string[] = []) {
   const attributes = new Set(initial);
+  const values = new Map<string, string>();
   return {
     attributes,
+    values,
     hasAttribute: (name: string) => attributes.has(name),
     removeAttribute: (name: string) => void attributes.delete(name),
-    setAttribute: (name: string) => void attributes.add(name),
+    setAttribute: (name: string, value: string) => {
+      attributes.add(name);
+      values.set(name, value);
+    },
   };
 }
 
@@ -46,6 +51,8 @@ describe('showPage', () => {
     const root = fakeRoot([BOOT_ATTRIBUTE]);
     showPage(root);
     expect([...root.attributes]).toEqual([BOOTED_ATTRIBUTE]);
+    // A bare attribute, as `[data-booted]` in globals.css asks.
+    expect(root.values.get(BOOTED_ATTRIBUTE)).toBe('');
   });
 
   it('leaves content alone that is already shown, so it does not fade in again', () => {

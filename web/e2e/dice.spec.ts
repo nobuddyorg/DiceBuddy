@@ -36,6 +36,21 @@ test('the test bench says how many rolls it needs, then gives a verdict', async 
   await expect(page.getByTestId('bench-verdict')).toBeVisible();
 });
 
+test('a die far off fair gets its tiny p-value, never "p = 0"', async ({
+  page,
+}) => {
+  await enableFeature(page, 'diceWorkshop');
+  await page.goto('dice/#bench');
+  // 25 sixes in 60 rolls: p is about 0.00004, which three decimals would round to 0.
+  for (let roll = 0; roll < 60; roll++)
+    await page
+      .getByTestId(`bench-face-${roll < 25 ? 6 : (roll % 5) + 1}`)
+      .click();
+  const verdict = page.getByTestId('bench-verdict');
+  await expect(verdict).toContainText('6 comes up too often');
+  await expect(verdict).toContainText(/p = 0\.0000\d\)/);
+});
+
 test('the law of large numbers runs from a seed', async ({ page }) => {
   await enableFeature(page, 'learn');
   await page.goto('learn/#lln');

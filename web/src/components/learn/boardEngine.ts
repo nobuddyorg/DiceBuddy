@@ -9,6 +9,9 @@ import {
 } from '@/engine/board';
 import { seededSource } from '@/engine/random';
 
+import { boardGeometry, type Geometry } from './boardGeometry';
+import { readPalette, withAlpha, type Palette } from './boardPalette';
+
 export type BoardSpeed = 'slow' | 'medium' | 'fast';
 
 export interface BoardStats {
@@ -34,139 +37,6 @@ const SPEED = {
   medium: { row: 80, spawn: 85, fall: 1 },
   fast: { row: 34, spawn: 24, fall: 0.55 },
 } as const satisfies Record<BoardSpeed, unknown>;
-
-/** The board's layout for a width: everything in CSS pixels, derived from the width and the number of rows alone. */
-export interface Geometry {
-  readonly width: number;
-  readonly height: number;
-  readonly left: number;
-  readonly slot: number;
-  readonly rows: number;
-  /** y of the top peg row. */
-  readonly top: number;
-  readonly rowGap: number;
-  /** y below the last peg row, where the balls leave the field. */
-  readonly exit: number;
-  /** y where the bins' walls begin. */
-  readonly binTop: number;
-  /** The bins' floor. */
-  readonly base: number;
-  readonly ballR: number;
-  readonly pegR: number;
-}
-
-/** A height that suits the width: tall enough on a phone for pegs and bars, not taller than a laptop screen wants. */
-export function boardHeight(width: number): number {
-  return Math.round(Math.min(500, Math.max(340, width * 0.72)));
-}
-
-export function boardGeometry(width: number, rows: number): Geometry {
-  const height = boardHeight(width);
-  const pad = 10;
-  const bins = rows + 1;
-  const slot = (width - 2 * pad) / bins;
-  const base = height - 22;
-  const ballR = Math.min(6.5, Math.max(2, slot * 0.26));
-  const top = pad + Math.min(40, Math.max(24, slot * 1.4));
-  const available = base - top;
-  // A triangle of pegs as wide as the board, squeezed flatter when many rows would crowd out the bars.
-  const field = rows === 0 ? 0 : Math.min(rows * slot * 0.87, available * 0.46);
-  const rowGap = rows === 0 ? 0 : field / rows;
-  const pegR = Math.min(2.6, Math.max(1, Math.min(slot, rowGap || slot) * 0.1));
-  const exit = top + field;
-  const binTop = exit + Math.max(8, ballR * 2);
-  return {
-    width,
-    height,
-    left: pad,
-    slot,
-    rows,
-    top,
-    rowGap,
-    exit,
-    binTop,
-    base,
-    ballR,
-    pegR,
-  };
-}
-
-interface Palette {
-  readonly card: string;
-  readonly muted: string;
-  readonly border: string;
-  readonly control: string;
-  readonly peg: string;
-  readonly accent: string;
-  readonly accentHover: string;
-  readonly expected: string;
-  /** The lighter of the theme's foreground and background: the glint on a ball in either theme. */
-  readonly light: string;
-  readonly text: string;
-  readonly font: string;
-}
-
-type Rgb = readonly [number, number, number];
-
-/** A colour's red, green and blue (0–255), from the forms a browser hands back; undefined for any other form. */
-export function rgbOf(colour: string): Rgb | undefined {
-  const hex = colour.trim().match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
-  if (hex) {
-    const digits =
-      hex[1].length === 3 ? [...hex[1]].map((d) => d + d).join('') : hex[1];
-    return [0, 2, 4].map((at) =>
-      parseInt(digits.slice(at, at + 2), 16),
-    ) as unknown as Rgb;
-  }
-  const rgb = colour.match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/);
-  if (rgb) return [+rgb[1], +rgb[2], +rgb[3]];
-  const srgb = colour.match(/^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/);
-  if (srgb)
-    return [srgb[1], srgb[2], srgb[3]].map((channel) =>
-      Math.round(+channel * 255),
-    ) as unknown as Rgb;
-  return undefined;
-}
-
-/** A colour with an alpha, for gradients and glows. A colour in a form not understood stays as it is. */
-export function withAlpha(colour: string, alpha: number): string {
-  const rgb = rgbOf(colour);
-  return rgb ? `rgb(${rgb[0]} ${rgb[1]} ${rgb[2]} / ${alpha})` : colour;
-}
-
-function luminance(colour: string): number {
-  const rgb = rgbOf(colour);
-  return rgb ? 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2] : 0;
-}
-
-/** The theme tokens, resolved by the browser (so a theme can define them any way CSS allows). */
-function readPalette(element: HTMLElement): Palette {
-  const probe = document.createElement('span');
-  probe.style.display = 'none';
-  element.appendChild(probe);
-  const read = (token: string) => {
-    probe.style.color = `var(--${token})`;
-    return getComputedStyle(probe).color;
-  };
-  const foreground = read('foreground');
-  const background = read('background');
-  const palette: Palette = {
-    card: read('card'),
-    muted: read('muted'),
-    border: read('border'),
-    control: read('control-border'),
-    peg: read('muted-foreground'),
-    accent: read('accent'),
-    accentHover: read('accent-hover'),
-    expected: read('chart-expected'),
-    light:
-      luminance(foreground) > luminance(background) ? foreground : background,
-    text: read('muted-foreground'),
-    font: getComputedStyle(element).fontFamily || 'sans-serif',
-  };
-  probe.remove();
-  return palette;
-}
 
 interface Ball {
   readonly bin: number;
@@ -401,10 +271,10 @@ export class BoardEngine {
 
   /** Redraws the layers that only change with the size, the theme or the pool. */
   private rebuild() {
-    if (!this.palette) this.palette = readPalette(this.host);
-    this.staticLayer = this.drawStatic();
-    this.ballSprite = this.drawBallSprite(true);
-    this.stackSprite = this.drawBallSprite(false);
+    const palette = (this.palette ??= readPalette(this.host));
+    this.staticLayer = this.drawStatic(palette);
+    this.ballSprite = this.drawBallSprite(palette, 'falling');
+    this.stackSprite = this.drawBallSprite(palette, 'stacked');
     this.unit = this.targetUnit();
     this.draw();
   }
@@ -427,9 +297,9 @@ export class BoardEngine {
     return this.geometry.top + row * this.geometry.rowGap;
   }
 
-  private drawStatic(): HTMLCanvasElement {
+  /** What does not move: the panel, the hopper, the rails and pegs, the bins and their names. Drawn once per layout. */
+  private drawStatic(p: Palette): HTMLCanvasElement {
     const g = this.geometry;
-    const p = this.palette as Palette;
     const { canvas, context: c } = this.layer(g.width, g.height);
 
     // The board: a panel lit from above.
@@ -548,10 +418,13 @@ export class BoardEngine {
     return canvas;
   }
 
-  /** A ball: the accent, a glint of light top left, and (for the falling ones) a faint halo. */
-  private drawBallSprite(halo: boolean): HTMLCanvasElement {
+  /** A ball: the accent, a glint of light top left, and for a falling one a faint halo. */
+  private drawBallSprite(
+    p: Palette,
+    ball: 'falling' | 'stacked',
+  ): HTMLCanvasElement {
     const r = this.geometry.ballR;
-    const p = this.palette as Palette;
+    const halo = ball === 'falling';
     const size = r * (halo ? 5 : 2) + 2;
     const { canvas, context: c } = this.layer(size, size);
     const m = size / 2;
@@ -831,10 +704,21 @@ export class BoardEngine {
     c.drawImage(this.staticLayer, 0, 0, g.width, g.height);
     const model = this.model;
     if (!model) return;
-    const bins = model.bins.length;
-    const binHeight = g.base - g.binTop;
+    // Back to front: what lies under the balls first.
+    this.drawFlashes(p);
+    this.drawBars(p, model);
+    this.drawExpected(p, model);
+    this.drawPegGlow(p);
+    this.drawStreaks(p);
+    this.drawBalls(p);
+    this.drawSplashes(p);
+  }
 
-    // A bin that just caught a ball lights up.
+  /** A bin that just caught a ball lights up. */
+  private drawFlashes(p: Palette) {
+    const g = this.geometry;
+    const c = this.context;
+    const binHeight = g.base - g.binTop;
     this.flashes.forEach((flash, bin) => {
       if (flash < 0.01) return;
       const light = c.createLinearGradient(0, g.binTop, 0, g.base);
@@ -843,8 +727,13 @@ export class BoardEngine {
       c.fillStyle = light;
       c.fillRect(this.x(bin) + 1, g.binTop, g.slot - 1, binHeight);
     });
+  }
 
-    // The bars: stacked balls while each roll still gets a ball's height, then solid bars.
+  /** The bars: stacked balls while each roll still gets a ball's height, then solid bars. */
+  private drawBars(p: Palette, model: BoardModel) {
+    const g = this.geometry;
+    const c = this.context;
+    const bins = model.bins.length;
     const unit = this.unit;
     if (unit >= g.ballR * 1.5 && this.stackSprite) {
       const size = this.stackSprite.width / this.dpr;
@@ -882,8 +771,14 @@ export class BoardEngine {
         c.fillRect(x, g.base - height, width, Math.min(2, height));
       }
     }
+  }
 
-    // The exact distribution, as expected counts: the outline the bars close in on.
+  /** The exact distribution, as expected counts: the outline the bars close in on. Before any roll, the empty board's line. */
+  private drawExpected(p: Palette, model: BoardModel) {
+    const g = this.geometry;
+    const c = this.context;
+    const unit = this.unit;
+    const binHeight = g.base - g.binTop;
     if (this.rolls > 0) {
       const points = model.probabilities.map((probability, bin) => ({
         x: this.x(bin + 0.5),
@@ -924,8 +819,12 @@ export class BoardEngine {
       c.textBaseline = 'middle';
       c.fillText(this.emptyText, g.width / 2, g.binTop + binHeight * 0.55);
     }
+  }
 
-    // Pegs that were just hit glow.
+  /** Pegs that were just hit glow. */
+  private drawPegGlow(p: Palette) {
+    const g = this.geometry;
+    const c = this.context;
     if (g.rows > 0) {
       for (let row = 0; row < g.rows; row++) {
         const y = this.pegY(row);
@@ -944,8 +843,13 @@ export class BoardEngine {
         }
       }
     }
+  }
 
-    // A batch's paths flash through the pegs.
+  /** A batch's paths flash through the pegs. */
+  private drawStreaks(p: Palette) {
+    const g = this.geometry;
+    const c = this.context;
+    const unit = this.unit;
     c.lineCap = 'round';
     c.lineJoin = 'round';
     for (const streak of this.streaks) {
@@ -965,9 +869,15 @@ export class BoardEngine {
       );
       c.stroke();
     }
+  }
 
-    // The balls in the air, each with a short trail.
+  /** The balls in the air, each with a short trail. */
+  private drawBalls(p: Palette) {
+    const g = this.geometry;
+    const c = this.context;
     const sprite = this.ballSprite;
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
     if (sprite) {
       const size = sprite.width / this.dpr;
       // Fainter and thinner towards the tail, like a streak of motion.
@@ -991,8 +901,13 @@ export class BoardEngine {
         c.drawImage(sprite, at.x - size / 2, at.y - size / 2, size, size);
       }
     }
+  }
 
-    // Ripples where balls land.
+  /** Ripples where balls land. */
+  private drawSplashes(p: Palette) {
+    const g = this.geometry;
+    const c = this.context;
+    const unit = this.unit;
     for (const splash of this.splashes) {
       const u = splash.age / SPLASH_LIFE;
       c.strokeStyle = withAlpha(p.accent, 0.6 * (1 - u));

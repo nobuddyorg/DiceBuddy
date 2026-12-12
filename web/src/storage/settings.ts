@@ -1,6 +1,6 @@
 import { isSoundPackId } from '@/feedback/packs';
 import { normalizeRate, normalizeVoice } from '@/feedback/speech';
-import { normalizeAppearance } from '@/lib/appearance';
+import { normalizeAppearance } from '@/appearance/appearance';
 import { normalizeQuiz } from '@/state/quiz';
 
 import {
@@ -137,6 +137,11 @@ export function withDefaults(
       typeof settings.trayTilt === 'boolean'
         ? settings.trayTilt
         : DEFAULT_SETTINGS.trayTilt,
+    // Read as notation on every page: anything but text (a hand-edited import) would stop them all.
+    lastPool:
+      typeof settings.lastPool === 'string'
+        ? settings.lastPool
+        : DEFAULT_SETTINGS.lastPool,
   };
 }
 

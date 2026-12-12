@@ -5,6 +5,7 @@ import type { Browser, Page } from '@playwright/test';
 import {
   enableFeature,
   expect,
+  readCode,
   storedRecords,
   test,
   whenReady,
@@ -241,7 +242,11 @@ test.describe('game master', () => {
     // Fudged to 13 on 2d6+1, the faces make 12 and the total shows 13.
     await page.getByTestId('pool-builder-input').fill('2d6+1');
     await page.getByTestId('hidden-switch').check();
-    await rollAndWait(page);
+    // A roll that already makes 13 (two sixes) leaves nothing to fudge, so roll again until it does not.
+    do {
+      await page.getByTestId('hidden-switch').check();
+      await rollAndWait(page);
+    } while ((await rolls(page)).at(-1)?.total === 13);
     await openPanel(page);
     await page.getByTestId('gm-fudge-total').fill('14');
     await page.getByTestId('gm-fudge-pick').click();
@@ -333,7 +338,9 @@ test.describe('game master', () => {
     await page.goto('session/');
     await expect(page.getByTestId('evaluation')).toBeVisible();
     await page.goto('stats/');
-    await expect(page.getByTestId('stats-rolls')).toContainText('1');
+    await expect(
+      page.getByTestId('stats-rolls').locator('[data-figure-value]'),
+    ).toHaveText('1');
     await expect(page.getByTestId('stats-empty')).toHaveCount(0);
   });
 
@@ -374,11 +381,6 @@ async function device(browser: Browser, baseURL: string | undefined) {
     });
   }).toPass();
   return page;
-}
-
-async function readCode(page: Page, testId: string): Promise<string> {
-  await page.getByTestId(testId).locator('summary').click();
-  return page.getByTestId(`${testId}-text`).inputValue();
 }
 
 test.describe('game master, 3D dice', () => {

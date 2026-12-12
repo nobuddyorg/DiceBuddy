@@ -1,5 +1,5 @@
 /*
- * The world skins' own stylesheet (lib/worldSkins.ts), for what their tokens (themes/skins.css) cannot say: where the
+ * The world skins' own stylesheet (appearance/worldSkins.ts), for what their tokens (themes/skins.css) cannot say: where the
  * ornaments sit, how headings are set, and the motion behind the page. Every rule is scoped by [data-skin], so with no
  * skin on nothing here applies and the app looks exactly as it does without skins.
  */
@@ -32,6 +32,13 @@
   text-transform: var(--heading-case);
   letter-spacing: var(--heading-tracking);
   font-synthesis-weight: none;
+}
+
+/* A card's title a step larger than the body: a display face comes in one weight, often a light serif, and at the
+   body's size it read weaker than the bold labels under it ("Your dice" over "Dice"). */
+[data-skin] .card :is(h2, h3).text-base {
+  font-size: 1.125rem;
+  line-height: 1.5rem;
 }
 
 /* The big figures (a roll's total, the dice) in the skin's numeral face. */
@@ -736,7 +743,7 @@
  * Turned all the way up (appearance.ts `extreme`; <html data-extreme>, only ever with a skin on). Everything here is
  * drawn with the skin's own tokens, so a skin made on the device goes all the way too; the built-in worlds add their
  * own frame and strike. Text keeps its colours and the surfaces they were checked on: the stronger pattern stays within
- * the page's texture budget, the scenery and vignette only ever move the page away from its text (lib/skinCss.ts).
+ * the page's texture budget, the scenery and vignette only ever move the page away from its text (appearance/skinCss.ts).
  */
 
 /* The page: the pattern stronger, the scenery along the foot of the screen, the light, a vignette. */
@@ -1523,7 +1530,7 @@
 }
 
 /* A skin's own background image (Ambient.tsx), covering the page, under a scrim of the page colour so text stays
-   readable over it (lib/skinColours.ts). */
+   readable over it (appearance/skinColours.ts). */
 .skin-image {
   background: var(--skin-image) center / cover no-repeat;
 }

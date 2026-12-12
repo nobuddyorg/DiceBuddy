@@ -1,11 +1,11 @@
 'use client';
 
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { useI18n } from '@/i18n/useI18n';
 
 import { PowerIcon } from './PowerIcon';
-import { usePowerTools } from './PowerTools';
+import { usePowerTools } from './usePowerTools';
 
 /** The header's way into the command palette: an icon on a phone, a search field look with its shortcut on a wide screen. */
 export function PaletteButton() {
@@ -51,6 +51,8 @@ export function useQuickRollPress(): Pick<
   const timer = useRef<number>(undefined);
   const fired = useRef(false);
   const cancel = () => window.clearTimeout(timer.current);
+  // A press still held when the button goes away opens nothing.
+  useEffect(() => () => window.clearTimeout(timer.current), []);
   return {
     onPointerDown(event) {
       fired.current = false;

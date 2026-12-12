@@ -40,21 +40,19 @@ import {
 } from '@/storage/store';
 
 import { rollRecord, type NewRoll } from './rolls';
+import { lookupFor } from './collection';
+import {
+  colourFor,
+  turnAfterRemoval,
+  turnAfterRoll,
+  turnTaken,
+} from './players';
 import { useLeaveGuard } from './useLeaveGuard';
-import type { Appearance } from '@/lib/appearance';
-import { toWorldSkin } from '@/lib/customSkin';
+import type { Appearance } from '@/appearance/appearance';
+import { toWorldSkin } from '@/appearance/customSkin';
 import { newId } from '@/lib/id';
-import { NO_SKIN, setCustomSkins, worldSkin } from '@/lib/worldSkins';
+import { NO_SKIN, setCustomSkins, worldSkin } from '@/appearance/worldSkins';
 import { toasts } from '@/lib/toasts';
-
-export const PLAYER_COLOURS = [
-  '#0072b2',
-  '#c75b00',
-  '#00805d',
-  '#b3487f',
-  '#4a7fa3',
-  '#7a6a00',
-];
 
 export type StorageProblem = 'unavailable' | 'full' | 'failed';
 
@@ -167,24 +165,23 @@ export function useAppState(): AppState {
   return context;
 }
 
-/** A die record as an engine die: id, faces and the name it is written with in notation. */
-export function namedDie(record: NamedDieRecord): Die {
-  return { id: record.id, name: record.name, faces: record.faces };
-}
-
-export function lookupFor(dice: readonly NamedDieRecord[]): NamedDiceLookup {
-  return {
-    find(name) {
-      const record = dice.find(
-        (die) => die.name.toLowerCase() === name.toLowerCase(),
-      );
-      return record && { die: namedDie(record), jailed: record.jailed };
-    },
-  };
-}
-
 const byCreation = <T extends { readonly createdAt: number }>(list: T[]) =>
   list.sort((a, b) => a.createdAt - b.createdAt);
+
+/** The list with the record of the same id in its place. */
+const replaced = <T extends { readonly id: string }>(
+  list: readonly T[],
+  record: T,
+): T[] => list.map((item) => (item.id === record.id ? record : item));
+
+/** The list with the record of the same id in its place, or with the record added at the end. */
+const upserted = <T extends { readonly id: string }>(
+  list: readonly T[],
+  record: T,
+): T[] =>
+  list.some((item) => item.id === record.id)
+    ? replaced(list, record)
+    : [...list, record];
 
 export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const { t } = useI18n();
@@ -204,12 +201,24 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [revealed, setRevealed] = useState<ReadonlySet<string>>(new Set());
   const random = useMemo(() => cryptoSource(), []);
   const settingsRef = useRef(settings);
+  // What a change sees of the sessions and players: changed at once, not only at the next render, so changes made in
+  // one go (a roll tapped twice before the page shows the first, a held key) each see the one before.
   const sessionsRef = useRef(sessions);
+  const playersRef = useRef(players);
   useLeaveGuard(store);
   useLayoutEffect(() => {
     settingsRef.current = settings;
     sessionsRef.current = sessions;
+    playersRef.current = players;
   });
+  // A change of the sessions: known at once to the changes after it (sessionsRef), shown at the next render.
+  const changeSessions = useCallback(
+    (change: (list: SessionRecord[]) => SessionRecord[]) => {
+      sessionsRef.current = change(sessionsRef.current);
+      setSessions(change);
+    },
+    [],
+  );
 
   const guard = useCallback(async <T,>(write: () => Promise<T>): Promise<T> => {
     try {
@@ -277,8 +286,15 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      const opened = await openStore();
-      if (cancelled) return;
+      // A newer DiceBuddy opened in another tab needs the database to upgrade it: this tab lets go and reloads into
+      // that version, rather than block it or keep showing what it can no longer save.
+      const opened = await openStore({
+        onVersionChange: () => window.location.reload(),
+      });
+      if (cancelled) {
+        opened.close();
+        return;
+      }
       if (opened.kind === 'memory') setStorageProblem('unavailable');
       try {
         await loadAll(opened);
@@ -331,7 +347,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         kind: 'play',
         passAndPlay: false,
       };
-      setSessions((list) => [...list, created]);
+      changeSessions((list) => [...list, created]);
+      playersRef.current = [];
       setRolls([]);
       setPlayers([]);
       updateSettings({ currentSessionId: created.id });
@@ -340,7 +357,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         : Promise.resolve();
       return { created, saved };
     },
-    [store, guard, t, updateSettings],
+    [store, guard, t, updateSettings, changeSessions],
   );
 
   const newSession = useCallback(
@@ -353,15 +370,37 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   );
 
   // The current session, or a new one being saved.
-  const ensureSession = useCallback(
-    () =>
-      session ? { created: session, saved: Promise.resolve() } : startSession(),
-    [session, startSession],
-  );
+  const ensureSession = useCallback(() => {
+    const shown = sessionsRef.current.find(
+      (candidate) => candidate.id === settingsRef.current.currentSessionId,
+    );
+    return shown
+      ? { created: shown, saved: Promise.resolve() }
+      : startSession();
+  }, [startSession]);
 
   const value = useMemo<AppState>(() => {
     const persist = (write: (opened: Store) => Promise<void>) =>
       store ? guard(() => write(store)) : Promise.resolve();
+    // A changed session: known at once, shown, and its save placed.
+    const putSession = (changed: SessionRecord) => {
+      changeSessions((list) => replaced(list, changed));
+      return persist((s) => s.saveSession(changed));
+    };
+    // The session a roll or a player goes into: the one named (a shared one may not be in this render's list yet, so
+    // it is used by id alone), else the current one, or a new one being saved.
+    const targetSession = (
+      sessionId: string | undefined,
+    ): { id: string; current?: SessionRecord; saved: Promise<void> } => {
+      if (sessionId)
+        return {
+          id: sessionId,
+          current: sessionsRef.current.find((s) => s.id === sessionId),
+          saved: Promise.resolve(),
+        };
+      const { created, saved } = ensureSession();
+      return { id: created.id, current: created, saved };
+    };
     // With players switched off nobody has a turn: rolls belong to no one and pass-and-play rests.
     const activePlayer = settings.features.players
       ? players.find((player) => player.id === session?.activePlayerId)
@@ -382,8 +421,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         benchDieId: die.id,
         passAndPlay: false,
       };
-      sessionsRef.current = [...sessionsRef.current, created];
-      setSessions((list) => [...list, created]);
+      changeSessions((list) => [...list, created]);
       return {
         bench: created,
         saved: persist((s) => s.saveSession(created)),
@@ -418,11 +456,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       namedLookup: lookupFor(namedDice),
       parse: (notation) => parsePool(notation, lookupFor(namedDice)),
       async saveDie(die) {
-        setNamedDice((list) =>
-          list.some((d) => d.id === die.id)
-            ? list.map((d) => (d.id === die.id ? die : d))
-            : [...list, die],
-        );
+        setNamedDice((list) => upserted(list, die));
         await persist((s) => s.saveDie(die));
       },
       async deleteDie(id) {
@@ -431,11 +465,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       },
       diceSets,
       async saveSet(set) {
-        setDiceSets((list) =>
-          list.some((s) => s.id === set.id)
-            ? list.map((s) => (s.id === set.id ? set : s))
-            : [...list, set],
-        );
+        setDiceSets((list) => upserted(list, set));
         await persist((s) => s.saveSet(set));
       },
       async deleteSet(id) {
@@ -485,10 +515,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         if (store) void loadSession(store, id);
       },
       async updateSession(changed) {
-        setSessions((list) =>
-          list.map((s) => (s.id === changed.id ? changed : s)),
-        );
-        await persist((s) => s.saveSession(changed));
+        await putSession(changed);
       },
       async deleteSession(id, options = {}) {
         const removed = sessions.find((s) => s.id === id);
@@ -499,7 +526,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
             : [[], []];
         const remaining = sessions.filter((s) => s.id !== id);
         const wasCurrent = id === settings.currentSessionId;
-        setSessions(remaining);
+        changeSessions((list) => list.filter((s) => s.id !== id));
         await persist((s) => s.deleteSession(id));
         if (wasCurrent) {
           const next = remaining.filter((s) => s.kind === 'play').at(-1);
@@ -510,7 +537,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
           toasts.show(
             t('undo.sessionDeleted', { name: removed.name }),
             async () => {
-              setSessions((list) => byCreation([...list, removed]));
+              changeSessions((list) => byCreation([...list, removed]));
               await persist(async (s) => {
                 await Promise.all([
                   s.saveSession(removed),
@@ -530,37 +557,29 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
       revealed,
       reveal: (id) => setRevealed((set) => new Set([...set, id])),
       async addRoll({ sessionId, ...input }) {
-        // An explicit session (a shared one, just created) may not be in this render's list yet: it is used by id alone.
-        const started = sessionId ? undefined : ensureSession();
-        const current = started
-          ? started.created
-          : sessions.find((s) => s.id === sessionId);
-        const playerId =
-          input.playerId ??
-          (current && current.id === session?.id
-            ? activePlayer?.id
-            : undefined);
+        const target = targetSession(sessionId);
+        const { current } = target;
+        // Whose turn it is in the session shown, as the latest change left it.
+        const turnOrder = playersRef.current;
+        const active =
+          current &&
+          settingsRef.current.features.players &&
+          current.id === settingsRef.current.currentSessionId
+            ? turnOrder.find((player) => player.id === current.activePlayerId)
+            : undefined;
+        const playerId = input.playerId ?? active?.id;
         const record = rollRecord({
           ...input,
           id: newId(),
-          sessionId: sessionId ?? (current as SessionRecord).id,
+          sessionId: target.id,
           time: Date.now(),
           playerId,
         });
         setRolls((list) => [...list, record]);
-        const saves = [
-          started?.saved ?? Promise.resolve(),
-          persist((s) => s.saveRoll(record)),
-        ];
-        if (current?.passAndPlay && players.length > 1 && activePlayer) {
-          const next =
-            players[(players.indexOf(activePlayer) + 1) % players.length];
-          const advanced = { ...current, activePlayerId: next.id };
-          setSessions((list) =>
-            list.map((s) => (s.id === advanced.id ? advanced : s)),
-          );
-          saves.push(persist((s) => s.saveSession(advanced)));
-        }
+        const saves = [target.saved, persist((s) => s.saveRoll(record))];
+        const next = current && turnAfterRoll(current, turnOrder, active);
+        if (current && next)
+          saves.push(putSession({ ...current, activePlayerId: next.id }));
         await Promise.all(saves);
         return record;
       },
@@ -579,59 +598,61 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
           });
       },
       async replaceRoll(changed) {
-        setRolls((list) =>
-          list.map((roll) => (roll.id === changed.id ? changed : roll)),
-        );
+        setRolls((list) => replaced(list, changed));
         await persist((s) => s.saveRoll(changed));
       },
       players,
       activePlayer,
       async addPlayer(name, options = {}) {
-        const started = options.sessionId ? undefined : ensureSession();
-        const current = started
-          ? started.created
-          : sessions.find((s) => s.id === options.sessionId);
+        const target = targetSession(options.sessionId);
+        const { current } = target;
+        const before = playersRef.current;
         const player: PlayerRecord = {
           id: options.id ?? newId(),
-          sessionId: options.sessionId ?? (current as SessionRecord).id,
+          sessionId: target.id,
           name: name.trim(),
-          colour:
-            options.colour ??
-            PLAYER_COLOURS[players.length % PLAYER_COLOURS.length],
-          order: (players.at(-1)?.order ?? 0) + 1,
+          colour: options.colour ?? colourFor(before.length),
+          order: (before.at(-1)?.order ?? 0) + 1,
         };
+        playersRef.current = [...before, player];
         setPlayers((list) => [...list, player]);
         // A new session's save is placed before this update of it: IndexedDB runs the two in that order.
-        const saves = [
-          started?.saved ?? Promise.resolve(),
-          persist((s) => s.savePlayer(player)),
-        ];
-        if (current && !current.activePlayerId) {
-          const updated = { ...current, activePlayerId: player.id };
-          setSessions((list) =>
-            list.map((s) => (s.id === updated.id ? updated : s)),
-          );
-          saves.push(persist((s) => s.saveSession(updated)));
-        }
+        const saves = [target.saved, persist((s) => s.savePlayer(player))];
+        // Nobody's turn yet, or the turn of a player since removed: the new player's.
+        if (
+          current &&
+          !turnTaken(current, before, settingsRef.current.currentSessionId)
+        )
+          saves.push(putSession({ ...current, activePlayerId: player.id }));
         await Promise.all(saves);
       },
       async updatePlayer(player) {
-        setPlayers((list) =>
-          list.map((p) => (p.id === player.id ? player : p)),
-        );
+        setPlayers((list) => replaced(list, player));
         await persist((s) => s.savePlayer(player));
       },
       async removePlayer(id) {
-        setPlayers((list) => list.filter((player) => player.id !== id));
-        await persist((s) => s.deletePlayer(id));
+        const before = playersRef.current;
+        const index = before.findIndex((player) => player.id === id);
+        const remaining = before.filter((player) => player.id !== id);
+        playersRef.current = remaining;
+        setPlayers(remaining);
+        const saves = [persist((s) => s.deletePlayer(id))];
+        // Whose turn it was leaves: the turn passes on to the next player, as after a roll, or to nobody when none is left.
+        const shown = sessionsRef.current.find(
+          (s) => s.id === settingsRef.current.currentSessionId,
+        );
+        if (shown && index >= 0 && shown.activePlayerId === id)
+          saves.push(
+            putSession({
+              ...shown,
+              activePlayerId: turnAfterRemoval(remaining, index)?.id,
+            }),
+          );
+        await Promise.all(saves);
       },
       async setActivePlayer(id) {
         if (!session) return;
-        const updated: SessionRecord = { ...session, activePlayerId: id };
-        setSessions((list) =>
-          list.map((s) => (s.id === updated.id ? updated : s)),
-        );
-        await persist((s) => s.saveSession(updated));
+        await putSession({ ...session, activePlayerId: id });
       },
       async addBenchRoll(die, faceIndex, options = {}) {
         const { bench, saved } = benchSession(die);
@@ -656,18 +677,16 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
           (s) => s.kind === 'bench' && s.benchDieId === dieId,
         );
         if (!bench) return;
-        sessionsRef.current = sessionsRef.current.filter(
-          (s) => s.id !== bench.id,
-        );
-        setSessions((list) => list.filter((s) => s.id !== bench.id));
+        changeSessions((list) => list.filter((s) => s.id !== bench.id));
         await persist((s) => s.deleteSession(bench.id));
       },
       customSkins,
       async saveSkin(skin) {
         showSkins(
-          [...customSkins.filter((other) => other.id !== skin.id), skin].sort(
-            (a, b) => a.createdAt - b.createdAt,
-          ),
+          byCreation([
+            ...customSkins.filter((other) => other.id !== skin.id),
+            skin,
+          ]),
         );
         await persist((s) => s.saveSkin(skin));
       },
@@ -708,6 +727,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     players,
     customSkins,
     showSkins,
+    changeSessions,
     revision,
     guard,
     t,

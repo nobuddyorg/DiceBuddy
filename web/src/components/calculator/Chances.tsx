@@ -6,7 +6,7 @@ import { BarChart } from '@/components/charts/BarChart';
 import { formatPool } from '@/engine/notation';
 import { CopyLinkButton } from '@/components/palette/CopyLinkButton';
 import { calculatorUrl, copyLink } from '@/components/palette/links';
-import { usePageShortcut } from '@/components/palette/PowerTools';
+import { usePageShortcut } from '@/components/palette/usePowerTools';
 import { useI18n } from '@/i18n/useI18n';
 import type { CalculatorLink } from '@/lib/deepLink';
 import {
@@ -57,6 +57,20 @@ export function Chances({ initial }: { initial?: CalculatorLink } = {}) {
       : [],
   );
 
+  const answers = parsed.flatMap((result, index) => {
+    if (!result.ok || result.pool.entries.length === 0) return [];
+    const reply = answer(result.pool, question);
+    return reply.kind === 'answer'
+      ? [
+          {
+            index,
+            pool: formatPool(result.pool),
+            probability: reply.probability,
+          },
+        ]
+      : [];
+  });
+
   return (
     <div className="space-y-4" data-testid="chances">
       <Card
@@ -69,6 +83,27 @@ export function Chances({ initial }: { initial?: CalculatorLink } = {}) {
           onChange={setQuestion}
           pool={firstPool?.ok ? firstPool.pool : undefined}
         />
+        {/* The answer right under the question it answers: on a phone the pool's card pushes the full figures below
+            the fold, and a changed number should show its chance where it was typed. */}
+        {answers.length > 0 && (
+          <output
+            className="mt-4 flex flex-wrap gap-x-4 gap-y-1 border-t border-border pt-3"
+            data-testid="calc-answers"
+          >
+            {answers.map(({ index, pool, probability }) => (
+              <span
+                key={index}
+                className="text-lg font-semibold tabular"
+                data-testid={`calc-answer-${index}`}
+              >
+                {t('calculator.answerFor', {
+                  chance: formatPercent(probability, locale),
+                  pool,
+                })}
+              </span>
+            ))}
+          </output>
+        )}
       </Card>
       {notations.map((notation, index) => {
         const result = parsed[index];

@@ -6,6 +6,8 @@
 
 import type { Material, Object3D, Texture } from 'three';
 
+import { contrast } from '@/appearance/themeCheck';
+
 export type Theme = 'light' | 'dark';
 
 /** How labels are lettered on a skin's faces. */
@@ -238,7 +240,7 @@ const auto: DiceSkinDefinition = {
   look: (theme) => (theme === 'light' ? ivory : graphite).look(theme),
 };
 
-// The world skins' dice (lib/worldSkins.ts): not offered on their own, each comes with its world. Their labels are set
+// The world skins' dice (appearance/worldSkins.ts): not offered on their own, each comes with its world. Their labels are set
 // in the world's numeral font, which is loaded while that world is on; the fallbacks stand in until it has arrived.
 
 const RUNESTONE: SkinLook = {
@@ -566,21 +568,6 @@ export function tensLook(skin: string, theme: Theme): SkinLook {
 /** The material factory of a skin, if it brings its own. */
 export function skinMaterial(skin: string) {
   return skinDefinition(skin).material;
-}
-
-/** The relative luminance of a `#rrggbb` colour (WCAG). */
-export function luminance(hex: string): number {
-  const channel = (index: number) => {
-    const c = parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16) / 255;
-    // Stryker disable next-line EqualityOperator: no 8-bit channel is exactly 0.04045 (10.31 / 255)
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * channel(0) + 0.7152 * channel(1) + 0.0722 * channel(2);
-}
-
-export function contrast(a: string, b: string): number {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
 }
 
 /** A named die keeps its colour: as the body of opaque dice and the tint of glass; ink to match. */

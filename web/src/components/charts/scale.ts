@@ -81,3 +81,8 @@ export type Marker = (typeof SERIES_STYLES)[number]['marker'];
 export function seriesStyle(index: number) {
   return SERIES_STYLES[index % SERIES_STYLES.length];
 }
+
+/** A chart's height for the width it is drawn at: half as tall as wide, but never taller than `max` nor below `min`. */
+export function chartHeight(width: number, min: number, max: number): number {
+  return Math.round(Math.min(max, Math.max(min, width / 2)));
+}

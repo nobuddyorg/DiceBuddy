@@ -2,22 +2,7 @@ import type { Page } from '@playwright/test';
 
 import { SOUND_PACK_IDS } from '../src/feedback/packs';
 
-import { expect, storedRecords, test } from './fixture';
-
-/** Settings are saved in the background: wait until the database holds them before leaving the page. */
-async function settingsStored(
-  page: Page,
-  check: (settings: Record<string, unknown>) => boolean,
-) {
-  await expect
-    .poll(async () => {
-      const [record] = await storedRecords<{
-        value?: Record<string, unknown>;
-      }>(page, 'settings');
-      return check(record?.value ?? {});
-    })
-    .toBe(true);
-}
+import { expect, settingsStored, test } from './fixture';
 
 interface SoundLog {
   contexts: number;

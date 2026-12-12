@@ -26,10 +26,9 @@ export default function CalculatorPage() {
     app.ready,
   );
   useEffect(() => {
+    // A link and its nonce change together, so only a new link switches the tab.
     if (nonce > 0) setTab(link?.tab ?? 'chances');
-    // Only a new link switches the tab; setTab is a new function every render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [nonce]);
+  }, [link, nonce, setTab]);
   // A link for the odds lab while it is off: say so, and offer the switch, rather than quietly showing less.
   const labLink =
     link !== undefined &&
