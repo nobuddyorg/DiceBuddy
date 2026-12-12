@@ -16,6 +16,13 @@ Roll dice and see the odds 🎲
 [![CI](https://github.com/nobuddyorg/DiceBuddy/actions/workflows/ci.yml/badge.svg)](https://github.com/nobuddyorg/DiceBuddy/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/github/license/nobuddyorg/DiceBuddy)](LICENSE)
 
+| | |
+|---|---|
+| ![A roll of 2d6+1d8 with the exact chance of exactly, at least and at most its total, next to 3D dice thrown in the desert skin](docs/screenshots/roll.webp) | ![A session's evaluation: the luck meter, rolled vs. expected, notable results and the luck curve](docs/screenshots/session.webp) |
+| ![The calculator: the chance of at least 15 on 3d6, and the dice that come closest to a 50 % chance](docs/screenshots/calculator.webp) | ![The bell curve forming from 2d6, and the test bench catching a die that rolls too many sixes](docs/screenshots/bench.webp) |
+
+![3D dice thrown in four world skins: arcane, desert, cyberpunk and dragon](docs/screenshots/skins.webp)
+
 ## What it is
 
 A dice roller that tells you how likely every result was. Roll `2d6+1d8`, and next to the total you see the exact chance of rolling exactly that, at least that and at most that. Behind it sits a small statistics lab:
@@ -31,7 +38,7 @@ A first visit shows the core only: rolling with its odds, the session log and ev
 
 Every figure has an info button with the formula and the inputs it used. Every probability is computed exactly (convolution, Poisson-binomial), never simulated. Every roll uses `crypto.getRandomValues` with rejection sampling, so there is no modulo bias. There are no game mechanics: no advantage, keep/drop, rerolls or exploding dice.
 
-It speaks English, German, Spanish, French, Italian, Dutch and Polish (picked from the header or Settings, or from the browser's languages on a first visit), has light and dark themes, and works offline once loaded.
+It speaks English, German, Spanish, French, Italian, Dutch and Polish (picked from the header or Settings, or from the browser's languages on a first visit), has light and dark themes, 3D dice, optional world skins that dress the dice, the table and the whole app, and works offline once loaded.
 
 ## Privacy
 
