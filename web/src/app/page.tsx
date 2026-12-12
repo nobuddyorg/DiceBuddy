@@ -243,7 +243,7 @@ export default function RollPage() {
         {message}
       </div>
 
-      {dice.overlay}
+      {dice.overlay(() => void roll())}
       {last && (
         <div className={dice.resultClass} ref={resultRef}>
           <Card

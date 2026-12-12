@@ -271,7 +271,7 @@ function TableMode() {
       <div aria-live="polite" className="sr-only">
         {message}
       </div>
-      {dice.overlay}
+      {dice.overlay(() => void roll())}
     </div>
   );
 }

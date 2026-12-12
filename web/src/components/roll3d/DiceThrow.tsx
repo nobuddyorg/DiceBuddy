@@ -215,16 +215,19 @@ export function useDiceThrow(tilt?: () => Tilt | undefined) {
     setPhase('idle');
   }, []);
 
-  const overlay =
+  /** The dice, over the page; `again` rolls again from dice held at rest (the tap that gets there clears them first). */
+  const overlay = (again?: () => void) =>
     current && typeof document !== 'undefined'
       ? createPortal(
           <DiceOverlay
             key={current.key}
             current={current}
+            landed={phase !== 'throwing'}
             fading={phase === 'fading'}
             onLanded={onLanded}
             onSettled={onSettled}
             onDone={onDone}
+            onAgain={again}
             settings={settings}
           />,
           document.body,
@@ -248,17 +251,23 @@ export function useDiceThrow(tilt?: () => Tilt | undefined) {
 
 function DiceOverlay({
   current,
+  landed,
   fading,
   onLanded,
   onSettled,
   onDone,
+  onAgain,
   settings,
 }: {
   current: Current;
+  /** The dice are at rest: the frosted glass clears, and the result comes into focus under them. */
+  landed: boolean;
   fading: boolean;
   onLanded: (key: string) => void;
   onSettled: (key: string) => void;
   onDone: (key: string) => void;
+  /** Offered on the dice held at rest: one tap clears them and rolls again. */
+  onAgain?: () => void;
   settings: Settings;
 }) {
   const { t } = useI18n();
@@ -333,6 +342,8 @@ function DiceOverlay({
       else fallBack();
     };
     const keepFocus = (event: Event) => event.preventDefault();
+    // The page under the dice stays where it is: no wheel or touch scrolls it while they are out (touch-none below).
+    const holdPage = (event: Event) => event.preventDefault();
     // The key that skips does only that: Space or Enter on the focused Roll button, or a shortcut such as R, would
     // otherwise roll again at once. Combinations with Ctrl, Alt or Cmd belong to the browser and pass.
     const skipKey = (event: KeyboardEvent) => {
@@ -344,12 +355,14 @@ function DiceOverlay({
     const target = layer.current!;
     target.addEventListener('click', skipNow);
     target.addEventListener('mousedown', keepFocus);
+    target.addEventListener('wheel', holdPage, { passive: false });
     window.addEventListener('keydown', skipKey, true);
     return () => {
       cancelled = true;
       window.clearTimeout(late);
       target.removeEventListener('click', skipNow);
       target.removeEventListener('mousedown', keepFocus);
+      target.removeEventListener('wheel', holdPage);
       window.removeEventListener('keydown', skipKey, true);
       skip?.();
       release?.();
@@ -367,7 +380,9 @@ function DiceOverlay({
         .map((body) => (body.slot === undefined ? '?' : body.labels[body.slot]))
         .join(' ')}
       data-table={current.look.table}
-      className={`fixed inset-0 z-[60] cursor-pointer bg-background/70 transition-opacity duration-150 ease-out ${fading ? 'opacity-0' : 'opacity-100'}`}
+      data-landed={landed || undefined}
+      // Frosted glass while the dice fly; clear once they land, the result sharp under them. Without transparency, a veil.
+      className={`fixed inset-0 z-[60] cursor-pointer touch-none overscroll-none transition-[opacity,background-color,backdrop-filter] duration-200 ease-out reduce-transparency:bg-background/90 reduce-transparency:backdrop-blur-none ${landed ? 'bg-background/55 backdrop-blur-none' : 'bg-background/35 backdrop-blur-md backdrop-saturate-150'} ${fading ? 'opacity-0' : 'opacity-100'}`}
     >
       <div ref={host} className="absolute inset-0" />
       {current.plan.omitted > 0 && (
@@ -375,9 +390,26 @@ function DiceOverlay({
           {t('roll3d.more', { count: current.plan.omitted })}
         </span>
       )}
-      <span className="absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] text-center text-xs font-medium text-muted-foreground">
-        {t(settings.diceUntilTap ? 'roll3d.continue' : 'roll3d.skip')}
-      </span>
+      <div className="absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] flex flex-col items-center gap-3 px-4 text-center">
+        {onAgain && settings.diceUntilTap && landed && (
+          // The layer's own click clears the dice first; this then rolls again. Pointer only, like the layer itself: a key
+          // clears the dice and leaves focus on the Roll button, which rolls again from there.
+          <button
+            type="button"
+            tabIndex={-1}
+            data-testid="dice-3d-again"
+            onClick={onAgain}
+            className="fade-up inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold text-foreground shadow-lg shadow-black/20"
+          >
+            <span aria-hidden="true">↻</span>
+            {t('roll3d.again')}
+          </button>
+        )}
+        {/* On a pill of its own: over the clear glass, the page's text runs behind it. */}
+        <span className="rounded-full bg-card/85 px-3 py-1 text-xs font-medium text-muted-foreground shadow-sm reduce-transparency:bg-card">
+          {t(settings.diceUntilTap ? 'roll3d.continue' : 'roll3d.skip')}
+        </span>
+      </div>
     </div>
   );
 }

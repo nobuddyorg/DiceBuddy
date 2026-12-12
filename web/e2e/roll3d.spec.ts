@@ -167,11 +167,24 @@ test.describe('3D dice', () => {
     await expect(dice).toHaveAttribute('data-state', 'resting', CANVAS);
     await page.waitForTimeout(3_000);
     await expect(dice).toHaveAttribute('data-state', 'resting');
-    // Landed, the dice no longer hide the result: it shows under them, behind the veil, before the tap.
+    // Landed, the dice no longer hide the result: it shows under them, behind the clear glass, before the tap.
     await expect(page.getByTestId('roll-total')).toBeVisible();
+    await expect(dice).toHaveAttribute('data-landed', 'true');
+    // The page under the dice stays put: the wheel does not scroll it.
+    const scrolled = () => page.evaluate(() => window.scrollY);
+    const before = await scrolled();
+    await page.mouse.move(200, 300);
+    await page.mouse.wheel(0, 600);
+    await page.waitForTimeout(300);
+    expect(await scrolled()).toBe(before);
+    // Roll again straight from the resting dice: one tap clears them and throws the next roll.
+    await page.getByTestId('dice-3d-again').click();
+    await expect(dice).toHaveAttribute('data-state', 'resting', CANVAS);
     await dice.click();
     await expect(dice).toHaveCount(0);
     await expect(page.getByTestId('roll-total')).toBeVisible();
+    await page.getByTestId('nav-session').click();
+    await expect(page.getByTestId('log-entry')).toHaveCount(2);
   });
 
   test('the numbers show as soon as the dice land, while the dice still stand over them', async ({

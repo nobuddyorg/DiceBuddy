@@ -1147,7 +1147,8 @@
   "roll3d": {
     "skip": "Toca o pulsa una tecla para saltar",
     "more": "+{count} más",
-    "continue": "Toca o pulsa una tecla para continuar"
+    "continue": "Toca o pulsa una tecla para continuar",
+    "again": "Tirar de nuevo"
   },
   "lab": {
     "heading": "Laboratorio de equidad",
