@@ -480,6 +480,7 @@
     "nameBraces": "Namen mogen geen { of } bevatten.",
     "nameTaken": "Een andere dobbelsteen heeft deze naam al.",
     "notationHint": "In notatie: 2{{name}}",
+    "notationExample": "Rode d20",
     "luck": "Geluk",
     "luckTitle": "Geluk van {name}",
     "rolls": "Worpen",

@@ -490,6 +490,7 @@
     "nameBraces": "Los nombres no pueden contener { ni }.",
     "nameTaken": "Ya hay otro dado con este nombre.",
     "notationHint": "En notación: 2{{name}}",
+    "notationExample": "d20 rojo",
     "luck": "Suerte",
     "luckTitle": "Suerte de {name}",
     "rolls": "Tiradas",

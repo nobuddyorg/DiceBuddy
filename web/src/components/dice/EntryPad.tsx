@@ -80,19 +80,21 @@ export function EntryPad({
   }, [rapid]);
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const commit = (text: string) => {
+  // Typed face labels are kept until they name one face, a key ends them, or a pause does.
+  const clearTyped = () => {
     clearTimeout(timer.current);
     buffer.current = '';
     setTyped('');
+  };
+  const commit = (text: string) => {
+    clearTyped();
     const index = labels.indexOf(text);
     if (index >= 0) enter(index);
   };
   const onKeyDown = (event: React.KeyboardEvent) => {
     if (event.key === 'Backspace' || event.key === 'z' || event.key === 'u') {
       event.preventDefault();
-      clearTimeout(timer.current);
-      buffer.current = '';
-      setTyped('');
+      clearTyped();
       undo();
       return;
     }

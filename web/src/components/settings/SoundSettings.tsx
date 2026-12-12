@@ -8,6 +8,7 @@ import { SOUND_PACK_IDS } from '@/feedback/packs';
 import { hapticsSupported, soundEngine } from '@/feedback/sound';
 import { configureSound } from '@/feedback/useRollFeedback';
 import { useI18n } from '@/i18n/useI18n';
+import { formatWholePercent } from '@/lib/format';
 import { useClientValue, useMediaQuery } from '@/lib/useClientValue';
 import { skinFeedback } from '@/appearance/worldSkins';
 import { useAppState } from '@/state/AppState';
@@ -24,10 +25,7 @@ export function SoundSettings() {
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const canVibrate = useClientValue(hapticsSupported, true);
   const volumeId = useId();
-  const volume = new Intl.NumberFormat(locale, {
-    style: 'percent',
-    maximumFractionDigits: 0,
-  }).format(settings.soundVolume);
+  const volume = formatWholePercent(settings.soundVolume, locale);
 
   const world = settings.appearance.skin;
   const preview = () => {

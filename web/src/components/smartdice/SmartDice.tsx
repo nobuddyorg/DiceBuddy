@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import { dieNotation } from '@/engine/notation';
 import { useI18n } from '@/i18n/useI18n';
+import { formatWholePercent } from '@/lib/format';
 import { toasts } from '@/lib/toasts';
 import { useAppState } from '@/state/AppState';
 import {
@@ -125,9 +126,7 @@ function SmartDieRow({ die }: { die: SmartDieState }) {
   const battery =
     die.battery &&
     t(die.battery.charging ? 'smart.charging' : 'smart.battery', {
-      percent: new Intl.NumberFormat(locale, { style: 'percent' }).format(
-        die.battery.level / 100,
-      ),
+      percent: formatWholePercent(die.battery.level / 100, locale),
     });
 
   return (

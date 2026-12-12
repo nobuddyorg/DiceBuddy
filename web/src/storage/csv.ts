@@ -1,4 +1,4 @@
-import { poolModifier } from '@/engine/dice';
+import { expandPool, poolModifier } from '@/engine/dice';
 import { dieNotation, formatPool } from '@/engine/notation';
 
 import type { ExportData } from './schema';
@@ -42,9 +42,7 @@ export function toCsv(
   const rows = data.rolls
     .filter((roll) => sessionId === undefined || roll.sessionId === sessionId)
     .flatMap((roll) => {
-      const dice = roll.pool.entries.flatMap((entry) =>
-        Array.from({ length: entry.count }, () => entry.die),
-      );
+      const dice = expandPool(roll.pool);
       return roll.dice.map((outcome, index) =>
         [
           sessions.get(roll.sessionId)?.name,

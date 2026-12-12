@@ -12,7 +12,7 @@ import {
 } from '@/engine/compare';
 import { LAB_ALPHA, sequentialTest } from '@/engine/sequential';
 import { useI18n } from '@/i18n/useI18n';
-import { formatNumber, formatPercent } from '@/lib/format';
+import { formatNumber, formatPercent, formatWholePercent } from '@/lib/format';
 import { useAppState } from '@/state/AppState';
 import { namedDie } from '@/state/collection';
 import { labEntries } from '@/state/fairness';
@@ -21,7 +21,7 @@ import type { NamedDieRecord } from '@/storage/schema';
 
 import { Card } from '../ui/Card';
 import { Formula, Inputs } from '../ui/Info';
-import { LabFrame, wholePercent } from './LabFrame';
+import { LabFrame } from './LabFrame';
 
 interface Row {
   readonly record: NamedDieRecord;
@@ -148,7 +148,7 @@ export function CompareLab() {
             kind="fairest"
             alpha={alpha}
             format={(value) => formatPercent(Math.max(0, value), locale)}
-            axis={(value) => wholePercent(Math.max(0, value), locale)}
+            axis={(value) => formatWholePercent(Math.max(0, value), locale)}
           />
           {luckiest.ranked.length >= 2 && (
             <RankingCard

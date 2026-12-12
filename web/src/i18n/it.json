@@ -490,6 +490,7 @@
     "nameBraces": "I nomi non possono contenere { o }.",
     "nameTaken": "Un altro dado ha già questo nome.",
     "notationHint": "In notazione: 2{{name}}",
+    "notationExample": "d20 rosso",
     "luck": "Fortuna",
     "luckTitle": "Fortuna di {name}",
     "rolls": "Tiri",

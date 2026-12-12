@@ -480,6 +480,7 @@
     "nameBraces": "Namen dürfen kein { oder } enthalten.",
     "nameTaken": "Ein anderer Würfel hat schon diesen Namen.",
     "notationHint": "In der Notation: 2{{name}}",
+    "notationExample": "Roter d20",
     "luck": "Glück",
     "luckTitle": "Glück von {name}",
     "rolls": "Würfe",

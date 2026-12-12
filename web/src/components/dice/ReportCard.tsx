@@ -5,7 +5,7 @@ import { useEffect, useId, useState } from 'react';
 import { faceList, type Die } from '@/engine/dice';
 import type { SequentialReport } from '@/engine/sequential';
 import { useI18n } from '@/i18n/useI18n';
-import { formatNumber, formatPercent } from '@/lib/format';
+import { formatNumber, formatPercent, formatWholePercent } from '@/lib/format';
 import { useAppState } from '@/state/AppState';
 import {
   dieExport,
@@ -17,7 +17,7 @@ import {
 import { Card } from '../ui/Card';
 import { input, label, primaryButton, secondaryButton } from '../ui/classes';
 import { drawCertificate } from './certificate';
-import { biasText, formatEvidence, wholePercent } from './LabFrame';
+import { biasText, formatEvidence } from './LabFrame';
 
 function download(name: string, blob: Blob) {
   const url = URL.createObjectURL(blob);
@@ -78,7 +78,7 @@ export function ReportCard({
       faceLabels: die.faces.map(String),
       footer: t('lab.card.footer', {
         alpha: formatPercent(report.alpha, locale),
-        tolerance: wholePercent(report.tolerance, locale),
+        tolerance: formatWholePercent(report.tolerance, locale),
       }),
     });
     const blob = await new Promise<Blob | null>((resolve) =>

@@ -8,6 +8,7 @@ import {
   formatNumber,
   formatPercent,
   formatSigned,
+  formatWholePercent,
   percentDigits,
 } from './format';
 
@@ -20,6 +21,13 @@ describe('format', () => {
     expect(formatPercent(1, 'en')).toBe('100.0%');
     expect(formatPercent(0, 'en')).toBe('0.0%');
     expect(percentDigits(0.5)).toBe(1);
+  });
+
+  it("shows a share in whole percent, in the reader's own way", () => {
+    expect(formatWholePercent(0.354, 'en')).toBe('35%');
+    expect(formatWholePercent(0.355, 'en')).toBe('36%');
+    expect(formatWholePercent(1, 'de')).toBe('100\u00a0%');
+    expect(formatWholePercent(0.004, 'fr')).toBe('0\u00a0%');
   });
 
   it('says a chance is under the smallest it can show rather than round it to 0 or 100 %', () => {

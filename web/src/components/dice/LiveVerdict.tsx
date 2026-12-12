@@ -7,17 +7,12 @@ import {
   type SequentialReport,
 } from '@/engine/sequential';
 import { useI18n } from '@/i18n/useI18n';
-import { formatNumber, formatPercent } from '@/lib/format';
+import { formatNumber, formatPercent, formatWholePercent } from '@/lib/format';
 
 import { Card } from '../ui/Card';
 import { Figure, Formula, Inputs } from '../ui/Info';
 import { Segmented } from '../ui/Segmented';
-import {
-  biasText,
-  formatEvidence,
-  formatRelative,
-  wholePercent,
-} from './LabFrame';
+import { biasText, formatEvidence, formatRelative } from './LabFrame';
 
 /** The evidence gauge runs on a log scale from 1 : 30 to 300 : 1. */
 const GAUGE_MIN = -1.5;
@@ -68,7 +63,7 @@ export function verdictSentence(
   t: Translate,
   locale: string,
 ): string {
-  const tol = wholePercent(report.tolerance, locale);
+  const tol = formatWholePercent(report.tolerance, locale);
   const often = faceList(faces, report, 'often', t('lab.and'));
   const rarely = faceList(faces, report, 'rarely', t('lab.and'));
   const evidence = formatEvidence(report.logEvidence, locale);
@@ -81,7 +76,7 @@ export function verdictSentence(
         : report.verdict === 'looksFair'
           ? t('lab.sentence.looksFair', {
               tolerance: tol,
-              bound: wholePercent(report.deviation.upper, locale),
+              bound: formatWholePercent(report.deviation.upper, locale),
             })
           : t(
               report.verdict === 'biased'
@@ -117,7 +112,7 @@ export function LiveVerdict({
   compact?: boolean;
 }) {
   const { t, locale, tCount } = useI18n();
-  const tol = wholePercent(report.tolerance, locale);
+  const tol = formatWholePercent(report.tolerance, locale);
   const evidence = formatEvidence(report.logEvidence, locale);
   const needed = formatNumber(1 / report.alpha, locale);
   const sentence = verdictSentence(report, faces, t, locale);
@@ -286,7 +281,7 @@ export function LiveVerdict({
           label={t('lab.toleranceLabel')}
           options={TOLERANCES.map((value) => ({
             value: String(value),
-            label: `±${wholePercent(value, locale)}`,
+            label: `±${formatWholePercent(value, locale)}`,
           }))}
           value={String(tolerance)}
           onChange={(value) => onTolerance(Number(value))}

@@ -51,9 +51,11 @@ export function TestBench({ initialDie }: { initialDie?: string }) {
   const selectId = useId();
   const [choice, setChoice] = useState(initialDie ?? 'd6');
   const named = app.namedDice.find((die) => die.id === choice);
-  const die: Die = named
-    ? namedDie(named)
-    : standardDie(Number(choice.slice(1)) || 6);
+  // One die object per pick, so what the lab works out from it is only worked out again for another die.
+  const die: Die = useMemo(
+    () => (named ? namedDie(named) : standardDie(Number(choice.slice(1)) || 6)),
+    [named, choice],
+  );
 
   return (
     <div className="space-y-4" data-testid="test-bench">
@@ -144,9 +146,7 @@ function Lab({
   const inflight = useRef(new Map<string, Promise<unknown>>());
   const stored = useMemo(
     () => labEntries(die, rolls, app.sessions),
-    // die is fixed for this component (keyed by its id).
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [rolls, app.sessions],
+    [die, rolls, app.sessions],
   );
   const entries = useMemo(() => {
     const ids = new Set(stored.map((entry) => entry.rollId));

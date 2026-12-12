@@ -8,17 +8,11 @@ import type { Face } from '@/engine/dice';
 import { wilsonInterval } from '@/engine/drift';
 import type { SequentialReport } from '@/engine/sequential';
 import { useI18n } from '@/i18n/useI18n';
-import { formatNumber, formatPercent } from '@/lib/format';
+import { formatNumber, formatPercent, formatWholePercent } from '@/lib/format';
 
 import { Segmented } from '../ui/Segmented';
 import { Formula, Inputs } from '../ui/Info';
-import {
-  BiasLegend,
-  LabFrame,
-  biasFill,
-  formatRelative,
-  wholePercent,
-} from './LabFrame';
+import { BiasLegend, LabFrame, biasFill, formatRelative } from './LabFrame';
 
 const WIDTH = 400;
 const ROW = 30;
@@ -104,7 +98,7 @@ export function FaceIntervals({
             <BiasLegend />
             <p className="text-xs text-muted-foreground">
               {t('lab.intervals.legend', {
-                tolerance: wholePercent(report.tolerance, locale),
+                tolerance: formatWholePercent(report.tolerance, locale),
               })}
             </p>
           </div>
@@ -163,7 +157,7 @@ export function FaceIntervals({
                 fontSize="13"
                 fill="var(--muted-foreground)"
               >
-                {wholePercent(tick, locale)}
+                {formatWholePercent(tick, locale)}
               </text>
             </g>
           ))}

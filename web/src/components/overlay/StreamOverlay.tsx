@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 
 import { useI18n } from '@/i18n/useI18n';
 import { PALETTES, schemeFor } from '@/appearance/appearance';
-import { formatNumber, formatPercent } from '@/lib/format';
+import { formatNumber, formatPercent, formatWholePercent } from '@/lib/format';
 import { useClientValue } from '@/lib/useClientValue';
 import { useReducedMotion } from '@/lib/useMotion';
 
@@ -156,10 +156,7 @@ function OverlayCard({
             </p>
             <p data-testid="overlay-luck">
               {t('overlay.luck', {
-                percent: new Intl.NumberFormat(locale, {
-                  style: 'percent',
-                  maximumFractionDigits: 0,
-                }).format(shown.result.luck),
+                percent: formatWholePercent(shown.result.luck, locale),
               })}
             </p>
           </div>

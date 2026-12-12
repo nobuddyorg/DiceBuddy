@@ -22,6 +22,14 @@ export function formatPercent(probability: number, locale: string): string {
   return format(probability, percentDigits(probability));
 }
 
+/** A share in whole percent, as a slider, a setting or a tolerance shows it: 35 %, 100 %. */
+export function formatWholePercent(value: number, locale: string): string {
+  return new Intl.NumberFormat(locale, {
+    style: 'percent',
+    maximumFractionDigits: 0,
+  }).format(value);
+}
+
 /** One decimal for ordinary values, more for tiny ones or ones next to certainty (0.0032 %, 99.97 %). */
 export function percentDigits(probability: number): number {
   const distance = Math.min(probability, 1 - probability);

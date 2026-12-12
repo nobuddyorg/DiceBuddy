@@ -4,7 +4,7 @@ import { useId, useState } from 'react';
 
 import type { SequentialReport } from '@/engine/sequential';
 import { useI18n } from '@/i18n/useI18n';
-import { formatNumber } from '@/lib/format';
+import { formatNumber, formatWholePercent } from '@/lib/format';
 
 import { InfoButton } from '../ui/Info';
 
@@ -111,33 +111,22 @@ export function BiasLegend() {
   );
 }
 
-/** A tolerance or bound in whole percent: 10 %, 25 %, 50 %. */
-export function wholePercent(value: number, locale: string): string {
-  return new Intl.NumberFormat(locale, {
-    style: 'percent',
-    maximumFractionDigits: 0,
-  }).format(value);
-}
-
 /** The bias interval in whole percent: "≤ 38 %" while no bias is ruled in, "12 % – 40 %" once one is. */
 export function biasRange(
   lower: number,
   upper: number,
   locale: string,
 ): { lower?: string; upper: string } {
-  const capped = wholePercent(Math.min(9.99, upper), locale);
+  const capped = formatWholePercent(Math.min(9.99, upper), locale);
   return Math.round(lower * 100) === 0
     ? { upper: capped }
-    : { lower: wholePercent(lower, locale), upper: capped };
+    : { lower: formatWholePercent(lower, locale), upper: capped };
 }
 
 /** +12 %, −8 %, 0 %: a share relative to fair. */
 export function formatRelative(value: number, locale: string): string {
   const rounded = Math.round(value * 100);
-  const text = new Intl.NumberFormat(locale, {
-    style: 'percent',
-    maximumFractionDigits: 0,
-  }).format(Math.abs(rounded) / 100);
+  const text = formatWholePercent(Math.abs(rounded) / 100, locale);
   return rounded === 0 ? text : `${rounded > 0 ? '+' : '−'}${text}`;
 }
 

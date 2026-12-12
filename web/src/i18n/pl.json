@@ -500,6 +500,7 @@
     "nameBraces": "Nazwa nie może zawierać { ani }.",
     "nameTaken": "Inna kość ma już taką nazwę.",
     "notationHint": "W notacji: 2{{name}}",
+    "notationExample": "Czerwona d20",
     "luck": "Szczęście",
     "luckTitle": "Szczęście: {name}",
     "rolls": "Rzuty",

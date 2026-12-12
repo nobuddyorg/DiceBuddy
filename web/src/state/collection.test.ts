@@ -235,6 +235,7 @@ describe('the highlights', () => {
     expect(luckiestDie([a, b, c, d], records)).toEqual({
       die: c,
       record: record(50, 0.7),
+      luck: 0.7,
     });
     expect(luckiestDie([a, b, d], records)?.die).toBe(a);
     expect(luckiestDie([b, d], records)).toBeUndefined();

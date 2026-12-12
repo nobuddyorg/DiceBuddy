@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { useI18n } from '@/i18n/useI18n';
 
@@ -51,6 +51,8 @@ export function useQuickRollPress(): Pick<
   const timer = useRef<number>(undefined);
   const fired = useRef(false);
   const cancel = () => window.clearTimeout(timer.current);
+  // A press still held when the button goes away opens nothing.
+  useEffect(() => () => window.clearTimeout(timer.current), []);
   return {
     onPointerDown(event) {
       fired.current = false;

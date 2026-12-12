@@ -480,6 +480,7 @@
     "nameBraces": "Names cannot contain { or }.",
     "nameTaken": "Another die already has this name.",
     "notationHint": "In notation: 2{{name}}",
+    "notationExample": "Red d20",
     "luck": "Luck",
     "luckTitle": "Luck of {name}",
     "rolls": "Rolls",

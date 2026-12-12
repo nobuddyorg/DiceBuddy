@@ -4,15 +4,16 @@ import { useEffect, useId, useMemo, useState } from 'react';
 
 import { headStyle } from '@/components/shell/useAppearance';
 import {
+  input,
   primaryButton,
   quietButton,
   secondaryButton,
 } from '@/components/ui/classes';
-import { input } from '@/components/ui/classes';
 import { Segmented } from '@/components/ui/Segmented';
 import { SOUND_PACK_IDS, type SoundPackId } from '@/feedback/packs';
 import type { TranslationKey } from '@/i18n/I18nProvider';
 import { useI18n } from '@/i18n/useI18n';
+import { formatWholePercent } from '@/lib/format';
 import {
   checkCustomSkin,
   cleanName,
@@ -86,7 +87,7 @@ export function SkinEditor({
   onSave: (skin: CustomSkin, image: Blob | undefined) => void;
   onCancel: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { chosen } = useTheme();
   const [draft, setDraft] = useState(initial);
   const [image, setImage] = useState(initialImage);
@@ -188,7 +189,6 @@ export function SkinEditor({
   };
 
   const notice = adjusted[scheme] ?? [];
-  const percent = (value: number) => `${Math.round(value * 100)} %`;
 
   return (
     <section
@@ -431,7 +431,9 @@ export function SkinEditor({
         {image && (
           <div className="space-y-1">
             <label htmlFor={scrimId} className="text-sm font-semibold">
-              {t('skinEditor.scrim', { value: percent(scrim) })}
+              {t('skinEditor.scrim', {
+                value: formatWholePercent(scrim, locale),
+              })}
             </label>
             <input
               id={scrimId}
@@ -445,7 +447,9 @@ export function SkinEditor({
               data-testid="skin-scrim"
             />
             <p className="text-xs text-muted-foreground">
-              {t('skinEditor.scrimHelp', { value: percent(minimum) })}
+              {t('skinEditor.scrimHelp', {
+                value: formatWholePercent(minimum, locale),
+              })}
             </p>
           </div>
         )}

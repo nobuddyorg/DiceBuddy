@@ -16,6 +16,7 @@ import {
   formatNumber,
   formatPercent,
   formatSigned,
+  formatWholePercent,
 } from '@/lib/format';
 import { cachedSumDistribution } from '@/state/rolls';
 
@@ -80,7 +81,6 @@ export function Fingerprint({
       : [];
   });
   if (contenders.length === 0) return null;
-  const percent = new Intl.NumberFormat(locale, { style: 'percent' });
   const name = (profile: Profile) =>
     t('calculator.poolLabel', { letter: letter(profile.index) });
 
@@ -218,7 +218,7 @@ export function Fingerprint({
                 {PERCENTILES.map((p, row) => (
                   <tr key={p} className="border-t border-border">
                     <th scope="row" className="py-1 pr-3 text-left font-medium">
-                      {percent.format(p)}
+                      {formatWholePercent(p, locale)}
                     </th>
                     {profiles.map((profile) => (
                       <td

@@ -14,11 +14,11 @@ import {
 } from '@/engine/drift';
 import { fairFunnel, type SequentialReport } from '@/engine/sequential';
 import { useI18n } from '@/i18n/useI18n';
-import { formatNumber, formatPercent } from '@/lib/format';
+import { formatNumber, formatPercent, formatWholePercent } from '@/lib/format';
 
 import { Figure, Formula, InfoButton, Inputs } from '../ui/Info';
 import { input, label } from '../ui/classes';
-import { LabFrame, biasFill, wholePercent } from './LabFrame';
+import { LabFrame, biasFill } from './LabFrame';
 
 const WIDTH = 400;
 const HEIGHT = 240;
@@ -406,7 +406,7 @@ function Funnel({
                   fontSize="12"
                   fill="var(--muted-foreground)"
                 >
-                  {wholePercent(tick, locale)}
+                  {formatWholePercent(tick, locale)}
                 </text>
               </g>
             ))}

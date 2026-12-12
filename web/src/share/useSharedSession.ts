@@ -15,6 +15,7 @@ import {
   verify,
   type Verification,
 } from '@/engine/fair';
+import { expandPool } from '@/engine/dice';
 import { formatPool } from '@/engine/notation';
 import { useAppState } from '@/state/AppState';
 import { colourFor, PLAYER_COLOURS } from '@/state/players';
@@ -84,6 +85,11 @@ function snapshot(state: SharedState): SharedState {
   return state;
 }
 
+/** Everyone in a hosted session: the host first, then the guests. */
+function participants(state: HostState): Participant[] {
+  return [state.me, ...[...state.guests.values()].map((g) => g.participant)];
+}
+
 /** Sends now on an open channel, or as soon as one still connecting opens; a closed channel drops it. */
 function sendWhenOpen(channel: RTCDataChannel, text: string): void {
   if (channel.readyState === 'open') channel.send(text);
@@ -111,9 +117,7 @@ export function useSharedSession() {
   const saveLocally = useCallback(async (roll: SharedRoll) => {
     const resolved = resolveRoll(roll);
     if (!resolved) return;
-    const dice = resolved.pool.entries.flatMap((entry) =>
-      Array.from({ length: entry.count }, () => entry.die),
-    );
+    const dice = expandPool(resolved.pool);
     await appRef.current.addRoll({
       pool: resolved.pool,
       results: resolved.faces.map((f) => ({
@@ -149,14 +153,6 @@ export function useSharedSession() {
     for (const guest of state.guests.values())
       if (guest.channel) sendWhenOpen(guest.channel, text);
   }, []);
-
-  const participants = useCallback(
-    (state: HostState): Participant[] => [
-      state.me,
-      ...[...state.guests.values()].map((g) => g.participant),
-    ],
-    [],
-  );
 
   const hostRoll = useCallback(
     async (notation: string, playerId: string) => {
@@ -256,7 +252,7 @@ export function useSharedSession() {
           lost();
       });
     },
-    [addLocalPlayer, broadcast, hostRoll, participants, refresh],
+    [addLocalPlayer, broadcast, hostRoll, refresh],
   );
 
   const startHost = useCallback(

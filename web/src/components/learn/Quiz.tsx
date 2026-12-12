@@ -1,27 +1,17 @@
 'use client';
 
-import Link from 'next/link';
 import { useId, useMemo, useState } from 'react';
 
-import { BarChart, type Bar } from '@/components/charts/BarChart';
-import { standardDie } from '@/engine/dice';
-import {
-  countDistribution,
-  numericSumDistribution,
-} from '@/engine/distribution';
-import { oneIn } from '@/engine/odds';
 import {
   COMPARE_CHOICES,
   dayKey,
   FALLACY_CHOICES,
   isEstimate,
   questionFromSeed,
-  totalPool,
   type Question,
-  type TotalEvent,
 } from '@/engine/quiz';
 import { useI18n } from '@/i18n/useI18n';
-import { formatNumber, formatPercent } from '@/lib/format';
+import { formatNumber, formatWholePercent } from '@/lib/format';
 import { useAppState } from '@/state/AppState';
 import {
   calibration,
@@ -38,18 +28,14 @@ import { chipButton, primaryButton, secondaryButton } from '../ui/classes';
 import { Figure, Formula, Inputs } from '../ui/Info';
 import { Segmented } from '../ui/Segmented';
 
+import { eventText, Solution, type Translate } from './QuizSolution';
+
 const MODES = ['daily', 'practice'] as const;
 type Mode = (typeof MODES)[number];
 type Answer = number | string;
-type Translate = ReturnType<typeof useI18n>['t'];
 
-/** "7 or more on 2d6". */
-function eventText(event: TotalEvent, t: Translate): string {
-  return t(event.atLeast ? 'quiz.event.atLeast' : 'quiz.event.exactly', {
-    value: event.value,
-    pool: `${event.count}d${event.sides}`,
-  });
-}
+/** Less than half a point off: as close as a slider in whole percents can come to an exact chance. */
+const SPOT_ON = 0.005;
 
 function prompt(question: Question, t: Translate): string {
   switch (question.kind) {
@@ -96,12 +82,23 @@ function choices(question: Question, t: Translate) {
   }));
 }
 
-/** A whole percentage, as the slider moves in: "35 %". */
-function wholePercent(value: number, locale: string): string {
-  return new Intl.NumberFormat(locale, {
-    style: 'percent',
-    maximumFractionDigits: 0,
-  }).format(value);
+/** What an answer earned, as said right after it: how far off an estimate was, or whether a pick was right. */
+function verdictText(
+  question: Question,
+  given: Answer,
+  t: Translate,
+  locale: string,
+): string {
+  const result = score(question, given);
+  if (result.off === undefined)
+    return t(result.correct ? 'quiz.right' : 'quiz.wrong');
+  const estimate = formatWholePercent(Number(given), locale);
+  return result.off < SPOT_ON
+    ? t('quiz.spotOn', { estimate })
+    : t('quiz.off', {
+        estimate,
+        points: formatNumber(result.off * 100, locale, 1),
+      });
 }
 
 /** Learn → Odds quiz: guess, then the exact answer with how it comes about. Part of Learn, so no switch of its own. */
@@ -235,18 +232,7 @@ function QuestionView({
   const [estimate, setEstimate] = useState(50);
   const result = given === undefined ? undefined : score(question, given);
   const verdict =
-    result === undefined
-      ? ''
-      : result.off !== undefined
-        ? result.off < 0.005
-          ? t('quiz.spotOn', {
-              estimate: wholePercent(given as number, locale),
-            })
-          : t('quiz.off', {
-              estimate: wholePercent(given as number, locale),
-              points: formatNumber(result.off * 100, locale, 1),
-            })
-        : t(result.correct ? 'quiz.right' : 'quiz.wrong');
+    given === undefined ? '' : verdictText(question, given, t, locale);
 
   return (
     <div className="space-y-4">
@@ -265,7 +251,7 @@ function QuestionView({
                 className="text-2xl font-semibold tabular"
                 data-testid="quiz-estimate"
               >
-                {wholePercent(estimate / 100, locale)}
+                {formatWholePercent(estimate / 100, locale)}
               </output>
             </div>
             <input
@@ -276,7 +262,7 @@ function QuestionView({
               step={1}
               value={estimate}
               onChange={(event) => setEstimate(Number(event.target.value))}
-              aria-valuetext={wholePercent(estimate / 100, locale)}
+              aria-valuetext={formatWholePercent(estimate / 100, locale)}
               className="h-11 w-full accent-[var(--accent)]"
               data-testid="quiz-slider"
             />
@@ -328,195 +314,6 @@ function QuestionView({
           </button>
         </>
       )}
-    </div>
-  );
-}
-
-/** How many of `outcomes` equally likely ways make the chance: exact counts for the formula. */
-function ways(chance: number, event: TotalEvent) {
-  const outcomes = event.sides ** event.count;
-  return { ways: Math.round(chance * outcomes), outcomes };
-}
-
-/** The exact answer, why, a chart of where it comes from, and where Learn goes further. */
-function Solution({ question }: { question: Question }) {
-  const { t, locale } = useI18n();
-  const percent = (p: number) => formatPercent(p, locale);
-  const oneInText = (p: number) =>
-    t('quiz.oneIn', { n: formatNumber(oneIn(p), locale) });
-
-  let answerText: string;
-  let explanation: string;
-  let formula: string;
-  let inputs: [string, string][];
-  let chart: { title: string; description: string; bars: Bar[] };
-  let learn: 'bell' | 'lln';
-  switch (question.kind) {
-    case 'compare': {
-      const a = ways(question.chanceA, question.a);
-      const b = ways(question.chanceB, question.b);
-      answerText = t(`quiz.answer.${question.answer}`, {
-        event: eventText(question.answer === 'b' ? question.b : question.a, t),
-        chanceA: percent(question.chanceA),
-        chanceB: percent(question.chanceB),
-      });
-      explanation = t('quiz.explain.compare');
-      formula = `P(A) = ${a.ways} / ${a.outcomes},  P(B) = ${b.ways} / ${b.outcomes}`;
-      inputs = [
-        [
-          t('common.labelled', { label: 'A', value: eventText(question.a, t) }),
-          percent(question.chanceA),
-        ],
-        [
-          t('common.labelled', { label: 'B', value: eventText(question.b, t) }),
-          percent(question.chanceB),
-        ],
-      ];
-      chart = {
-        title: t('quiz.chart.compare'),
-        description: t('quiz.chart.compareDescription'),
-        bars: (['a', 'b'] as const).map((side) => ({
-          label: t('common.labelled', {
-            label: side.toUpperCase(),
-            value: eventText(question[side], t),
-          }),
-          tick: side.toUpperCase(),
-          value: side === 'a' ? question.chanceA : question.chanceB,
-          highlighted: question.answer === side,
-        })),
-      };
-      learn = 'bell';
-      break;
-    }
-    case 'total': {
-      const { event } = question;
-      const { ways: count, outcomes } = ways(question.chance, event);
-      const distribution = numericSumDistribution(totalPool(event));
-      answerText = `${percent(question.chance)} · ${oneInText(question.chance)}`;
-      explanation = t('quiz.explain.total');
-      formula = `P(${event.count}d${event.sides} ${event.atLeast ? '≥' : '='} ${event.value}) = ${count} / ${outcomes}`;
-      inputs = [[eventText(event, t), percent(question.chance)]];
-      chart = {
-        title: t('quiz.chart.total', { pool: `${event.count}d${event.sides}` }),
-        description: t('quiz.chart.totalDescription'),
-        bars: distribution.probabilities.map((value, index) => {
-          const total = distribution.min + index;
-          return {
-            label: String(total),
-            value,
-            highlighted: event.atLeast
-              ? total >= event.value
-              : total === event.value,
-          };
-        }),
-      };
-      learn = 'bell';
-      break;
-    }
-    case 'hits': {
-      const counts = countDistribution(
-        {
-          entries: [
-            { die: standardDie(question.sides), count: question.rolls },
-          ],
-        },
-        { kind: 'equals', value: question.face },
-      );
-      answerText = `${percent(question.chance)} · ${oneInText(question.chance)}`;
-      explanation = t('quiz.explain.hits', {
-        face: question.face,
-        sides: question.sides,
-        rolls: question.rolls,
-      });
-      const n = question.rolls;
-      const p = `1/${question.sides}`;
-      formula =
-        question.hits === 1
-          ? `1 − (1 − ${p})^${n}`
-          : `1 − (1 − ${p})^${n} − ${n} · ${p} · (1 − ${p})^${n - 1}`;
-      inputs = [
-        ['p', `${p} = ${percent(1 / question.sides)}`],
-        ['n', String(n)],
-        ['k ≥', String(question.hits)],
-      ];
-      chart = {
-        title: t('quiz.chart.hits', { face: question.face, rolls: n }),
-        description: t('quiz.chart.hitsDescription'),
-        bars: counts.probabilities.map((value, count) => ({
-          label: t('quiz.chart.count', { count }),
-          tick: String(count),
-          value,
-          highlighted: count >= question.hits,
-        })),
-      };
-      learn = 'lln';
-      break;
-    }
-    case 'fallacy': {
-      answerText = t('quiz.answer.same', { chance: percent(question.chance) });
-      explanation = t('quiz.explain.fallacy', {
-        face: question.face,
-        sides: question.sides,
-      });
-      formula = `P(${question.face} | ${question.missing} × not ${question.face}) = P(${question.face}) = 1/${question.sides}`;
-      inputs = [['p', percent(question.chance)]];
-      chart = {
-        title: t('quiz.chart.fallacy'),
-        description: t('quiz.chart.fallacyDescription'),
-        bars: Array.from({ length: question.sides }, (_, index) => ({
-          label: String(index + 1),
-          value: question.chance,
-          highlighted: index + 1 === question.face,
-        })),
-      };
-      learn = 'lln';
-      break;
-    }
-  }
-
-  return (
-    <div className="space-y-3" data-testid="quiz-solution">
-      <Figure
-        label={t('quiz.exact')}
-        value={answerText}
-        infoTitle={t('quiz.exact')}
-        info={
-          <>
-            <p>{explanation}</p>
-            <Formula>{formula}</Formula>
-            <Inputs rows={inputs} />
-          </>
-        }
-        testId="quiz-exact"
-      />
-      <p className="text-sm text-muted-foreground">{explanation}</p>
-      <BarChart
-        title={chart.title}
-        description={chart.description}
-        bars={chart.bars}
-        valueName={t('quiz.chart.chance')}
-        formatValue={percent}
-        testId="quiz-chart"
-      />
-      <div className="flex flex-col gap-1 text-sm font-semibold">
-        {/* A plain fragment link: the Learn tabs follow the address's hash. */}
-        <a
-          href={`#${learn}`}
-          className="inline-flex min-h-11 items-center text-accent underline"
-          data-testid="quiz-learn-link"
-        >
-          {t(learn === 'bell' ? 'quiz.learnBell' : 'quiz.learnLln')}
-        </a>
-        {question.kind === 'fallacy' && (
-          <Link
-            href="/settings/#hints"
-            className="inline-flex min-h-11 items-center text-accent underline"
-            data-testid="quiz-fallacy-link"
-          >
-            {t('quiz.fallacyHint')}
-          </Link>
-        )}
-      </div>
     </div>
   );
 }

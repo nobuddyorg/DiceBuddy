@@ -490,6 +490,7 @@
     "nameBraces": "Les noms ne peuvent pas contenir { ni }.",
     "nameTaken": "Un autre dé porte déjà ce nom.",
     "notationHint": "En notation : 2{{name}}",
+    "notationExample": "d20 rouge",
     "luck": "Chance",
     "luckTitle": "Chance de {name}",
     "rolls": "Lancers",
