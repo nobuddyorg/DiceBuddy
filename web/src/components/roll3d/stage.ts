@@ -88,7 +88,9 @@ export interface Throw {
 export interface ThrowEvents {
   /** The first frame is on screen: the hits are timed from here. */
   onStart?(): void;
-  /** The dice have settled and glowed: time for the numbers. */
+  /** The last die has come to rest: the numbers can show, under the dice still held on screen. */
+  onLanded?(): void;
+  /** The dice have been held long enough: time for them to give way to the numbers. */
   onSettled?(): void;
   /** The animation is over; the canvas can go. */
   onDone?(): void;
@@ -132,6 +134,7 @@ interface Run {
   readonly cameraFrom: Vector3;
   readonly cameraTo: Vector3;
   readonly target: Vector3;
+  landed: boolean;
   settled: boolean;
   frame: number;
 }
@@ -543,6 +546,7 @@ class Stage {
       cameraFrom,
       cameraTo,
       target,
+      landed: false,
       settled: false,
       frame: 0,
     };
@@ -577,6 +581,10 @@ class Stage {
       last = now;
       this.draw(run, elapsed);
       run.events.onFrame?.(this.renderer.domElement);
+      if (!run.landed && elapsed >= SETTLED) {
+        run.landed = true;
+        run.events.onLanded?.();
+      }
       if (options.stay) {
         // At rest and done glowing, the picture holds still: nothing more is drawn until the tap ends it (skip).
         if (elapsed < SETTLED + HOLD) run.frame = requestAnimationFrame(tick);

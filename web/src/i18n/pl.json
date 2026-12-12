@@ -1162,7 +1162,8 @@
   "roll3d": {
     "skip": "Dotknij lub naciśnij dowolny klawisz, by pominąć",
     "more": "i jeszcze {count}",
-    "continue": "Dotknij lub naciśnij dowolny klawisz, by kontynuować"
+    "continue": "Dotknij lub naciśnij dowolny klawisz, by kontynuować",
+    "again": "Rzuć ponownie"
   },
   "lab": {
     "heading": "Laboratorium uczciwości",

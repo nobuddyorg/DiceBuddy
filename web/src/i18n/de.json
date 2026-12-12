@@ -1132,7 +1132,8 @@
   "roll3d": {
     "skip": "Tippen oder Taste drücken zum Überspringen",
     "more": "+{count} weitere",
-    "continue": "Tippen oder eine Taste drücken, um weiterzumachen"
+    "continue": "Tippen oder eine Taste drücken, um weiterzumachen",
+    "again": "Nochmal würfeln"
   },
   "lab": {
     "heading": "Fairness-Labor",

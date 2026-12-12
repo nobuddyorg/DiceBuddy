@@ -1132,7 +1132,8 @@
   "roll3d": {
     "skip": "Tap or press any key to skip",
     "more": "+{count} more",
-    "continue": "Tap or press any key to continue"
+    "continue": "Tap or press any key to continue",
+    "again": "Roll again"
   },
   "lab": {
     "heading": "Fairness lab",

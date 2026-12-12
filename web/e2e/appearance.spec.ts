@@ -220,7 +220,7 @@ test.describe('rare rolls', () => {
     }) => {
       await lowRolls(page);
       await page.goto('./');
-      // Notes whether the celebration ever shows while 3D dice are still in the air, where it would play unseen.
+      // Notes whether the celebration ever shows while 3D dice are still on screen, where it would play unseen.
       await page.evaluate(() => {
         const marks = window as unknown as { celebratedMidThrow?: boolean };
         marks.celebratedMidThrow = false;
@@ -228,7 +228,7 @@ test.describe('rare rolls', () => {
           if (
             document.querySelector('[data-testid="rare-celebration"]') &&
             document.querySelector(
-              '[data-testid="dice-3d"][data-state="throwing"]',
+              '[data-testid="dice-3d"]:not([data-state="fading"])',
             )
           )
             marks.celebratedMidThrow = true;

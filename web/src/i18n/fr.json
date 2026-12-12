@@ -1147,7 +1147,8 @@
   "roll3d": {
     "skip": "Appuie sur l’écran ou une touche pour passer",
     "more": "+{count} de plus",
-    "continue": "Appuie sur l’écran ou une touche pour continuer"
+    "continue": "Appuie sur l’écran ou une touche pour continuer",
+    "again": "Relancer"
   },
   "lab": {
     "heading": "Labo d’équité",

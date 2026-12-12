@@ -1132,7 +1132,8 @@
   "roll3d": {
     "skip": "Tik of druk op een toets om over te slaan",
     "more": "+{count} meer",
-    "continue": "Tik of druk op een toets om door te gaan"
+    "continue": "Tik of druk op een toets om door te gaan",
+    "again": "Opnieuw gooien"
   },
   "lab": {
     "heading": "Eerlijkheidslab",
