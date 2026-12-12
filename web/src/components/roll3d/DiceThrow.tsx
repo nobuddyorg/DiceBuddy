@@ -80,7 +80,8 @@ interface Current {
   readonly clip?: ClipRecording;
 }
 
-type Phase = 'idle' | 'throwing' | 'fading';
+/** `resting`: the dice have landed and are held until the tap; the result shows under them meanwhile. */
+type Phase = 'idle' | 'throwing' | 'resting' | 'fading';
 
 /**
  * The 3D throw on the Roll page. `willThrow(pool)` says before a roll whether its dice will be thrown (the roll then
@@ -198,6 +199,15 @@ export function useDiceThrow(tilt?: () => Tilt | undefined) {
     },
     [onLanded],
   );
+  // Held at rest until the tap: the dice have landed, so the result need not wait for the tap to show.
+  const onRest = useCallback(
+    (key: string) => {
+      if (active.current !== key) return;
+      setPhase('resting');
+      onLanded(key);
+    },
+    [onLanded],
+  );
   const onDone = useCallback((key: string) => {
     if (active.current !== key) return;
     active.current = null;
@@ -213,7 +223,7 @@ export function useDiceThrow(tilt?: () => Tilt | undefined) {
             current={current}
             fading={phase === 'fading'}
             onSettled={onSettled}
-            onLanded={onLanded}
+            onRest={onRest}
             onDone={onDone}
             settings={settings}
           />,
@@ -240,14 +250,14 @@ function DiceOverlay({
   current,
   fading,
   onSettled,
-  onLanded,
+  onRest,
   onDone,
   settings,
 }: {
   current: Current;
   fading: boolean;
   onSettled: (key: string) => void;
-  onLanded: (key: string) => void;
+  onRest: (key: string) => void;
   onDone: (key: string) => void;
   settings: Settings;
 }) {
@@ -304,7 +314,7 @@ function DiceOverlay({
               // A clip ends where the dice land, not at the tap that clears them.
               clip?.finish();
               setResting(true);
-              onLanded(key);
+              onRest(key);
             },
           },
           { stay: settingsRef.current.diceUntilTap },
@@ -344,7 +354,7 @@ function DiceOverlay({
       skip?.();
       release?.();
     };
-  }, [current, onSettled, onLanded, onDone]);
+  }, [current, onSettled, onRest, onDone]);
 
   return (
     <div
