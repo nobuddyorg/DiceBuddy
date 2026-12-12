@@ -58,3 +58,50 @@ test.describe('saving before the page goes away', () => {
     await expect(page.getByTestId('log-entry')).toHaveCount(2);
   });
 });
+
+// A replacing import used to clear the device first and then fail on a broken record, leaving it empty, with the
+// broken record stored: every page that read it stopped loading.
+test.describe('importing a broken file', () => {
+  test('is refused before it changes anything, even when it replaces', async ({
+    page,
+  }) => {
+    await page.goto('./');
+    await page.getByTestId('roll-button').click();
+    await page.getByTestId('roll-button').click();
+    await page.goto('settings/');
+    await page.getByText('Replace my data').click();
+    await expect(
+      page.getByRole('radio', { name: 'Replace my data' }),
+    ).toBeChecked();
+    const broken = {
+      app: 'DiceBuddy',
+      schemaVersion: 3,
+      settings: { lastPool: 5 },
+      pools: [],
+      sessions: [
+        {
+          id: 's1',
+          name: 'Broken',
+          createdAt: 1,
+          kind: 'play',
+          passAndPlay: false,
+        },
+      ],
+      rolls: [{ id: 'r1', sessionId: 's1' }],
+      dice: [],
+      players: [],
+      skins: [],
+      sets: [],
+    };
+    await page.getByTestId('import-file').setInputFiles({
+      name: 'broken.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(broken)),
+    });
+    await expect(page.getByTestId('data-status')).toHaveText(
+      'The file could not be read.',
+    );
+    await page.goto('session/');
+    await expect(page.getByTestId('log-entry')).toHaveCount(2);
+  });
+});

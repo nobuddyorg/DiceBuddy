@@ -18,6 +18,7 @@ import { Card } from '../ui/Card';
 import { input } from '../ui/classes';
 import { Figure, Formula } from '../ui/Info';
 import { LabBadge } from './LabBadge';
+import { NumberField } from '../ui/NumberField';
 
 /** The target chances the rolls needed are given for. */
 const TARGETS = [0.5, 0.9, 0.99] as const;
@@ -40,7 +41,7 @@ export function SeveralHits({
   /** What went in: the pool, the success and p, for every explanation. */
   inputs: (extra?: (readonly [string, string])[]) => React.ReactNode;
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, tCount } = useI18n();
   const hitsId = useId();
   const distribution = useMemo(() => binomial(rolls, p), [rolls, p]);
   const atLeast = probabilityAtLeast(distribution, hits);
@@ -76,7 +77,7 @@ export function SeveralHits({
 
   return (
     <Card
-      title={t('oddsLab.tries.title', { n: rolls })}
+      title={tCount('oddsLab.tries.title', rolls)}
       headingLevel={3}
       testId="oddslab-tries"
       actions={<LabBadge />}
@@ -84,28 +85,20 @@ export function SeveralHits({
       <label htmlFor={hitsId} className="text-sm font-semibold">
         {t('oddsLab.tries.hits')}
       </label>
-      <input
+      <NumberField
         id={hitsId}
-        type="number"
         min={1}
         max={MAX_HITS}
         className={`${input} mt-1 block w-28`}
         value={hits}
-        onChange={(event) =>
-          onHits(
-            Math.max(
-              1,
-              Math.min(MAX_HITS, Math.round(Number(event.target.value)) || 1),
-            ),
-          )
-        }
+        onChange={onHits}
         data-testid="oddslab-tries-hits"
       />
       <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
         <Figure
-          label={t('oddsLab.tries.atLeast', { k: hits })}
+          label={tCount('oddsLab.tries.atLeast', hits)}
           value={formatPercent(atLeast, locale)}
-          infoTitle={t('oddsLab.tries.atLeast', { k: hits })}
+          infoTitle={tCount('oddsLab.tries.atLeast', hits)}
           testId="oddslab-tries-at-least"
           info={
             <>
@@ -116,9 +109,9 @@ export function SeveralHits({
           }
         />
         <Figure
-          label={t('oddsLab.tries.exactly', { k: hits })}
+          label={tCount('oddsLab.tries.exactly', hits)}
           value={formatPercent(exactly, locale)}
-          infoTitle={t('oddsLab.tries.exactly', { k: hits })}
+          infoTitle={tCount('oddsLab.tries.exactly', hits)}
           testId="oddslab-tries-exactly"
           info={
             <>
@@ -142,9 +135,9 @@ export function SeveralHits({
           }
         />
         <Figure
-          label={t('oddsLab.tries.expectedRolls', { k: hits })}
+          label={tCount('oddsLab.tries.expectedRolls', hits)}
           value={formatNumber(expectedTries(p, hits), locale, 1)}
-          infoTitle={t('oddsLab.tries.expectedRolls', { k: hits })}
+          infoTitle={tCount('oddsLab.tries.expectedRolls', hits)}
           testId="oddslab-tries-expected-rolls"
           info={
             <>
@@ -155,8 +148,7 @@ export function SeveralHits({
           }
         />
         {TARGETS.map((target, index) => {
-          const label = t('oddsLab.tries.forChance', {
-            k: hits,
+          const label = tCount('oddsLab.tries.forChance', hits, {
             chance: formatPercent(target, locale),
           });
           const tries = needed[index];
@@ -188,7 +180,7 @@ export function SeveralHits({
       </div>
       <div className="mt-4">
         <BarChart
-          title={t('oddsLab.tries.chart', { n: rolls })}
+          title={tCount('oddsLab.tries.chart', rolls)}
           description={t('oddsLab.tries.chartDescription')}
           bars={bars.map((bar) => ({
             label: formatBin(bar.bin, locale),

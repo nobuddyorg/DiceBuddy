@@ -1,13 +1,25 @@
 import type { Bin } from '@/engine/bins';
 
-/** A probability as a percentage with as many decimals as it needs to not read as 0 % or 100 %. */
+/** The smallest chance six decimals of a percent show: 0.000001 %. */
+const SMALLEST_SHOWN = 1e-8;
+
+/**
+ * A probability as a percentage with as many decimals as it needs to not read as 0 % or 100 %. Past six decimals
+ * (100 sixes on 100d6) it says so, "< 0.000001 %", rather than round a possible result to an impossible one.
+ */
 export function formatPercent(probability: number, locale: string): string {
-  const digits = percentDigits(probability);
-  return new Intl.NumberFormat(locale, {
-    style: 'percent',
-    minimumFractionDigits: 1,
-    maximumFractionDigits: digits,
-  }).format(probability);
+  const format = (value: number, digits: number) =>
+    new Intl.NumberFormat(locale, {
+      style: 'percent',
+      minimumFractionDigits: 1,
+      maximumFractionDigits: digits,
+    }).format(value);
+  // Within half the smallest step of 0 % or 100 %, six decimals round onto it.
+  const shown = Number((probability * 100).toFixed(6));
+  if (probability > 0 && shown === 0) return `< ${format(SMALLEST_SHOWN, 6)}`;
+  if (probability < 1 && shown === 100)
+    return `> ${format(1 - SMALLEST_SHOWN, 6)}`;
+  return format(probability, percentDigits(probability));
 }
 
 /** One decimal for ordinary values, more for tiny ones or ones next to certainty (0.0032 %, 99.97 %). */

@@ -75,7 +75,7 @@ export function DieNet({
   faces: readonly Face[];
   report: SequentialReport;
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, tCount } = useI18n();
   const [active, setActive] = useState<number>();
   const cube = faces.length === 6;
   const rows = report.faceReports.map((face, index) => ({
@@ -142,9 +142,8 @@ export function DieNet({
         data-testid="lab-net-detail"
       >
         {shown
-          ? t('lab.net.detail', {
+          ? tCount('lab.net.detail', shown.count, {
               face: shown.label,
-              count: shown.count,
               relative: formatRelative(shown.relative, locale),
               z: formatNumber(shown.z, locale, 1),
             })

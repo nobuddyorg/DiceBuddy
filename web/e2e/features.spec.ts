@@ -1,4 +1,10 @@
-import { enableFeature, expect, FEATURES, test } from './fixture';
+import {
+  enableFeature,
+  expect,
+  FEATURES,
+  storedRecords,
+  test,
+} from './fixture';
 
 test.describe('feature switches', () => {
   test('a first visit shows the core only', async ({ page }) => {
@@ -150,6 +156,96 @@ test.describe('feature switches', () => {
     await expect(entries).toHaveCount(2);
     await expect(entries.filter({ hasText: '#1' })).toContainText('Ana');
     await expect(entries.filter({ hasText: '#2' })).not.toContainText('Ana');
+  });
+
+  test('removing the player whose turn it is passes the turn on', async ({
+    page,
+  }) => {
+    await enableFeature(page, 'players');
+    await page.goto('session/');
+    for (const name of ['Ana', 'Bo', 'Cy']) {
+      await page.getByTestId('player-name').fill(name);
+      await page.getByTestId('player-add').click();
+    }
+    await page.getByTestId('pass-and-play').check();
+    await page.getByRole('button', { name: 'Remove Ana' }).click();
+    await page.getByTestId('nav-roll').click();
+    const turn = page.getByTestId('player-turn');
+    await expect(turn.getByRole('radio', { name: 'Bo' })).toBeChecked();
+    // Pass-and-play goes on: after Bo's roll it is Cy's turn.
+    await page.getByTestId('roll-button').click();
+    await expect(turn.getByRole('radio', { name: 'Cy' })).toBeChecked();
+
+    // The last in line leaves: the turn goes round to the first.
+    await page.getByTestId('nav-session').click();
+    await page.getByRole('button', { name: 'Remove Cy' }).click();
+    await page.getByTestId('nav-roll').click();
+    await expect(turn.getByRole('radio', { name: 'Bo' })).toBeChecked();
+    await page.reload();
+    await expect(turn.getByRole('radio', { name: 'Bo' })).toBeChecked();
+  });
+
+  test('rolls tapped faster than the page shows them each go to the next player', async ({
+    page,
+  }) => {
+    await enableFeature(page, 'players');
+    await page.goto('session/');
+    for (const name of ['Ana', 'Bo', 'Cy']) {
+      await page.getByTestId('player-name').fill(name);
+      await page.getByTestId('player-add').click();
+    }
+    await page.getByTestId('pass-and-play').check();
+    await page.getByTestId('nav-roll').click();
+    // Three taps in one go, as a double tap or a held key gives: none waits for the page to show the one before.
+    await page.getByTestId('roll-button').evaluate((button: HTMLElement) => {
+      for (let tap = 0; tap < 4; tap++) button.click();
+    });
+    await expect(
+      page.getByTestId('player-turn').getByRole('radio', { name: 'Bo' }),
+    ).toBeChecked();
+    await page.getByTestId('nav-session').click();
+    const entries = page.getByTestId('log-entry');
+    await expect(entries).toHaveCount(4);
+    for (const [number, name] of [
+      ['#1', 'Ana'],
+      ['#2', 'Bo'],
+      ['#3', 'Cy'],
+      ['#4', 'Ana'],
+    ])
+      await expect(entries.filter({ hasText: number })).toContainText(name);
+  });
+
+  test('rolls tapped in one go on a first visit start one session, not one each', async ({
+    page,
+  }) => {
+    await page.goto('./');
+    await page.getByTestId('roll-button').evaluate((button: HTMLElement) => {
+      for (let tap = 0; tap < 3; tap++) button.click();
+    });
+    await page.getByTestId('nav-session').click();
+    await expect(page.getByTestId('log-entry')).toHaveCount(3);
+    await expect
+      .poll(async () => (await storedRecords(page, 'sessions')).length)
+      .toBe(1);
+    await expect
+      .poll(async () => (await storedRecords(page, 'rolls')).length)
+      .toBe(3);
+  });
+
+  test('a name half typed for one session is not given to the next one switched to', async ({
+    page,
+  }) => {
+    await page.goto('session/');
+    await page.getByTestId('session-new').click();
+    await page.getByTestId('session-name').fill('Dragons');
+    await page.getByTestId('session-rename').click();
+    await page.getByTestId('session-new').click();
+    await page.getByTestId('session-name').fill('Goblins');
+    await page.getByTestId('session-rename').click();
+    await page.getByTestId('session-name').fill('Half typed');
+    await page.getByTestId('session-select').selectOption({ label: 'Dragons' });
+    await expect(page.getByTestId('session-name')).toHaveValue('Dragons');
+    await expect(page.getByTestId('session-rename')).toBeDisabled();
   });
 
   test('the help page points to the switches', async ({ page }) => {

@@ -15,7 +15,7 @@ import { useI18n } from '@/i18n/useI18n';
 import { useAppState } from '@/state/AppState';
 
 export default function SessionPage() {
-  const { t } = useI18n();
+  const { t, tCount } = useI18n();
   const app = useAppState();
   const features = app.settings.features;
   return (
@@ -38,7 +38,7 @@ export default function SessionPage() {
           <span className="text-sm text-muted-foreground">
             <AnimatedNumber
               value={app.rolls.length}
-              format={(count) => t('session.rollCount', { count })}
+              format={(count) => tCount('session.rollCount', count)}
             />
           </span>
         }

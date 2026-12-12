@@ -37,6 +37,24 @@ async function nameDie(page: Page, name: string) {
     .toBe(true);
 }
 
+test('the bench counts one roll, then two, in the right form', async ({
+  page,
+}) => {
+  await enableFeature(page, 'diceWorkshop');
+  await page.goto('dice/#bench');
+  await page.getByTestId('bench-face-6').click();
+  await expect(page.getByTestId('lab-verdict')).toContainText('1 roll');
+  await expect(page.getByTestId('lab-verdict')).not.toContainText('1 rolls');
+  await expect(page.getByTestId('bench-face-6')).toHaveAccessibleName(
+    '6, entered 1 time',
+  );
+  await page.getByTestId('bench-face-6').click();
+  await expect(page.getByTestId('lab-verdict')).toContainText('2 rolls');
+  await expect(page.getByTestId('bench-face-6')).toHaveAccessibleName(
+    '6, entered 2 times',
+  );
+});
+
 test('rapid entry of a loaded die reaches “likely biased”, and undo takes entries back', async ({
   page,
 }) => {

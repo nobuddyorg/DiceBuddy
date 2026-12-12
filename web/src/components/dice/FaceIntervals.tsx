@@ -37,7 +37,7 @@ export function FaceIntervals({
   faces: readonly Face[];
   report: SequentialReport;
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, tCount } = useI18n();
   const [kind, setKind] = useState<Kind>('anytime');
   const [active, setActive] = useState<number>();
   const p = 1 / faces.length;
@@ -258,9 +258,8 @@ export function FaceIntervals({
         data-testid="lab-intervals-detail"
       >
         {shown && report.rolls > 0
-          ? t('lab.intervals.detail', {
+          ? tCount('lab.intervals.detail', shown.count, {
               face: shown.label,
-              count: shown.count,
               share: formatPercent(shown.share, locale),
               lower: formatPercent(shown.lower, locale),
               upper: formatPercent(shown.upper, locale),

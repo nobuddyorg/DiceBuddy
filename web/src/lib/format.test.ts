@@ -22,6 +22,21 @@ describe('format', () => {
     expect(percentDigits(0.5)).toBe(1);
   });
 
+  it('says a chance is under the smallest it can show rather than round it to 0 or 100 %', () => {
+    // 100 sixes on 100d6: possible, so never 0.0 %.
+    expect(formatPercent(6 ** -100, 'en')).toBe('< 0.000001%');
+    expect(formatPercent(1 - 1e-12, 'en')).toBe('> 99.999999%');
+    expect(formatPercent(4.9e-9, 'de')).toBe('< 0,000001\u00a0%');
+    // From half the smallest step on, six decimals show it.
+    expect(formatPercent(6e-9, 'en')).toBe('0.000001%');
+    expect(formatPercent(1 - 6e-9, 'en')).toBe('99.999999%');
+    expect(formatPercent(4e-9, 'en')).toBe('< 0.000001%');
+    expect(formatPercent(1 - 4e-9, 'en')).toBe('> 99.999999%');
+    expect(formatPercent(1e-8, 'en')).toBe('0.000001%');
+    expect(formatPercent(0, 'en')).toBe('0.0%');
+    expect(formatPercent(1, 'en')).toBe('100.0%');
+  });
+
   it('adds decimals only below a tenth of a percent from 0 or 100 %', () => {
     // Certain and impossible need none: 0.0 % and 100.0 % are exact.
     expect(percentDigits(0)).toBe(1);

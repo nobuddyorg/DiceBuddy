@@ -100,7 +100,7 @@ function CommitmentInfo({ commitment }: { commitment: string }) {
 }
 
 export default function SharePage() {
-  const { t } = useI18n();
+  const { t, tCount } = useI18n();
   const app = useAppState();
   const shared = useSharedSession();
   const [name, setName] = useState('');
@@ -363,7 +363,7 @@ export default function SharePage() {
                 data-testid="verification"
               >
                 {state.verification.kind === 'verified'
-                  ? t('fair.verified', { rolls: state.verification.rolls })
+                  ? tCount('fair.verified', state.verification.rolls)
                   : state.verification.kind === 'badSeed'
                     ? t('fair.badSeed')
                     : t('fair.mismatch', {

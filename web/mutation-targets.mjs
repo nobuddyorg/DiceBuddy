@@ -22,6 +22,8 @@ export const LOGIC_INCLUDE = [
   // A skin of one's own: its recipe and checks, the contrast guard, the file and QR codec, the image's downscale sums.
   'src/lib/{colourFit,skinColours,customSkin,skinCodec,imageFit}.ts',
   'src/lib/deepLink.ts',
+  // What a number field's text stands for.
+  'src/lib/numberText.ts',
   'src/lib/paletteQuery.ts',
   'src/lib/shortcuts.ts',
   'src/lib/toasts.ts',

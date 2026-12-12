@@ -20,6 +20,7 @@ import { Card } from '../ui/Card';
 import { input, primaryButton, secondaryButton } from '../ui/classes';
 import { Figure, Formula, Inputs } from '../ui/Info';
 import { Segmented } from '../ui/Segmented';
+import { NumberField } from '../ui/NumberField';
 
 const SPEEDS = { slow: 1, medium: 10, fast: 100 } as const;
 type Speed = keyof typeof SPEEDS;
@@ -138,14 +139,12 @@ export function LawOfLargeNumbers() {
           <div className="flex flex-wrap items-end gap-3">
             <label className="text-sm font-semibold">
               {t('learn.seed')}
-              <input
-                type="number"
+              <NumberField
+                min={0}
                 className={`${input} mt-1 w-36`}
                 value={seed}
-                onChange={(event) => {
-                  setSeed(
-                    Math.abs(Math.round(Number(event.target.value))) || 0,
-                  );
+                onChange={(next) => {
+                  setSeed(next);
                   reset();
                 }}
                 data-testid="lln-seed"

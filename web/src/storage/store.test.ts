@@ -614,6 +614,24 @@ describe('store details', () => {
     store.close();
   });
 
+  it('refuses a file with a broken record before it changes anything, even when it replaces', async () => {
+    const store = await openStore({ indexedDB: new IDBFactory() });
+    await store.saveSession(session('a'));
+    await store.saveRoll(roll('r1', 'a', 1));
+    const before = await store.exportAll(1);
+    for (const broken of [
+      { id: 'r2', sessionId: 'a' },
+      42,
+      { ...roll('r3', 'a', 2), dice: [] },
+    ]) {
+      const file = { ...before, rolls: [...before.rolls, broken] };
+      for (const mode of ['replace', 'merge'] as const)
+        await expect(store.importAll(file, mode)).rejects.toThrow('malformed');
+    }
+    expect(await store.exportAll(1)).toEqual(before);
+    store.close();
+  });
+
   it('counts a failed import until it has failed', async () => {
     const store = await openStore({ indexedDB: undefined });
     const failed = store.importAll({ app: 'Other' }, 'replace');

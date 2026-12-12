@@ -21,6 +21,7 @@ import { input } from '../ui/classes';
 import { Figure, Formula, Inputs } from '../ui/Info';
 import { Segmented } from '../ui/Segmented';
 import { FewestDice, ReachableTotal } from './GoalTools';
+import { NumberField } from '../ui/NumberField';
 
 /**
  * Works backwards: which standard dice give a condition about the target chance. With the odds lab, also the fewest
@@ -76,31 +77,24 @@ export function Reverse({ initial }: { initial?: CalculatorLink } = {}) {
           />
           <label htmlFor={valueId} className="text-sm font-semibold">
             {t('calculator.value')}
-            <input
+            <NumberField
               id={valueId}
-              type="number"
               className={`${input} mt-1 w-24`}
               value={value}
-              onChange={(event) =>
-                setValue(Math.round(Number(event.target.value)) || 0)
-              }
+              onChange={setValue}
               data-testid="reverse-value"
             />
           </label>
           <label htmlFor={targetId} className="text-sm font-semibold">
             {t('reverse.target')}
-            <input
+            <NumberField
               id={targetId}
-              type="number"
               min={0}
               max={100}
+              whole={false}
               className={`${input} mt-1 w-24`}
               value={target}
-              onChange={(event) =>
-                setTarget(
-                  Math.max(0, Math.min(100, Number(event.target.value) || 0)),
-                )
-              }
+              onChange={setTarget}
               data-testid="reverse-target"
             />
           </label>

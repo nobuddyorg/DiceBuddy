@@ -42,7 +42,7 @@ export function EntryPad({
   /** Shown docked with the pad in rapid mode: the live verdict in brief. */
   status: React.ReactNode;
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, tCount } = useI18n();
   const { settings } = useAppState();
   const padRef = useRef<HTMLDivElement>(null);
   const buffer = useRef('');
@@ -154,9 +154,8 @@ export function EntryPad({
                     : 'min-h-14 text-xl'
               }`}
               onClick={() => enter(index)}
-              aria-label={t('lab.enterFace', {
+              aria-label={tCount('lab.enterFace', counts[index], {
                 face: String(face),
-                count: counts[index],
               })}
               data-testid={`bench-face-${String(face)}`}
             >

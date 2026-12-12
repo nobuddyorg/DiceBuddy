@@ -53,6 +53,7 @@
     "removeDie": "Eén {die} verwijderen",
     "clear": "Wissen",
     "diceCount": "{count} dobbelstenen",
+    "diceCount_one": "{count} dobbelsteen",
     "customTitle": "Eigen dobbelsteen",
     "customHelp": "Geef de zijden op, gescheiden door komma’s. Getallen worden opgeteld; woorden of symbolen zoals ★ worden geteld.",
     "faces": "Zijden",
@@ -79,6 +80,8 @@
     "faces": "Een eigen dobbelsteen heeft minstens 2 zijden nodig (positie {position}).",
     "tooManyFaces": "Een eigen dobbelsteen kan hoogstens 100 zijden hebben.",
     "fraction": "Getallen op zijden moeten hele getallen zijn (positie {position}).",
+    "faceValue": "Getallen op zijden mogen hoogstens een miljoen zijn, plus of min (positie {position}).",
+    "span": "De totalen van deze dobbelstenen liggen te ver uit elkaar om uit te rekenen: gebruik minder dobbelstenen of zijden die dichter bij elkaar liggen.",
     "unknownDie": "Er is geen dobbelsteen met de naam ‘{text}’.",
     "jailedDie": "‘{text}’ zit in de dobbelbajes. Laat hem eerst vrij op de pagina Dobbelstenen.",
     "modifier": "Het getal bij de dobbelstenen mag hoogstens 1000 zijn, plus of min.",
@@ -291,13 +294,15 @@
     "deleteConfirm": "‘{name}’ en alle worpen erin worden van dit apparaat verwijderd.",
     "log": "Worpen",
     "rollCount": "{count} worpen",
+    "rollCount_one": "{count} worp",
     "noRolls": "Nog geen worpen.",
     "deleteRoll": "Worp {number} verwijderen",
     "evaluation": "Analyse",
     "evaluationEmpty": "Gooi een paar keer om te zien hoeveel geluk deze sessie heeft.",
     "histogram": "Gegooid vs. verwacht",
     "histogramPool": "Pool",
-    "histogramChart": "{pool}: {rolls} worpen tegenover de exacte verdeling",
+    "histogramChart": "{pool}: {count} worpen tegenover de exacte verdeling",
+    "histogramChart_one": "{pool}: {count} worp tegenover de exacte verdeling",
     "histogramDescription": "Staven tonen hoe vaak elk totaal – bij een brede pool elk bereik van totalen – voorkwam; markeringen tonen hoe vaak dat werd verwacht.",
     "rolled": "Gegooid",
     "expected": "Verwacht",
@@ -345,6 +350,7 @@
     "shared": "Gedeeld.",
     "downloaded": "Opgeslagen als afbeelding.",
     "rolls": "{count} worpen",
+    "rolls_one": "{count} worp",
     "luck": "Geluk {percent} · {deviation} σ",
     "luckyOne": "Geluksvogel: {name}",
     "rarest": "Zeldzaamste worp: {notation} = {total} ({percent})"
@@ -368,6 +374,7 @@
     "perPlayer": "Geluk per speler",
     "perDie": "Geluk per benoemde dobbelsteen",
     "rollCount": "{count} worpen",
+    "rollCount_one": "{count} worp",
     "year": "Jaar",
     "chooseYear": "Kies een jaar",
     "perMonth": "Worpen per maand in {year}",
@@ -404,6 +411,7 @@
       "atMost": "som ≤ {value}"
     },
     "countText": "minstens {count} dobbelstenen met {face}",
+    "countText_one": "minstens {count} dobbelsteen met {face}",
     "poolLabel": "Pool {letter}",
     "addPool": "Nog een pool vergelijken",
     "removePool": "{pool} verwijderen",
@@ -427,7 +435,8 @@
     "perRoll": "Kans per worp",
     "average": "Gemiddeld aantal worpen",
     "withinLabel": "Toegestane worpen",
-    "within": "Binnen {n} worpen",
+    "within": "Binnen {count} worpen",
+    "within_one": "Binnen {count} worp",
     "forChance": "Worpen voor {chance}"
   },
   "reverse": {
@@ -826,7 +835,7 @@
     "merge": "Aan mijn gegevens toevoegen",
     "replace": "Mijn gegevens vervangen",
     "chooseFile": "Kies een JSON-bestand",
-    "imported": "{sessions} sessies met {rolls} worpen geïmporteerd.",
+    "imported": "Geïmporteerd: {sessions}, {rolls}.",
     "importError": {
       "notDiceBuddy": "Dit is geen export van DiceBuddy.",
       "tooNew": "Deze export komt uit een nieuwere versie van DiceBuddy. Werk eerst de app bij.",
@@ -837,7 +846,13 @@
     "deleteTitle": "Alles verwijderen?",
     "deleteConfirm": "Alle sessies, worpen, dobbelstenen en instellingen op dit apparaat worden verwijderd. Dit kan niet ongedaan worden gemaakt.",
     "deleted": "Alle gegevens verwijderd.",
-    "importedSkins": "{sessions} sessies met {rolls} worpen en {skins} skins geïmporteerd.",
+    "importedSkins": "Geïmporteerd: {sessions}, {rolls}, {skins}.",
+    "sessions": "{count} sessies",
+    "sessions_one": "{count} sessie",
+    "rolls": "{count} worpen",
+    "rolls_one": "{count} worp",
+    "skins": "{count} skins",
+    "skins_one": "{count} skin",
     "includeImages": "Achtergrondafbeeldingen van de skins meenemen"
   },
   "table": {
@@ -920,7 +935,8 @@
     "endHelp": "Door de seed te onthullen kan elke gast alle worpen controleren. Daarna kan er niet meer worden gegooid.",
     "reveal": "Beëindigen en onthullen",
     "revealedHost": "Seed onthuld:",
-    "verified": "Bevestigd: alle {rolls} worpen kloppen met de vastlegging.",
+    "verified": "Bevestigd: alle {count} worpen kloppen met de vastlegging.",
+    "verified_one": "Bevestigd: {count} worp, die klopt met de vastlegging.",
     "badSeed": "Niet bevestigd: de onthulde seed klopt niet met de vastlegging.",
     "mismatch": "Niet bevestigd: worp {roll} klopt niet."
   },
@@ -1106,7 +1122,8 @@
     "intro": "Gooi je echte dobbelsteen en voer in wat hij toont. Je mag de livetest na elke worp bekijken: hij zegt wanneer je kunt stoppen, en hij beweert niet meer dan de gegevens laten zien.",
     "title": "Livetest",
     "myDice": "Mijn dobbelstenen",
-    "rollsSoFar": "{rolls} worpen",
+    "rollsSoFar": "{count} worpen",
+    "rollsSoFar_one": "{count} worp",
     "verdict": {
       "keepRolling": "Blijf gooien",
       "looksFair": "Lijkt eerlijk",
@@ -1129,7 +1146,8 @@
       "rarely": "Valt te zelden: {faces}."
     },
     "and": "en",
-    "compact": "{rolls} worpen · bewijskracht {evidence} van {needed} : 1",
+    "compact": "{count} worpen · bewijskracht {evidence} van {needed} : 1",
+    "compact_one": "{count} worp · bewijskracht {evidence} van {needed} : 1",
     "gauge": {
       "fair": "Wijst op eerlijk",
       "biased": "Onzuiver vanaf {odds} : 1"
@@ -1169,6 +1187,7 @@
     "rapidDocked": "De zijden staan vast onder aan het scherm. Toetsen: de labels van de zijden; Backspace maakt ongedaan.",
     "keys": "Typ het label van een zijde om hem in te voeren, Enter om een half getypt label te bevestigen, Backspace om de laatste invoer ongedaan te maken.",
     "enterFace": "{face}, {count} keer ingevoerd",
+    "enterFace_one": "{face}, {count} keer ingevoerd",
     "undo": "Ongedaan maken",
     "recent": "Laatste:",
     "noEntries": "Nog geen invoer",
@@ -1201,14 +1220,16 @@
         "anytime": "Altijd geldige intervallen gelden voor alle zijden tegelijk en bij elk aantal worpen, met 95%: hierop is het oordeel gebaseerd. Ze zijn breder dan de klassieke – de prijs voor het altijd mogen kijken.",
         "wilson": "Wilson-intervallen zijn het klassieke 95%-interval voor één zijde bij één vaste blik. Smaller, maar niet om live naar te kijken, en niet voor alle zijden tegelijk: bij 20 zijden mist er ongeveer één puur door toeval."
       },
-      "detail": "{face}: {count} worpen, {share} – de kans ligt tussen {lower} en {upper}."
+      "detail": "{face}: {count} worpen, {share} – de kans ligt tussen {lower} en {upper}.",
+      "detail_one": "{face}: {count} worp, {share} – de kans ligt tussen {lower} en {upper}."
     },
     "net": {
       "title": "De dobbelsteen uitgevouwen",
       "descriptionCube": "De zes zijden van de kubus plat uitgelegd, tegenoverliggende zijden tegenover elkaar, elk gekleurd naar hoe ver hij van eerlijk afwijkt.",
       "descriptionRing": "Elke zijde als segment van een ring, dat naar buiten reikt in verhouding tot zijn aandeel: de gestippelde cirkel is eerlijk. Gekleurd naar hoe ver elke zijde van eerlijk afwijkt.",
       "info": "De kleur toont hoeveel standaardafwijkingen de telling van een zijde afligt van wat een eerlijke dobbelsteen geeft: bleek is binnen toeval, volle kleur is drie of meer. Gemarkeerde zijden krijgen een donkere rand. Tegenoverliggende zijden liggen tegenover elkaar, zodat een verzwaarde kant zich toont als een zware zijde tegenover een lichte.",
-      "detail": "{face}: {count} worpen, {relative} tegenover eerlijk ({z} σ)."
+      "detail": "{face}: {count} worpen, {relative} tegenover eerlijk ({z} σ).",
+      "detail_one": "{face}: {count} worp, {relative} tegenover eerlijk ({z} σ)."
     },
     "funnel": {
       "title": "Aandeel van elke zijde in de tijd",
@@ -1273,6 +1294,7 @@
       "file": "Kies een CSV-bestand",
       "note": "Accepteert de eigen CSV-export van het lab of elke lijst met zijden. Resultaten worden in hun volgorde toegevoegd, na wat er al staat.",
       "done": "{count} resultaten toegevoegd.",
+      "done_one": "{count} resultaat toegevoegd.",
       "error": {
         "empty": "Geen resultaten gevonden.",
         "unknownFace": "‘{value}’ is geen zijde van deze dobbelsteen.",
@@ -1460,15 +1482,21 @@
       "infoTitle": "Haalbaar totaal van {pool}"
     },
     "tries": {
-      "title": "Meerdere treffers in {n} worpen",
+      "title": "Meerdere treffers in {count} worpen",
+      "title_one": "Meerdere treffers in {count} worp",
       "hits": "Gewenste treffers",
-      "atLeast": "Minstens {k} treffers",
-      "exactly": "Precies {k} treffers",
+      "atLeast": "Minstens {count} treffers",
+      "atLeast_one": "Minstens {count} treffer",
+      "exactly": "Precies {count} treffers",
+      "exactly_one": "Precies {count} treffer",
       "expectedHits": "Gemiddeld aantal treffers",
-      "expectedRolls": "Gemiddeld aantal worpen voor {k} treffers",
-      "forChance": "Worpen voor {k} treffers met {chance}",
+      "expectedRolls": "Gemiddeld aantal worpen voor {count} treffers",
+      "expectedRolls_one": "Gemiddeld aantal worpen voor {count} treffer",
+      "forChance": "Worpen voor {count} treffers met {chance}",
+      "forChance_one": "Worpen voor {count} treffer met {chance}",
       "more": "meer dan {max}",
-      "chart": "Treffers in {n} worpen",
+      "chart": "Treffers in {count} worpen",
+      "chart_one": "Treffers in {count} worp",
       "chartDescription": "Hoeveel van de worpen treffers zijn. Gearceerde staven hebben minstens het aantal treffers dat je wilt."
     },
     "fingerprint": {
@@ -1669,9 +1697,11 @@
     "addSet": "Set toevoegen",
     "highlights": "Je verzameling",
     "luckiest": "Je geluksdobbelsteen",
-    "luckiestFigure": "geluk {luck} over {rolls} worpen",
+    "luckiestFigure": "geluk {luck} over {count} worpen",
+    "luckiestFigure_one": "geluk {luck} over {count} worp",
     "mostTested": "Meest geteste set",
     "testedFigure": "{count} testworpen",
+    "testedFigure_one": "{count} testworp",
     "madeOf": "Van {material}",
     "from": "Herkomst: {origin}",
     "setLabel": "Set {name}",
@@ -1682,6 +1712,7 @@
     "editSet": "Set bewerken",
     "deleteSet": "Set verwijderen",
     "tested": "Getest met {count} worpen: {verdict}",
+    "tested_one": "Getest met {count} worp: {verdict}",
     "untested": "Nog niet getest.",
     "test": "Testen",
     "material": "Materiaal",
@@ -1784,6 +1815,7 @@
     "choicesRight": "Goed gekozen",
     "ofCount": "{right} van {count}",
     "basedOn": "Op basis van je laatste {count} antwoorden. Bewaard op dit apparaat bij je instellingen, dus een export neemt ze mee.",
+    "basedOn_one": "Op basis van je {count} antwoord tot nu toe. Bewaard op dit apparaat bij je instellingen, dus een export neemt het mee.",
     "explainScore": "De Brier-score, de gebruikelijke maat voor voorspellingen, omgezet in punten. Elk antwoord kost een straf van 0 tot 1: bij een schatting het kwadraat van hoe ver je ernaast zat (10 punten ernaast kost 0,01, 30 punten 0,09), bij een keuze 0 als die goed is en 1 als die fout is, want een keuze telt als 100% zeker. De score is 100 × (1 − de gemiddelde straf) over je laatste 50 antwoorden: 100 is perfect.",
     "explainOff": "De gemiddelde afstand tussen je schattingen en de exacte kansen, in procentpunten, over je laatste 50 antwoorden.",
     "explainRight": "Hoeveel van je keuzes in je laatste 50 antwoorden goed waren.",

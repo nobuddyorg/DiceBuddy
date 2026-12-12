@@ -6,11 +6,14 @@ import {
   isNumericPool,
   isStandardDie,
   MAX_DICE,
+  MAX_FACE_VALUE,
   MAX_FACES,
   MAX_MODIFIER,
   MAX_SIDES,
+  MAX_SPAN,
   normalizePool,
   poolModifier,
+  poolSpan,
   standardDie,
   withModifier,
   type Die,
@@ -29,6 +32,8 @@ export type NotationErrorCode =
   | 'faces'
   | 'tooManyFaces'
   | 'fraction'
+  | 'faceValue'
+  | 'span'
   | 'unknownDie'
   | 'jailedDie'
   | 'modifier'
@@ -73,7 +78,10 @@ export function parseFace(raw: string, position = 0): Face {
   const text = raw.trim();
   if (text === '') fail('faces', position);
   if (NUMBER_LIKE.test(text)) fail('fraction', position, text);
-  return INTEGER.test(text) ? Number(text) : text;
+  if (!INTEGER.test(text)) return text;
+  const value = Number(text);
+  if (Math.abs(value) > MAX_FACE_VALUE) fail('faceValue', position, text);
+  return value;
 }
 
 class Parser {
@@ -120,6 +128,7 @@ class Parser {
       fail('modifier', 0, String(MAX_MODIFIER));
     if (numberAt !== undefined && !isNumericPool(pool))
       fail('modifierSymbols', numberAt);
+    if (poolSpan(pool) > MAX_SPAN) fail('span', 0, String(MAX_SPAN));
     return pool;
   }
 

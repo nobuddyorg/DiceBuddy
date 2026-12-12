@@ -137,6 +137,11 @@ export function withDefaults(
       typeof settings.trayTilt === 'boolean'
         ? settings.trayTilt
         : DEFAULT_SETTINGS.trayTilt,
+    // Read as notation on every page: anything but text (a hand-edited import) would stop them all.
+    lastPool:
+      typeof settings.lastPool === 'string'
+        ? settings.lastPool
+        : DEFAULT_SETTINGS.lastPool,
   };
 }
 

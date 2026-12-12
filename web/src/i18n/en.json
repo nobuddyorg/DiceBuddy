@@ -53,6 +53,7 @@
     "removeDie": "Remove one {die}",
     "clear": "Clear",
     "diceCount": "{count} dice",
+    "diceCount_one": "{count} die",
     "customTitle": "Custom die",
     "customHelp": "List the faces, separated by commas. Numbers can be summed; words or symbols such as ★ are counted.",
     "faces": "Faces",
@@ -79,6 +80,8 @@
     "faces": "A custom die needs at least 2 faces (position {position}).",
     "tooManyFaces": "A custom die can have at most 100 faces.",
     "fraction": "Numbers on faces must be whole numbers (position {position}).",
+    "faceValue": "Numbers on faces can be at most a million, up or down (position {position}).",
+    "span": "The totals of these dice lie too far apart to work out: use fewer dice, or faces closer together.",
     "unknownDie": "There is no die called “{text}”.",
     "jailedDie": "“{text}” is in dice jail. Release it on the Dice page first.",
     "modifier": "A number added to the dice can be at most 1000, up or down.",
@@ -291,13 +294,15 @@
     "deleteConfirm": "“{name}” and all its rolls will be deleted from this device.",
     "log": "Rolls",
     "rollCount": "{count} rolls",
+    "rollCount_one": "{count} roll",
     "noRolls": "No rolls yet.",
     "deleteRoll": "Delete roll {number}",
     "evaluation": "Evaluation",
     "evaluationEmpty": "Roll a few times to see how lucky this session is.",
     "histogram": "Rolled vs. expected",
     "histogramPool": "Pool",
-    "histogramChart": "{pool}: {rolls} rolls against the exact distribution",
+    "histogramChart": "{pool}: {count} rolls against the exact distribution",
+    "histogramChart_one": "{pool}: {count} roll against the exact distribution",
     "histogramDescription": "Bars show how often each total – for a wide pool, each range of totals – came up; markers show how often it was expected.",
     "rolled": "Rolled",
     "expected": "Expected",
@@ -345,6 +350,7 @@
     "shared": "Shared.",
     "downloaded": "Saved as image.",
     "rolls": "{count} rolls",
+    "rolls_one": "{count} roll",
     "luck": "Luck {percent} · {deviation} σ",
     "luckyOne": "Lucky one: {name}",
     "rarest": "Rarest roll: {notation} = {total} ({percent})"
@@ -368,6 +374,7 @@
     "perPlayer": "Luck per player",
     "perDie": "Luck per named die",
     "rollCount": "{count} rolls",
+    "rollCount_one": "{count} roll",
     "year": "Year",
     "chooseYear": "Choose a year",
     "perMonth": "Rolls per month in {year}",
@@ -404,6 +411,7 @@
       "atMost": "sum ≤ {value}"
     },
     "countText": "at least {count} dice showing {face}",
+    "countText_one": "at least {count} die showing {face}",
     "poolLabel": "Pool {letter}",
     "addPool": "Compare another pool",
     "removePool": "Remove {pool}",
@@ -427,7 +435,8 @@
     "perRoll": "Chance per roll",
     "average": "Rolls on average",
     "withinLabel": "Rolls allowed",
-    "within": "Within {n} rolls",
+    "within": "Within {count} rolls",
+    "within_one": "Within {count} roll",
     "forChance": "Rolls for {chance}"
   },
   "reverse": {
@@ -826,7 +835,7 @@
     "merge": "Add to my data",
     "replace": "Replace my data",
     "chooseFile": "Choose a JSON file",
-    "imported": "Imported {sessions} sessions with {rolls} rolls.",
+    "imported": "Imported {sessions} with {rolls}.",
     "importError": {
       "notDiceBuddy": "This is not a DiceBuddy export.",
       "tooNew": "This export comes from a newer DiceBuddy. Update the app first.",
@@ -837,7 +846,13 @@
     "deleteTitle": "Delete everything?",
     "deleteConfirm": "All sessions, rolls, dice and settings on this device will be deleted. This cannot be undone.",
     "deleted": "All data deleted.",
-    "importedSkins": "Imported {sessions} sessions with {rolls} rolls, and {skins} skins.",
+    "importedSkins": "Imported {sessions} with {rolls}, and {skins}.",
+    "sessions": "{count} sessions",
+    "sessions_one": "{count} session",
+    "rolls": "{count} rolls",
+    "rolls_one": "{count} roll",
+    "skins": "{count} skins",
+    "skins_one": "{count} skin",
     "includeImages": "Include the skins' background images"
   },
   "table": {
@@ -920,7 +935,8 @@
     "endHelp": "Revealing the seed lets every guest verify all rolls. No more rolls can be made afterwards.",
     "reveal": "End and reveal",
     "revealedHost": "Seed revealed:",
-    "verified": "Verified: all {rolls} rolls match the commitment.",
+    "verified": "Verified: all {count} rolls match the commitment.",
+    "verified_one": "Verified: the {count} roll matches the commitment.",
     "badSeed": "Not verified: the revealed seed does not match the commitment.",
     "mismatch": "Not verified: roll {roll} does not match."
   },
@@ -1106,7 +1122,8 @@
     "intro": "Roll your physical die and enter what it shows. The live test may be checked after every roll: it says when to stop, and it does not over-claim.",
     "title": "Live test",
     "myDice": "My dice",
-    "rollsSoFar": "{rolls} rolls",
+    "rollsSoFar": "{count} rolls",
+    "rollsSoFar_one": "{count} roll",
     "verdict": {
       "keepRolling": "Keep rolling",
       "looksFair": "Looks fair",
@@ -1129,7 +1146,8 @@
       "rarely": "Comes up too rarely: {faces}."
     },
     "and": "and",
-    "compact": "{rolls} rolls · evidence {evidence} of {needed} : 1",
+    "compact": "{count} rolls · evidence {evidence} of {needed} : 1",
+    "compact_one": "{count} roll · evidence {evidence} of {needed} : 1",
     "gauge": {
       "fair": "Favours fair",
       "biased": "Biased from {odds} : 1"
@@ -1169,6 +1187,7 @@
     "rapidDocked": "The faces are docked at the bottom of the screen. Keys: the face labels; Backspace undoes.",
     "keys": "Type a face's label to enter it, Enter to confirm a partly typed one, Backspace to undo the last entry.",
     "enterFace": "{face}, entered {count} times",
+    "enterFace_one": "{face}, entered {count} time",
     "undo": "Undo",
     "recent": "Last:",
     "noEntries": "No entries yet",
@@ -1201,14 +1220,16 @@
         "anytime": "Anytime intervals hold for all faces at once and at every number of rolls, with 95 %: these are what the verdict uses. They are wider than the classic ones – the price of being allowed to look all the time.",
         "wilson": "Wilson intervals are the classic 95 % interval for one face at one fixed look. Narrower, but not for watching live, and not for all faces at once: with 20 faces about one of them misses by chance alone."
       },
-      "detail": "{face}: {count} rolls, {share} – its chance lies between {lower} and {upper}."
+      "detail": "{face}: {count} rolls, {share} – its chance lies between {lower} and {upper}.",
+      "detail_one": "{face}: {count} roll, {share} – its chance lies between {lower} and {upper}."
     },
     "net": {
       "title": "The die unfolded",
       "descriptionCube": "The six faces of the cube laid out flat, opposite faces opposite each other, each coloured by how far it is from fair.",
       "descriptionRing": "Every face as a segment of a ring, reaching out in proportion to its share: the dashed circle is fair. Coloured by how far each face is from fair.",
       "info": "Colour shows how many standard deviations a face's count is from what a fair die gives: pale is within chance, full colour is three or more. Flagged faces get a dark outline. Opposite faces are placed opposite each other, so a weighted side shows as a heavy face across from a light one.",
-      "detail": "{face}: {count} rolls, {relative} against fair ({z} σ)."
+      "detail": "{face}: {count} rolls, {relative} against fair ({z} σ).",
+      "detail_one": "{face}: {count} roll, {relative} against fair ({z} σ)."
     },
     "funnel": {
       "title": "Each face's share over time",
@@ -1273,6 +1294,7 @@
       "file": "Choose a CSV file",
       "note": "Accepts the lab's own CSV export or any list of faces. Results are added in their order, after what is there.",
       "done": "Added {count} results.",
+      "done_one": "Added {count} result.",
       "error": {
         "empty": "No results found.",
         "unknownFace": "“{value}” is not a face of this die.",
@@ -1460,15 +1482,21 @@
       "infoTitle": "Reachable total of {pool}"
     },
     "tries": {
-      "title": "Several hits in {n} rolls",
+      "title": "Several hits in {count} rolls",
+      "title_one": "Several hits in {count} roll",
       "hits": "Hits wanted",
-      "atLeast": "At least {k} hits",
-      "exactly": "Exactly {k} hits",
+      "atLeast": "At least {count} hits",
+      "atLeast_one": "At least {count} hit",
+      "exactly": "Exactly {count} hits",
+      "exactly_one": "Exactly {count} hit",
       "expectedHits": "Hits on average",
-      "expectedRolls": "Rolls on average for {k} hits",
-      "forChance": "Rolls for {k} hits with {chance}",
+      "expectedRolls": "Rolls on average for {count} hits",
+      "expectedRolls_one": "Rolls on average for {count} hit",
+      "forChance": "Rolls for {count} hits with {chance}",
+      "forChance_one": "Rolls for {count} hit with {chance}",
       "more": "over {max}",
-      "chart": "Hits in {n} rolls",
+      "chart": "Hits in {count} rolls",
+      "chart_one": "Hits in {count} roll",
       "chartDescription": "How many of the rolls are hits. Hatched bars have at least the hits you want."
     },
     "fingerprint": {
@@ -1669,9 +1697,11 @@
     "addSet": "Add a set",
     "highlights": "Your collection",
     "luckiest": "Your luckiest die",
-    "luckiestFigure": "luck {luck} over {rolls} rolls",
+    "luckiestFigure": "luck {luck} over {count} rolls",
+    "luckiestFigure_one": "luck {luck} over {count} roll",
     "mostTested": "Most tested set",
     "testedFigure": "{count} test rolls",
+    "testedFigure_one": "{count} test roll",
     "madeOf": "Made of {material}",
     "from": "From {origin}",
     "setLabel": "Set {name}",
@@ -1682,6 +1712,7 @@
     "editSet": "Edit set",
     "deleteSet": "Delete set",
     "tested": "Tested with {count} rolls: {verdict}",
+    "tested_one": "Tested with {count} roll: {verdict}",
     "untested": "Not tested yet.",
     "test": "Test",
     "material": "Material",
@@ -1784,6 +1815,7 @@
     "choicesRight": "Picks right",
     "ofCount": "{right} of {count}",
     "basedOn": "From your last {count} answers. Kept on this device with your settings, so an export takes them along.",
+    "basedOn_one": "From your {count} answer so far. Kept on this device with your settings, so an export takes it along.",
     "explainScore": "The Brier score, the usual measure for forecasts, turned into points. Each answer costs a penalty from 0 to 1: for an estimate the square of how far off it was (10 points off costs 0.01, 30 points off 0.09), for a pick 0 when right and 1 when wrong, as a pick counts as 100 % sure. The score is 100 × (1 − the average penalty) over your last 50 answers: 100 is perfect.",
     "explainOff": "The average distance between your estimates and the exact chances, in percentage points, over your last 50 answers.",
     "explainRight": "How many of your picks among your last 50 answers were right.",

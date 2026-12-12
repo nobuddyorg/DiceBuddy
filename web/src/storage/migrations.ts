@@ -1,4 +1,5 @@
 import type { ExportData } from './schema';
+import { recordsValid } from './validate';
 
 /**
  * One schema step: `upgrade` changes the IndexedDB stores (runs inside `onupgradeneeded`), `upgradeExport` brings an
@@ -101,6 +102,8 @@ export function upgradeExport(
   }
   if (typeof data.settings !== 'object' || data.settings === null)
     throw new ImportError('malformed');
+  // A record the app could not read would be stored, and stop the pages that read it: the whole file is refused first.
+  if (!recordsValid(data)) throw new ImportError('malformed');
   // Photos are optional in an export; anything but a list of them is left out.
   if (!Array.isArray(data.photos)) {
     data = { ...data };

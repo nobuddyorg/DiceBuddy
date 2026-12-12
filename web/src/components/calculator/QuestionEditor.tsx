@@ -10,6 +10,7 @@ import type { Question } from '@/state/calculator';
 
 import { input } from '../ui/classes';
 import { Segmented } from '../ui/Segmented';
+import { NumberField } from '../ui/NumberField';
 
 const COMPARISONS: readonly SumComparison[] = ['exactly', 'atLeast', 'atMost'];
 
@@ -31,13 +32,20 @@ export function QuestionEditor({
   const conditionId = useId();
   const symbols = pool ? poolSymbols(pool) : [];
   const numericFaces = pool ? poolNumericFaces(pool) : [];
-  const number = (text: string) =>
-    Number.isFinite(Number(text)) ? Math.round(Number(text)) : 0;
 
   const conditionValue = (condition: FaceCondition) =>
     condition.kind === 'symbol'
       ? `symbol:${condition.label}`
       : `${condition.kind}:${condition.value}`;
+  const conditionText = useConditionText();
+  const offered = [
+    ...symbols.map((symbol) => `symbol:${symbol}`),
+    ...numericFaces.flatMap((face) =>
+      (['equals', 'atLeast', 'atMost'] as const).map(
+        (kind) => `${kind}:${face}`,
+      ),
+    ),
+  ];
   const parseCondition = (text: string): FaceCondition => {
     const [kind, rest] = [
       text.slice(0, text.indexOf(':')),
@@ -90,14 +98,11 @@ export function QuestionEditor({
           />
           <label htmlFor={valueId} className="text-sm font-semibold">
             {t('calculator.value')}
-            <input
+            <NumberField
               id={valueId}
-              type="number"
               className={`${input} mt-1 w-28`}
               value={question.value}
-              onChange={(event) =>
-                onChange({ ...question, value: number(event.target.value) })
-              }
+              onChange={(value) => onChange({ ...question, value })}
               data-testid="sum-value"
             />
           </label>
@@ -106,18 +111,12 @@ export function QuestionEditor({
         <div className="flex flex-wrap items-end gap-2">
           <label htmlFor={atLeastId} className="text-sm font-semibold">
             {t('calculator.atLeastDice')}
-            <input
+            <NumberField
               id={atLeastId}
-              type="number"
               min={0}
               className={`${input} mt-1 w-24`}
               value={question.atLeast}
-              onChange={(event) =>
-                onChange({
-                  ...question,
-                  atLeast: Math.max(0, number(event.target.value)),
-                })
-              }
+              onChange={(atLeast) => onChange({ ...question, atLeast })}
               data-testid="count-at-least"
             />
           </label>
@@ -135,6 +134,13 @@ export function QuestionEditor({
               }
               data-testid="count-condition"
             >
+              {/* The condition asked about, even when the dice no longer have that face (the pool changed, or a link
+                  asked): the answer is worked out for it, so the field shows it rather than some other face. */}
+              {!offered.includes(conditionValue(question.condition)) && (
+                <option value={conditionValue(question.condition)}>
+                  {conditionText(question.condition)}
+                </option>
+              )}
               {symbols.map((symbol) => (
                 <option key={symbol} value={`symbol:${symbol}`}>
                   {symbol}
@@ -151,9 +157,6 @@ export function QuestionEditor({
                   {t('calculator.faceAtMost', { value: face })}
                 </option>,
               ])}
-              {!symbols.length && !numericFaces.length && (
-                <option value={conditionValue(question.condition)}>–</option>
-              )}
             </select>
           </label>
         </div>
@@ -162,26 +165,32 @@ export function QuestionEditor({
   );
 }
 
+/** A face condition in words: "★", "= 6", "≥ 5". */
+function useConditionText() {
+  const { t } = useI18n();
+  return (condition: FaceCondition) =>
+    condition.kind === 'symbol'
+      ? condition.label
+      : t(
+          condition.kind === 'equals'
+            ? 'calculator.faceEquals'
+            : condition.kind === 'atLeast'
+              ? 'calculator.faceAtLeast'
+              : 'calculator.faceAtMost',
+          { value: condition.value },
+        );
+}
+
 /** The question in words: "sum at least 15", "at least 2 dice showing 6". */
 export function useQuestionText() {
-  const { t } = useI18n();
+  const { t, tCount } = useI18n();
+  const conditionText = useConditionText();
   return (question: Question) => {
     if (question.kind === 'sum')
       return t(`calculator.sumText.${question.comparison}`, {
         value: question.value,
       });
-    const condition = question.condition;
-    const face =
-      condition.kind === 'symbol'
-        ? condition.label
-        : t(
-            condition.kind === 'equals'
-              ? 'calculator.faceEquals'
-              : condition.kind === 'atLeast'
-                ? 'calculator.faceAtLeast'
-                : 'calculator.faceAtMost',
-            { value: condition.value },
-          );
-    return t('calculator.countText', { count: question.atLeast, face });
+    const face = conditionText(question.condition);
+    return tCount('calculator.countText', question.atLeast, { face });
   };
 }

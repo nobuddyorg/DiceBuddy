@@ -277,6 +277,17 @@ describe('withDefaults and the cheat sheet', () => {
   });
 });
 
+describe('withDefaults and the last pool', () => {
+  it('keeps the notation last rolled, and reads anything but text as the default', () => {
+    expect(withDefaults({ lastPool: '4d6+1' }).lastPool).toBe('4d6+1');
+    expect(withDefaults({ lastPool: '' }).lastPool).toBe('');
+    for (const lastPool of [5, null, ['2d6'], { dice: '2d6' }])
+      expect(withDefaults({ lastPool } as never).lastPool).toBe(
+        DEFAULT_SETTINGS.lastPool,
+      );
+  });
+});
+
 describe('withDefaults and the look', () => {
   it('starts in Graphite with the indigo accent, no grain and the system motion', () => {
     expect(DEFAULT_SETTINGS.appearance).toEqual({

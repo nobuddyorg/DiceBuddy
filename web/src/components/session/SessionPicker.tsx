@@ -18,6 +18,13 @@ export function SessionPicker() {
   const [draft, setDraft] = useState<string>();
   const plays = app.sessions.filter((session) => session.kind === 'play');
   const session = app.session;
+  // A name half typed belongs to the session it was typed for: switching (here, from the palette, a new session) drops it,
+  // or Rename would give it to the session switched to.
+  const [draftFor, setDraftFor] = useState(session?.id);
+  if (draftFor !== session?.id) {
+    setDraftFor(session?.id);
+    setDraft(undefined);
+  }
 
   return (
     <div className="space-y-3" data-testid="session-picker">

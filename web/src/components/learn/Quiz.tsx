@@ -565,7 +565,7 @@ function DayDone({ progress }: { progress: DayProgress }) {
 
 /** One score for how well estimates and picks match the exact odds, with what goes into it. */
 function CalibrationCard({ answers }: { answers: readonly QuizAnswer[] }) {
-  const { t, locale } = useI18n();
+  const { t, locale, tCount } = useI18n();
   const result = calibration(answers);
   return (
     <Card title={t('quiz.calibration')} testId="quiz-calibration">
@@ -633,9 +633,10 @@ function CalibrationCard({ answers }: { answers: readonly QuizAnswer[] }) {
             )}
           </div>
           <p className="text-sm text-muted-foreground">
-            {t('quiz.basedOn', {
-              count: Math.min(result.answers, CALIBRATION_WINDOW),
-            })}
+            {tCount(
+              'quiz.basedOn',
+              Math.min(result.answers, CALIBRATION_WINDOW),
+            )}
           </p>
         </div>
       )}

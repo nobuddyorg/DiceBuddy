@@ -135,7 +135,7 @@ function Players() {
 }
 
 function RolledVsExpected() {
-  const { t, locale } = useI18n();
+  const { t, locale, tCount } = useI18n();
   const app = useAppState();
   const groups = rollsByPool(app.rolls).filter((group) =>
     cachedSumDistribution(group.pool),
@@ -167,9 +167,8 @@ function RolledVsExpected() {
         </label>
       )}
       <BarChart
-        title={t('session.histogramChart', {
+        title={tCount('session.histogramChart', totals.length, {
           pool: formatPool(group.pool),
-          rolls: totals.length,
         })}
         description={t('session.histogramDescription')}
         bars={list.map((frequency) => ({

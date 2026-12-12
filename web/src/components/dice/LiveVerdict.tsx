@@ -116,7 +116,7 @@ export function LiveVerdict({
   onTolerance: (tolerance: number) => void;
   compact?: boolean;
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, tCount } = useI18n();
   const tol = wholePercent(report.tolerance, locale);
   const evidence = formatEvidence(report.logEvidence, locale);
   const needed = formatNumber(1 / report.alpha, locale);
@@ -166,8 +166,7 @@ export function LiveVerdict({
             {t(`lab.verdict.${report.verdict}`)}
           </p>
           <p className="text-xs text-muted-foreground tabular">
-            {t('lab.compact', {
-              rolls: report.rolls,
+            {tCount('lab.compact', report.rolls, {
               evidence,
               needed,
             })}
@@ -188,7 +187,7 @@ export function LiveVerdict({
         <div className="flex items-center justify-between gap-2">
           <span className="eyebrow">{t('lab.title')}</span>
           <span className="eyebrow tabular">
-            {t('lab.rollsSoFar', { rolls: report.rolls })}
+            {tCount('lab.rollsSoFar', report.rolls)}
           </span>
         </div>
         {headline}

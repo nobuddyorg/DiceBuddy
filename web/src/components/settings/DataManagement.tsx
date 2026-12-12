@@ -14,7 +14,7 @@ import { Segmented } from '../ui/Segmented';
 
 /** Export (CSV and JSON), import (any schema version) and delete everything. */
 export function DataManagement() {
-  const { t } = useI18n();
+  const { t, tCount } = useI18n();
   const app = useAppState();
   const fileId = useId();
   const [mode, setMode] = useState<'merge' | 'replace'>('merge');
@@ -72,7 +72,11 @@ export function DataManagement() {
         skins: data.skins.length,
       };
       setStatus(
-        t(counts.skins > 0 ? 'data.importedSkins' : 'data.imported', counts),
+        t(counts.skins > 0 ? 'data.importedSkins' : 'data.imported', {
+          sessions: tCount('data.sessions', counts.sessions),
+          rolls: tCount('data.rolls', counts.rolls),
+          skins: tCount('data.skins', counts.skins),
+        }),
       );
     } catch (error) {
       setStatus(

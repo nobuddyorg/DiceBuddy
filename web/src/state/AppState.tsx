@@ -204,11 +204,15 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [revealed, setRevealed] = useState<ReadonlySet<string>>(new Set());
   const random = useMemo(() => cryptoSource(), []);
   const settingsRef = useRef(settings);
+  // What a change sees of the sessions and players: changed at once, not only at the next render, so changes made in
+  // one go (a roll tapped twice before the page shows the first, a held key) each see the one before.
   const sessionsRef = useRef(sessions);
+  const playersRef = useRef(players);
   useLeaveGuard(store);
   useLayoutEffect(() => {
     settingsRef.current = settings;
     sessionsRef.current = sessions;
+    playersRef.current = players;
   });
 
   const guard = useCallback(async <T,>(write: () => Promise<T>): Promise<T> => {
@@ -331,6 +335,8 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         kind: 'play',
         passAndPlay: false,
       };
+      sessionsRef.current = [...sessionsRef.current, created];
+      playersRef.current = [];
       setSessions((list) => [...list, created]);
       setRolls([]);
       setPlayers([]);
@@ -353,11 +359,14 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   );
 
   // The current session, or a new one being saved.
-  const ensureSession = useCallback(
-    () =>
-      session ? { created: session, saved: Promise.resolve() } : startSession(),
-    [session, startSession],
-  );
+  const ensureSession = useCallback(() => {
+    const shown = sessionsRef.current.find(
+      (candidate) => candidate.id === settingsRef.current.currentSessionId,
+    );
+    return shown
+      ? { created: shown, saved: Promise.resolve() }
+      : startSession();
+  }, [startSession]);
 
   const value = useMemo<AppState>(() => {
     const persist = (write: (opened: Store) => Promise<void>) =>
@@ -534,12 +543,16 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         const started = sessionId ? undefined : ensureSession();
         const current = started
           ? started.created
-          : sessions.find((s) => s.id === sessionId);
-        const playerId =
-          input.playerId ??
-          (current && current.id === session?.id
-            ? activePlayer?.id
-            : undefined);
+          : sessionsRef.current.find((s) => s.id === sessionId);
+        // Whose turn it is in the session shown, as the latest change left it.
+        const turnOrder = playersRef.current;
+        const active =
+          current &&
+          settingsRef.current.features.players &&
+          current.id === settingsRef.current.currentSessionId
+            ? turnOrder.find((player) => player.id === current.activePlayerId)
+            : undefined;
+        const playerId = input.playerId ?? active?.id;
         const record = rollRecord({
           ...input,
           id: newId(),
@@ -552,10 +565,13 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
           started?.saved ?? Promise.resolve(),
           persist((s) => s.saveRoll(record)),
         ];
-        if (current?.passAndPlay && players.length > 1 && activePlayer) {
+        if (current?.passAndPlay && turnOrder.length > 1 && active) {
           const next =
-            players[(players.indexOf(activePlayer) + 1) % players.length];
+            turnOrder[(turnOrder.indexOf(active) + 1) % turnOrder.length];
           const advanced = { ...current, activePlayerId: next.id };
+          sessionsRef.current = sessionsRef.current.map((s) =>
+            s.id === advanced.id ? advanced : s,
+          );
           setSessions((list) =>
             list.map((s) => (s.id === advanced.id ? advanced : s)),
           );
@@ -590,24 +606,34 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         const started = options.sessionId ? undefined : ensureSession();
         const current = started
           ? started.created
-          : sessions.find((s) => s.id === options.sessionId);
+          : sessionsRef.current.find((s) => s.id === options.sessionId);
+        const before = playersRef.current;
         const player: PlayerRecord = {
           id: options.id ?? newId(),
           sessionId: options.sessionId ?? (current as SessionRecord).id,
           name: name.trim(),
           colour:
             options.colour ??
-            PLAYER_COLOURS[players.length % PLAYER_COLOURS.length],
-          order: (players.at(-1)?.order ?? 0) + 1,
+            PLAYER_COLOURS[before.length % PLAYER_COLOURS.length],
+          order: (before.at(-1)?.order ?? 0) + 1,
         };
+        playersRef.current = [...before, player];
         setPlayers((list) => [...list, player]);
         // A new session's save is placed before this update of it: IndexedDB runs the two in that order.
         const saves = [
           started?.saved ?? Promise.resolve(),
           persist((s) => s.savePlayer(player)),
         ];
-        if (current && !current.activePlayerId) {
+        // Nobody's turn yet, or the turn of a player since removed: the new player's.
+        const turnTaken =
+          current?.activePlayerId !== undefined &&
+          (current.id !== settingsRef.current.currentSessionId ||
+            before.some((p) => p.id === current.activePlayerId));
+        if (current && !turnTaken) {
           const updated = { ...current, activePlayerId: player.id };
+          sessionsRef.current = sessionsRef.current.map((s) =>
+            s.id === updated.id ? updated : s,
+          );
           setSessions((list) =>
             list.map((s) => (s.id === updated.id ? updated : s)),
           );
@@ -622,12 +648,38 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
         await persist((s) => s.savePlayer(player));
       },
       async removePlayer(id) {
-        setPlayers((list) => list.filter((player) => player.id !== id));
-        await persist((s) => s.deletePlayer(id));
+        const before = playersRef.current;
+        const index = before.findIndex((player) => player.id === id);
+        const remaining = before.filter((player) => player.id !== id);
+        playersRef.current = remaining;
+        setPlayers(remaining);
+        const saves = [persist((s) => s.deletePlayer(id))];
+        // Whose turn it was leaves: the turn passes on to the next player, as after a roll, or to nobody when none is left.
+        const shown = sessionsRef.current.find(
+          (s) => s.id === settingsRef.current.currentSessionId,
+        );
+        if (shown && index >= 0 && shown.activePlayerId === id) {
+          const next = remaining.at(index % Math.max(1, remaining.length));
+          const updated: SessionRecord = {
+            ...shown,
+            activePlayerId: next?.id,
+          };
+          sessionsRef.current = sessionsRef.current.map((s) =>
+            s.id === updated.id ? updated : s,
+          );
+          setSessions((list) =>
+            list.map((s) => (s.id === updated.id ? updated : s)),
+          );
+          saves.push(persist((s) => s.saveSession(updated)));
+        }
+        await Promise.all(saves);
       },
       async setActivePlayer(id) {
         if (!session) return;
         const updated: SessionRecord = { ...session, activePlayerId: id };
+        sessionsRef.current = sessionsRef.current.map((s) =>
+          s.id === updated.id ? updated : s,
+        );
         setSessions((list) =>
           list.map((s) => (s.id === updated.id ? updated : s)),
         );

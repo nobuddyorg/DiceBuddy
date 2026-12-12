@@ -44,7 +44,7 @@ export function ReportCard({
   entries: readonly LabEntry[];
   sentence: string;
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, tCount } = useI18n();
   const app = useAppState();
   const importId = useId();
   const [image, setImage] = useState<{ url: string; blob: Blob }>();
@@ -137,7 +137,7 @@ export function ReportCard({
     }
     await app.addBenchRolls(die, parsed.entries);
     setPasted('');
-    setStatus(t('lab.import.done', { count: parsed.entries.length }));
+    setStatus(tCount('lab.import.done', parsed.entries.length));
   };
 
   return (

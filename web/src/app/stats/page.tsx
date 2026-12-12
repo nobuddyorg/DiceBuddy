@@ -196,7 +196,7 @@ function PerList({
     luck: import('@/engine/luck').SessionLuck;
   }[];
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, tCount } = useI18n();
   if (entries.length === 0) return null;
   return (
     <Card title={title}>
@@ -205,7 +205,7 @@ function PerList({
           <li key={entry.key}>
             <Figure
               label={entry.name}
-              value={`${formatPercent(entry.luck.percentile, locale)} · ${formatSigned(entry.luck.averageDeviation, locale)} · ${t('stats.rollCount', { count: entry.luck.rolls })}`}
+              value={`${formatPercent(entry.luck.percentile, locale)} · ${formatSigned(entry.luck.averageDeviation, locale)} · ${tCount('stats.rollCount', entry.luck.rolls)}`}
               infoTitle={t('players.playerLuckTitle', { name: entry.name })}
               info={<LuckExplanation luck={entry.luck} />}
             />

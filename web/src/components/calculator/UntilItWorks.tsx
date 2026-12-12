@@ -19,10 +19,11 @@ import { input } from '../ui/classes';
 import { Figure, Formula, Inputs } from '../ui/Info';
 import { QuestionEditor, useQuestionText } from './QuestionEditor';
 import { SeveralHits } from './SeveralHits';
+import { NumberField } from '../ui/NumberField';
 
 /** Repeated attempts: how many rolls until the first success, and the chance within a number of rolls. */
 export function UntilItWorks({ initial }: { initial?: CalculatorLink } = {}) {
-  const { t, locale } = useI18n();
+  const { t, locale, tCount } = useI18n();
   const app = useAppState();
   const lab = app.settings.features.oddsLab;
   const questionText = useQuestionText();
@@ -122,30 +123,19 @@ export function UntilItWorks({ initial }: { initial?: CalculatorLink } = {}) {
               <label htmlFor={attemptsId} className="text-sm font-semibold">
                 {t('until.withinLabel')}
               </label>
-              <input
+              <NumberField
                 id={attemptsId}
-                type="number"
                 min={1}
                 max={10000}
                 className={`${input} w-28`}
                 value={attempts}
-                onChange={(event) =>
-                  setAttempts(
-                    Math.max(
-                      1,
-                      Math.min(
-                        10000,
-                        Math.round(Number(event.target.value)) || 1,
-                      ),
-                    ),
-                  )
-                }
+                onChange={setAttempts}
                 data-testid="until-attempts"
               />
               <Figure
-                label={t('until.within', { n: attempts })}
+                label={tCount('until.within', attempts)}
                 value={formatPercent(successWithin(p, attempts), locale)}
-                infoTitle={t('until.within', { n: attempts })}
+                infoTitle={tCount('until.within', attempts)}
                 testId="until-within"
                 info={
                   <>

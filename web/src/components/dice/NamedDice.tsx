@@ -168,7 +168,7 @@ function Highlights({
   groups: Parameters<typeof mostTestedSet>[0];
   records: ReadonlyMap<string, TrackRecord>;
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, tCount } = useI18n();
   const app = useAppState();
   const luckiest = luckiestDie(app.namedDice, records);
   const tested = mostTestedSet(groups, records);
@@ -186,9 +186,8 @@ function Highlights({
               <span className="eyebrow block">{t('collection.luckiest')}</span>
               <span className="font-semibold">{luckiest.die.name}</span>{' '}
               <span className="text-sm text-muted-foreground tabular">
-                {t('collection.luckiestFigure', {
+                {tCount('collection.luckiestFigure', luckiest.record.rolls, {
                   luck: formatPercent(luckiest.record.luck!, locale),
-                  rolls: formatNumber(luckiest.record.rolls, locale),
                 })}
               </span>
             </p>
@@ -206,9 +205,7 @@ function Highlights({
               </span>
               <span className="font-semibold">{tested.set.name}</span>{' '}
               <span className="text-sm text-muted-foreground tabular">
-                {t('collection.testedFigure', {
-                  count: formatNumber(tested.tested, locale),
-                })}
+                {tCount('collection.testedFigure', tested.tested)}
               </span>
             </p>
           </div>
@@ -379,7 +376,7 @@ function NamedDieCard({
   onEdit: () => void;
   onTest?: () => void;
 }) {
-  const { t, locale } = useI18n();
+  const { t, locale, tCount } = useI18n();
   const app = useAppState();
   const outcomes = dieOutcomes(rolls, die.id);
   const luck = dieLuck(rolls, die.id);
@@ -469,8 +466,7 @@ function NamedDieCard({
         {/* The fairness history: what the test bench makes of every real-dice result of this die so far. */}
         <p className="text-sm" data-testid="die-track">
           {record?.verdict
-            ? t('collection.tested', {
-                count: formatNumber(record.tested, locale),
+            ? tCount('collection.tested', record.tested, {
                 verdict: t(`lab.verdict.${record.verdict}`),
               })
             : t('collection.untested')}

@@ -7,6 +7,7 @@ import {
   diceCount,
   formatModifier,
   MAX_DICE,
+  MAX_FACES,
   normalizePool,
   poolModifier,
   standardDie,
@@ -26,6 +27,7 @@ import { namedDie, useAppState } from '@/state/AppState';
 
 import { chipButton, input, quietButton, secondaryButton } from '../ui/classes';
 import { Dialog } from '../ui/Dialog';
+import { NumberField } from '../ui/NumberField';
 
 const QUICK_SIDES = [4, 6, 8, 10, 12, 20, 100];
 
@@ -58,7 +60,7 @@ export function PoolBuilder({
   testId?: string;
   label?: string;
 }) {
-  const { t } = useI18n();
+  const { t, tCount } = useI18n();
   const app = useAppState();
   const message = useNotationMessage();
   const inputId = useId();
@@ -109,7 +111,7 @@ export function PoolBuilder({
           data-testid={`${testId}-message`}
         >
           {parsed.ok
-            ? t('builder.diceCount', { count: diceCount(pool) })
+            ? tCount('builder.diceCount', diceCount(pool))
             : message(parsed.error)}
         </p>
       </div>
@@ -258,6 +260,9 @@ function CustomDieDialog({
   let problem = '';
   try {
     const list = faces.split(',').map((face) => parseFace(face));
+    // As the notation reads a custom die: 2 to MAX_FACES faces, each a face parseFace takes.
+    if (list.length < 2 || list.length > MAX_FACES)
+      throw new RangeError('faces');
     die = customDie(list);
   } catch {
     problem = t('builder.customProblem');
@@ -287,17 +292,12 @@ function CustomDieDialog({
       )}
       <label className="block text-sm font-semibold">
         {t('builder.count')}
-        <input
-          type="number"
+        <NumberField
           min={1}
           max={MAX_DICE}
           className={`${input} mt-1`}
           value={count}
-          onChange={(event) =>
-            setCount(
-              Math.max(1, Math.min(MAX_DICE, Number(event.target.value) || 1)),
-            )
-          }
+          onChange={setCount}
         />
       </label>
       <button
