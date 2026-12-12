@@ -5,7 +5,12 @@ import { useEffect, useId, useState } from 'react';
 import { faceList, type Die } from '@/engine/dice';
 import type { SequentialReport } from '@/engine/sequential';
 import { useI18n } from '@/i18n/useI18n';
-import { formatNumber, formatPercent, formatWholePercent } from '@/lib/format';
+import {
+  formatNumber,
+  formatPValue,
+  formatPercent,
+  formatWholePercent,
+} from '@/lib/format';
 import { useAppState } from '@/state/AppState';
 import {
   dieExport,
@@ -72,7 +77,7 @@ export function ReportCard({
         [t('dice.rolls'), formatNumber(report.rolls, locale)],
         [t('lab.evidence'), formatEvidence(report.peakLogEvidence, locale)],
         [t('lab.card.bound'), biasText(report, locale, t)],
-        [t('lab.pValue'), formatNumber(report.pValue, locale, 3)],
+        [t('lab.pValue'), formatPValue(report.pValue, locale, 3)],
       ],
       chart: t('lab.card.chart'),
       faceLabels: die.faces.map(String),

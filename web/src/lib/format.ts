@@ -46,6 +46,25 @@ export function formatNumber(
   return new Intl.NumberFormat(locale, { maximumFractionDigits }).format(value);
 }
 
+/**
+ * A p-value with up to `digits` decimals, but never a non-zero one rounded to 0: "p = 0" would claim the result is
+ * impossible under a fair die. Smaller ones keep their first digit (0.00004), and past six decimals they go to
+ * scientific notation (3E-9) rather than a long run of zeros.
+ */
+export function formatPValue(
+  value: number,
+  locale: string,
+  digits: number,
+): string {
+  // Stryker disable next-line EqualityOperator: exactly 10^-digits reads the same either way (0.001).
+  if (value === 0 || value >= 10 ** -digits)
+    return formatNumber(value, locale, digits);
+  return new Intl.NumberFormat(locale, {
+    maximumSignificantDigits: 1,
+    notation: value < 1e-6 ? 'scientific' : 'standard',
+  }).format(value);
+}
+
 /** An expected count: one decimal (3.4), but a small one keeps its first digit (0.02) instead of reading as 0. */
 export function formatExpectedCount(value: number, locale: string): string {
   // Stryker disable next-line ConditionalExpression,EqualityOperator: an expected count is never negative, and 0 reads "0" either way.

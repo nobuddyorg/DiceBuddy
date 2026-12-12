@@ -20,7 +20,7 @@ import { standardDie, type Die } from '@/engine/dice';
 import { DEFAULT_TOLERANCE, sequentialTest } from '@/engine/sequential';
 import { useI18n } from '@/i18n/useI18n';
 import { newId } from '@/lib/id';
-import { formatNumber, formatPercent } from '@/lib/format';
+import { formatNumber, formatPValue, formatPercent } from '@/lib/format';
 import { useAppState } from '@/state/AppState';
 import { namedDie } from '@/state/collection';
 import { BENCH_SIDES, labEntries, type LabEntry } from '@/state/fairness';
@@ -381,10 +381,10 @@ function Verdict({
     result.kind === 'notEnough'
       ? t('bench.notEnough', { needed: result.needed })
       : result.kind === 'fair'
-        ? t('bench.fair', { p: formatNumber(fit.pValue, locale, 3) })
+        ? t('bench.fair', { p: formatPValue(fit.pValue, locale, 3) })
         : t(result.direction === 'often' ? 'bench.often' : 'bench.rarely', {
             face: String(die.faces[result.face]),
-            p: formatNumber(fit.pValue, locale, 3),
+            p: formatPValue(fit.pValue, locale, 3),
           });
   return (
     <div className="space-y-3">
@@ -395,7 +395,7 @@ function Verdict({
         <div className="grid grid-cols-2 gap-3">
           <Figure
             label={t('bench.pValue')}
-            value={formatNumber(fit.pValue, locale, 4)}
+            value={formatPValue(fit.pValue, locale, 4)}
             infoTitle={t('bench.pValue')}
             testId="bench-p"
             info={
@@ -409,7 +409,7 @@ function Verdict({
                     ['n', String(fit.rolls)],
                     ['χ²', formatNumber(fit.statistic, locale, 3)],
                     [t('bench.df'), String(fit.degreesOfFreedom)],
-                    ['p', formatNumber(fit.pValue, locale, 4)],
+                    ['p', formatPValue(fit.pValue, locale, 4)],
                     [
                       t('bench.minimum'),
                       String(minimumRolls(die.faces.length)),

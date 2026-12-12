@@ -7,12 +7,25 @@ import {
   formatModifierTerm,
   formatNumber,
   formatPercent,
+  formatPValue,
   formatSigned,
   formatWholePercent,
   percentDigits,
 } from './format';
 
 describe('format', () => {
+  it('never rounds a p-value that is not 0 down to 0', () => {
+    expect(formatPValue(0.0104, 'en', 3)).toBe('0.01');
+    expect(formatPValue(0.0104, 'en', 4)).toBe('0.0104');
+    expect(formatPValue(0.001, 'en', 3)).toBe('0.001');
+    expect(formatPValue(0.00049, 'en', 3)).toBe('0.0005');
+    expect(formatPValue(0.000042, 'de', 4)).toBe('0,00004');
+    expect(formatPValue(0.000001, 'en', 3)).toBe('0.000001');
+    expect(formatPValue(3.2e-9, 'en', 3)).toBe('3E-9');
+    expect(formatPValue(0, 'en', 3)).toBe('0');
+    expect(formatPValue(1, 'en', 3)).toBe('1');
+  });
+
   it('shows percentages with the decimals they need', () => {
     expect(formatPercent(1 / 6, 'en')).toBe('16.7%');
     expect(formatPercent(1 / 6, 'de')).toBe('16,7\u00a0%');

@@ -14,7 +14,12 @@ import {
 } from '@/engine/drift';
 import { fairFunnel, type SequentialReport } from '@/engine/sequential';
 import { useI18n } from '@/i18n/useI18n';
-import { formatNumber, formatPercent, formatWholePercent } from '@/lib/format';
+import {
+  formatNumber,
+  formatPValue,
+  formatPercent,
+  formatWholePercent,
+} from '@/lib/format';
 
 import { Figure, Formula, InfoButton, Inputs } from '../ui/Info';
 import { input, label } from '../ui/classes';
@@ -199,7 +204,7 @@ export function OverTime({
       {split && (
         <Figure
           label={t('lab.split.label')}
-          value={`p = ${formatNumber(split.pValue, locale, 3)}`}
+          value={`p = ${formatPValue(split.pValue, locale, 3)}`}
           infoTitle={t('lab.split.label')}
           testId="lab-split"
           info={
@@ -214,7 +219,7 @@ export function OverTime({
                   [t('lab.split.late'), split.late.join(' · ')],
                   ['χ²', formatNumber(split.statistic, locale, 2)],
                   [t('bench.df'), String(split.degreesOfFreedom)],
-                  ['p', formatNumber(split.pValue, locale, 4)],
+                  ['p', formatPValue(split.pValue, locale, 4)],
                 ]}
               />
             </>

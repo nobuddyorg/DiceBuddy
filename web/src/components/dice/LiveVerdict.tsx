@@ -7,7 +7,12 @@ import {
   type SequentialReport,
 } from '@/engine/sequential';
 import { useI18n } from '@/i18n/useI18n';
-import { formatNumber, formatPercent, formatWholePercent } from '@/lib/format';
+import {
+  formatNumber,
+  formatPValue,
+  formatPercent,
+  formatWholePercent,
+} from '@/lib/format';
 
 import { Card } from '../ui/Card';
 import { Figure, Formula, Inputs } from '../ui/Info';
@@ -198,7 +203,7 @@ export function LiveVerdict({
         />
         <Figure
           label={t('lab.pValue')}
-          value={formatNumber(report.pValue, locale, 3)}
+          value={formatPValue(report.pValue, locale, 3)}
           infoTitle={t('lab.pValue')}
           testId="lab-p"
           info={
@@ -212,7 +217,7 @@ export function LiveVerdict({
                     formatEvidence(report.peakLogEvidence, locale),
                   ],
                   [t('lab.peakAt'), String(report.peakAt)],
-                  ['p', formatNumber(report.pValue, locale, 4)],
+                  ['p', formatPValue(report.pValue, locale, 4)],
                 ]}
               />
             </>
