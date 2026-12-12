@@ -32,7 +32,7 @@
   "common": {
     "cancel": "Annuler",
     "close": "Fermer",
-    "labelled": "{label}\u202F: {value}"
+    "labelled": "{label} : {value}"
   },
   "info": {
     "open": "Comment est calculé « {title} » ?"
@@ -115,7 +115,9 @@
     "sourceBluetooth": "Depuis un dé connecté",
     "sourceTitle": "D’où viennent les nombres ?",
     "groups": "Dés par type",
-    "groupAtLeast": "{value} ou plus : {percent}"
+    "groupAtLeast": "{value} ou plus : {percent}",
+    "extrasHint": "Joueurs, mode table, tests d’équité et plus encore sont des extras, désactivés au départ.",
+    "extrasLink": "Choisir des extras"
   },
   "odds": {
     "exactly": "Exactement",
@@ -309,7 +311,12 @@
     "histogramDescription": "Les barres montrent combien de fois chaque total – pour un pool large, chaque tranche de totaux – est sorti ; les repères, combien de fois on l’attendait.",
     "rolled": "Obtenu",
     "expected": "Attendu",
-    "showDice": "Afficher chaque dé"
+    "showDice": "Afficher chaque dé",
+    "atTable": "À table",
+    "lookBack": "Rétrospective",
+    "noRollsHint": "Pas encore de lancers. Chaque lancer de la page Lancer arrive ici.",
+    "goRoll": "Lancer les dés",
+    "noneHint": "Ton premier lancer commence une session tout seul. Ou commences-en une ici et nomme-la d’abord."
   },
   "luck": {
     "title": "Chance",
@@ -321,7 +328,11 @@
     "sentenceAbove": "En moyenne {deviation} points ({sd} écarts types) au-dessus de l’espérance. Une session aussi chanceuse ou plus : {percent}.",
     "sentenceBelow": "En moyenne {deviation} points ({sd} écarts types) en dessous de l’espérance. Une session aussi malchanceuse ou pire : {percent}.",
     "averageDeviation": "Écart moyen",
-    "percentile": "Centile de chance"
+    "percentile": "Centile de chance",
+    "sentenceAbove_one": "En moyenne {deviation} point ({sd} écarts types) au-dessus de l’espérance. Une session aussi chanceuse ou plus : {percent}.",
+    "sentenceBelow_one": "En moyenne {deviation} point ({sd} écarts types) en dessous de l’espérance. Une session aussi malchanceuse ou pire : {percent}.",
+    "sentenceAbove_many": "En moyenne {deviation} points ({sd} écarts types) au-dessus de l’espérance. Une session aussi chanceuse ou plus : {percent}.",
+    "sentenceBelow_many": "En moyenne {deviation} points ({sd} écarts types) en dessous de l’espérance. Une session aussi malchanceuse ou pire : {percent}."
   },
   "notable": {
     "title": "À noter pour {pool}",
@@ -335,7 +346,9 @@
     "mean": "Total moyen",
     "mostRange": "Tranche la plus fréquente",
     "leastRange": "Tranche la moins fréquente",
-    "perRange": "Les totaux isolés de ce pool sont trop rares pour se répéter (le plus probable a {percent}, moins que {threshold}) : les totaux sont donc comparés par tranches, et les séries ou absences de totaux isolés sont laissées de côté."
+    "perRange": "Les totaux isolés de ce pool sont trop rares pour se répéter (le plus probable a {percent}, moins que {threshold}) : les totaux sont donc comparés par tranches, et les séries ou absences de totaux isolés sont laissées de côté.",
+    "droughtValue_one": "Aucun {value} pendant {missing} lancer",
+    "droughtValue_many": "Aucun {value} pendant {missing} lancers"
   },
   "curve": {
     "title": "Courbe de chance",
@@ -431,7 +444,8 @@
     "chartDescription": "Les barres hachurées sont les résultats sur lesquels porte ta question. Un pool large est affiché par tranches de totaux ; une tranche coupée par la question est hachurée à hauteur de sa part concernée.",
     "symbolsNoSum": "Ces dés portent des symboles : il n’y a donc pas de somme. Demande plutôt combien de dés montrent une face.",
     "compare": "Comparaison",
-    "best": "meilleur"
+    "best": "meilleur",
+    "answerFor": "{chance} avec {pool}"
   },
   "until": {
     "setup": "Qu’est-ce qui compte comme réussite ?",
@@ -687,7 +701,8 @@
     "diceUntilTap": "Garder les dés jusqu’à un appui",
     "diceUntilTapHelp": "Les dés lancés restent à l’écran jusqu’à ce que tu appuies sur l’écran ou une touche. Sinon, ils laissent place aux nombres après un instant.",
     "skinTable": "Table du skin",
-    "skinTableHelp": "Les dés tombent sur la table propre au skin. Désactivée, ils tombent sur le fond nu et ne projettent que leurs ombres."
+    "skinTableHelp": "Les dés tombent sur la table propre au skin. Désactivée, ils tombent sur le fond nu et ne projettent que leurs ombres.",
+    "sections": "Parties des réglages"
   },
   "appearance": {
     "style": "Style",
@@ -865,7 +880,10 @@
     "skins": "{count} skins",
     "skins_one": "{count} skin",
     "skins_many": "{count} de skins",
-    "includeImages": "Inclure les images de fond des skins"
+    "includeImages": "Inclure les images de fond des skins",
+    "exportHint": "Le JSON se réimporte, sur cet appareil ou un autre. Le CSV est fait pour un tableur.",
+    "replaceTitle": "Remplacer tes données ?",
+    "replaceConfirm": "Toutes les sessions, lancers, dés et réglages de cet appareil seront supprimés et remplacés par ceux de « {file} ». Impossible de revenir en arrière : exporte d’abord pour en garder une copie."
   },
   "table": {
     "title": "Mode table",
@@ -1004,7 +1022,7 @@
   "help": {
     "title": "Aide",
     "intro": "DiceBuddy lance les dés et te dit à quel point le résultat était probable.",
-    "extras": "Certaines fonctionnalités sont des extras, désactivés au départ pour que l’appli reste sobre : favoris, lancers cachés, vrais dés, mode table, joueurs, carte de session, statistiques globales, sessions partagées, atelier des dés et Apprendre.",
+    "extras": "Beaucoup de fonctionnalités sont des extras, désactivés au départ pour que l’appli reste sobre. Réglages → Fonctionnalités les liste toutes, avec ce que fait chacune.",
     "extrasLink": "Les activer dans les Réglages",
     "about": "À propos",
     "version": "Version",
@@ -1034,7 +1052,7 @@
     },
     "table": {
       "title": "Mode table",
-      "text": "De grands dés pour le milieu de la table. Appuie n’importe où pour lancer."
+      "text": "Un grand résultat pour le milieu de la table, avec une copie à l’envers pour qui est assis en face. On lance avec le bouton, ou la barre d’espace au clavier."
     },
     "share": {
       "title": "Sessions partagées",

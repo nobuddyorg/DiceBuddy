@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { PoolBuilder } from '@/components/roll/PoolBuilder';
 import { FeatureNote } from '@/components/settings/Features';
@@ -104,6 +104,7 @@ export default function SharePage() {
   const app = useAppState();
   const shared = useSharedSession();
   const [name, setName] = useState('');
+  const nameRef = useRef<HTMLInputElement>(null);
   const [sessionName, setSessionName] = useState('');
   const [error, setError] = useState('');
   const [notation, setNotation] = useState(app.settings.lastPool);
@@ -145,9 +146,11 @@ export default function SharePage() {
             {t('share.yourName')}
             <input
               className={`${input} mt-1`}
+              ref={nameRef}
               value={name}
               onChange={(event) => setName(event.target.value)}
               maxLength={30}
+              autoComplete="nickname"
               data-testid="share-name"
             />
           </label>
@@ -166,15 +169,20 @@ export default function SharePage() {
             <button
               type="button"
               className={primaryButton}
-              disabled={!name.trim()}
-              onClick={() =>
+              onClick={() => {
+                // Said, not a greyed-out button that leaves you guessing why; as joining does.
+                if (!name.trim()) {
+                  setError(t('share.nameFirst'));
+                  nameRef.current?.focus();
+                  return;
+                }
                 guard(() =>
                   shared.startHost(
                     name.trim(),
                     sessionName.trim() || t('share.sessionPlaceholder'),
                   ),
-                )
-              }
+                );
+              }}
               data-testid="share-host"
             >
               {t('share.host')}
@@ -183,11 +191,14 @@ export default function SharePage() {
           <div className="mt-4 border-t border-border pt-3">
             <ReadCode
               title={t('share.joinTitle')}
-              onCode={(code) =>
-                name.trim()
-                  ? guard(() => shared.joinWithOffer(name.trim(), code))
-                  : setError(t('share.nameFirst'))
-              }
+              onCode={(code) => {
+                if (name.trim())
+                  guard(() => shared.joinWithOffer(name.trim(), code));
+                else {
+                  setError(t('share.nameFirst'));
+                  nameRef.current?.focus();
+                }
+              }}
               testId="join-offer"
             />
           </div>

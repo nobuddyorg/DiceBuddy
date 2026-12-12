@@ -116,7 +116,9 @@
     "sourceBluetooth": "Z inteligentnej kości",
     "sourceTitle": "Skąd biorą się liczby?",
     "groups": "Kości według rodzaju",
-    "groupAtLeast": "{value} lub więcej: {percent}"
+    "groupAtLeast": "{value} lub więcej: {percent}",
+    "extrasHint": "Gracze, tryb stołu, testy uczciwości i więcej to dodatki, które na początku są wyłączone.",
+    "extrasLink": "Wybierz dodatki"
   },
   "odds": {
     "exactly": "Dokładnie",
@@ -312,7 +314,12 @@
     "histogramDescription": "Słupki pokazują, jak często wypadała każda suma – przy szerokiej puli każdy przedział sum; znaczniki pokazują, jak często się jej spodziewano.",
     "rolled": "Wyrzucone",
     "expected": "Oczekiwane",
-    "showDice": "Pokaż każdą kość"
+    "showDice": "Pokaż każdą kość",
+    "atTable": "Przy stole",
+    "lookBack": "Podsumowania",
+    "noRollsHint": "Na razie brak rzutów. Każdy rzut ze strony Rzut trafia tutaj.",
+    "goRoll": "Rzuć kośćmi",
+    "noneHint": "Pierwszy rzut sam rozpocznie sesję. Możesz też rozpocząć ją tutaj i najpierw nadać jej nazwę."
   },
   "luck": {
     "title": "Szczęście",
@@ -324,7 +331,13 @@
     "sentenceAbove": "Średnio {deviation} pkt ({sd} odch. std.) powyżej oczekiwań. Sesja tak szczęśliwa lub szczęśliwsza: {percent}.",
     "sentenceBelow": "Średnio {deviation} pkt ({sd} odch. std.) poniżej oczekiwań. Sesja tak pechowa lub gorsza: {percent}.",
     "averageDeviation": "Średnie odchylenie",
-    "percentile": "Percentyl szczęścia"
+    "percentile": "Percentyl szczęścia",
+    "sentenceAbove_one": "Średnio {deviation} pkt ({sd} odch. std.) powyżej oczekiwań. Sesja tak szczęśliwa lub szczęśliwsza: {percent}.",
+    "sentenceBelow_one": "Średnio {deviation} pkt ({sd} odch. std.) poniżej oczekiwań. Sesja tak pechowa lub gorsza: {percent}.",
+    "sentenceAbove_few": "Średnio {deviation} pkt ({sd} odch. std.) powyżej oczekiwań. Sesja tak szczęśliwa lub szczęśliwsza: {percent}.",
+    "sentenceAbove_many": "Średnio {deviation} pkt ({sd} odch. std.) powyżej oczekiwań. Sesja tak szczęśliwa lub szczęśliwsza: {percent}.",
+    "sentenceBelow_few": "Średnio {deviation} pkt ({sd} odch. std.) poniżej oczekiwań. Sesja tak pechowa lub gorsza: {percent}.",
+    "sentenceBelow_many": "Średnio {deviation} pkt ({sd} odch. std.) poniżej oczekiwań. Sesja tak pechowa lub gorsza: {percent}."
   },
   "notable": {
     "title": "Ciekawostki: {pool}",
@@ -338,7 +351,10 @@
     "mean": "Średnia suma",
     "mostRange": "Najczęstszy przedział",
     "leastRange": "Najrzadszy przedział",
-    "perRange": "Pojedyncze sumy tej puli są zbyt rzadkie, by się powtarzać (najbardziej prawdopodobna ma {percent}, mniej niż {threshold}), więc sumy są porównywane w przedziałach, a serie i posuchy pojedynczych sum są pomijane."
+    "perRange": "Pojedyncze sumy tej puli są zbyt rzadkie, by się powtarzać (najbardziej prawdopodobna ma {percent}, mniej niż {threshold}), więc sumy są porównywane w przedziałach, a serie i posuchy pojedynczych sum są pomijane.",
+    "droughtValue_one": "Rzuty z rzędu bez {value}: {missing}",
+    "droughtValue_few": "Rzuty z rzędu bez {value}: {missing}",
+    "droughtValue_many": "Rzuty z rzędu bez {value}: {missing}"
   },
   "curve": {
     "title": "Krzywa szczęścia",
@@ -437,7 +453,8 @@
     "chartDescription": "Kreskowane słupki to wyniki, o które pytasz. Szeroka pula jest pokazana w przedziałach sum; przedział, który pytanie przecina, jest zakreskowany proporcjonalnie do części objętej pytaniem.",
     "symbolsNoSum": "Te kości mają symbole, więc nie mają sumy. Zapytaj zamiast tego, ile kości pokazuje daną ściankę.",
     "compare": "Porównanie",
-    "best": "najlepsza"
+    "best": "najlepsza",
+    "answerFor": "{chance} przy {pool}"
   },
   "until": {
     "setup": "Co liczy się jako sukces?",
@@ -695,7 +712,8 @@
     "diceUntilTap": "Pokazuj kości do dotknięcia",
     "diceUntilTapHelp": "Rzucone kości zostają na ekranie, dopóki nie dotkniesz ekranu lub nie naciśniesz klawisza. W przeciwnym razie po chwili ustępują miejsca liczbom.",
     "skinTable": "Stół skórki",
-    "skinTableHelp": "Kości lądują na własnym stole skórki. Po wyłączeniu lądują na samym tle i rzucają tylko cienie."
+    "skinTableHelp": "Kości lądują na własnym stole skórki. Po wyłączeniu lądują na samym tle i rzucają tylko cienie.",
+    "sections": "Części ustawień"
   },
   "appearance": {
     "style": "Styl",
@@ -876,7 +894,10 @@
     "skins_one": "{count} skórka",
     "skins_few": "{count} skórki",
     "skins_many": "{count} skórek",
-    "includeImages": "Dołącz obrazy tła skórek"
+    "includeImages": "Dołącz obrazy tła skórek",
+    "exportHint": "Plik JSON można znowu zaimportować, na tym lub innym urządzeniu. CSV jest do arkusza kalkulacyjnego.",
+    "replaceTitle": "Zastąpić twoje dane?",
+    "replaceConfirm": "Wszystkie sesje, rzuty, kości i ustawienia na tym urządzeniu zostaną usunięte i zastąpione danymi z „{file}”. Tego nie da się cofnąć – najpierw wyeksportuj, by zachować kopię."
   },
   "table": {
     "title": "Tryb stołu",
@@ -1016,7 +1037,7 @@
   "help": {
     "title": "Pomoc",
     "intro": "DiceBuddy rzuca kośćmi i mówi ci, jak prawdopodobny był wynik.",
-    "extras": "Niektóre funkcje to dodatki i na początku są wyłączone, żeby aplikacja była przejrzysta: ulubione, ukryte rzuty, prawdziwe kości, tryb stołu, gracze, karta sesji, statystyki długoterminowe, wspólne sesje, warsztat kości i Nauka.",
+    "extras": "Wiele funkcji to dodatki i na początku są wyłączone, żeby aplikacja była przejrzysta. Ustawienia → Funkcje pokazują każdy z nich i to, co robi.",
     "extrasLink": "Włącz je w Ustawieniach",
     "about": "O aplikacji",
     "version": "Wersja",
@@ -1046,7 +1067,7 @@
     },
     "table": {
       "title": "Tryb stołu",
-      "text": "Duże kości na środek stołu. Dotknij gdziekolwiek, by rzucić."
+      "text": "Duży wynik na środek stołu, z kopią do góry nogami dla siedzących naprzeciwko. Rzucasz przyciskiem albo spacją na klawiaturze."
     },
     "share": {
       "title": "Wspólne sesje",

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { cameraRoll } from '@/camera/roll';
 import { CameraReader } from '@/components/camera/CameraReader';
@@ -31,6 +31,8 @@ import { diceCount } from '@/engine/dice';
 import { rollFeedback, useShakeToRoll } from '@/feedback/useRollFeedback';
 import { useReadAloud } from '@/feedback/useSpeech';
 import { useI18n } from '@/i18n/useI18n';
+import { revealDelta } from '@/lib/reveal';
+import { reducedMotionNow } from '@/lib/useMotion';
 import { toasts } from '@/lib/toasts';
 import { useAppState } from '@/state/AppState';
 import { rollCue, useRoller } from '@/state/useRoller';
@@ -104,6 +106,34 @@ export default function RollPage() {
     features.manualEntry,
   );
 
+  // A new result comes into view: on a phone the dice above the Roll button push it below the fold, and a tap that
+  // seems to change nothing is no answer. It scrolls only as far as the button stays on screen, for the next roll, and
+  // waits for 3D dice to land, as the card waits under them.
+  const controlsRef = useRef<HTMLDivElement>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
+  const revealed = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    const id = roller.latestId;
+    const result = resultRef.current;
+    const controls = controlsRef.current;
+    if (!id || revealed.current === id || dice.hidesResult) return;
+    if (!result || !controls || last?.id !== id) return;
+    revealed.current = id;
+    const padding = getComputedStyle(document.documentElement);
+    const top = parseFloat(padding.scrollPaddingTop) || 0;
+    const bottom = parseFloat(padding.scrollPaddingBottom) || 0;
+    const delta = revealDelta(
+      result.getBoundingClientRect(),
+      controls.getBoundingClientRect(),
+      { top, bottom: window.innerHeight - bottom },
+    );
+    if (delta !== 0)
+      window.scrollBy({
+        top: delta,
+        behavior: reducedMotionNow() ? 'instant' : 'smooth',
+      });
+  }, [roller.latestId, dice.hidesResult, last?.id]);
+
   // Clear the announcement when the language changes mid-visit, so the live region never speaks the old language.
   const [messageLocale, setMessageLocale] = useState(locale);
   if (messageLocale !== locale) {
@@ -145,7 +175,7 @@ export default function RollPage() {
 
       {clips.panel}
 
-      <div className="space-y-2">
+      <div className="space-y-2" ref={controlsRef}>
         {manual && roller.parsed.ok && canRoll ? (
           <Card title={t('manual.title')}>
             {features.diceWorkshop && (
@@ -215,7 +245,7 @@ export default function RollPage() {
 
       {dice.overlay}
       {last && (
-        <div className={dice.resultClass}>
+        <div className={dice.resultClass} ref={resultRef}>
           <Card
             title={t('roll.result')}
             actions={
@@ -270,6 +300,18 @@ export default function RollPage() {
         >
           {t('roll.empty')}
         </p>
+      )}
+      {/* A first visit shows the core only; one quiet pointer to the rest, until rolling has begun or an extra is on. */}
+      {!last && app.ready && !Object.values(features).some((on) => on) && (
+        <div
+          className="flex flex-col items-center gap-2 text-center text-sm text-muted-foreground"
+          data-testid="roll-extras-hint"
+        >
+          <p>{t('roll.extrasHint')}</p>
+          <Link href="/settings/#features" className={secondaryButton}>
+            {t('roll.extrasLink')}
+          </Link>
+        </div>
       )}
 
       {features.smartDice && <SmartDicePanel />}

@@ -67,7 +67,7 @@ npm run icons      # re-render the icons and preview.png from public/logo.svg
 
 The pickers, the command palette, the pre-paint script that sets `<html lang>` and the layout tests read the registry; nothing else needs to change. Dictionaries are bundled with the app, never fetched.
 
-CI ([`ci.yml`](.github/workflows/ci.yml)) builds, type-checks, checks formatting, lints, runs the unit tests with coverage, and in four parallel parts the Playwright suite on desktop and phone Chromium: every page through axe in both themes, offline use, and a two-device shared session. [`pages-deploy.yml`](.github/workflows/pages-deploy.yml) deploys to GitHub Pages only a commit on `main` that passed CI, then runs the tests tagged `@live` against the live site: every page, offline use, links and the device APIs that need https.
+CI ([`ci.yml`](.github/workflows/ci.yml)) builds, type-checks, checks formatting, lints, runs the unit tests with coverage, and in six parallel parts the Playwright suite on desktop and phone Chromium: every page through axe in both themes, offline use, and a two-device shared session. [`pages-deploy.yml`](.github/workflows/pages-deploy.yml) deploys to GitHub Pages only a commit on `main` that passed CI, then runs the tests tagged `@live` against the live site: every page, offline use, links and the device APIs that need https.
 
 [`mutation.yml`](.github/workflows/mutation.yml) mutation-tests the logic modules ([`mutation-targets.mjs`](web/mutation-targets.mjs), the same list the coverage report measures) with Stryker in three shards, then merges the reports and fails below the threshold in [`stryker.config.mjs`](web/stryker.config.mjs). Pull requests and pushes reuse earlier results incrementally; the weekly run starts from scratch.
 

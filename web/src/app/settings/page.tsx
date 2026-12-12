@@ -12,6 +12,7 @@ import { SoundSettings } from '@/components/settings/SoundSettings';
 import { Card } from '@/components/ui/Card';
 import { Segmented } from '@/components/ui/Segmented';
 import { Switch } from '@/components/ui/Switch';
+import { chipButton } from '@/components/ui/classes';
 import { requestMotionPermission } from '@/feedback/shake';
 import { LANGUAGES, nativeName, type Language } from '@/i18n/languages';
 import { useI18n } from '@/i18n/useI18n';
@@ -50,10 +51,40 @@ export default function SettingsPage() {
     }
   };
 
+  // The page is long on a phone (ten skins, twenty extras, a dozen sounds): an index at the top jumps to each part.
+  const sections = [
+    { id: 'appearance', label: t('settings.appearance') },
+    { id: 'features', label: t('features.title') },
+    { id: 'feedback', label: t('settings.feedback') },
+    ...(settings.features.streamOverlay
+      ? [{ id: 'overlay', label: t('overlay.title') }]
+      : []),
+    { id: 'hints', label: t('settings.hints') },
+    ...(settings.features.share
+      ? [{ id: 'sharing', label: t('settings.sharing') }]
+      : []),
+    { id: 'data', label: t('settings.data') },
+  ];
+
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">{t('settings.title')}</h1>
-      <Card title={t('settings.appearance')}>
+      <nav aria-label={t('settings.sections')} data-testid="settings-index">
+        <ul className="flex flex-wrap gap-2">
+          {sections.map((section) => (
+            <li key={section.id}>
+              <a
+                href={`#${section.id}`}
+                className={chipButton}
+                data-testid={`settings-index-${section.id}`}
+              >
+                {section.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <Card id="appearance" title={t('settings.appearance')}>
         <div className="space-y-3">
           <Segmented<Language>
             label={t('settings.language')}
@@ -80,7 +111,7 @@ export default function SettingsPage() {
         <AppearanceSettings />
       </Card>
       <FeatureSettings />
-      <Card title={t('settings.feedback')}>
+      <Card id="feedback" title={t('settings.feedback')}>
         <SoundSettings />
         <ReadAloudSettings />
         <DiceSettings />
@@ -97,7 +128,11 @@ export default function SettingsPage() {
           </p>
         )}
       </Card>
-      {settings.features.streamOverlay && <OverlaySettings />}
+      {settings.features.streamOverlay && (
+        <div id="overlay">
+          <OverlaySettings />
+        </div>
+      )}
       {/* The odds quiz links here (#hints). */}
       <div id="hints" className="scroll-mt-20">
         <Card title={t('settings.hints')}>
@@ -112,7 +147,7 @@ export default function SettingsPage() {
       </div>
       {/* Only matters for shared sessions, so only there with them. */}
       {settings.features.share && (
-        <Card title={t('settings.sharing')}>
+        <Card id="sharing" title={t('settings.sharing')}>
           <Switch
             label={t('settings.stun')}
             description={t('settings.stunHelp')}
@@ -122,7 +157,7 @@ export default function SettingsPage() {
           />
         </Card>
       )}
-      <Card title={t('settings.data')}>
+      <Card id="data" title={t('settings.data')}>
         <p className="mb-3 text-sm text-muted-foreground">
           {t(
             app.storageKind === 'memory'

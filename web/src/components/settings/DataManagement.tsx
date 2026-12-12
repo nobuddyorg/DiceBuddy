@@ -20,6 +20,8 @@ export function DataManagement() {
   const [mode, setMode] = useState<'merge' | 'replace'>('merge');
   const [status, setStatus] = useState('');
   const [confirming, setConfirming] = useState(false);
+  // A replacing import empties the device first: the file waits here until that is confirmed.
+  const [replacing, setReplacing] = useState<File>();
   const [images, setImages] = useState(true);
   // Photos of the dice collection make the file much larger, so they go along only when asked.
   const [withPhotos, setWithPhotos] = useState(false);
@@ -128,6 +130,7 @@ export function DataManagement() {
             </>
           )}
         </div>
+        <p className="text-sm text-muted-foreground">{t('data.exportHint')}</p>
         {skinImages && (
           <label className="flex min-h-11 items-center gap-2 text-sm">
             <input
@@ -175,7 +178,8 @@ export function DataManagement() {
           className="sr-only"
           onChange={(event) => {
             const file = event.target.files?.[0];
-            if (file) void importFile(file);
+            if (file && mode === 'replace') setReplacing(file);
+            else if (file) void importFile(file);
             event.target.value = '';
           }}
           data-testid="import-file"
@@ -195,6 +199,34 @@ export function DataManagement() {
           {t('data.deleteAll')}
         </button>
       </div>
+      <Dialog
+        open={replacing !== undefined}
+        onClose={() => setReplacing(undefined)}
+        title={t('data.replaceTitle')}
+        testId="import-replace-dialog"
+      >
+        <p>{t('data.replaceConfirm', { file: replacing?.name ?? '' })}</p>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            className={dangerButton}
+            onClick={() => {
+              if (replacing) void importFile(replacing);
+              setReplacing(undefined);
+            }}
+            data-testid="import-replace-confirm"
+          >
+            {t('data.replace')}
+          </button>
+          <button
+            type="button"
+            className={secondaryButton}
+            onClick={() => setReplacing(undefined)}
+          >
+            {t('common.cancel')}
+          </button>
+        </div>
+      </Dialog>
       <Dialog
         open={confirming}
         onClose={() => setConfirming(false)}

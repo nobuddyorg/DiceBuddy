@@ -114,7 +114,9 @@
     "sourceBluetooth": "Von einem smarten Würfel",
     "sourceTitle": "Woher kommen die Zahlen?",
     "groups": "Würfel nach Art",
-    "groupAtLeast": "{value} oder mehr: {percent}"
+    "groupAtLeast": "{value} oder mehr: {percent}",
+    "extrasHint": "Spielende, Tischmodus, Fairnesstests und mehr sind Extras, die zu Beginn ausgeschaltet sind.",
+    "extrasLink": "Extras auswählen"
   },
   "odds": {
     "exactly": "Genau",
@@ -306,7 +308,12 @@
     "histogramDescription": "Balken zeigen, wie oft jede Summe – bei einem breiten Pool jeder Bereich von Summen – kam; Markierungen zeigen die Erwartung.",
     "rolled": "Gewürfelt",
     "expected": "Erwartet",
-    "showDice": "Alle Würfel zeigen"
+    "showDice": "Alle Würfel zeigen",
+    "atTable": "Am Tisch",
+    "lookBack": "Rückblick",
+    "noRollsHint": "Noch keine Würfe. Jeder Wurf auf der Seite „Würfeln“ landet hier.",
+    "goRoll": "Würfeln",
+    "noneHint": "Dein erster Wurf beginnt von selbst eine Runde. Oder beginne hier eine und gib ihr zuerst einen Namen."
   },
   "luck": {
     "title": "Glück",
@@ -318,7 +325,9 @@
     "sentenceAbove": "Im Schnitt {deviation} Punkte ({sd} Standardabweichungen) über der Erwartung. Eine mindestens so glückliche Runde: {percent}.",
     "sentenceBelow": "Im Schnitt {deviation} Punkte ({sd} Standardabweichungen) unter der Erwartung. Eine mindestens so unglückliche Runde: {percent}.",
     "averageDeviation": "Mittlere Abweichung",
-    "percentile": "Glücks-Perzentil"
+    "percentile": "Glücks-Perzentil",
+    "sentenceAbove_one": "Im Schnitt {deviation} Punkt ({sd} Standardabweichungen) über der Erwartung. Eine mindestens so glückliche Runde: {percent}.",
+    "sentenceBelow_one": "Im Schnitt {deviation} Punkt ({sd} Standardabweichungen) unter der Erwartung. Eine mindestens so unglückliche Runde: {percent}."
   },
   "notable": {
     "title": "Auffällig bei {pool}",
@@ -332,7 +341,8 @@
     "mean": "Durchschnittliche Summe",
     "mostRange": "Häufigster Bereich",
     "leastRange": "Seltenster Bereich",
-    "perRange": "Einzelne Summen dieses Pools sind zu selten, um sich zu wiederholen (die wahrscheinlichste hat {percent}, weniger als {threshold}). Darum werden Bereiche von Summen verglichen; Serien und Durststrecken einzelner Summen entfallen."
+    "perRange": "Einzelne Summen dieses Pools sind zu selten, um sich zu wiederholen (die wahrscheinlichste hat {percent}, weniger als {threshold}). Darum werden Bereiche von Summen verglichen; Serien und Durststrecken einzelner Summen entfallen.",
+    "droughtValue_one": "Keine {value} seit {missing} Wurf"
   },
   "curve": {
     "title": "Glückskurve",
@@ -425,7 +435,8 @@
     "chartDescription": "Schraffierte Balken sind die Ergebnisse, nach denen du fragst. Ein breiter Pool wird in Bereichen von Summen gezeigt; ein Bereich, den die Frage teilt, ist so weit schraffiert, wie sein Anteil darin reicht.",
     "symbolsNoSum": "Diese Würfel haben Symbole, also gibt es keine Summe. Frag stattdessen, wie viele Würfel eine Seite zeigen.",
     "compare": "Vergleich",
-    "best": "am besten"
+    "best": "am besten",
+    "answerFor": "{chance} mit {pool}"
   },
   "until": {
     "setup": "Was zählt als Erfolg?",
@@ -679,7 +690,8 @@
     "diceUntilTap": "Würfel bis zum Tippen zeigen",
     "diceUntilTapHelp": "Die geworfenen Würfel bleiben stehen, bis du tippst oder eine Taste drückst. Sonst machen sie nach einem Moment den Zahlen Platz.",
     "skinTable": "Skin-Tisch",
-    "skinTableHelp": "Die Würfel landen auf dem Tisch des Skins. Aus, landen sie auf dem bloßen Hintergrund und werfen nur Schatten."
+    "skinTableHelp": "Die Würfel landen auf dem Tisch des Skins. Aus, landen sie auf dem bloßen Hintergrund und werfen nur Schatten.",
+    "sections": "Bereiche der Einstellungen"
   },
   "appearance": {
     "style": "Stil",
@@ -854,7 +866,10 @@
     "rolls_one": "{count} Wurf",
     "skins": "{count} Skins",
     "skins_one": "{count} Skin",
-    "includeImages": "Hintergrundbilder der Skins mitnehmen"
+    "includeImages": "Hintergrundbilder der Skins mitnehmen",
+    "exportHint": "JSON lässt sich wieder importieren, auf diesem oder einem anderen Gerät. CSV ist für eine Tabellenkalkulation.",
+    "replaceTitle": "Deine Daten ersetzen?",
+    "replaceConfirm": "Alle Runden, Würfe, Würfel und Einstellungen auf diesem Gerät werden gelöscht und durch die aus „{file}“ ersetzt. Das lässt sich nicht rückgängig machen – exportiere vorher, um eine Kopie zu behalten."
   },
   "table": {
     "title": "Tischmodus",
@@ -992,7 +1007,7 @@
   "help": {
     "title": "Hilfe",
     "intro": "DiceBuddy würfelt und sagt dir, wie wahrscheinlich das Ergebnis war.",
-    "extras": "Manche Funktionen sind Extras und zu Beginn ausgeschaltet, damit die App übersichtlich bleibt: Favoriten, verdeckte Würfe, echte Würfel, Tischmodus, Spielende, Rundenkarte, Langzeitstatistik, geteilte Runden, Würfelwerkstatt und Lernen.",
+    "extras": "Viele Funktionen sind Extras und zu Beginn ausgeschaltet, damit die App übersichtlich bleibt. Einstellungen → Funktionen zeigt jedes davon mit dem, was es tut.",
     "extrasLink": "In den Einstellungen einschalten",
     "about": "Über",
     "version": "Version",
@@ -1022,7 +1037,7 @@
     },
     "table": {
       "title": "Tischmodus",
-      "text": "Große Würfel für die Tischmitte. Tippe irgendwo, um zu würfeln."
+      "text": "Ein großes Ergebnis für die Tischmitte, mit einer Kopie auf dem Kopf für alle gegenüber. Gewürfelt wird mit der Schaltfläche oder mit der Leertaste."
     },
     "share": {
       "title": "Geteilte Runden",

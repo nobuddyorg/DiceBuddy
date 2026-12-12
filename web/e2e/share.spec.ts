@@ -115,3 +115,24 @@ test('a wrong code is explained, not swallowed', async ({ page }) => {
     'not a DiceBuddy code',
   );
 });
+
+test('hosting without a name says what is missing and goes to the field', async ({
+  page,
+}) => {
+  await page.goto('share/');
+  await expect(page.getByTestId('share-host')).toBeEnabled();
+  await page.getByTestId('share-host').click();
+  await expect(page.getByTestId('share-error')).toHaveText(
+    'Enter your name first.',
+  );
+  await expect(page.getByTestId('share-name')).toBeFocused();
+  await expect(page.getByTestId('commitment')).toHaveCount(0);
+});
+
+test('belongs to the Session tab', async ({ page }) => {
+  await page.goto('share/');
+  await expect(page.getByTestId('nav-session')).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+});

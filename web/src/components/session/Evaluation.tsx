@@ -187,7 +187,7 @@ function RolledVsExpected() {
 }
 
 function Notable() {
-  const { t, locale } = useI18n();
+  const { t, tCount, locale } = useI18n();
   const app = useAppState();
   const group = rollsByPool(app.rolls).find((g) =>
     cachedSumDistribution(g.pool),
@@ -282,7 +282,7 @@ function Notable() {
         {drought && (
           <Figure
             label={t('notable.drought')}
-            value={t('notable.droughtValue', {
+            value={tCount('notable.droughtValue', drought.missing, {
               value: drought.value,
               missing: drought.missing,
             })}

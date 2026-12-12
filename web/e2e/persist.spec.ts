@@ -98,11 +98,75 @@ test.describe('importing a broken file', () => {
       mimeType: 'application/json',
       buffer: Buffer.from(JSON.stringify(broken)),
     });
+    await page.getByTestId('import-replace-confirm').click();
     await expect(page.getByTestId('data-status')).toHaveText(
       'The file could not be read.',
     );
     await page.goto('session/');
     await expect(page.getByTestId('log-entry')).toHaveCount(2);
+  });
+});
+
+// Replacing empties the device before the file's data goes in: a tap on the wrong option must not cost everything.
+test.describe('a replacing import', () => {
+  const file = {
+    name: 'other-device.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(
+      JSON.stringify({
+        app: 'DiceBuddy',
+        schemaVersion: 3,
+        settings: {},
+        pools: [],
+        sessions: [],
+        rolls: [],
+        dice: [],
+        players: [],
+        skins: [],
+        sets: [],
+      }),
+    ),
+  };
+
+  test('asks first, and cancelling keeps everything', async ({ page }) => {
+    await page.goto('./');
+    await page.getByTestId('roll-button').click();
+    await expect(page.getByTestId('roll-total')).toBeVisible();
+    await page.goto('settings/');
+    await page.getByText('Replace my data').click();
+    await page.getByTestId('import-file').setInputFiles(file);
+    const dialog = page.getByTestId('import-replace-dialog');
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText('other-device.json');
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByTestId('data-status')).toHaveText('');
+    await page.goto('session/');
+    await expect(page.getByTestId('log-entry')).toHaveCount(1);
+  });
+
+  test('replaces once confirmed', async ({ page }) => {
+    await page.goto('./');
+    await page.getByTestId('roll-button').click();
+    await expect(page.getByTestId('roll-total')).toBeVisible();
+    await page.goto('settings/');
+    await page.getByText('Replace my data').click();
+    await page.getByTestId('import-file').setInputFiles(file);
+    await page.getByTestId('import-replace-confirm').click();
+    await expect(page.getByTestId('data-status')).toHaveText(
+      'Imported 0 sessions with 0 rolls.',
+    );
+    await page.goto('session/');
+    await expect(page.getByTestId('log-entry')).toHaveCount(0);
+  });
+
+  test('adding needs no question', async ({ page }) => {
+    await page.goto('settings/');
+    await page.getByTestId('import-file').setInputFiles(file);
+    await expect(page.getByTestId('import-replace-dialog')).toBeHidden();
+    await expect(page.getByTestId('data-status')).toHaveText(
+      'Imported 0 sessions with 0 rolls.',
+    );
   });
 });
 

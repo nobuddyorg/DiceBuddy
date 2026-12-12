@@ -100,7 +100,7 @@ async function spots(
 }
 
 test.describe('start player picker', () => {
-  test('is linked from the session page and the players panel', async ({
+  test('is linked from the session page, right under the players', async ({
     page,
   }) => {
     await enableFeature(page, ['players', 'startPlayer']);
@@ -109,7 +109,22 @@ test.describe('start player picker', () => {
       await page.getByTestId('player-name').fill(name);
       await page.getByTestId('player-add').click();
     }
-    await page.getByTestId('players-pick-link').click();
+    // With the table's other tools, between who plays and the log: in reach as the game starts, however long it runs.
+    const tools = page.getByTestId('session-table-tools');
+    await expect(tools.getByTestId('pick-link')).toBeVisible();
+    const order = await page
+      .locator(
+        '[data-testid="players-panel"], [data-testid="session-table-tools"], [data-testid="roll-log-empty"]',
+      )
+      .evaluateAll((nodes) =>
+        nodes.map((node) => node.getAttribute('data-testid')),
+      );
+    expect(order).toEqual([
+      'players-panel',
+      'session-table-tools',
+      'roll-log-empty',
+    ]);
+    await tools.getByTestId('pick-link').click();
     await expect(page.getByTestId('pick-stage')).toBeVisible();
     // A page of its own, without the app's bars: the whole screen is for fingers.
     await expect(page.getByTestId('nav-roll')).toHaveCount(0);

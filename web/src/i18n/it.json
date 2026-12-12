@@ -115,7 +115,9 @@
     "sourceBluetooth": "Da un dado smart",
     "sourceTitle": "Da dove vengono i numeri?",
     "groups": "Dadi per tipo",
-    "groupAtLeast": "{value} o più: {percent}"
+    "groupAtLeast": "{value} o più: {percent}",
+    "extrasHint": "Giocatori, modalità tavolo, test di equità e altro sono extra che partono disattivati.",
+    "extrasLink": "Scegli gli extra"
   },
   "odds": {
     "exactly": "Esattamente",
@@ -309,7 +311,12 @@
     "histogramDescription": "Le barre mostrano quante volte è uscito ogni totale (per un pool ampio, ogni intervallo di totali); i segni, quante volte era atteso.",
     "rolled": "Usciti",
     "expected": "Attesi",
-    "showDice": "Mostra ogni dado"
+    "showDice": "Mostra ogni dado",
+    "atTable": "Al tavolo",
+    "lookBack": "Uno sguardo indietro",
+    "noRollsHint": "Ancora nessun tiro. Ogni tiro della pagina Tira finisce qui.",
+    "goRoll": "Tira i dadi",
+    "noneHint": "Il tuo primo tiro avvia da solo una sessione. Oppure avviane una qui e dalle prima un nome."
   },
   "luck": {
     "title": "Fortuna",
@@ -321,7 +328,11 @@
     "sentenceAbove": "In media {deviation} punti ({sd} deviazioni standard) sopra l’atteso. Una sessione così fortunata o più: {percent}.",
     "sentenceBelow": "In media {deviation} punti ({sd} deviazioni standard) sotto l’atteso. Una sessione così sfortunata o peggio: {percent}.",
     "averageDeviation": "Scarto medio",
-    "percentile": "Percentile di fortuna"
+    "percentile": "Percentile di fortuna",
+    "sentenceAbove_one": "In media {deviation} punto ({sd} deviazioni standard) sopra l’atteso. Una sessione così fortunata o più: {percent}.",
+    "sentenceBelow_one": "In media {deviation} punto ({sd} deviazioni standard) sotto l’atteso. Una sessione così sfortunata o peggio: {percent}.",
+    "sentenceAbove_many": "In media {deviation} punti ({sd} deviazioni standard) sopra l’atteso. Una sessione così fortunata o più: {percent}.",
+    "sentenceBelow_many": "In media {deviation} punti ({sd} deviazioni standard) sotto l’atteso. Una sessione così sfortunata o peggio: {percent}."
   },
   "notable": {
     "title": "Da notare in {pool}",
@@ -335,7 +346,9 @@
     "mean": "Totale medio",
     "mostRange": "Intervallo più frequente",
     "leastRange": "Intervallo meno frequente",
-    "perRange": "I singoli totali di questo pool sono troppo rari per ripetersi (il più probabile ha una probabilità di {percent}, meno di {threshold}), quindi i totali si confrontano per intervalli e si tralasciano serie e digiuni dei singoli totali."
+    "perRange": "I singoli totali di questo pool sono troppo rari per ripetersi (il più probabile ha una probabilità di {percent}, meno di {threshold}), quindi i totali si confrontano per intervalli e si tralasciano serie e digiuni dei singoli totali.",
+    "droughtValue_one": "Nessun {value} per {missing} tiro",
+    "droughtValue_many": "Nessun {value} per {missing} tiri"
   },
   "curve": {
     "title": "Curva della fortuna",
@@ -431,7 +444,8 @@
     "chartDescription": "Le barre tratteggiate sono gli esiti a cui si riferisce la tua domanda. Un pool ampio è mostrato per intervalli di totali; un intervallo tagliato dalla domanda è tratteggiato in proporzione alla parte che vi rientra.",
     "symbolsNoSum": "Questi dadi hanno simboli, quindi non c’è una somma. Chiedi invece quanti dadi mostrano una faccia.",
     "compare": "Confronto",
-    "best": "migliore"
+    "best": "migliore",
+    "answerFor": "{chance} con {pool}"
   },
   "until": {
     "setup": "Cosa conta come successo?",
@@ -687,7 +701,8 @@
     "diceUntilTap": "Tieni i dadi finché non tocco",
     "diceUntilTapHelp": "I dadi lanciati restano sullo schermo finché non tocchi o premi un tasto. Altrimenti, dopo un attimo lasciano il posto ai numeri.",
     "skinTable": "Tavolo della skin",
-    "skinTableHelp": "I dadi cadono sul tavolo della skin. Se è spento, cadono sullo sfondo e proiettano solo le loro ombre."
+    "skinTableHelp": "I dadi cadono sul tavolo della skin. Se è spento, cadono sullo sfondo e proiettano solo le loro ombre.",
+    "sections": "Sezioni delle impostazioni"
   },
   "appearance": {
     "style": "Stile",
@@ -865,7 +880,10 @@
     "skins": "{count} skin",
     "skins_one": "{count} skin",
     "skins_many": "{count} di skin",
-    "includeImages": "Includi le immagini di sfondo delle skin"
+    "includeImages": "Includi le immagini di sfondo delle skin",
+    "exportHint": "Il JSON si può importare di nuovo, su questo o su un altro dispositivo. Il CSV è per un foglio di calcolo.",
+    "replaceTitle": "Sostituire i tuoi dati?",
+    "replaceConfirm": "Tutte le sessioni, i tiri, i dadi e le impostazioni su questo dispositivo verranno eliminati e sostituiti da quelli di “{file}”. Non si può annullare: esporta prima per tenerne una copia."
   },
   "table": {
     "title": "Modalità tavolo",
@@ -1004,7 +1022,7 @@
   "help": {
     "title": "Aiuto",
     "intro": "DiceBuddy tira i dadi e ti dice quanto era probabile il risultato.",
-    "extras": "Alcune funzioni sono extra e partono disattivate, così l’app resta semplice: preferiti, tiri coperti, dadi veri, modalità tavolo, giocatori, cartolina della sessione, statistiche a lungo termine, sessioni condivise, officina dei dadi e Impara.",
+    "extras": "Molte funzioni sono extra e partono disattivate, così l’app resta semplice. Impostazioni → Funzioni le elenca tutte, ognuna con ciò che fa.",
     "extrasLink": "Attivale nelle Impostazioni",
     "about": "Informazioni",
     "version": "Versione",
@@ -1034,7 +1052,7 @@
     },
     "table": {
       "title": "Modalità tavolo",
-      "text": "Dadi grandi per il centro del tavolo. Tocca ovunque per tirare."
+      "text": "Un risultato grande per il centro del tavolo, con una copia capovolta per chi siede di fronte. Si tira con il pulsante o con la barra spaziatrice."
     },
     "share": {
       "title": "Sessioni condivise",

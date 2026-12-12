@@ -114,7 +114,9 @@
     "sourceBluetooth": "Van een slimme dobbelsteen",
     "sourceTitle": "Waar komen de getallen vandaan?",
     "groups": "Dobbelstenen per soort",
-    "groupAtLeast": "{value} of meer: {percent}"
+    "groupAtLeast": "{value} of meer: {percent}",
+    "extrasHint": "Spelers, tafelmodus, eerlijkheidstests en meer zijn extra’s die in het begin uit staan.",
+    "extrasLink": "Extra’s kiezen"
   },
   "odds": {
     "exactly": "Precies",
@@ -306,7 +308,12 @@
     "histogramDescription": "Staven tonen hoe vaak elk totaal – bij een brede pool elk bereik van totalen – voorkwam; markeringen tonen hoe vaak dat werd verwacht.",
     "rolled": "Gegooid",
     "expected": "Verwacht",
-    "showDice": "Elke dobbelsteen tonen"
+    "showDice": "Elke dobbelsteen tonen",
+    "atTable": "Aan tafel",
+    "lookBack": "Terugblik",
+    "noRollsHint": "Nog geen worpen. Elke worp op de pagina Gooien komt hier terecht.",
+    "goRoll": "Dobbelstenen gooien",
+    "noneHint": "Je eerste worp begint vanzelf een sessie. Of begin er hier een en geef hem eerst een naam."
   },
   "luck": {
     "title": "Geluk",
@@ -318,7 +325,9 @@
     "sentenceAbove": "Gemiddeld {deviation} punten ({sd} standaardafwijkingen) boven verwachting. Een sessie met evenveel geluk of meer: {percent}.",
     "sentenceBelow": "Gemiddeld {deviation} punten ({sd} standaardafwijkingen) onder verwachting. Een sessie met evenveel pech of meer: {percent}.",
     "averageDeviation": "Gemiddelde afwijking",
-    "percentile": "Geluks\u00ADpercentiel"
+    "percentile": "Geluks­percentiel",
+    "sentenceAbove_one": "Gemiddeld {deviation} punt ({sd} standaardafwijkingen) boven verwachting. Een sessie met evenveel geluk of meer: {percent}.",
+    "sentenceBelow_one": "Gemiddeld {deviation} punt ({sd} standaardafwijkingen) onder verwachting. Een sessie met evenveel pech of meer: {percent}."
   },
   "notable": {
     "title": "Opvallend bij {pool}",
@@ -332,7 +341,8 @@
     "mean": "Gemiddeld totaal",
     "mostRange": "Meest voorkomend bereik",
     "leastRange": "Minst voorkomend bereik",
-    "perRange": "Losse totalen van deze pool zijn te zeldzaam om zich te herhalen (de waarschijnlijkste heeft {percent}, minder dan {threshold}). Daarom worden bereiken van totalen vergeleken en vallen reeksen en droogtes van losse totalen weg."
+    "perRange": "Losse totalen van deze pool zijn te zeldzaam om zich te herhalen (de waarschijnlijkste heeft {percent}, minder dan {threshold}). Daarom worden bereiken van totalen vergeleken en vallen reeksen en droogtes van losse totalen weg.",
+    "droughtValue_one": "Geen {value} in {missing} worp"
   },
   "curve": {
     "title": "Gelukscurve",
@@ -425,7 +435,8 @@
     "chartDescription": "Gearceerde staven zijn de uitkomsten waar je vraag over gaat. Een brede pool wordt getoond in bereiken van totalen; een bereik dat de vraag doorsnijdt, is gearceerd voor het deel dat erbinnen valt.",
     "symbolsNoSum": "Deze dobbelstenen hebben symbolen, dus er is geen som. Vraag in plaats daarvan hoeveel dobbelstenen een bepaalde zijde tonen.",
     "compare": "Vergelijking",
-    "best": "beste"
+    "best": "beste",
+    "answerFor": "{chance} met {pool}"
   },
   "until": {
     "setup": "Wat telt als succes?",
@@ -679,7 +690,8 @@
     "diceUntilTap": "Dobbelstenen tonen tot ik tik",
     "diceUntilTapHelp": "De gegooide dobbelstenen blijven in beeld tot je tikt of op een toets drukt. Anders maken ze na een moment plaats voor de getallen.",
     "skinTable": "Tafel van de skin",
-    "skinTableHelp": "De dobbelstenen landen op de eigen tafel van de skin. Uit landen ze op de kale achtergrond en werpen ze alleen schaduwen."
+    "skinTableHelp": "De dobbelstenen landen op de eigen tafel van de skin. Uit landen ze op de kale achtergrond en werpen ze alleen schaduwen.",
+    "sections": "Onderdelen van de instellingen"
   },
   "appearance": {
     "style": "Stijl",
@@ -854,7 +866,10 @@
     "rolls_one": "{count} worp",
     "skins": "{count} skins",
     "skins_one": "{count} skin",
-    "includeImages": "Achtergrondafbeeldingen van de skins meenemen"
+    "includeImages": "Achtergrondafbeeldingen van de skins meenemen",
+    "exportHint": "JSON kun je weer importeren, op dit of een ander apparaat. CSV is voor een spreadsheet.",
+    "replaceTitle": "Je gegevens vervangen?",
+    "replaceConfirm": "Alle sessies, worpen, dobbelstenen en instellingen op dit apparaat worden verwijderd en vervangen door die uit ‘{file}’. Dit kan niet ongedaan worden gemaakt: exporteer eerst als je een kopie wilt houden."
   },
   "table": {
     "title": "Tafelmodus",
@@ -992,7 +1007,7 @@
   "help": {
     "title": "Help",
     "intro": "DiceBuddy gooit dobbelstenen en vertelt je hoe waarschijnlijk het resultaat was.",
-    "extras": "Sommige functies zijn extra’s en staan in het begin uit, zodat de app rustig blijft: favorieten, verborgen worpen, echte dobbelstenen, tafelmodus, spelers, de sessiekaart, langetermijnstatistieken, gedeelde sessies, de dobbelwerkplaats en Leren.",
+    "extras": "Veel functies zijn extra’s en staan in het begin uit, zodat de app rustig blijft. Instellingen → Functies toont ze allemaal, elk met wat het doet.",
     "extrasLink": "Zet ze aan in Instellingen",
     "about": "Over",
     "version": "Versie",
@@ -1022,7 +1037,7 @@
     },
     "table": {
       "title": "Tafelmodus",
-      "text": "Grote dobbelstenen voor het midden van de tafel. Tik ergens om te gooien."
+      "text": "Een groot resultaat voor het midden van de tafel, met een kopie op zijn kop voor wie tegenover zit. Gooi met de knop of met de spatiebalk."
     },
     "share": {
       "title": "Gedeelde sessies",

@@ -33,6 +33,9 @@ async function rollOnce(page: Page) {
   await page.goto('./');
   await page.getByTestId('roll-button').click();
   await expect(page.getByTestId('roll-total')).toBeVisible();
+  // The new result scrolled into view, which leaves the dice buttons above it half under the sticky header, and axe
+  // counts a half-covered button as a small target wherever the page is scrolled to. Judged from the top, as loaded.
+  await page.evaluate(() => window.scrollTo(0, 0));
 }
 
 for (const theme of ['light', 'dark'] as const) {

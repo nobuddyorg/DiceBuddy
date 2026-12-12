@@ -149,6 +149,26 @@ test.describe('calculator', () => {
     await expect(page.getByTestId('calc-compare')).toContainText('best');
   });
 
+  // On a phone the pool's card pushes the full figures below the fold: the answer also stands under the question.
+  test('answers right under the question, for every pool, as the question changes', async ({
+    page,
+  }) => {
+    await page.goto('calculator/');
+    await expect(page.getByTestId('calc-answer-0')).toHaveText('9.3% with 3d6');
+    await page.getByTestId('sum-value').fill('18');
+    await expect(page.getByTestId('calc-answer-0')).toHaveText('0.5% with 3d6');
+    await page.getByTestId('calc-add-pool').click();
+    await expect(page.getByTestId('calc-answer-1')).toHaveText(
+      '6.0% with 2d10',
+    );
+    await page.getByTestId('calc-builder-0-input').fill('');
+    await expect(page.getByTestId('calc-answer-0')).toHaveCount(0);
+    await expect(page.getByTestId('calc-answer-1')).toBeVisible();
+    // Both stand in the question's card, in view without scrolling.
+    await page.getByTestId('sum-value').fill('11');
+    await expect(page.getByTestId('calc-answer-1')).toBeInViewport();
+  });
+
   test('until it works: a six on a d6 takes six rolls on average', async ({
     page,
   }) => {

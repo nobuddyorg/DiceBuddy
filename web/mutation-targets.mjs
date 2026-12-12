@@ -29,6 +29,8 @@ export const LOGIC_INCLUDE = [
   'src/lib/paletteQuery.ts',
   'src/lib/shortcuts.ts',
   'src/lib/toasts.ts',
+  // How far a new roll's result scrolls into view.
+  'src/lib/reveal.ts',
   'src/components/charts/scale.ts',
   'src/components/shell/nav.ts',
   'src/feedback/shake.ts',

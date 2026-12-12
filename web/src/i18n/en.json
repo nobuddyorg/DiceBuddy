@@ -114,7 +114,9 @@
     "sourceBluetooth": "From a smart die",
     "sourceTitle": "Where do the numbers come from?",
     "groups": "Dice by kind",
-    "groupAtLeast": "{value} or more: {percent}"
+    "groupAtLeast": "{value} or more: {percent}",
+    "extrasHint": "Players, table mode, fairness tests and more are extras that start switched off.",
+    "extrasLink": "Choose extras"
   },
   "odds": {
     "exactly": "Exactly",
@@ -306,7 +308,12 @@
     "histogramDescription": "Bars show how often each total – for a wide pool, each range of totals – came up; markers show how often it was expected.",
     "rolled": "Rolled",
     "expected": "Expected",
-    "showDice": "Show every die"
+    "showDice": "Show every die",
+    "atTable": "At the table",
+    "lookBack": "Looking back",
+    "noRollsHint": "No rolls yet. Every roll on the Roll page lands here.",
+    "goRoll": "Roll dice",
+    "noneHint": "Your first roll starts a session by itself. Or start one here and name it first."
   },
   "luck": {
     "title": "Luck",
@@ -318,7 +325,9 @@
     "sentenceAbove": "On average {deviation} points ({sd} standard deviations) above expectation. A session this lucky or luckier: {percent}.",
     "sentenceBelow": "On average {deviation} points ({sd} standard deviations) below expectation. A session this unlucky or worse: {percent}.",
     "averageDeviation": "Average deviation",
-    "percentile": "Luck percentile"
+    "percentile": "Luck percentile",
+    "sentenceAbove_one": "On average {deviation} point ({sd} standard deviations) above expectation. A session this lucky or luckier: {percent}.",
+    "sentenceBelow_one": "On average {deviation} point ({sd} standard deviations) below expectation. A session this unlucky or worse: {percent}."
   },
   "notable": {
     "title": "Notable in {pool}",
@@ -332,7 +341,8 @@
     "mean": "Average total",
     "mostRange": "Most frequent range",
     "leastRange": "Least frequent range",
-    "perRange": "Single totals of this pool are too rare to repeat (the likeliest has {percent}, less than {threshold}), so totals are compared in ranges and streaks or droughts of single totals are left out."
+    "perRange": "Single totals of this pool are too rare to repeat (the likeliest has {percent}, less than {threshold}), so totals are compared in ranges and streaks or droughts of single totals are left out.",
+    "droughtValue_one": "No {value} for {missing} roll"
   },
   "curve": {
     "title": "Luck curve",
@@ -425,7 +435,8 @@
     "chartDescription": "Hatched bars are the outcomes your question asks about. A wide pool is shown in ranges of totals; a range the question cuts through is hatched as far as its share inside.",
     "symbolsNoSum": "These dice have symbols, so there is no sum. Ask how many dice show a face instead.",
     "compare": "Comparison",
-    "best": "best"
+    "best": "best",
+    "answerFor": "{chance} with {pool}"
   },
   "until": {
     "setup": "What counts as success?",
@@ -679,7 +690,8 @@
     "diceUntilTap": "Keep the dice until I tap",
     "diceUntilTapHelp": "The thrown dice stay on screen until you tap or press a key. Otherwise they give way to the numbers after a moment.",
     "skinTable": "Skin table",
-    "skinTableHelp": "Throw the dice on the skin's own table. Off, they land on the bare background and cast only shadows."
+    "skinTableHelp": "Throw the dice on the skin's own table. Off, they land on the bare background and cast only shadows.",
+    "sections": "Parts of the settings"
   },
   "appearance": {
     "style": "Style",
@@ -854,7 +866,10 @@
     "rolls_one": "{count} roll",
     "skins": "{count} skins",
     "skins_one": "{count} skin",
-    "includeImages": "Include the skins' background images"
+    "includeImages": "Include the skins' background images",
+    "exportHint": "JSON can be imported again, on this or another device. CSV is for a spreadsheet.",
+    "replaceTitle": "Replace your data?",
+    "replaceConfirm": "All sessions, rolls, dice and settings on this device will be deleted and replaced by those in “{file}”. This cannot be undone: export first to keep a copy."
   },
   "table": {
     "title": "Table mode",
@@ -992,7 +1007,7 @@
   "help": {
     "title": "Help",
     "intro": "DiceBuddy rolls dice and tells you how likely the result was.",
-    "extras": "Some features are extras and start switched off, so the app stays calm: favourites, hidden rolls, real dice, table mode, players, the session card, long-term statistics, shared sessions, the dice workshop and Learn.",
+    "extras": "Many features are extras and start switched off, so the app stays calm. Settings → Features lists every one with what it does.",
     "extrasLink": "Switch them on in Settings",
     "about": "About",
     "version": "Version",
@@ -1022,7 +1037,7 @@
     },
     "table": {
       "title": "Table mode",
-      "text": "Large dice for the middle of the table. Tap anywhere to roll."
+      "text": "A big result for the middle of the table, with a copy upside down for whoever sits across. Roll with the button, or with Space on a keyboard."
     },
     "share": {
       "title": "Shared sessions",

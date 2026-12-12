@@ -35,6 +35,11 @@ export function SessionPicker() {
 
   return (
     <div className="space-y-3" data-testid="session-picker">
+      {!session && (
+        <p className="text-sm text-muted-foreground" data-testid="session-none">
+          {t('session.noneHint')}
+        </p>
+      )}
       {plays.length > 1 && (
         <div>
           <label htmlFor={selectId} className="text-sm font-semibold">

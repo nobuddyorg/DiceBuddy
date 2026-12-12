@@ -253,4 +253,74 @@ test.describe('feature switches', () => {
     await page.getByTestId('help-features-link').click();
     await expect(page.getByTestId('feature-settings')).toBeVisible();
   });
+
+  test('an empty session says that a roll starts it, and leads to rolling', async ({
+    page,
+  }) => {
+    await page.goto('session/');
+    await expect(page.getByTestId('session-none')).toHaveText(
+      'Your first roll starts a session by itself. Or start one here and name it first.',
+    );
+    await expect(page.getByTestId('roll-log-empty')).toContainText(
+      'Every roll on the Roll page lands here.',
+    );
+    await page.getByTestId('roll-log-go').click();
+    await page.getByTestId('roll-button').click();
+    await page.getByTestId('nav-session').click();
+    await expect(page.getByTestId('session-none')).toHaveCount(0);
+    await expect(page.getByTestId('log-entry')).toHaveCount(1);
+  });
+
+  test('statistics and trophies come after the evaluation, for looking back', async ({
+    page,
+  }) => {
+    await enableFeature(page, ['stats', 'trophies']);
+    await page.goto('session/');
+    await expect(page.getByTestId('session-table-tools')).toHaveCount(0);
+    const order = await page
+      .locator(
+        '#evaluation-heading, [data-testid="stats-link"], [data-testid="trophies-link"]',
+      )
+      .evaluateAll((nodes) =>
+        nodes.map((node) => node.id || node.getAttribute('data-testid')),
+      );
+    expect(order).toEqual([
+      'evaluation-heading',
+      'stats-link',
+      'trophies-link',
+    ]);
+  });
+
+  // A phone's settings run to several screens of skins, extras and sounds: an index at the top jumps to each part.
+  test('the settings index jumps to each part, and lists the optional ones only when on', async ({
+    page,
+  }) => {
+    await page.goto('settings/');
+    const index = page.getByTestId('settings-index');
+    await expect(index.getByRole('link')).toHaveText([
+      'Appearance',
+      'Features',
+      'Feedback',
+      'Hints',
+      'Your data',
+    ]);
+    await index.getByRole('link', { name: 'Your data' }).click();
+    await expect(page).toHaveURL(/#data$/);
+    await expect(page.getByTestId('data-management')).toBeInViewport();
+    await index.getByRole('link', { name: 'Features' }).click();
+    await expect(page.getByTestId('feature-settings')).toBeInViewport();
+    await page.getByTestId('feature-share').check();
+    await page.getByTestId('feature-streamOverlay').check();
+    await expect(index.getByRole('link')).toHaveText([
+      'Appearance',
+      'Features',
+      'Feedback',
+      'Stream overlay',
+      'Hints',
+      'Shared sessions',
+      'Your data',
+    ]);
+    await index.getByRole('link', { name: 'Shared sessions' }).click();
+    await expect(page.getByTestId('setting-stun')).toBeInViewport();
+  });
 });
