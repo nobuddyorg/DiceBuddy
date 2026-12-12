@@ -230,6 +230,19 @@ describe('the counted strings in the code', () => {
     expect(keys.filter((key) => !counted.has(key))).toEqual([]);
   });
 
+  it('names only strings en.json has: a key it lacks would show on screen as the key itself', () => {
+    // Every literal key read with t() or tCount(); one read with tCount needs its base key or a plural form.
+    const read = sources.flatMap(({ file, text }) =>
+      [...text.matchAll(/\b(t|tCount)\(\s*'([\w.]+)'/g)].map((match) => ({
+        file,
+        key: match[2],
+        exists: english.has(match[2]) || counted.has(match[2]),
+      })),
+    );
+    expect(read.length).toBeGreaterThan(500);
+    expect(read.filter(({ exists }) => !exists)).toEqual([]);
+  });
+
   it('leaves out of the count-free list only strings that exist and count', () => {
     for (const key of COUNT_FREE)
       expect({ key, counts: english.get(key)?.includes('{count}') }).toEqual({

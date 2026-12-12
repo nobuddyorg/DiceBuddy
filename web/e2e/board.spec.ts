@@ -140,6 +140,15 @@ test.describe('the dice board', () => {
     });
   });
 
+  test('says one roll, not one rolls', async ({ page }) => {
+    await page.goto('learn/');
+    await page.getByTestId('board-drop-1').click();
+    await expect(rolls(page)).toHaveText('1', { timeout: 10_000 });
+    await expect(page.getByTestId('board-summary')).toContainText(
+      '1 roll of 3d6 dropped.',
+    );
+  });
+
   test('speaks German', async ({ page }) => {
     await page.goto('settings/');
     await page.getByTestId('settings-language').getByText('Deutsch').click();

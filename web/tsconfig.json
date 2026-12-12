@@ -36,7 +36,6 @@
     "node_modules",
     "out",
     ".next",
-    ".e2e-serve",
     "coverage",
     "reports",
     ".stryker-tmp",

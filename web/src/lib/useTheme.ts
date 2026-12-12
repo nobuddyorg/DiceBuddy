@@ -9,6 +9,7 @@ import {
   parseAppearance,
   type Appearance,
 } from './appearance';
+import { readStored, writeStored } from './siteStorage';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
 export type ResolvedTheme = 'light' | 'dark';
@@ -56,20 +57,11 @@ function subscribePreference(onChange: () => void) {
 }
 
 function readPreference(): ThemePreference {
-  try {
-    return normalizePreference(localStorage.getItem(THEME_STORAGE_KEY));
-  } catch {
-    // Site data blocked: the choice cannot be stored, so the OS decides.
-    return 'system';
-  }
+  return normalizePreference(readStored(THEME_STORAGE_KEY));
 }
 
 function readAppearanceMirror(): string | null {
-  try {
-    return localStorage.getItem(APPEARANCE_STORAGE_KEY);
-  } catch {
-    return null;
-  }
+  return readStored(APPEARANCE_STORAGE_KEY);
 }
 
 /**
@@ -78,13 +70,8 @@ function readAppearanceMirror(): string | null {
  */
 export function mirrorAppearance(appearance: Appearance): void {
   const serialized = JSON.stringify(appearance);
-  try {
-    if (localStorage.getItem(APPEARANCE_STORAGE_KEY) === serialized) return;
-    localStorage.setItem(APPEARANCE_STORAGE_KEY, serialized);
-  } catch {
-    // Site data blocked: the look still applies for this visit, it just starts from the default next time.
-    return;
-  }
+  if (readStored(APPEARANCE_STORAGE_KEY) === serialized) return;
+  writeStored(APPEARANCE_STORAGE_KEY, serialized);
   window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
 }
 
@@ -144,12 +131,7 @@ export function useTheme() {
   }, [hydrated, resolved]);
 
   const setThemePreference = (next: ThemePreference) => {
-    try {
-      if (next === 'system') localStorage.removeItem(THEME_STORAGE_KEY);
-      else localStorage.setItem(THEME_STORAGE_KEY, next);
-    } catch {
-      // Site data blocked: the choice cannot be stored, and the toggle stays honest about it.
-    }
+    writeStored(THEME_STORAGE_KEY, next === 'system' ? null : next);
     window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
   };
 

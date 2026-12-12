@@ -54,7 +54,7 @@ export function Sheet({
       }}
       aria-label={label}
       aria-labelledby={labelledBy}
-      className={`${shape} overflow-hidden border border-border bg-card p-0 text-foreground shadow-2xl shadow-black/40 transition-[opacity,translate,scale] duration-200 ease-out starting:opacity-0 backdrop:bg-black/45 backdrop:backdrop-blur-[3px] motion-reduce:transition-none`}
+      className={`${shape} overflow-hidden border border-border bg-card p-0 text-foreground shadow-2xl shadow-black/40 transition-[opacity,translate,scale] duration-200 ease-out starting:opacity-0 backdrop:bg-black/45 backdrop:backdrop-blur-[3px] reduce-transparency:backdrop:backdrop-blur-none motion-reduce:transition-none`}
       data-testid={testId}
     >
       {open && children}

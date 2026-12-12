@@ -591,7 +591,8 @@
     "bin": "Bin",
     "bins": "Bins",
     "summaryEmpty": "No rolls yet. Drop some to fill the bins.",
-    "summary": "{rolls} rolls of {pool} dropped. Most landed in {bin}: {share} (exact {exact}). Distance from the exact distribution: {distance}."
+    "summary": "{count} rolls of {pool} dropped. Most landed in {bin}: {share} (exact {exact}). Distance from the exact distribution: {distance}.",
+    "summary_one": "{count} roll of {pool} dropped. Most landed in {bin}: {share} (exact {exact}). Distance from the exact distribution: {distance}."
   },
   "settings": {
     "title": "Settings",

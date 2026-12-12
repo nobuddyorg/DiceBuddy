@@ -75,8 +75,10 @@ function precacheUrls(scope, manifest) {
   ].map((path) => new URL(path, scope).href);
 }
 
+/** The manifest's list; undefined where none is served (`next dev`). Any other failure throws. */
 async function fetchManifest(url) {
   const response = await fetch(url);
+  if (response.status === 404) return undefined;
   if (!response.ok) throw new Error(`${url} answered ${response.status}`);
   const manifest = await response.json();
   if (!Array.isArray(manifest)) throw new Error(`${url} is not a list`);
@@ -88,6 +90,11 @@ async function precache() {
   const manifest = await fetchManifest(
     manifestUrl(scope, self.location.search),
   );
+  if (manifest === undefined) {
+    // `next dev`: the fetch strategies below fill the cache on demand instead.
+    console.warn('No precache manifest: the app caches itself as it is used.');
+    return;
+  }
   const cache = await caches.open(CACHE_NAME);
   await cache.addAll(precacheUrls(scope, manifest));
 }
@@ -95,15 +102,9 @@ async function precache() {
 self.addEventListener('install', (event) => {
   // Pages already serves only the new build, so waiting for old tabs to close protects nothing.
   self.skipWaiting();
-  event.waitUntil(
-    precache().catch((error) => {
-      // `next dev` serves no manifest; the fetch strategies below fill the cache on demand instead.
-      console.warn(
-        'Precaching skipped, the app caches itself as it is used:',
-        error,
-      );
-    }),
-  );
+  // A failed precache fails the install: activating anyway would delete the last build's cache and leave nothing
+  // offline. The worker before stays in control, and the browser tries again on the next visit.
+  event.waitUntil(precache());
 });
 
 self.addEventListener('activate', (event) => {

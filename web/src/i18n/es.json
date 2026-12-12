@@ -598,7 +598,9 @@
     "bin": "Casilla",
     "bins": "Casillas",
     "summaryEmpty": "Aún no hay tiradas. Suelta algunas para llenar las casillas.",
-    "summary": "{rolls} tiradas de {pool} soltadas. La mayoría cayó en {bin}: {share} (exacto {exact}). Distancia a la distribución exacta: {distance}."
+    "summary": "{count} tiradas de {pool} soltadas. La mayoría cayó en {bin}: {share} (exacto {exact}). Distancia a la distribución exacta: {distance}.",
+    "summary_one": "{count} tirada de {pool} soltada. La mayoría cayó en {bin}: {share} (exacto {exact}). Distancia a la distribución exacta: {distance}.",
+    "summary_many": "{count} de tiradas de {pool} soltadas. La mayoría cayó en {bin}: {share} (exacto {exact}). Distancia a la distribución exacta: {distance}."
   },
   "settings": {
     "title": "Ajustes",

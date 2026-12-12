@@ -598,7 +598,9 @@
     "bin": "Scomparto",
     "bins": "Scomparti",
     "summaryEmpty": "Ancora nessun tiro. Fanne cadere qualcuno per riempire gli scomparti.",
-    "summary": "{rolls} tiri di {pool} caduti. La maggior parte è finita in {bin}: {share} (esatta {exact}). Distanza dalla distribuzione esatta: {distance}."
+    "summary": "{count} tiri di {pool} caduti. La maggior parte è finita in {bin}: {share} (esatta {exact}). Distanza dalla distribuzione esatta: {distance}.",
+    "summary_one": "{count} tiro di {pool} caduto. La maggior parte è finita in {bin}: {share} (esatta {exact}). Distanza dalla distribuzione esatta: {distance}.",
+    "summary_many": "{count} di tiri di {pool} caduti. La maggior parte è finita in {bin}: {share} (esatta {exact}). Distanza dalla distribuzione esatta: {distance}."
   },
   "settings": {
     "title": "Impostazioni",

@@ -14,7 +14,6 @@ const eslintConfig = [
       '.stryker-tmp/**',
       'out/**',
       '.next/**',
-      '.e2e-serve/**',
       'test-results/**',
       'playwright-report/**',
       'next-env.d.ts',

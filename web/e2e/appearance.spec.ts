@@ -160,6 +160,57 @@ test.describe('appearance', () => {
   });
 });
 
+test('the header, the bottom bar and dialogs turn solid when the system asks for less transparency', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(
+    browserName !== 'chromium',
+    'Emulating prefers-reduced-transparency is a Chromium DevTools feature.',
+  );
+  const SURFACES = ['header.glass', 'nav.glass', 'dialog[open]'];
+  /** How see-through each surface is: whether its background lets anything through, and whether it blurs what is behind. */
+  const surfaces = () =>
+    page.evaluate((selectors) => {
+      const alpha = (colour: string) =>
+        Number(
+          /\/\s*([\d.]+)\)$/.exec(colour)?.[1] ??
+            /^rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)\)$/.exec(colour)?.[1] ??
+            1,
+        );
+      return selectors.map((selector) => {
+        const element = document.querySelector(selector)!;
+        const style = getComputedStyle(element);
+        const blurs = [style, getComputedStyle(element, '::backdrop')].some(
+          (layer) => layer.backdropFilter.includes('blur'),
+        );
+        return { selector, solid: alpha(style.backgroundColor) === 1, blurs };
+      });
+    }, SURFACES);
+  const openDialog = async () => {
+    await page.goto('session/');
+    await page.getByTestId('session-new').click();
+    await page.getByTestId('session-delete').click();
+    await expect(page.getByTestId('session-delete-dialog')).toBeVisible();
+  };
+
+  // As designed: frosted glass over the page.
+  await openDialog();
+  expect(await surfaces()).toEqual(
+    SURFACES.map((selector) => ({ selector, solid: false, blurs: true })),
+  );
+  // From the next page on, as when the system setting is on before the app opens.
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setEmulatedMedia', {
+    features: [{ name: 'prefers-reduced-transparency', value: 'reduce' }],
+  });
+  await page.keyboard.press('Escape');
+  await openDialog();
+  expect(await surfaces()).toEqual(
+    SURFACES.map((selector) => ({ selector, solid: true, blurs: false })),
+  );
+});
+
 test.describe('rare rolls', () => {
   test.describe('with motion', () => {
     test.use({ reducedMotion: 'no-preference' });

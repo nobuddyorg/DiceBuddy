@@ -35,9 +35,8 @@ const config = {
   htmlReporter: {
     fileName: 'reports/mutation/index.html',
   },
-  // Kept out of the sandbox copy: generated output, and .e2e-serve/ holds a symlink the copy cannot take.
+  // Generated output, kept out of the sandbox copy.
   ignorePatterns: [
-    '.e2e-serve',
     'out',
     '.next',
     'coverage',

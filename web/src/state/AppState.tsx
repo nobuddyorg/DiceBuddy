@@ -281,8 +281,15 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      const opened = await openStore();
-      if (cancelled) return;
+      // A newer DiceBuddy opened in another tab needs the database to upgrade it: this tab lets go and reloads into
+      // that version, rather than block it or keep showing what it can no longer save.
+      const opened = await openStore({
+        onVersionChange: () => window.location.reload(),
+      });
+      if (cancelled) {
+        opened.close();
+        return;
+      }
       if (opened.kind === 'memory') setStorageProblem('unavailable');
       try {
         await loadAll(opened);

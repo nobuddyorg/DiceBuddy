@@ -31,7 +31,7 @@ A first visit shows the core only: rolling with its odds, the session log and ev
 
 Every figure has an info button with the formula and the inputs it used. Every probability is computed exactly (convolution, Poisson-binomial), never simulated. Every roll uses `crypto.getRandomValues` with rejection sampling, so there is no modulo bias. There are no game mechanics: no advantage, keep/drop, rerolls or exploding dice.
 
-It speaks English and German (picked from the header or Settings, or from the browser's languages on a first visit), has light and dark themes, and works offline once loaded.
+It speaks English, German, Spanish, French, Italian, Dutch and Polish (picked from the header or Settings, or from the browser's languages on a first visit), has light and dark themes, and works offline once loaded.
 
 ## Privacy
 

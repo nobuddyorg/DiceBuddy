@@ -8,6 +8,8 @@ import {
   useSyncExternalStore,
 } from 'react';
 
+import { readStored, writeStored } from '@/lib/siteStorage';
+
 import type en from './en.json';
 import {
   browserLocales,
@@ -60,15 +62,12 @@ export const I18nContext = createContext<I18nContextType | undefined>(
   undefined,
 );
 
-/** The language the page should open in; storage that throws leaves the browser language deciding. */
+/** The language the page should open in: the one chosen (stored, or this visit's where storage refuses), else the browser's. */
 function detectLanguage(): Language {
-  let stored: string | null = null;
-  try {
-    stored = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-  } catch {
-    // localStorage can throw (private browsing); the browser language still decides.
-  }
-  return pickLanguage(stored, browserLocales(navigator));
+  return pickLanguage(
+    readStored(LANGUAGE_STORAGE_KEY),
+    browserLocales(navigator),
+  );
 }
 
 // localStorage fires `storage` only in other tabs, so a same-tab change needs its own event.
@@ -84,11 +83,7 @@ function subscribeLanguage(onChange: () => void) {
 }
 
 function storeLanguage(next: Language) {
-  try {
-    localStorage.setItem(LANGUAGE_STORAGE_KEY, next);
-  } catch {
-    // Site data blocked: the choice cannot be stored, so the language stays as detected.
-  }
+  writeStored(LANGUAGE_STORAGE_KEY, next);
   window.dispatchEvent(new Event(LANGUAGE_CHANGE_EVENT));
 }
 

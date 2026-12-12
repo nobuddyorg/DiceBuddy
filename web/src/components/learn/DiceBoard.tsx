@@ -51,7 +51,7 @@ function cachedBoardModel(distribution: Distribution): BoardModel {
  * total, so the stacks grow into the histogram and close in on the exact distribution drawn over them.
  */
 export function DiceBoard() {
-  const { t, locale } = useI18n();
+  const { t, tCount, locale } = useI18n();
   const app = useAppState();
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const [notation, setNotation] = useState('3d6');
@@ -353,8 +353,7 @@ export function DiceBoard() {
       (best, count, index) => (count > atCounts[best] ? index : best),
       0,
     );
-    return t('board.summary', {
-      rolls: formatNumber(at.rolls, locale),
+    return tCount('board.summary', at.rolls, {
       pool: poolName,
       bin: formatBin(model.bins[top], locale),
       share: formatPercent(atCounts[top] / at.rolls, locale),

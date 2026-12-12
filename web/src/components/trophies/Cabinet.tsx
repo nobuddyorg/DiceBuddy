@@ -74,6 +74,15 @@ function describe(moment: Moment, t: Translate, locale: string): string {
   }
 }
 
+/** The moment a link's hash names; a hash that is no valid escape (a mangled link) names none. */
+function linkedMoment(hash: string): string {
+  try {
+    return decodeURIComponent(hash.slice(1));
+  } catch {
+    return '';
+  }
+}
+
 /** Your rarest moments, each with its exact odds and a card to share, and the milestones reached on the way. */
 export function Cabinet() {
   const { t, locale } = useI18n();
@@ -88,10 +97,7 @@ export function Cabinet() {
   const [showAll, setShowAll] = useState(false);
   const [status, setStatus] = useState('');
   // A link to one moment (from a rare roll's callout) opens the cabinet far enough to show it.
-  const target = useClientValue(
-    () => decodeURIComponent(window.location.hash.slice(1)),
-    '',
-  );
+  const target = useClientValue(() => linkedMoment(window.location.hash), '');
   const targetIndex = list.findIndex((moment) => moment.id === target);
   const expanded = showAll || targetIndex >= FIRST;
   const shown = expanded ? list : list.slice(0, FIRST);

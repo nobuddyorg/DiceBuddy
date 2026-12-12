@@ -598,7 +598,9 @@
     "bin": "Case",
     "bins": "Cases",
     "summaryEmpty": "Pas encore de lancers. Lâches-en quelques-uns pour remplir les cases.",
-    "summary": "{rolls} lancers de {pool} lâchés. La plupart sont tombés dans {bin} : {share} (exact {exact}). Distance à la distribution exacte : {distance}."
+    "summary": "{count} lancers de {pool} lâchés. La plupart sont tombés dans {bin} : {share} (exact {exact}). Distance à la distribution exacte : {distance}.",
+    "summary_one": "{count} lancer de {pool} lâché. La plupart sont tombés dans {bin} : {share} (exact {exact}). Distance à la distribution exacte : {distance}.",
+    "summary_many": "{count} de lancers de {pool} lâchés. La plupart sont tombés dans {bin} : {share} (exact {exact}). Distance à la distribution exacte : {distance}."
   },
   "settings": {
     "title": "Réglages",

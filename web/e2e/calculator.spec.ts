@@ -153,7 +153,9 @@ test.describe('calculator', () => {
     page,
   }) => {
     await page.goto('calculator/#until');
-    await expect(page.getByTestId('until-average')).toContainText('6');
+    await expect(
+      page.getByTestId('until-average').locator('[data-figure-value]'),
+    ).toHaveText('6');
   });
 
   test('which dice: finds pools near a target chance', async ({ page }) => {

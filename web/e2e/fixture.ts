@@ -129,9 +129,15 @@ export async function storedRecords<T = Record<string, unknown>>(
     (name) =>
       new Promise<T[]>((resolve) => {
         const open = indexedDB.open('dicebuddy');
+        // Before the app has made its database, opening it here would make an empty one the app then fails to upgrade.
+        open.onupgradeneeded = () => open.transaction?.abort();
         open.onerror = () => resolve([]);
         open.onsuccess = () => {
           const database = open.result;
+          if (!database.objectStoreNames.contains(name)) {
+            database.close();
+            return resolve([]);
+          }
           const read = database.transaction(name).objectStore(name).getAll();
           read.onerror = () => {
             database.close();

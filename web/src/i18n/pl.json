@@ -605,7 +605,10 @@
     "bin": "Przegródka",
     "bins": "Przegródki",
     "summaryEmpty": "Na razie brak rzutów. Zrzuć kilka, by wypełnić przegródki.",
-    "summary": "Zrzucone rzuty pulą {pool}: {rolls}. Najwięcej wylądowało w przegródce {bin}: {share} (dokładnie {exact}). Odległość od dokładnego rozkładu: {distance}."
+    "summary": "Zrzucone rzuty pulą {pool}: {count}. Najwięcej wylądowało w przegródce {bin}: {share} (dokładnie {exact}). Odległość od dokładnego rozkładu: {distance}.",
+    "summary_one": "Zrzucone rzuty pulą {pool}: {count}. Najwięcej wylądowało w przegródce {bin}: {share} (dokładnie {exact}). Odległość od dokładnego rozkładu: {distance}.",
+    "summary_few": "Zrzucone rzuty pulą {pool}: {count}. Najwięcej wylądowało w przegródce {bin}: {share} (dokładnie {exact}). Odległość od dokładnego rozkładu: {distance}.",
+    "summary_many": "Zrzucone rzuty pulą {pool}: {count}. Najwięcej wylądowało w przegródce {bin}: {share} (dokładnie {exact}). Odległość od dokładnego rozkładu: {distance}."
   },
   "settings": {
     "title": "Ustawienia",

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { indexedDbBackend, memoryBackend, openDatabase } from './backend';
 import { MIGRATIONS } from './migrations';
@@ -157,6 +157,85 @@ describe('IndexedDB backend', () => {
     await expect(openDatabase(refusing(null), 'x', MIGRATIONS)).rejects.toThrow(
       'IndexedDB open failed',
     );
+  });
+});
+
+/** An open request the test drives by hand, and a database stand-in that records whether it was closed. */
+function scriptedOpen() {
+  const database = {
+    closed: false,
+    close() {
+      database.closed = true;
+    },
+    onversionchange: null as (() => void) | null,
+  };
+  const request = { result: database, error: null } as unknown as Record<
+    'onsuccess' | 'onerror' | 'onblocked',
+    () => void
+  >;
+  const factory = { open: () => request } as unknown as IDBFactory;
+  return { request, database, factory };
+}
+
+describe('opening while another tab holds the database', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('waits three seconds by default for the other tab, then gives up', async () => {
+    vi.useFakeTimers();
+    const { request, factory } = scriptedOpen();
+    let outcome = 'pending';
+    openDatabase(factory, 'x', MIGRATIONS).catch((error: Error) => {
+      outcome = error.message;
+    });
+    request.onblocked();
+    await vi.advanceTimersByTimeAsync(2_999);
+    expect(outcome).toBe('pending');
+    await vi.advanceTimersByTimeAsync(1);
+    expect(outcome).toBe('IndexedDB upgrade blocked by another tab');
+  });
+
+  it('closes a connection that comes after it gave up, and takes no further part', async () => {
+    vi.useFakeTimers();
+    const { request, database, factory } = scriptedOpen();
+    const onVersionChange = vi.fn();
+    const opened = openDatabase(factory, 'x', MIGRATIONS, {
+      blockedTimeoutMs: 10,
+      onVersionChange,
+    });
+    const refused = expect(opened).rejects.toThrow('blocked');
+    request.onblocked();
+    await vi.advanceTimersByTimeAsync(10);
+    await refused;
+    request.onsuccess();
+    expect(database.closed).toBe(true);
+    expect(database.onversionchange).toBeNull();
+  });
+
+  it('stops waiting once the database opens or fails', async () => {
+    vi.useFakeTimers();
+    const opens = scriptedOpen();
+    const opened = openDatabase(opens.factory, 'x', MIGRATIONS);
+    opens.request.onblocked();
+    expect(vi.getTimerCount()).toBe(1);
+    opens.request.onsuccess();
+    await expect(opened).resolves.toBe(opens.database);
+    expect(vi.getTimerCount()).toBe(0);
+
+    const fails = scriptedOpen();
+    const failed = openDatabase(fails.factory, 'x', MIGRATIONS);
+    fails.request.onblocked();
+    fails.request.onerror();
+    await expect(failed).rejects.toThrow('IndexedDB open failed');
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('lets go of the database when a newer version asks, told or not', async () => {
+    const { request, database, factory } = scriptedOpen();
+    const opened = openDatabase(factory, 'x', MIGRATIONS);
+    request.onsuccess();
+    await opened;
+    expect(() => database.onversionchange?.()).not.toThrow();
+    expect(database.closed).toBe(true);
   });
 });
 

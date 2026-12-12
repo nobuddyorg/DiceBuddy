@@ -333,7 +333,9 @@ test.describe('game master', () => {
     await page.goto('session/');
     await expect(page.getByTestId('evaluation')).toBeVisible();
     await page.goto('stats/');
-    await expect(page.getByTestId('stats-rolls')).toContainText('1');
+    await expect(
+      page.getByTestId('stats-rolls').locator('[data-figure-value]'),
+    ).toHaveText('1');
     await expect(page.getByTestId('stats-empty')).toHaveCount(0);
   });
 

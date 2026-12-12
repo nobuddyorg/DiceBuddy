@@ -54,6 +54,24 @@ test.describe('rolling', () => {
     );
   });
 
+  test('a die added to notation with a typo keeps what was typed', async ({
+    page,
+  }) => {
+    await page.goto('./');
+    await page.getByTestId('pool-builder-input').fill('4d6+2d8+3dd10');
+    await expect(page.getByTestId('roll-button')).toBeDisabled();
+    await page.getByTestId('pool-builder-add-d20').click();
+    await expect(page.getByTestId('pool-builder-input')).toHaveValue(
+      '4d6+2d8+3dd10+1d20',
+    );
+    // Once the typo is mended, the buttons go back to tidying the pool up.
+    await page.getByTestId('pool-builder-input').fill('4d6+2d8+3d10+1d20');
+    await page.getByTestId('pool-builder-add-d20').click();
+    await expect(page.getByTestId('pool-builder-input')).toHaveValue(
+      '4d6+2d8+3d10+2d20',
+    );
+  });
+
   test('a hidden roll stays covered until tapped', async ({ page }) => {
     await enableFeature(page, 'hiddenRolls');
     await page.goto('./');

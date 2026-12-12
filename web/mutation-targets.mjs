@@ -12,6 +12,8 @@ export const LOGIC_INCLUDE = [
   // The languages: their registry and pre-paint pick, the lookup and filling of a string, and the plural forms.
   'src/i18n/{languages,translate,plural}.ts',
   'src/lib/id.ts',
+  // Language, theme and look kept for the visit where the browser refuses site data.
+  'src/lib/siteStorage.ts',
   'src/lib/appearance.ts',
   'src/lib/motion.ts',
   'src/lib/themes.ts',

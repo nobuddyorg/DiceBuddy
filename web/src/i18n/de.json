@@ -591,7 +591,8 @@
     "bin": "Fach",
     "bins": "Fächer",
     "summaryEmpty": "Noch keine Würfe. Lass ein paar fallen, um die Fächer zu füllen.",
-    "summary": "{rolls} Würfe mit {pool} gefallen. Die meisten landeten in {bin}: {share} (exakt {exact}). Abstand zur exakten Verteilung: {distance}."
+    "summary": "{count} Würfe mit {pool} gefallen. Die meisten landeten in {bin}: {share} (exakt {exact}). Abstand zur exakten Verteilung: {distance}.",
+    "summary_one": "{count} Wurf mit {pool} gefallen. Die meisten landeten in {bin}: {share} (exakt {exact}). Abstand zur exakten Verteilung: {distance}."
   },
   "settings": {
     "title": "Einstellungen",

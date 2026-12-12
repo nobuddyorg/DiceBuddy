@@ -80,6 +80,13 @@ export function PoolBuilder({
     onChange(next, app.parse(next));
   };
   const setPool = (next: Pool) => update(formatPool(next));
+  // A tapped die joins the pool; while the text does not read as one (a typo half way), it goes on the end of what was
+  // typed instead, which is kept rather than replaced by the one die.
+  const add = (die: Die) => {
+    const typed = text.trim();
+    if (parsed.ok || typed === '') setPool(addDie(pool, die));
+    else update(`${typed}+1${dieNotation(die)}`);
+  };
   const full = diceCount(pool) >= MAX_DICE;
   // Named dice are the dice workshop's: with it off they are not offered, though notation that names one still rolls.
   const usableNamed = app.settings.features.diceWorkshop
@@ -127,7 +134,7 @@ export function PoolBuilder({
             type="button"
             className={chipButton}
             disabled={full}
-            onClick={() => setPool(addDie(pool, standardDie(sides)))}
+            onClick={() => add(standardDie(sides))}
             aria-label={t('builder.addDie', { die: `d${sides}` })}
             data-testid={`${testId}-add-d${sides}`}
           >
@@ -140,7 +147,7 @@ export function PoolBuilder({
             type="button"
             className={chipButton}
             disabled={full}
-            onClick={() => setPool(addDie(pool, namedDie(record)))}
+            onClick={() => add(namedDie(record))}
             aria-label={t('builder.addDie', { die: record.name })}
           >
             <span

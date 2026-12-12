@@ -591,7 +591,8 @@
     "bin": "Vakje",
     "bins": "Vakjes",
     "summaryEmpty": "Nog geen worpen. Laat er een paar vallen om de vakjes te vullen.",
-    "summary": "{rolls} worpen van {pool} gevallen. De meeste landden in {bin}: {share} (exact {exact}). Afstand tot de exacte verdeling: {distance}."
+    "summary": "{count} worpen van {pool} gevallen. De meeste landden in {bin}: {share} (exact {exact}). Afstand tot de exacte verdeling: {distance}.",
+    "summary_one": "{count} worp van {pool} gevallen. De meeste landden in {bin}: {share} (exact {exact}). Afstand tot de exacte verdeling: {distance}."
   },
   "settings": {
     "title": "Instellingen",

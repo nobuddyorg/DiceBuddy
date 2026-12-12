@@ -70,9 +70,11 @@ test.describe('odds lab', () => {
     await expect(versus.getByTestId('oddslab-versus-loss')).toContainText(
       '50.0',
     );
-    await expect(versus.getByTestId('oddslab-versus-margin')).toContainText(
-      '−0.5',
-    );
+    await expect(
+      versus
+        .getByTestId('oddslab-versus-margin')
+        .locator('[data-figure-value]'),
+    ).toHaveText('−0.5');
     await expect(versus.getByTestId('oddslab-versus-chart')).toBeVisible();
     await expectExplained(page, 'oddslab-versus');
 
@@ -92,18 +94,22 @@ test.describe('odds lab', () => {
     await pairs.getByText('A vs C').click();
     // Σ P(3d6 = x)² = 4,332 / 46,656.
     await expect(versus.getByTestId('oddslab-versus-tie')).toContainText('9.3');
-    await expect(versus.getByTestId('oddslab-versus-margin')).toContainText(
-      '0',
-    );
+    await expect(
+      versus
+        .getByTestId('oddslab-versus-margin')
+        .locator('[data-figure-value]'),
+    ).toHaveText('0');
   });
 
   test('handles big pools without writing out the margin', async ({ page }) => {
     await enableFeature(page, 'oddsLab');
     await page.goto('calculator/?vs=100d100:100d100');
     const versus = page.getByTestId('oddslab-versus');
-    await expect(versus.getByTestId('oddslab-versus-margin')).toContainText(
-      '0',
-    );
+    await expect(
+      versus
+        .getByTestId('oddslab-versus-margin')
+        .locator('[data-figure-value]'),
+    ).toHaveText('0');
     // Two equal pools: the same chance to win either way. The values, not the whole figures, whose text ends in the
     // info button's "i"; each waits until it shows a number.
     const value = (testId: string) =>
@@ -231,13 +237,17 @@ test.describe('odds lab', () => {
     const reach = page.getByTestId('oddslab-reach');
     await page.getByTestId('oddslab-reach-builder-input').fill('3d6');
     // 49 in 54 of 3d6 rolls make 7 or more; 8 or more is down to 181 in 216.
-    await expect(reach.getByTestId('oddslab-reach-total')).toContainText('7');
+    await expect(
+      reach.getByTestId('oddslab-reach-total').locator('[data-figure-value]'),
+    ).toHaveText('7');
     await expect(reach.getByTestId('oddslab-reach-chance')).toContainText(
       '90.7',
     );
     await expect(reach.getByTestId('oddslab-reach-next')).toContainText('83.8');
     await page.getByTestId('reverse-comparison').getByText('at most').click();
-    await expect(reach.getByTestId('oddslab-reach-total')).toContainText('14');
+    await expect(
+      reach.getByTestId('oddslab-reach-total').locator('[data-figure-value]'),
+    ).toHaveText('14');
     await expectExplained(page, 'oddslab-reach');
     await page.getByTestId('reverse-comparison').getByText('exactly').click();
     await expect(reach.getByTestId('oddslab-reach-total')).toHaveCount(0);
@@ -296,8 +306,11 @@ test.describe('odds lab', () => {
       page.getByTestId('oddslab-fewest').getByTestId('oddslab-fewest-needed'),
     ).toContainText('8d6');
     await expect(
-      page.getByTestId('oddslab-reach').getByTestId('oddslab-reach-total'),
-    ).toContainText('7');
+      page
+        .getByTestId('oddslab-reach')
+        .getByTestId('oddslab-reach-total')
+        .locator('[data-figure-value]'),
+    ).toHaveText('7');
 
     await page.goto('calculator/?vs=3d6:2d10');
     await expect(page.getByTestId('calc-builder-1-input')).toHaveValue('2d10');

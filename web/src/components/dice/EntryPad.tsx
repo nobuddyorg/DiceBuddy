@@ -231,7 +231,7 @@ export function EntryPad({
             className="fixed inset-x-0 bottom-[calc(4.6rem+env(safe-area-inset-bottom))] z-30 px-2 fade-up"
             data-testid="lab-dock"
           >
-            <div className="mx-auto max-w-3xl space-y-3 rounded-2xl border border-border bg-card/95 p-3 shadow-2xl shadow-black/30 backdrop-blur-md">
+            <div className="mx-auto max-w-3xl space-y-3 rounded-2xl border border-border bg-card/95 p-3 shadow-2xl shadow-black/30 backdrop-blur-md reduce-transparency:bg-card reduce-transparency:backdrop-blur-none">
               {status}
               {pad}
             </div>

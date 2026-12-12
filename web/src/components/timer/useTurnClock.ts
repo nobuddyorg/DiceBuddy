@@ -12,6 +12,7 @@ import { buzz } from '@/components/pick/haptics';
 import { soundEngine } from '@/feedback/sound';
 import { configureSound } from '@/feedback/useRollFeedback';
 import { useI18n } from '@/i18n/useI18n';
+import { readStored, writeStored } from '@/lib/siteStorage';
 import { useReducedMotion } from '@/lib/useMotion';
 import { useAppState } from '@/state/AppState';
 import type { Settings } from '@/storage/schema';
@@ -38,22 +39,12 @@ const STORAGE_KEY = 'turnClock';
 // localStorage fires `storage` only in other tabs, so a change in this one needs its own event.
 const CHANGE_EVENT = 'dicebuddy:turnClock';
 
-let memory: string | null = null;
-
-function load(): string | null {
-  try {
-    return localStorage.getItem(STORAGE_KEY);
-  } catch {
-    return memory;
-  }
-}
-
 let cachedRaw: string | null = null;
 let cachedState: ClockState | undefined;
 
 /** The stored game, parsed once per change so useSyncExternalStore sees the same object until it changes. */
 function read(): ClockState | undefined {
-  const raw = load();
+  const raw = readStored(STORAGE_KEY);
   if (raw !== cachedRaw) {
     cachedRaw = raw;
     cachedState = raw === null ? undefined : parseClock(raw);
@@ -64,12 +55,7 @@ function read(): ClockState | undefined {
 /** Stores the game (or ends it, with undefined) and tells every reader on the page. */
 export function saveClock(state: ClockState | undefined): void {
   const raw = state === undefined ? null : serializeClock(state);
-  try {
-    if (raw === null) localStorage.removeItem(STORAGE_KEY);
-    else localStorage.setItem(STORAGE_KEY, raw);
-  } catch {
-    memory = raw;
-  }
+  writeStored(STORAGE_KEY, raw);
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
 

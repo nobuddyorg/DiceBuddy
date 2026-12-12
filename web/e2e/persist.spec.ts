@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import { expect, test, whenReady } from './fixture';
+import { chooseLanguage, expect, test, whenReady } from './fixture';
 
 /**
  * Taps an element and leaves the page in the same task, as fast as a page can go away after a change: a reload, or
@@ -104,4 +104,108 @@ test.describe('importing a broken file', () => {
     await page.goto('session/');
     await expect(page.getByTestId('log-entry')).toHaveCount(2);
   });
+});
+
+// A tab left open on an older build held its connection to the database, so the newer build's upgrade in another tab
+// was blocked and that tab ran on a memory store: none of the saved rolls, and nothing it did kept.
+test('a tab of an older version lets a newer one upgrade the database, and reloads into it', async ({
+  page,
+  context,
+  baseURL,
+}) => {
+  await page.goto('./');
+  await page.getByTestId('roll-button').click();
+  await expect(page.getByTestId('roll-total')).toBeVisible();
+  await page.evaluate(() => Object.assign(window, { stillTheSamePage: true }));
+  const reloaded = page.waitForEvent('load');
+
+  const newer = await context.newPage();
+  await newer.goto(`${baseURL}robots.txt`);
+  // What a newer build does when it opens: ask for the database at a higher version.
+  const outcome = await newer.evaluate(
+    () =>
+      new Promise<string>((resolve) => {
+        const probe = indexedDB.open('dicebuddy');
+        probe.onsuccess = () => {
+          const version = probe.result.version;
+          probe.result.close();
+          const upgrade = indexedDB.open('dicebuddy', version + 1);
+          upgrade.onblocked = () => resolve('blocked');
+          upgrade.onerror = () => resolve(`failed: ${upgrade.error?.name}`);
+          upgrade.onsuccess = () => {
+            upgrade.result.close();
+            resolve('upgraded');
+          };
+        };
+      }),
+  );
+  expect(outcome).toBe('upgraded');
+  await reloaded;
+  expect(await page.evaluate(() => 'stillTheSamePage' in window)).toBe(false);
+});
+
+// Private windows and browsers set to block site data refuse both IndexedDB and localStorage, and say so by throwing.
+test.describe('when the browser keeps no site data', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      const refuse = () => {
+        throw new DOMException('The operation is insecure.', 'SecurityError');
+      };
+      Object.defineProperty(window, 'localStorage', { get: refuse });
+      Object.defineProperty(IDBFactory.prototype, 'open', { value: refuse });
+    });
+  });
+
+  test('says so, and still rolls, logs the session, and changes language and theme for the visit', async ({
+    page,
+  }) => {
+    await page.goto('./');
+    await expect(page.getByTestId('storage-banner')).toHaveText(
+      'This browser does not let DiceBuddy store data. Rolls are kept until you close the page.',
+    );
+    await page.getByTestId('pool-builder-input').fill('2d8');
+    await page.getByTestId('roll-button').click();
+    await expect(page.getByTestId('roll-total')).toBeVisible();
+    await page.getByTestId('roll-button').click();
+    // A client-side move keeps the visit, and with it what the memory store holds.
+    await page.getByTestId('nav-session').click();
+    await expect(page.getByTestId('log-entry')).toHaveCount(2);
+    await chooseLanguage(page, 'de');
+    await expect(page.getByTestId('storage-banner')).not.toContainText(
+      'This browser',
+    );
+    // System (light here), then Light, then Dark.
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await page.getByTestId('theme-toggle').click();
+    await page.getByTestId('theme-toggle').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.getByTestId('settings-link').click();
+    await expect(
+      page.getByText(
+        'Speicher ist nicht verfügbar: Daten gehen beim Schließen verloren.',
+      ),
+    ).toBeVisible();
+  });
+});
+
+test('a full device says the roll was not saved, and still shows it', async ({
+  page,
+}) => {
+  await page.goto('./');
+  await page.getByTestId('roll-button').click();
+  await expect(page.getByTestId('roll-total')).toBeVisible();
+  await expect(page.getByTestId('storage-banner')).toHaveCount(0);
+  await page.evaluate(() => {
+    IDBObjectStore.prototype.put = () => {
+      throw new DOMException(
+        'The quota has been exceeded.',
+        'QuotaExceededError',
+      );
+    };
+  });
+  await page.getByTestId('roll-button').click();
+  await expect(page.getByTestId('storage-banner')).toHaveText(
+    'The device storage is full. New rolls could not be saved; export or delete old sessions.',
+  );
+  await expect(page.getByTestId('roll-total')).toBeVisible();
 });
