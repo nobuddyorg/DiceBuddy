@@ -163,7 +163,7 @@ test.describe('3D dice', () => {
     const dice = page.getByTestId('dice-3d');
     await expect(dice.locator('canvas')).toHaveCount(1, CANVAS);
     await expect(dice).toContainText(/continue/);
-    // At rest, the throw does not end by itself: long past the whole animation (2.6 s) the dice are still there.
+    // At rest, the throw does not end by itself: long past the whole animation (1.7 s) the dice are still there.
     await expect(dice).toHaveAttribute('data-state', 'resting', CANVAS);
     await page.waitForTimeout(3_000);
     await expect(dice).toHaveAttribute('data-state', 'resting');
@@ -172,6 +172,42 @@ test.describe('3D dice', () => {
     await dice.click();
     await expect(dice).toHaveCount(0);
     await expect(page.getByTestId('roll-total')).toBeVisible();
+  });
+
+  test('the numbers show as soon as the dice land, while the dice still stand over them', async ({
+    page,
+  }) => {
+    await page.goto('./');
+    test.skip(!(await hasWebGL(page)), 'This browser has no WebGL 2.');
+    await page.getByTestId('pool-builder-input').fill('2d6');
+    // Notes, every frame, whether the total was seen while the dice were still there and not yet giving way.
+    await page.evaluate(() => {
+      const marks = window as unknown as { seenUnderDice?: boolean };
+      marks.seenUnderDice = false;
+      const look = () => {
+        const total = document.querySelector<HTMLElement>(
+          '[data-testid="roll-total"]',
+        );
+        if (
+          document.querySelector(
+            '[data-testid="dice-3d"]:not([data-state="fading"])',
+          ) &&
+          total?.checkVisibility({ visibilityProperty: true })
+        )
+          marks.seenUnderDice = true;
+        if (!marks.seenUnderDice) requestAnimationFrame(look);
+      };
+      requestAnimationFrame(look);
+    });
+    await page.getByTestId('roll-button').click();
+    const dice = page.getByTestId('dice-3d');
+    await expect(dice.locator('canvas')).toHaveCount(1, CANVAS);
+    await expect(dice).toHaveCount(0, CANVAS);
+    expect(
+      await page.evaluate(
+        () => (window as unknown as { seenUnderDice?: boolean }).seenUnderDice,
+      ),
+    ).toBe(true);
   });
 
   test('table mode throws 3D dice once switched on there, and not before', async ({

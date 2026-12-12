@@ -80,7 +80,7 @@ interface Current {
   readonly clip?: ClipRecording;
 }
 
-/** `resting`: the dice have landed and are held until the tap; the result shows under them meanwhile. */
+/** `resting`: the dice have landed; the result shows under them while they stay (a moment, or until the tap). */
 type Phase = 'idle' | 'throwing' | 'resting' | 'fading';
 
 /**
@@ -184,29 +184,29 @@ export function useDiceThrow(tilt?: () => Tilt | undefined) {
     [colourOf, release],
   );
 
-  // Once landed (read aloud), whether the dice then give way or are held at rest for the tap.
-  const onLanded = useCallback((key: string) => {
+  // The result read aloud, once: on landing, or when the dice give way sooner (skipped, or not drawn at all).
+  const readAloud = useCallback((key: string) => {
     if (active.current !== key) return;
     const landed = landing.current;
     landing.current = undefined;
     landed?.();
   }, []);
+  // The dice are at rest: the numbers need not wait for them to go, they show under them from here on.
+  const onLanded = useCallback(
+    (key: string) => {
+      if (active.current !== key) return;
+      setPhase((phase) => (phase === 'throwing' ? 'resting' : phase));
+      readAloud(key);
+    },
+    [readAloud],
+  );
   const onSettled = useCallback(
     (key: string) => {
       if (active.current !== key) return;
       setPhase('fading');
-      onLanded(key);
+      readAloud(key);
     },
-    [onLanded],
-  );
-  // Held at rest until the tap: the dice have landed, so the result need not wait for the tap to show.
-  const onRest = useCallback(
-    (key: string) => {
-      if (active.current !== key) return;
-      setPhase('resting');
-      onLanded(key);
-    },
-    [onLanded],
+    [readAloud],
   );
   const onDone = useCallback((key: string) => {
     if (active.current !== key) return;
@@ -222,8 +222,8 @@ export function useDiceThrow(tilt?: () => Tilt | undefined) {
             key={current.key}
             current={current}
             fading={phase === 'fading'}
+            onLanded={onLanded}
             onSettled={onSettled}
-            onRest={onRest}
             onDone={onDone}
             settings={settings}
           />,
@@ -249,15 +249,15 @@ export function useDiceThrow(tilt?: () => Tilt | undefined) {
 function DiceOverlay({
   current,
   fading,
+  onLanded,
   onSettled,
-  onRest,
   onDone,
   settings,
 }: {
   current: Current;
   fading: boolean;
+  onLanded: (key: string) => void;
   onSettled: (key: string) => void;
-  onRest: (key: string) => void;
   onDone: (key: string) => void;
   settings: Settings;
 }) {
@@ -304,6 +304,7 @@ function DiceOverlay({
                   cue,
                 );
             },
+            onLanded: () => onLanded(key),
             onSettled: () => onSettled(key),
             onDone: () => {
               clip?.finish();
@@ -314,7 +315,6 @@ function DiceOverlay({
               // A clip ends where the dice land, not at the tap that clears them.
               clip?.finish();
               setResting(true);
-              onRest(key);
             },
           },
           { stay: settingsRef.current.diceUntilTap },
@@ -354,7 +354,7 @@ function DiceOverlay({
       skip?.();
       release?.();
     };
-  }, [current, onSettled, onRest, onDone]);
+  }, [current, onLanded, onSettled, onDone]);
 
   return (
     <div
