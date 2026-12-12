@@ -151,7 +151,7 @@ test.describe('3D dice', () => {
     await expect(page.getByTestId('roll-total')).toBeVisible();
   });
 
-  test('with "keep the dice until I tap" they wait at rest, the numbers held back, until the tap', async ({
+  test('with "keep the dice until I tap" they wait at rest until the tap, the numbers under them once they land', async ({
     page,
   }) => {
     await page.goto('settings/');
@@ -167,7 +167,8 @@ test.describe('3D dice', () => {
     await expect(dice).toHaveAttribute('data-state', 'resting', CANVAS);
     await page.waitForTimeout(3_000);
     await expect(dice).toHaveAttribute('data-state', 'resting');
-    await expect(page.getByTestId('roll-total')).not.toBeVisible();
+    // Landed, the dice no longer hide the result: it shows under them, behind the veil, before the tap.
+    await expect(page.getByTestId('roll-total')).toBeVisible();
     await dice.click();
     await expect(dice).toHaveCount(0);
     await expect(page.getByTestId('roll-total')).toBeVisible();
