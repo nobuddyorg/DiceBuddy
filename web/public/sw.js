@@ -1,5 +1,8 @@
 // Every page and the bundle are precached at install; then cache-first for hashed `_next/static/**`, network-first for the rest, one cache per build.
 // A world skin's fonts are not precached: cache-first into a cache of their own that outlives builds, filled when someone picks that skin.
+// A new build takes over open pages at once, but a page still runs the code it loaded: when it later loads a chunk of
+// its own build (three.js on the first throw, a skin's renderer), Pages no longer has it. So the build before keeps
+// its cache, from which those chunks still come, until the next build replaces it.
 
 const CACHE_PREFIX = 'dicebuddy-';
 
@@ -15,8 +18,18 @@ const CACHE_NAME = cacheNameFor(self.location.search);
 const SKIN_CACHE = `${CACHE_PREFIX}skins-v1`;
 
 // The prefix spares other sites' caches: every project page of an account shares one github.io origin.
-function isStaleCache(key, current) {
-  return key.startsWith(CACHE_PREFIX) && key !== current && key !== SKIN_CACHE;
+function isBuildCache(key) {
+  return key.startsWith(CACHE_PREFIX) && key !== SKIN_CACHE;
+}
+
+/**
+ * The build caches to delete once `current` is active: all but `current` and the newest of the others, the one the
+ * pages open before this build was deployed still load their chunks from. `keys` come oldest first, as
+ * CacheStorage lists them (in the order they were created).
+ */
+function staleCaches(keys, current) {
+  const older = keys.filter((key) => isBuildCache(key) && key !== current);
+  return older.slice(0, -1);
 }
 
 function isSkinAsset(pathname) {
@@ -113,9 +126,7 @@ self.addEventListener('activate', (event) => {
       .keys()
       .then((keys) =>
         Promise.all(
-          keys
-            .filter((key) => isStaleCache(key, CACHE_NAME))
-            .map((key) => caches.delete(key)),
+          staleCaches(keys, CACHE_NAME).map((key) => caches.delete(key)),
         ),
       )
       .then(() => self.clients.claim()),

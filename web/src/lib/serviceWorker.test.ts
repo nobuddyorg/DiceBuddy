@@ -259,25 +259,73 @@ describe('installing', () => {
 });
 
 describe('activating', () => {
-  it('deletes the caches of older builds, keeps the skins’ fonts and other sites’ caches, and takes over open pages', async () => {
+  it('deletes the caches of older builds but the last, keeps the skins’ fonts and other sites’ caches, and takes over open pages', async () => {
     const site = fakeSite(SITE_FILES);
     const caches = new FakeCacheStorage(site);
     for (const name of [
-      'dicebuddy-b1',
       'dicebuddy-unversioned',
       'dicebuddy-skins-v1',
+      'dicebuddy-b0',
       'other-site-cache',
+      'dicebuddy-b1',
     ])
       await caches.open(name);
     const worker = loadWorker(site, 'b2', caches);
     await worker.lifecycle('install');
     await worker.lifecycle('activate');
     expect([...caches.stores.keys()].sort()).toEqual([
+      'dicebuddy-b1',
       'dicebuddy-b2',
       'dicebuddy-skins-v1',
       'other-site-cache',
     ]);
     expect(worker.self.clients.claim).toHaveBeenCalled();
+  });
+
+  it('keeps every cache on a first install, when there is no build before', async () => {
+    const site = fakeSite(SITE_FILES);
+    const caches = new FakeCacheStorage(site);
+    await caches.open('dicebuddy-skins-v1');
+    const worker = loadWorker(site, 'b1', caches);
+    await worker.lifecycle('install');
+    await worker.lifecycle('activate');
+    expect([...caches.stores.keys()].sort()).toEqual([
+      'dicebuddy-b1',
+      'dicebuddy-skins-v1',
+    ]);
+  });
+
+  it('after a deploy, still serves a page of the build before the chunks it loads late, which the site no longer has', async () => {
+    const oldSite = fakeSite({
+      ...SITE_FILES,
+      'precache.json': JSON.stringify([
+        ...MANIFEST,
+        '_next/static/chunks/old-stage.js',
+      ]),
+      '_next/static/chunks/old-stage.js': 'old three.js chunk',
+    });
+    const caches = new FakeCacheStorage(oldSite);
+    const before = loadWorker(oldSite, 'b1', caches);
+    await before.lifecycle('install');
+    await before.lifecycle('activate');
+
+    // The deploy: the site now serves only build b2, whose worker takes over the open page of b1.
+    const newSite = fakeSite(SITE_FILES);
+    const after = loadWorker(newSite, 'b2', caches);
+    await after.lifecycle('install');
+    await after.lifecycle('activate');
+    const late = await after.request(
+      `${SCOPE}_next/static/chunks/old-stage.js`,
+    );
+    expect(late?.status).toBe(200);
+    expect(await late?.text()).toBe('old three.js chunk');
+
+    // The deploy after that lets the build before last go.
+    const third = loadWorker(newSite, 'b3', caches);
+    await third.lifecycle('install');
+    await third.lifecycle('activate');
+    expect(caches.stores.has('dicebuddy-b1')).toBe(false);
+    expect(caches.stores.has('dicebuddy-b2')).toBe(true);
   });
 });
 
