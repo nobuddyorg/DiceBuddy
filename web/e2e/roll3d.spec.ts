@@ -44,6 +44,15 @@ async function freeze(page: Page) {
   }).toPass();
 }
 
+/**
+ * Picks a world skin in Settings. With motion welcome, the look changes through a view transition, which a software GPU
+ * on a busy CI runner can take longer than the default five seconds to capture and draw.
+ */
+async function chooseSkin(page: Page, skin: string) {
+  await page.getByTestId(`skin-${skin}`).click();
+  await expect(page.locator('html')).toHaveAttribute('data-skin', skin, CANVAS);
+}
+
 test.describe('3D dice', () => {
   // Every test here compiles shaders and draws with a software GPU on CI, which takes its time on a busy runner.
   test.beforeEach(() => test.slow());
@@ -362,8 +371,7 @@ test.describe('3D dice', () => {
   }) => {
     await page.goto('settings/');
     test.skip(!(await hasWebGL(page)), 'This browser has no WebGL 2.');
-    await page.getByTestId('skin-western').click();
-    await expect(page.locator('html')).toHaveAttribute('data-skin', 'western');
+    await chooseSkin(page, 'western');
     const table = page.getByTestId('setting-skin-table');
     await expect(table).toBeChecked();
     await table.uncheck();
@@ -380,8 +388,7 @@ test.describe('3D dice', () => {
   }) => {
     await page.goto('settings/');
     test.skip(!(await hasWebGL(page)), 'This browser has no WebGL 2.');
-    await page.getByTestId('skin-ocean').click();
-    await expect(page.locator('html')).toHaveAttribute('data-skin', 'ocean');
+    await chooseSkin(page, 'ocean');
     await page.goto('./');
     await page.getByTestId('roll-button').click();
     const dice = page.getByTestId('dice-3d');
@@ -394,8 +401,7 @@ test.describe('3D dice', () => {
   }) => {
     await page.goto('settings/');
     test.skip(!(await hasWebGL(page)), 'This browser has no WebGL 2.');
-    await page.getByTestId('skin-desert').click();
-    await expect(page.locator('html')).toHaveAttribute('data-skin', 'desert');
+    await chooseSkin(page, 'desert');
     await expect
       .poll(() => page.evaluate(() => localStorage.getItem('appearance') ?? ''))
       .toContain('"skin":"desert"');
@@ -413,11 +419,7 @@ test.describe('3D dice', () => {
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto('settings/');
     test.skip(!(await hasWebGL(page)), 'This browser has no WebGL 2.');
-    await page.getByTestId('skin-cyberpunk').click();
-    await expect(page.locator('html')).toHaveAttribute(
-      'data-skin',
-      'cyberpunk',
-    );
+    await chooseSkin(page, 'cyberpunk');
     // The dice stay until tapped, so the test can look at them at rest.
     await page.getByTestId('setting-dice-until-tap').click();
     await settingsStored(page, (settings) => settings.diceUntilTap === true);
@@ -435,8 +437,7 @@ test.describe('3D dice', () => {
   test('the arcane dice land on their star cloth', async ({ page }) => {
     await page.goto('settings/');
     test.skip(!(await hasWebGL(page)), 'This browser has no WebGL 2.');
-    await page.getByTestId('skin-arcane').click();
-    await expect(page.locator('html')).toHaveAttribute('data-skin', 'arcane');
+    await chooseSkin(page, 'arcane');
     await settingsStored(
       page,
       (settings) =>
