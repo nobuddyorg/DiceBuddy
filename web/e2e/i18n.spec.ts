@@ -94,3 +94,40 @@ for (const lang of LANGUAGES)
     }
     expect(found).toEqual([]);
   });
+
+test('a page opens straight in the reader’s language, whose dictionary comes after the page', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('lang', 'de');
+    // What the page shows the moment the opening (lib/boot.ts) takes the cover off. Watched from the document itself:
+    // this runs before there is an <html> element.
+    new MutationObserver(() => {
+      const state = window as unknown as { firstShown?: string };
+      const root = document.documentElement;
+      if (state.firstShown === undefined && !root.hasAttribute('data-booting'))
+        state.firstShown = [...document.querySelectorAll('header, main, nav')]
+          .map((element) => element.textContent)
+          .join(' ');
+    }).observe(document, {
+      attributes: true,
+      subtree: true,
+      attributeFilter: ['data-booting'],
+    });
+  });
+  // The German dictionary comes late, long after the saved data is in.
+  await page.route('**/_next/static/chunks/*.js', async (route) => {
+    const response = await route.fetch();
+    const body = await response.text();
+    if (body.includes('Würfeln'))
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.fulfill({ response, body });
+  });
+  await page.goto('./calculator/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+  const firstShown = await page.evaluate(
+    () => (window as unknown as { firstShown?: string }).firstShown,
+  );
+  expect(firstShown).toContain('Rechner');
+  expect(firstShown).not.toContain('Calculator');
+});

@@ -55,17 +55,21 @@ npm run icons      # re-render the icons and preview.png from public/logo.svg
 
 - `src/engine/` is the maths: pure TypeScript with no React or storage, held to 100 % test coverage.
 - `src/storage/` is IndexedDB behind a small interface, with versioned migrations for the database and for exports.
-- `src/state/`, `src/share/`, `src/components/` and `src/app/` are the app around it.
-- `src/i18n/` holds every string of the app, one dictionary per language (`en.json`, `de.json`), and the registry of languages ([`languages.ts`](web/src/i18n/languages.ts)).
+- `src/state/` works out what the pages show from the stored records; `AppState.tsx` holds the data and writes every change.
+- `src/appearance/`, `src/feedback/`, `src/share/`, `src/smartdice/`, `src/camera/` and `src/effects/` are the look, the sound, shared sessions, smart dice, the camera reader and the canvas effects; `src/lib/` holds small shared helpers.
+- `src/components/` and `src/app/` are the UI and the routes.
+- `src/i18n/` holds every string of the app, one dictionary per language (`en.json`, `de.json`, …), and the registry of languages ([`languages.ts`](web/src/i18n/languages.ts)).
+
+[`web/ARCHITECTURE.md`](web/ARCHITECTURE.md) says what goes where, the rules between the folders (checked by ESLint), and how the app loads and works offline.
 
 ### Adding a language
 
 1. Copy `web/src/i18n/en.json` to `web/src/i18n/<code>.json` (the ISO 639-1 code, e.g. `fr`) and translate every string, keeping each `{placeholder}`.
 2. Counted strings come as `key` and `key_one` in English. Give the forms the language needs by its CLDR plural rules: `key` is "other", and each further category gets a suffix (`_zero`, `_one`, `_two`, `_few`, `_many`). Polish needs `key_one`, `key_few`, `key_many` and `key`; French, Spanish and Italian `key_one`, `key_many` and `key`; Dutch `key_one` and `key`.
-3. Import the file in [`languages.ts`](web/src/i18n/languages.ts) and add one entry: `{ code: 'fr', name: 'Français', dictionary: fr }`, the name written in the language itself.
+3. Add one entry to the registry in [`languages.ts`](web/src/i18n/languages.ts): `{ code: 'fr', name: 'Français', load: () => import('./fr.json') }`, the name written in the language itself.
 4. Run `npx vitest run src/i18n` in `web/`: it lists every missing, extra or mismatched string and plural form.
 
-The pickers, the command palette, the pre-paint script that sets `<html lang>` and the layout tests read the registry; nothing else needs to change. Dictionaries are bundled with the app, never fetched.
+The pickers, the command palette, the pre-paint script that sets `<html lang>` and the layout tests read the registry; nothing else needs to change. Each dictionary is a chunk of the app's own bundle, loaded when the language is first used and precached for offline use like the rest; nothing comes from anywhere else.
 
 CI ([`ci.yml`](.github/workflows/ci.yml)) builds, type-checks, checks formatting, lints, runs the unit tests with coverage, and in six parallel parts the Playwright suite on desktop and phone Chromium: every page through axe in both themes, offline use, and a two-device shared session. [`pages-deploy.yml`](.github/workflows/pages-deploy.yml) deploys to GitHub Pages only a commit on `main` that passed CI, then runs the tests tagged `@live` against the live site: every page, offline use, links and the device APIs that need https.
 

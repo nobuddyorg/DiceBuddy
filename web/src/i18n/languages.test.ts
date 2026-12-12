@@ -1,7 +1,7 @@
 import { runInNewContext } from 'node:vm';
 
 import fc from 'fast-check';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import de from './de.json';
 import en from './en.json';
@@ -16,6 +16,7 @@ import {
   LANGUAGE_STORAGE_KEY,
   LANGUAGES,
   languageInitScript,
+  loadDictionary,
   nativeName,
   pickLanguage,
 } from './languages';
@@ -27,14 +28,28 @@ describe('the registry', () => {
     expect(LANGUAGE_STORAGE_KEY).toBe('lang');
   });
 
-  it('hands out each language’s dictionary and own name', () => {
-    expect(dictionaryFor('en')).toBe(en);
-    expect(dictionaryFor('de')).toBe(de);
+  it('names each language in itself', () => {
     expect(nativeName('en')).toBe('English');
     expect(nativeName('de')).toBe('Deutsch');
-    for (const entry of LANGUAGE_REGISTRY) {
-      expect(dictionaryFor(entry.code)).toBe(entry.dictionary);
+    for (const entry of LANGUAGE_REGISTRY)
       expect(nativeName(entry.code)).toBe(entry.name);
+  });
+
+  it('has English at hand from the start, and fetches every other dictionary once, when it is first asked for', async () => {
+    expect(dictionaryFor('en')).toBe(en);
+    expect(dictionaryFor('de')).toBeUndefined();
+    expect(await loadDictionary('en')).toBe(en);
+    const german = await loadDictionary('de');
+    expect(german).toEqual(de);
+    expect(dictionaryFor('de')).toBe(german);
+    const fetch = vi.spyOn(LANGUAGE_REGISTRY[1], 'load');
+    expect(await loadDictionary('de')).toBe(german);
+    expect(fetch).not.toHaveBeenCalled();
+    fetch.mockRestore();
+    for (const entry of LANGUAGE_REGISTRY) {
+      const dictionary = await loadDictionary(entry.code);
+      expect(dictionary).toEqual((await entry.load()).default);
+      expect(dictionaryFor(entry.code)).toBe(dictionary);
     }
   });
 

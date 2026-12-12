@@ -4,9 +4,17 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import en from './en.json';
-import { baseLanguage, LANGUAGE_REGISTRY } from './languages';
+import { baseLanguage, LANGUAGE_REGISTRY, loadDictionary } from './languages';
 import { pluralKey, pluralVariants, splitPluralKey } from './plural';
 import type { TranslationTree } from './translate';
+
+/** Every registered language with its dictionary, as the app loads it. */
+const DICTIONARIES = await Promise.all(
+  LANGUAGE_REGISTRY.map(async (entry) => ({
+    ...entry,
+    dictionary: await loadDictionary(entry.code),
+  })),
+);
 
 /**
  * Every registered dictionary is complete: exactly en.json's strings, each with the same placeholders, and every
@@ -103,7 +111,7 @@ describe('the language registry', () => {
     expect(files).toEqual(
       LANGUAGE_REGISTRY.map((entry) => `${entry.code}.json`).sort(),
     );
-    for (const { code, dictionary } of LANGUAGE_REGISTRY)
+    for (const { code, dictionary } of DICTIONARIES)
       expect(
         JSON.parse(
           readFileSync(`${import.meta.dirname}/${code}.json`, 'utf8'),
@@ -137,7 +145,7 @@ describe('en.json', () => {
   });
 });
 
-describe.each(LANGUAGE_REGISTRY.map((entry) => [entry.code, entry] as const))(
+describe.each(DICTIONARIES.map((entry) => [entry.code, entry] as const))(
   'the %s dictionary',
   (code, { dictionary }) => {
     const strings = new Map(entries(dictionary));
