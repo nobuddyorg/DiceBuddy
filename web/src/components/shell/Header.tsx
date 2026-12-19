@@ -53,7 +53,7 @@ export function Header() {
       // Named, so a page transition slides the page underneath and the header stays put (globals.css).
       style={{ viewTransitionName: 'site-header' }}
     >
-      <div className="mx-auto flex max-w-3xl items-center gap-1 px-3 py-1">
+      <div className="mx-auto flex max-w-3xl items-center gap-1 px-3 py-1 lg:max-w-5xl lg:px-7">
         <Link
           href="/"
           transitionTypes={['page-fade']}
