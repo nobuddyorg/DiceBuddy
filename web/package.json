@@ -52,6 +52,12 @@
     "vitest": "^5.1.2"
   },
   "overrides": {
-    "playwright-core": "$playwright"
+    "playwright-core": "$playwright",
+    "@stryker-mutator/core": {
+      "minimatch": "11.0.13"
+    },
+    "typed-rest-client": {
+      "qs": "6.17.2"
+    }
   }
 }
