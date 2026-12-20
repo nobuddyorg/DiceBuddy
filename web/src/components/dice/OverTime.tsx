@@ -24,6 +24,7 @@ import {
 import { Figure, Formula, InfoButton, Inputs } from '../ui/Info';
 import { input, label } from '../ui/classes';
 import { LabFrame, biasFill } from './LabFrame';
+import { OrderOfRolls } from './OrderOfRolls';
 
 const WIDTH = 400;
 const HEIGHT = 240;
@@ -60,7 +61,10 @@ function WithInfo({
   );
 }
 
-/** How the die behaved over time: the funnel of running shares, the evidence trail, and drift between windows. */
+/**
+ * How the die behaved over time: the funnel of running shares, the evidence trail, drift between windows, and whether
+ * a roll depends on the one before.
+ */
 export function OverTime({
   faces,
   sequence,
@@ -226,6 +230,8 @@ export function OverTime({
           }
         />
       )}
+
+      <OrderOfRolls faces={faces} sequence={sequence} />
     </div>
   );
 }

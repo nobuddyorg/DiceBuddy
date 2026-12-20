@@ -1360,6 +1360,29 @@
       "early": "Pierwsza połowa",
       "late": "Druga połowa"
     },
+    "order": {
+      "title": "Kolejność rzutów",
+      "intro": "Czy rzut zależy od poprzedniego? Testy powyżej liczą ścianki, te patrzą na ich kolejność.",
+      "oneFace": "Jak dotąd wypadła tylko jedna ścianka, więc kolejność rzutów jeszcze nic nie mówi.",
+      "expected": "Oczekiwane",
+      "repeats": {
+        "label": "Znowu ta sama ścianka",
+        "info": "Liczy, jak często rzut pokazuje tę samą ściankę co rzut poprzedni, i porównuje to z każdą kolejnością tych samych rzutów. Liczba wypadnięć każdej ścianki zostaje więc taka, jaka jest, a obciążona kość nie wygląda jak kość, która się ślizga. Zbyt wiele powtórzeń wskazuje na rzut, w którym kość się ślizga zamiast toczyć; zbyt mało – na wyniki ułożone lub zapisane ręcznie zamiast wyrzuconych. Dwustronny, z przybliżenia normalnego z dokładną średnią i wariancją. To wskaźnik na jedno spojrzenie, jak połowy powyżej.",
+        "observed": "Powtórzenia",
+        "notYet": "Test powtórzeń zaczyna się od {needed} rzutów.",
+        "fine": "Ta sama ścianka dwa razy z rzędu: {observed}, przy oczekiwanych {expected} dla tych rzutów – nic niezwykłego.",
+        "often": "Ta sama ścianka dwa razy z rzędu: {observed}, przy oczekiwanych {expected} – więcej niż z przypadku. Kość może się ślizgać zamiast toczyć: rzucaj mocniej albo z kubka.",
+        "rarely": "Ta sama ścianka dwa razy z rzędu: {observed}, przy oczekiwanych {expected} – mniej niż z przypadku, jak przy wynikach ułożonych lub zapisanych ręcznie zamiast wyrzuconych."
+      },
+      "pairs": {
+        "label": "Ścianka po ściance",
+        "info": "Zestawia każdą ściankę ze ścianką, która wypadła tuż po niej – tabela k × k par – i sprawdza, czy następna ścianka zależy od poprzedniej (test niezależności chi-kwadrat; Anderson i Goodman 1957). Wykrywa kość, która chętnie ląduje na tej samej, przeciwległej lub sąsiedniej ściance. Potrzebuje około pięciu par na pole tabeli, czyli około 5k² rzutów. To wskaźnik na jedno spojrzenie, jak połowy powyżej.",
+        "largest": "Największa nadwyżka (zaobserwowane / oczekiwane)",
+        "notYet": "Test ścianka po ściance zaczyna się od {needed} rzutów: każda z {cells} par ścianek potrzebuje około pięciu rzutów.",
+        "fine": "Żadna ścianka nie faworyzuje następnej. Największa nadwyżka: {from} → {to}, {observed} przy oczekiwanych {expected}.",
+        "suspicious": "Następna ścianka zależy od poprzedniej: {from} → {to}, {observed} przy oczekiwanych {expected}."
+      }
+    },
     "card": {
       "title": "Raport i dane",
       "help": "Obrazek z testem tej kości do udostępnienia: nazwa, werdykt, wskaźniki i każda ścianka z przedziałem. Powstaje na tym urządzeniu.",
