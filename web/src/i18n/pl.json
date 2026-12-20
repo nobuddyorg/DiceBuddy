@@ -71,7 +71,8 @@
     "saveHintText": "Włącz ulubione, by zachować go pod nazwą i wybierać jednym dotknięciem.",
     "saveHintEnable": "Włącz ulubione",
     "saveHintDismiss": "Nie teraz",
-    "removeModifier": "Usuń modyfikator {modifier}"
+    "removeModifier": "Usuń modyfikator {modifier}",
+    "removeDieCount": "Usuń jedną kość {die} ({count} w puli)"
   },
   "notation": {
     "empty": "Dodaj co najmniej jedną kość.",
@@ -118,7 +119,9 @@
     "groups": "Kości według rodzaju",
     "groupAtLeast": "{value} lub więcej: {percent}",
     "extrasHint": "Gracze, tryb stołu, testy uczciwości i więcej to dodatki, które na początku są wyłączone.",
-    "extrasLink": "Wybierz dodatki"
+    "extrasLink": "Wybierz dodatki",
+    "thisSession": "Ta sesja",
+    "openSession": "Otwórz sesję"
   },
   "odds": {
     "exactly": "Dokładnie",
@@ -197,7 +200,8 @@
       "mode": "Suma z największą szansą. Kilka sum może remisować: na pojedynczej kości każda ścianka jest najbardziej prawdopodobna.",
       "median": "Wartość, którą osiąga lub której nie przekracza połowa wszystkich rzutów.",
       "percentile": "p-ty percentyl to najmniejsza suma, której nie przekracza część p wszystkich rzutów: przy 5 % tylko jeden rzut na dwadzieścia jest niższy, przy 95 % jeden na dwadzieścia jest wyższy."
-    }
+    },
+    "sd": "Jak daleko od średniej zwykle wypada rzut: pierwiastek ze średniej kwadratowej odległości."
   },
   "manual": {
     "title": "Wpisz wyniki prawdziwych kości",
@@ -454,7 +458,31 @@
     "symbolsNoSum": "Te kości mają symbole, więc nie mają sumy. Zapytaj zamiast tego, ile kości pokazuje daną ściankę.",
     "compare": "Porównanie",
     "best": "najlepsza",
-    "answerFor": "{chance} przy {pool}"
+    "answerFor": "{chance} przy {pool}",
+    "sentence": {
+      "chancesSum": "Jaka jest szansa, że {dice} da sumę {comparison} {value}?",
+      "chancesCount": "Jaka jest szansa, że co najmniej {count} z {dice} pokaże {face}?",
+      "untilSum": "Ile rzutów, aż {dice} da sumę {comparison} {value}?",
+      "untilCount": "Ile rzutów, aż co najmniej {count} z {dice} pokaże {face}?",
+      "rolls": "Dozwolone rzuty: {rolls}",
+      "reverse": "Które kości dają {target} % szansy, że suma wyniesie {comparison} {value}?",
+      "or": "lub"
+    },
+    "stepDown": "O jeden mniej: {name}",
+    "stepUp": "O jeden więcej: {name}",
+    "thePool": "pula",
+    "addTo": "Kości — {pool}",
+    "answer": "Odpowiedź",
+    "chartFor": "Wykres dla",
+    "clickBar": "Kliknij słupek lub wiersz tabeli, aby o niego zapytać.",
+    "everyTotal": "Każda suma: {pool}",
+    "everyCount": "Każda liczba: {pool}",
+    "total": "Suma",
+    "diceCountColumn": "Kości",
+    "askAbout": "Zapytaj o {value}",
+    "never": "nigdy",
+    "always": "za każdym razem",
+    "oneIn": "około 1 na {n}"
   },
   "until": {
     "setup": "Co liczy się jako sukces?",
@@ -468,7 +496,11 @@
     "within_one": "Limit rzutów: {count}",
     "within_few": "Limit rzutów: {count}",
     "within_many": "Limit rzutów: {count}",
-    "forChance": "Rzuty dla szansy {chance}"
+    "forChance": "Rzuty dla szansy {chance}",
+    "chart": "Szansa na sukces w n rzutach",
+    "chartDescription": "Każdy słupek to szansa na co najmniej jeden sukces w tylu rzutach. Zakreskowane są dozwolone rzuty.",
+    "chartValue": "Szansa w n rzutach",
+    "clickBar": "Kliknij słupek, aby ustawić dozwolone rzuty."
   },
   "reverse": {
     "setup": "Jakie kości dają taką szansę?",
@@ -477,7 +509,9 @@
     "range": "Przeszukiwane są pule do {max} kości.",
     "results": "Najbliżej {target} dla: {condition}",
     "infoTitle": "Szansa dla {pool}",
-    "gap": "Różnica"
+    "gap": "Różnica",
+    "use": "Użyj",
+    "useLabel": "Otwórz {pool} w Szansach"
   },
   "dice": {
     "title": "Kości",

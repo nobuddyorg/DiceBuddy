@@ -102,6 +102,13 @@
       calc(5rem + env(safe-area-inset-bottom));
   }
 
+  /* On a wide screen the bar is a rail at the side (AppShell): nothing covers the bottom of the page. */
+  @media (width >= 64rem) {
+    html {
+      scroll-padding-block-end: 1rem;
+    }
+  }
+
   /* The stream overlay (/overlay/), an OBS browser source: nothing behind its cards but the stream. */
   html[data-overlay] {
     background: transparent;

@@ -69,7 +69,8 @@
     "saveHintText": "Schalte Favoriten ein, um es unter einem Namen zu behalten und mit einem Tipp wieder auszuwählen.",
     "saveHintEnable": "Favoriten einschalten",
     "saveHintDismiss": "Nicht jetzt",
-    "removeModifier": "Die {modifier} entfernen"
+    "removeModifier": "Die {modifier} entfernen",
+    "removeDieCount": "Einen {die} entfernen ({count} im Pool)"
   },
   "notation": {
     "empty": "Füge mindestens einen Würfel hinzu.",
@@ -116,7 +117,9 @@
     "groups": "Würfel nach Art",
     "groupAtLeast": "{value} oder mehr: {percent}",
     "extrasHint": "Spielende, Tischmodus, Fairnesstests und mehr sind Extras, die zu Beginn ausgeschaltet sind.",
-    "extrasLink": "Extras auswählen"
+    "extrasLink": "Extras auswählen",
+    "thisSession": "Diese Runde",
+    "openSession": "Runde öffnen"
   },
   "odds": {
     "exactly": "Genau",
@@ -195,7 +198,8 @@
       "mode": "Die Summe mit der größten Chance. Mehrere Summen können gleichauf liegen: bei einem einzelnen Würfel ist jede Seite die wahrscheinlichste.",
       "median": "Der Wert, den die Hälfte aller Würfe erreicht oder unterschreitet.",
       "percentile": "Das p-te Perzentil ist die kleinste Summe, die ein Anteil p aller Würfe erreicht oder unterschreitet: bei 5 % liegt nur jeder zwanzigste Wurf darunter, bei 95 % jeder zwanzigste darüber."
-    }
+    },
+    "sd": "Wie weit ein Wurf typischerweise vom Mittelwert landet: die Wurzel aus dem mittleren quadrierten Abstand."
   },
   "manual": {
     "title": "Echte Würfel eintragen",
@@ -436,7 +440,31 @@
     "symbolsNoSum": "Diese Würfel haben Symbole, also gibt es keine Summe. Frag stattdessen, wie viele Würfel eine Seite zeigen.",
     "compare": "Vergleich",
     "best": "am besten",
-    "answerFor": "{chance} mit {pool}"
+    "answerFor": "{chance} mit {pool}",
+    "sentence": {
+      "chancesSum": "Wie hoch ist die Chance, dass {dice} eine Summe von {comparison} {value} würfelt?",
+      "chancesCount": "Wie hoch ist die Chance, dass mindestens {count} von {dice} {face} zeigen?",
+      "untilSum": "Wie viele Würfe, bis {dice} eine Summe von {comparison} {value} würfelt?",
+      "untilCount": "Wie viele Würfe, bis mindestens {count} von {dice} {face} zeigen?",
+      "rolls": "Erlaubte Würfe: {rolls}",
+      "reverse": "Welche Würfel geben {target} % Chance, dass die Summe {comparison} {value} ist?",
+      "or": "oder"
+    },
+    "stepDown": "Eins weniger: {name}",
+    "stepUp": "Eins mehr: {name}",
+    "thePool": "Pool",
+    "addTo": "Würfel für {pool}",
+    "answer": "Antwort",
+    "chartFor": "Diagramm für",
+    "clickBar": "Ein Klick auf einen Balken oder eine Tabellenzeile fragt danach.",
+    "everyTotal": "Jede Summe von {pool}",
+    "everyCount": "Jede Anzahl bei {pool}",
+    "total": "Summe",
+    "diceCountColumn": "Würfel",
+    "askAbout": "Nach {value} fragen",
+    "never": "nie",
+    "always": "jedes Mal",
+    "oneIn": "etwa 1 von {n}"
   },
   "until": {
     "setup": "Was zählt als Erfolg?",
@@ -448,7 +476,11 @@
     "withinLabel": "Erlaubte Würfe",
     "within": "Innerhalb von {count} Würfen",
     "within_one": "Innerhalb von {count} Wurf",
-    "forChance": "Würfe für {chance}"
+    "forChance": "Würfe für {chance}",
+    "chart": "Chance auf einen Erfolg in n Würfen",
+    "chartDescription": "Jeder Balken ist die Chance auf mindestens einen Erfolg in so vielen Würfen. Schraffiert sind die erlaubten Würfe.",
+    "chartValue": "Chance in n Würfen",
+    "clickBar": "Ein Klick auf einen Balken setzt die erlaubten Würfe."
   },
   "reverse": {
     "setup": "Welche Würfel ergeben diese Chance?",
@@ -457,7 +489,9 @@
     "range": "Gesucht wird in Pools mit bis zu {max} Würfeln.",
     "results": "Am nächsten an {target} für {condition}",
     "infoTitle": "Chance bei {pool}",
-    "gap": "Abstand"
+    "gap": "Abstand",
+    "use": "Nehmen",
+    "useLabel": "{pool} in Chancen öffnen"
   },
   "dice": {
     "title": "Würfel",

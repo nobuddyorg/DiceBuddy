@@ -20,6 +20,7 @@ import { Header } from './Header';
 import { Icon } from './Icon';
 import { isInArea, transitionFor, visibleAreas } from './nav';
 import { useAppearance } from './useAppearance';
+import { isWidePage } from './widePages';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -71,7 +72,10 @@ function FullShell({
     (pathname.startsWith('/timer') && (!ready || settings.features.turnTimer));
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    // On a wide screen the bottom bar becomes a rail down the left edge, and header and page move over beside it.
+    <div
+      className={`flex min-h-dvh flex-col ${tableMode ? '' : 'lg:pl-24 print:pl-0'}`}
+    >
       <Ambient />
       <OverlayBroadcast />
       <a
@@ -89,7 +93,7 @@ function FullShell({
         className={
           tableMode
             ? 'flex-1'
-            : 'mx-auto w-full max-w-3xl flex-1 px-4 pb-28 pt-5 print:max-w-none print:p-0'
+            : `mx-auto w-full max-w-3xl flex-1 px-4 pb-28 pt-5 lg:px-8 lg:pb-12 lg:pt-8 print:max-w-none print:p-0 ${isWidePage(pathname) ? 'lg:max-w-7xl' : ''}`
         }
       >
         <StorageBanner />
@@ -100,22 +104,22 @@ function FullShell({
       {!tableMode && (
         <nav
           aria-label={t('nav.label')}
-          className="glass fixed inset-x-0 bottom-0 z-40 border-t print:hidden border-border pb-[env(safe-area-inset-bottom)] shadow-[inset_0_1px_0_var(--highlight)]"
+          className="glass fixed inset-x-0 bottom-0 z-40 border-t print:hidden border-border pb-[env(safe-area-inset-bottom)] shadow-[inset_0_1px_0_var(--highlight)] lg:inset-y-0 lg:right-auto lg:w-24 lg:border-t-0 lg:border-r lg:pb-0 lg:pt-[env(safe-area-inset-top)] lg:shadow-[inset_-1px_0_0_var(--highlight)]"
           // Named, so a page transition slides the page underneath and the bar stays put (globals.css).
           style={{ viewTransitionName: 'site-nav' }}
           // The current area's pill springs open when a move lands on it, not on every page load (globals.css).
           data-moved={moved || undefined}
         >
-          <ul className="mx-auto flex max-w-3xl px-1 pt-1.5 pb-1">
+          <ul className="mx-auto flex max-w-3xl px-1 pt-1.5 pb-1 lg:flex-col lg:gap-2 lg:px-2 lg:pt-4">
             {visibleAreas(settings.features).map((area) => {
               const current = isInArea(pathname, area.href);
               return (
-                <li key={area.href} className="flex-1">
+                <li key={area.href} className="flex-1 lg:flex-none">
                   <Link
                     href={area.href}
                     aria-current={current ? 'page' : undefined}
                     transitionTypes={[transitionFor(pathname, area.href)]}
-                    className="press group flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg text-xs font-semibold text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground"
+                    className="press group flex min-h-14 lg:min-h-16 flex-col items-center justify-center gap-1 rounded-lg text-xs font-semibold text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground"
                     data-testid={area.testId}
                     {...(area.href === '/' ? quickRollPress : {})}
                   >

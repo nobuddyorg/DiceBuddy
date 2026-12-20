@@ -70,7 +70,8 @@
     "saveHintText": "Attiva i preferiti per salvarlo con un nome e riprenderlo con un tocco.",
     "saveHintEnable": "Attiva i preferiti",
     "saveHintDismiss": "Non ora",
-    "removeModifier": "Togli il {modifier}"
+    "removeModifier": "Togli il {modifier}",
+    "removeDieCount": "Togli un {die} ({count} nel pool)"
   },
   "notation": {
     "empty": "Aggiungi almeno un dado.",
@@ -117,7 +118,9 @@
     "groups": "Dadi per tipo",
     "groupAtLeast": "{value} o più: {percent}",
     "extrasHint": "Giocatori, modalità tavolo, test di equità e altro sono extra che partono disattivati.",
-    "extrasLink": "Scegli gli extra"
+    "extrasLink": "Scegli gli extra",
+    "thisSession": "Questa sessione",
+    "openSession": "Apri la sessione"
   },
   "odds": {
     "exactly": "Esattamente",
@@ -196,7 +199,8 @@
       "mode": "Il totale con la probabilità più grande. Più totali possono essere a pari merito: con un dado singolo ogni faccia è la più probabile.",
       "median": "Il valore che metà dei tiri raggiunge o non supera.",
       "percentile": "Il p-esimo percentile è il totale più piccolo che una quota p di tutti i tiri non supera: al 5 % solo un tiro su venti è più basso, al 95 % uno su venti è più alto."
-    }
+    },
+    "sd": "Quanto lontano dalla media cade di solito un tiro: la radice della distanza quadratica media."
   },
   "manual": {
     "title": "Inserisci dadi veri",
@@ -445,7 +449,31 @@
     "symbolsNoSum": "Questi dadi hanno simboli, quindi non c’è una somma. Chiedi invece quanti dadi mostrano una faccia.",
     "compare": "Confronto",
     "best": "migliore",
-    "answerFor": "{chance} con {pool}"
+    "answerFor": "{chance} con {pool}",
+    "sentence": {
+      "chancesSum": "Che probabilità c’è che {dice} faccia una somma {comparison} {value}?",
+      "chancesCount": "Che probabilità c’è che almeno {count} di {dice} mostrino {face}?",
+      "untilSum": "Quanti tiri finché {dice} fa una somma {comparison} {value}?",
+      "untilCount": "Quanti tiri finché almeno {count} di {dice} mostrano {face}?",
+      "rolls": "Tiri a disposizione: {rolls}",
+      "reverse": "Quali dadi danno il {target} % di probabilità che la somma sia {comparison} {value}?",
+      "or": "o"
+    },
+    "stepDown": "Uno in meno: {name}",
+    "stepUp": "Uno in più: {name}",
+    "thePool": "il pool",
+    "addTo": "Dadi per {pool}",
+    "answer": "Risposta",
+    "chartFor": "Grafico di",
+    "clickBar": "Clicca una barra o una riga della tabella per chiedere di quella.",
+    "everyTotal": "Ogni somma di {pool}",
+    "everyCount": "Ogni conteggio di {pool}",
+    "total": "Somma",
+    "diceCountColumn": "Dadi",
+    "askAbout": "Chiedi di {value}",
+    "never": "mai",
+    "always": "ogni volta",
+    "oneIn": "circa 1 su {n}"
   },
   "until": {
     "setup": "Cosa conta come successo?",
@@ -458,7 +486,11 @@
     "within": "Entro {count} tiri",
     "within_one": "Entro {count} tiro",
     "within_many": "Entro {count} di tiri",
-    "forChance": "Tiri per {chance}"
+    "forChance": "Tiri per {chance}",
+    "chart": "Probabilità di un successo entro n tiri",
+    "chartDescription": "Ogni barra è la probabilità di almeno un successo entro quei tiri. Le barre tratteggiate sono i tiri a disposizione.",
+    "chartValue": "Probabilità entro n tiri",
+    "clickBar": "Clicca una barra per impostare i tiri a disposizione."
   },
   "reverse": {
     "setup": "Quali dadi danno questa probabilità?",
@@ -467,7 +499,9 @@
     "range": "Si cercano pool fino a {max} dadi.",
     "results": "I più vicini a {target} per {condition}",
     "infoTitle": "Probabilità con {pool}",
-    "gap": "Differenza"
+    "gap": "Differenza",
+    "use": "Usa",
+    "useLabel": "Apri {pool} in Probabilità"
   },
   "dice": {
     "title": "Dadi",

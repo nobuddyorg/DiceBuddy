@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
 import { PaletteButton } from '@/components/palette/PaletteButton';
@@ -9,6 +10,7 @@ import { nextThemePreference, useTheme } from '@/appearance/useTheme';
 
 import { Icon } from './Icon';
 import { LanguageMenu } from './LanguageMenu';
+import { isWidePage } from './widePages';
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 
@@ -36,6 +38,7 @@ function useWordmarkFits() {
 
 export function Header() {
   const { t } = useI18n();
+  const pathname = usePathname();
   const { preference, setThemePreference } = useTheme();
   const themeIcon =
     preference === 'system'
@@ -53,7 +56,9 @@ export function Header() {
       // Named, so a page transition slides the page underneath and the header stays put (globals.css).
       style={{ viewTransitionName: 'site-header' }}
     >
-      <div className="mx-auto flex max-w-3xl items-center gap-1 px-3 py-1">
+      <div
+        className={`mx-auto flex max-w-3xl items-center gap-1 px-3 py-1 lg:px-7 ${isWidePage(pathname) ? 'lg:max-w-7xl' : ''}`}
+      >
         <Link
           href="/"
           transitionTypes={['page-fade']}

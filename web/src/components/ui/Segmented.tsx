@@ -11,6 +11,7 @@ export function Segmented<T extends string>({
   value,
   onChange,
   testId,
+  large,
 }: {
   label: string;
   /** `lang` marks a label written in another language than the page (a language's own name). */
@@ -18,6 +19,8 @@ export function Segmented<T extends string>({
   value: T;
   onChange: (value: T) => void;
   testId?: string;
+  /** Bigger text, for a control that stands inside a sentence (the Calculator's question on a wide screen). */
+  large?: boolean;
 }) {
   return (
     <fieldset data-testid={testId}>
@@ -27,7 +30,7 @@ export function Segmented<T extends string>({
           <label
             key={option.value}
             lang={option.lang}
-            className="flex min-h-10 flex-auto cursor-pointer items-center justify-center rounded-md px-3 py-1 text-center text-sm leading-tight font-semibold text-muted-foreground transition-colors hover:text-foreground has-[:checked]:bg-foreground has-[:checked]:text-background has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
+            className={`flex ${large ? 'min-h-11 text-lg' : 'min-h-10 text-sm'} flex-auto cursor-pointer items-center justify-center rounded-md px-3 py-1 text-center leading-tight font-semibold text-muted-foreground transition-colors hover:text-foreground has-[:checked]:bg-foreground has-[:checked]:text-background has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent`}
           >
             <input
               type="radio"

@@ -159,6 +159,8 @@ test.describe('camera dice reader', () => {
       await expect(page.getByTestId('camera-read')).toBeVisible();
       expect(await page.evaluate(() => window.liveTracks())).toBe(1);
       await page.getByTestId('nav-session').click();
+      // On a wide screen the Roll page lists the rolls too: the Session page must have taken over first.
+      await expect(page).toHaveURL(/\/session\/$/);
       await expect(page.getByTestId('log-entry')).toContainText('camera');
       expect(await page.evaluate(() => window.liveTracks())).toBe(0);
     },

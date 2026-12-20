@@ -94,11 +94,11 @@ function Matchup({ a, b }: { a: Contender; b: Contender }) {
     <Inputs rows={[[nameA, notationA], [nameB, notationB], ...rows]} />
   );
   return (
-    <div className="space-y-4">
+    <div className="@container/lab space-y-4">
       <p className="text-sm text-muted-foreground">
         {t('oddsLab.versus.matchup', { a: notationA, b: notationB })}
       </p>
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 @lg/lab:grid-cols-4">
         <Figure
           label={t('oddsLab.versus.win', { pool: nameA })}
           value={formatPercent(result.win, locale)}

@@ -38,7 +38,7 @@ import {
 import { Dialog } from '../ui/Dialog';
 import { NumberField } from '../ui/NumberField';
 
-const QUICK_SIDES = [4, 6, 8, 10, 12, 20, 100];
+export const QUICK_SIDES = [4, 6, 8, 10, 12, 20, 100];
 
 /** The error message for a notation, with the position it was found at. */
 export function useNotationMessage() {
@@ -51,7 +51,7 @@ export function useNotationMessage() {
 }
 
 /** The pool with more dice; its modifier stays. */
-function addDie(pool: Pool, die: Die, count = 1): Pool {
+export function addDie(pool: Pool, die: Die, count = 1): Pool {
   return normalizePool({ ...pool, entries: [...pool.entries, { die, count }] });
 }
 
@@ -259,7 +259,7 @@ export function PoolBuilder({
   );
 }
 
-function CustomDieDialog({
+export function CustomDieDialog({
   open,
   onClose,
   onAdd,
@@ -332,7 +332,7 @@ function CustomDieDialog({
   );
 }
 
-function Favourites({
+export function Favourites({
   notation,
   onPick,
 }: {

@@ -149,9 +149,9 @@ export function FewestDice({
         </p>
       )}
       {die && result && (
-        <div className="mt-4 space-y-3">
+        <div className="@container/lab mt-4 space-y-3">
           {result.found ? (
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+            <div className="grid grid-cols-2 gap-4 @md/lab:grid-cols-3">
               <Figure
                 label={t('oddsLab.fewest.needed')}
                 value={poolOf(die, result.dice, modifier)}
@@ -363,39 +363,41 @@ function ReachFigures({
     </>
   );
   return (
-    <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
-      <Figure
-        label={t(`oddsLab.reach.${direction}`, { chance })}
-        value={formatNumber(total, locale)}
-        infoTitle={t('oddsLab.reach.infoTitle', { pool: poolText })}
-        large
-        testId="oddslab-reach-total"
-        info={info}
-      />
-      <Figure
-        label={t('oddsLab.reach.chance', { condition })}
-        value={formatPercent(probability, locale)}
-        infoTitle={t('oddsLab.reach.chance', { condition })}
-        testId="oddslab-reach-chance"
-        info={info}
-      />
-      <Figure
-        label={t('oddsLab.reach.next')}
-        value={formatPercent(next, locale)}
-        infoTitle={t('oddsLab.reach.next')}
-        testId="oddslab-reach-next"
-        info={
-          <>
-            <p>{t('explain.reach')}</p>
-            <Inputs
-              rows={[
-                [t('explain.pool'), poolText],
-                [further, formatPercent(next, locale)],
-              ]}
-            />
-          </>
-        }
-      />
+    <div className="@container/lab mt-4">
+      <div className="grid grid-cols-2 gap-4 @md/lab:grid-cols-3">
+        <Figure
+          label={t(`oddsLab.reach.${direction}`, { chance })}
+          value={formatNumber(total, locale)}
+          infoTitle={t('oddsLab.reach.infoTitle', { pool: poolText })}
+          large
+          testId="oddslab-reach-total"
+          info={info}
+        />
+        <Figure
+          label={t('oddsLab.reach.chance', { condition })}
+          value={formatPercent(probability, locale)}
+          infoTitle={t('oddsLab.reach.chance', { condition })}
+          testId="oddslab-reach-chance"
+          info={info}
+        />
+        <Figure
+          label={t('oddsLab.reach.next')}
+          value={formatPercent(next, locale)}
+          infoTitle={t('oddsLab.reach.next')}
+          testId="oddslab-reach-next"
+          info={
+            <>
+              <p>{t('explain.reach')}</p>
+              <Inputs
+                rows={[
+                  [t('explain.pool'), poolText],
+                  [further, formatPercent(next, locale)],
+                ]}
+              />
+            </>
+          }
+        />
+      </div>
     </div>
   );
 }

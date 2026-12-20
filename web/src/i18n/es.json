@@ -70,7 +70,8 @@
     "saveHintText": "Activa los favoritos para guardarla con un nombre y volver a elegirla con un toque.",
     "saveHintEnable": "Activar favoritos",
     "saveHintDismiss": "Ahora no",
-    "removeModifier": "Quitar el {modifier}"
+    "removeModifier": "Quitar el {modifier}",
+    "removeDieCount": "Quitar un {die} ({count} en la reserva)"
   },
   "notation": {
     "empty": "Añade al menos un dado.",
@@ -117,7 +118,9 @@
     "groups": "Dados por tipo",
     "groupAtLeast": "{value} o más: {percent}",
     "extrasHint": "Jugadores, modo mesa, pruebas de equidad y más son extras que empiezan desactivados.",
-    "extrasLink": "Elegir extras"
+    "extrasLink": "Elegir extras",
+    "thisSession": "Esta sesión",
+    "openSession": "Abrir la sesión"
   },
   "odds": {
     "exactly": "Exactamente",
@@ -196,7 +199,8 @@
       "mode": "El total con la mayor probabilidad. Varios totales pueden empatar: en un solo dado, cualquier cara es la más probable.",
       "median": "El valor que la mitad de las tiradas no llega a superar.",
       "percentile": "El percentil p es el menor total que una proporción p de todas las tiradas no supera: en el 5 %, solo una tirada de cada veinte es menor; en el 95 %, una de cada veinte es mayor."
-    }
+    },
+    "sd": "Lo lejos que cae una tirada de la media, por lo general: la raíz de la distancia cuadrática media."
   },
   "manual": {
     "title": "Introducir dados reales",
@@ -445,7 +449,31 @@
     "symbolsNoSum": "Estos dados tienen símbolos, así que no hay suma. Pregunta mejor cuántos dados muestran una cara.",
     "compare": "Comparación",
     "best": "mejor",
-    "answerFor": "{chance} con {pool}"
+    "answerFor": "{chance} con {pool}",
+    "sentence": {
+      "chancesSum": "¿Qué probabilidad hay de que {dice} sume {comparison} {value}?",
+      "chancesCount": "¿Qué probabilidad hay de que al menos {count} de {dice} muestren {face}?",
+      "untilSum": "¿Cuántas tiradas hasta que {dice} sume {comparison} {value}?",
+      "untilCount": "¿Cuántas tiradas hasta que al menos {count} de {dice} muestren {face}?",
+      "rolls": "Tiradas permitidas: {rolls}",
+      "reverse": "¿Qué dados dan un {target} % de probabilidad de que la suma sea {comparison} {value}?",
+      "or": "o"
+    },
+    "stepDown": "Uno menos: {name}",
+    "stepUp": "Uno más: {name}",
+    "thePool": "la reserva",
+    "addTo": "Dados para {pool}",
+    "answer": "Respuesta",
+    "chartFor": "Gráfico de",
+    "clickBar": "Haz clic en una barra o en una fila de la tabla para preguntar por ella.",
+    "everyTotal": "Cada suma de {pool}",
+    "everyCount": "Cada cuenta de {pool}",
+    "total": "Suma",
+    "diceCountColumn": "Dados",
+    "askAbout": "Preguntar por {value}",
+    "never": "nunca",
+    "always": "siempre",
+    "oneIn": "aprox. 1 de cada {n}"
   },
   "until": {
     "setup": "¿Qué cuenta como éxito?",
@@ -458,7 +486,11 @@
     "within": "En {count} tiradas",
     "within_one": "En {count} tirada",
     "within_many": "En {count} tiradas",
-    "forChance": "Tiradas para {chance}"
+    "forChance": "Tiradas para {chance}",
+    "chart": "Probabilidad de un éxito en n tiradas",
+    "chartDescription": "Cada barra es la probabilidad de al menos un éxito en esas tiradas. Las barras rayadas son las tiradas permitidas.",
+    "chartValue": "Probabilidad en n tiradas",
+    "clickBar": "Haz clic en una barra para fijar las tiradas permitidas."
   },
   "reverse": {
     "setup": "¿Qué dados dan esta probabilidad?",
@@ -467,7 +499,9 @@
     "range": "Se buscan reservas de hasta {max} dados.",
     "results": "Lo más cercano a {target} para {condition}",
     "infoTitle": "Probabilidad de {pool}",
-    "gap": "Diferencia"
+    "gap": "Diferencia",
+    "use": "Usar",
+    "useLabel": "Abrir {pool} en Probabilidades"
   },
   "dice": {
     "title": "Dados",
