@@ -23,6 +23,13 @@ Roll dice and see the odds 🎲
 
 ![3D dice thrown in four world skins: arcane, desert, cyberpunk and dragon](docs/screenshots/skins.webp)
 
+On a computer, Roll, Session and the Calculator use the whole screen:
+
+| | |
+|---|---|
+| ![Roll on a computer: the total and its odds along the top of a tray, large dice, and a dock with the notation field, a button per die and a big Roll button; whose turn it is and the session beside it, in the cosmic horror skin](docs/screenshots/desktop-roll.webp) | ![3D dice landing inside the roll tray on a computer, in the cosmic horror skin](docs/screenshots/desktop-throw.webp) |
+| ![The session as a dashboard: luck, rolls and the rarest roll along the top, rolled vs. expected beside the luck curve](docs/screenshots/desktop-session.webp) | ![The calculator on a computer: what is the chance that 3d6 or 2d10 rolls a sum of at least 15, with both chances, the distribution and the table of every total](docs/screenshots/desktop-calculator.webp) |
+
 ## What it is
 
 A dice roller that tells you how likely every result was. Roll `2d6+1d8`, and next to the total you see the exact chance of rolling exactly that, at least that and at most that. Behind it sits a small statistics lab:
