@@ -11,7 +11,15 @@ import { RollFaces } from '../roll/RollFaces';
 import { quietButton, secondaryButton } from '../ui/classes';
 
 /** Every roll of the session, newest first, with who rolled, the faces and how it was rolled. */
-export function RollLog({ goRoll = true }: { goRoll?: boolean }) {
+export function RollLog({
+  goRoll = true,
+  forTable = false,
+}: {
+  /** The empty log's way to the Roll page; left out on the Roll page itself. */
+  goRoll?: boolean;
+  /** Shown where the whole table sees it (beside Roll's tray): the game master's quiet marker stays off. */
+  forTable?: boolean;
+}) {
   const { t } = useI18n();
   const app = useAppState();
   const time = new Intl.DateTimeFormat(undefined, {
@@ -75,16 +83,18 @@ export function RollLog({ goRoll = true }: { goRoll?: boolean }) {
                 <span>{t(`source.${rollOrigin(roll)}`)}</span>
                 {roll.hidden && <span>{t('roll.hiddenBadge')}</span>}
                 {/* Only the game master's own view marks a steered roll, and quietly. */}
-                {roll.cheat && app.settings.features.gameMaster && (
-                  <span data-testid="cheat-marker">
-                    <span aria-hidden="true">◦</span>
-                    <span className="sr-only">
-                      {t('gm.markerLabel', {
-                        how: t(`gm.marker.${roll.cheat}`),
-                      })}
+                {roll.cheat &&
+                  app.settings.features.gameMaster &&
+                  !forTable && (
+                    <span data-testid="cheat-marker">
+                      <span aria-hidden="true">◦</span>
+                      <span className="sr-only">
+                        {t('gm.markerLabel', {
+                          how: t(`gm.marker.${roll.cheat}`),
+                        })}
+                      </span>
                     </span>
-                  </span>
-                )}
+                  )}
               </div>
             </div>
             <button

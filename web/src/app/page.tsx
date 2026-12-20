@@ -360,7 +360,11 @@ export default function RollPage() {
           {otherWays}
           <FallacyHint />
         </div>
-        <aside className="space-y-4" aria-label={t('roll.thisSession')}>
+        <aside
+          // Beside the tray it stays in view under the header as the page scrolls, and scrolls on its own when taller.
+          className="space-y-4 xl:sticky xl:top-[4.5rem] xl:-mx-1 xl:max-h-[calc(100dvh-5.5rem)] xl:overflow-y-auto xl:px-1 xl:pb-1"
+          aria-label={t('roll.thisSession')}
+        >
           {features.players && <PlayerTurn />}
           {switches}
           {features.favourites && (

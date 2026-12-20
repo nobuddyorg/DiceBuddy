@@ -22,10 +22,10 @@ test.describe('roll on a big screen', () => {
       '2d6+1d20',
     );
     await expect(dock.getByTestId('pool-builder-remove-d6')).toHaveText('2');
-    // The button says what it will roll, and its key.
+    // The button says Roll; what it will roll and its key stand on it as its description.
     const roll = dock.getByTestId('roll-button');
-    await expect(roll).toContainText('2d6+1d20');
-    await expect(roll).toContainText('Space');
+    await expect(roll).toHaveText('Roll');
+    await expect(roll).toHaveAccessibleDescription('2d6+1d20 Space');
     await roll.click();
     await expect(tray.getByTestId('roll-total')).toBeVisible();
     await expect(tray.getByTestId('roll-odds')).toBeVisible();

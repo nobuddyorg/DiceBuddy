@@ -80,26 +80,35 @@ export function RollDock({
         {below && <div className="px-5 pb-4 [&>*]:mt-0">{below}</div>}
       </div>
       {showRoll && (
-        <button
-          type="button"
-          className={`${primaryButton} roll-button flex-col gap-1.5 rounded-none px-4 tracking-tight`}
-          onClick={onRoll}
-          disabled={!canRoll}
-          data-testid="roll-button"
-        >
-          <span className="inline-flex items-center gap-2.5 text-3xl font-bold">
-            <Icon name="roll" className="h-8 w-8" />
-            {t('roll.roll')}
-          </span>
-          {next && (
-            <span className="max-w-full truncate font-mono text-sm font-semibold">
-              {next}
+        // The button says Roll and nothing else; what it will roll and its key stand on it, tied to it as its description.
+        <div className="relative">
+          <button
+            type="button"
+            className={`${primaryButton} roll-button absolute inset-0 flex-col rounded-none px-4 pb-16 tracking-tight`}
+            onClick={onRoll}
+            disabled={!canRoll}
+            aria-describedby={canRoll ? `${inputId}-next` : undefined}
+            data-testid="roll-button"
+          >
+            <span className="inline-flex items-center gap-2.5 text-3xl font-bold">
+              <Icon name="roll" className="h-8 w-8" />
+              {t('roll.roll')}
             </span>
+          </button>
+          {canRoll && (
+            <div
+              id={`${inputId}-next`}
+              className="pointer-events-none absolute inset-x-0 top-1/2 flex translate-y-1 flex-col items-center gap-1.5 px-4 text-accent-foreground"
+            >
+              <span className="max-w-full truncate font-mono text-sm font-semibold">
+                {next}
+              </span>
+              <kbd className="rounded-md border border-current/40 px-1.5 font-sans text-xs font-semibold">
+                {t('shortcuts.space')}
+              </kbd>
+            </div>
           )}
-          <kbd className="mt-1 rounded-md border border-current/40 px-1.5 font-sans text-xs font-semibold">
-            {t('shortcuts.space')}
-          </kbd>
-        </button>
+        </div>
       )}
     </div>
   );

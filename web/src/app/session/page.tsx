@@ -95,8 +95,8 @@ export default function SessionPage() {
     </Card>
   );
 
-  // A wide screen: a dashboard. The session and who plays beside the log, the evaluation's cards two by two under
-  // them, and the session card with the ways to look back at the end. The table's tools sit by the title.
+  // A wide screen: a dashboard. The session, who plays and the table's tools beside the log, the evaluation in two
+  // columns under them, and the session card with the ways to look back at the end.
   if (wide)
     return (
       <div className="space-y-6">
@@ -104,30 +104,21 @@ export default function SessionPage() {
           <h1 className="text-2xl font-bold tracking-tight">
             {t('session.title')}
           </h1>
-          <span className="flex-1" />
-          {atTable.length > 0 && (
-            <nav
-              aria-label={t('session.atTable')}
-              className="flex flex-wrap gap-2"
-              data-testid="session-table-tools"
-            >
-              {atTable.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={secondaryButton}
-                  data-testid={link.testId}
-                >
-                  {link.label}
-                </Link>
-              ))}
-            </nav>
-          )}
         </div>
         <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <div className="min-w-0 space-y-5">
             {picker}
             {players}
+            {/* What a table needs as the game starts, right under who plays, as on a phone. */}
+            {atTable.length > 0 && (
+              <nav
+                aria-label={t('session.atTable')}
+                className="grid gap-2 sm:grid-cols-3"
+                data-testid="session-table-tools"
+              >
+                {atTable.map(linkTo)}
+              </nav>
+            )}
           </div>
           <div className="min-w-0">{log}</div>
         </div>

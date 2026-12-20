@@ -68,7 +68,7 @@ export function SessionSummary() {
           </dd>
         </div>
       </dl>
-      <RollLog goRoll={false} />
+      <RollLog goRoll={false} forTable />
     </section>
   );
 }
