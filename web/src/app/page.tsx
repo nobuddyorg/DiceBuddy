@@ -214,7 +214,7 @@ export default function RollPage() {
     </Link>
   );
   const source = last && (
-    <p
+    <div
       className="flex items-center gap-2 text-xs text-muted-foreground"
       data-figure
     >
@@ -230,7 +230,7 @@ export default function RollPage() {
       <InfoButton title={t('roll.sourceTitle')}>
         <RandomSourceExplanation sourceName={app.random.name} />
       </InfoButton>
-    </p>
+    </div>
   );
   const announcer = (
     <div aria-live="polite" className="sr-only" data-testid="roll-announcement">
