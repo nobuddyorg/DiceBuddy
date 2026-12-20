@@ -109,18 +109,32 @@ test.describe('session on a big screen', () => {
     test.skip(isMobile, 'the wide layout is for big screens');
   });
 
-  test('a dashboard: the log beside the session, the evaluation in two columns', async ({
+  test('a dashboard: the session at a glance, the charts side by side, the log across the page', async ({
     page,
   }) => {
     await page.goto('');
     await page.getByTestId('pool-builder-input').fill('3d6');
     for (let i = 0; i < 3; i++) await page.getByTestId('roll-button').click();
     await page.goto('session/');
-    const picker = await page.getByTestId('session-card-picker').boundingBox();
-    const log = await page.getByTestId('roll-log').boundingBox();
-    expect(picker && log && log.x > picker.x + picker.width).toBe(true);
-    await expect(page.getByTestId('log-entry')).toHaveCount(3);
+    // The session's name heads the page; the rolls are counted under it.
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      /^Session /,
+    );
+    await expect(page.getByTestId('session-summary')).toContainText('3');
     await expect(page.getByTestId('luck-meter')).toBeVisible();
-    await expect(page.getByTestId('histogram')).toBeVisible();
+    await expect(page.getByTestId('session-rarest')).toContainText('3d6');
+    const histogram = await page.getByTestId('histogram').boundingBox();
+    const curve = await page.getByTestId('luck-curve').boundingBox();
+    expect(histogram && curve && curve.x > histogram.x + histogram.width).toBe(
+      true,
+    );
+    // The log runs across the page under the charts, the session's own settings after it.
+    const log = await page.getByTestId('roll-log').boundingBox();
+    const picker = await page.getByTestId('session-card-picker').boundingBox();
+    expect(log && histogram && log.y > histogram.y + histogram.height).toBe(
+      true,
+    );
+    expect(log && picker && picker.y > log.y).toBe(true);
+    await expect(page.getByTestId('log-entry')).toHaveCount(3);
   });
 });

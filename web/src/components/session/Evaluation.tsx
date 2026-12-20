@@ -46,7 +46,7 @@ import { LuckMeter, LuckExplanation } from './LuckMeter';
 import { PlayerBadge } from './PlayerTurn';
 
 /** How the session went: luck, players, rolled vs expected, notable things and the luck curve. */
-export function Evaluation({ wide }: { wide?: boolean }) {
+export function Evaluation() {
   const { t } = useI18n();
   const app = useAppState();
   const scored = scoredRolls(app.rolls);
@@ -65,29 +65,10 @@ export function Evaluation({ wide }: { wide?: boolean }) {
       <LuckMeter luck={sessionLuck(scored)} />
     </Card>
   );
-  // A wide screen's dashboard, in two columns: luck over what was rolled against what was expected; the players, the
-  // luck curve and the notable things beside them.
-  if (wide)
-    return (
-      <div
-        className="grid items-start gap-5 lg:grid-cols-2"
-        data-testid="evaluation"
-      >
-        <div className="min-w-0 space-y-5">
-          {luck}
-          <RolledVsExpected />
-        </div>
-        <div className="min-w-0 space-y-5">
-          <Players />
-          <LuckCurve />
-          <Notable />
-        </div>
-      </div>
-    );
   return (
     <div className="space-y-4" data-testid="evaluation">
       {luck}
-      <Players />
+      <PlayerLuck />
       <RolledVsExpected />
       <Notable />
       <LuckCurve />
@@ -95,7 +76,8 @@ export function Evaluation({ wide }: { wide?: boolean }) {
   );
 }
 
-function Players() {
+/** Each player's luck, with the luckiest one called out. */
+export function PlayerLuck() {
   const { t, locale } = useI18n();
   const app = useAppState();
   const lucks = playerLuck(app.rolls, app.players).filter(
@@ -156,7 +138,7 @@ function Players() {
   );
 }
 
-function RolledVsExpected() {
+export function RolledVsExpected() {
   const { t, locale, tCount } = useI18n();
   const app = useAppState();
   const groups = rollsByPool(app.rolls).filter((group) =>
@@ -208,7 +190,7 @@ function RolledVsExpected() {
   );
 }
 
-function Notable() {
+export function Notable() {
   const { t, tCount, locale } = useI18n();
   const app = useAppState();
   const group = rollsByPool(app.rolls).find((g) =>
@@ -396,7 +378,7 @@ function FrequencyInfo({
   );
 }
 
-function LuckCurve() {
+export function LuckCurve() {
   const { t, locale } = useI18n();
   const app = useAppState();
   const { all, perPlayer } = curves(app.rolls, app.players);
