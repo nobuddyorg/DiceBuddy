@@ -36,6 +36,7 @@ export function BarChart({
   expectedName,
   formatValue,
   testId,
+  onPick,
 }: {
   title: string;
   description: string;
@@ -44,6 +45,11 @@ export function BarChart({
   expectedName?: string;
   formatValue: (value: number) => string;
   testId?: string;
+  /**
+   * A click on a bar picks it (the Calculator asks about the total clicked). The pointer's way in only: the drawing is
+   * hidden from assistive technology, so whatever a click sets has its own field too.
+   */
+  onPick?: (index: number) => void;
 }) {
   const { t } = useI18n();
   // Drawn in the page's own pixels, so its labels keep their size on a phone.
@@ -131,12 +137,14 @@ export function BarChart({
     />
   );
 
-  const pick = (clientX: number, element: SVGSVGElement) => {
+  const barAt = (clientX: number, element: SVGSVGElement) => {
     const box = element.getBoundingClientRect();
     const position = ((clientX - box.left) / box.width) * width;
     const index = Math.floor((position - MARGIN.left) / slot);
-    setHovered(index >= 0 && index < bars.length ? index : undefined);
+    return index >= 0 && index < bars.length ? index : undefined;
   };
+  const pick = (clientX: number, element: SVGSVGElement) =>
+    setHovered(barAt(clientX, element));
 
   const active = hovered === undefined ? undefined : bars[hovered];
   return (
@@ -150,7 +158,15 @@ export function BarChart({
       <svg
         ref={svgRef}
         viewBox={`0 0 ${width} ${height}`}
-        className="h-auto w-full touch-pan-y select-none"
+        className={`h-auto w-full touch-pan-y select-none ${onPick ? 'cursor-pointer' : ''}`}
+        onClick={
+          onPick
+            ? (event) => {
+                const index = barAt(event.clientX, event.currentTarget);
+                if (index !== undefined) onPick(index);
+              }
+            : undefined
+        }
         onPointerMove={(event) => pick(event.clientX, event.currentTarget)}
         onPointerDown={(event) => pick(event.clientX, event.currentTarget)}
         onPointerLeave={(event) =>

@@ -19,6 +19,8 @@ import { input } from '../ui/classes';
 import { Figure, Formula, Inputs } from '../ui/Info';
 import { QuestionEditor, useQuestionText } from './QuestionEditor';
 import { SeveralHits } from './SeveralHits';
+import { useWideCalculator } from './wide/layout';
+import { UntilWide } from './wide/UntilWide';
 import { NumberField } from '../ui/NumberField';
 
 /** Repeated attempts: how many rolls until the first success, and the chance within a number of rolls. */
@@ -48,6 +50,7 @@ export function UntilItWorks({ initial }: { initial?: CalculatorLink } = {}) {
   };
   // L copies a link to this question, as the button does.
   usePageShortcut('copyLink', () => void copyLink(calculatorUrl(link), t));
+  const wide = useWideCalculator();
   const parsed = app.parse(notation);
   const reply =
     parsed.ok && parsed.pool.entries.length > 0
@@ -64,6 +67,23 @@ export function UntilItWorks({ initial }: { initial?: CalculatorLink } = {}) {
       ]}
     />
   );
+
+  if (wide)
+    return (
+      <UntilWide
+        notation={notation}
+        setNotation={setNotation}
+        question={question}
+        setQuestion={setQuestion}
+        attempts={attempts}
+        setAttempts={setAttempts}
+        hits={hits}
+        setHits={setHits}
+        link={link}
+        reply={reply}
+        inputs={inputs}
+      />
+    );
 
   return (
     <div className="space-y-4" data-testid="until">

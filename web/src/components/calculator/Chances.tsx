@@ -25,6 +25,8 @@ import { Figure, Formula, Inputs } from '../ui/Info';
 import { Fingerprint } from './Fingerprint';
 import { HeadToHead } from './HeadToHead';
 import { QuestionEditor, useQuestionText } from './QuestionEditor';
+import { ChancesWide } from './wide/ChancesWide';
+import { useWideCalculator } from './wide/layout';
 
 const MAX_POOLS = 3;
 
@@ -49,6 +51,18 @@ export function Chances({ initial }: { initial?: CalculatorLink } = {}) {
     'copyLink',
     () => void copyLink(calculatorUrl({ dice: notations, question }), t),
   );
+  const wide = useWideCalculator();
+  if (wide)
+    return (
+      <ChancesWide
+        notations={notations}
+        setNotations={setNotations}
+        question={question}
+        setQuestion={setQuestion}
+        link={{ dice: notations, question }}
+        maxPools={MAX_POOLS}
+      />
+    );
   const parsed = notations.map((notation) => app.parse(notation));
   const firstPool = parsed.find((p) => p.ok);
   const contenders = parsed.flatMap((result, index) =>

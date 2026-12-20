@@ -21,6 +21,8 @@ import { input } from '../ui/classes';
 import { Figure, Formula, Inputs } from '../ui/Info';
 import { Segmented } from '../ui/Segmented';
 import { FewestDice, ReachableTotal } from './GoalTools';
+import { useWideCalculator } from './wide/layout';
+import { ReverseWide } from './wide/ReverseWide';
 import { NumberField } from '../ui/NumberField';
 
 /**
@@ -51,11 +53,32 @@ export function Reverse({ initial }: { initial?: CalculatorLink } = {}) {
   };
   // L copies a link to this search, as the button does.
   usePageShortcut('copyLink', () => void copyLink(calculatorUrl(link), t));
+  const wide = useWideCalculator();
   const results = useMemo(
     () => closestPools(condition, target / 100),
     [condition, target],
   );
   const conditionText = t(`calculator.sumText.${comparison}`, { value });
+
+  if (wide)
+    return (
+      <ReverseWide
+        comparison={comparison}
+        setComparison={setComparison}
+        value={value}
+        setValue={setValue}
+        target={target}
+        setTarget={setTarget}
+        dieText={dieText}
+        setDieText={setDieText}
+        reach={reach}
+        setReach={setReach}
+        condition={condition}
+        conditionText={conditionText}
+        results={results}
+        link={link}
+      />
+    );
 
   return (
     <div className="space-y-4" data-testid="reverse">

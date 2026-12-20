@@ -30,33 +30,15 @@ export function QuestionEditor({
   const valueId = useId();
   const atLeastId = useId();
   const conditionId = useId();
-  const symbols = pool ? poolSymbols(pool) : [];
-  const numericFaces = pool ? poolNumericFaces(pool) : [];
-
-  const conditionValue = (condition: FaceCondition) =>
-    condition.kind === 'symbol'
-      ? `symbol:${condition.label}`
-      : `${condition.kind}:${condition.value}`;
+  const {
+    symbols,
+    numericFaces,
+    conditionValue,
+    offered,
+    parseCondition,
+    switchKind,
+  } = useQuestionModel(question, onChange, pool);
   const conditionText = useConditionText();
-  const offered = [
-    ...symbols.map((symbol) => `symbol:${symbol}`),
-    ...numericFaces.flatMap((face) =>
-      (['equals', 'atLeast', 'atMost'] as const).map(
-        (kind) => `${kind}:${face}`,
-      ),
-    ),
-  ];
-  const parseCondition = (text: string): FaceCondition => {
-    const [kind, rest] = [
-      text.slice(0, text.indexOf(':')),
-      text.slice(text.indexOf(':') + 1),
-    ];
-    if (kind === 'symbol') return { kind: 'symbol', label: rest };
-    return {
-      kind: kind as 'equals' | 'atLeast' | 'atMost',
-      value: Number(rest),
-    };
-  };
 
   return (
     <div className="space-y-3" data-testid="question-editor">
@@ -68,19 +50,7 @@ export function QuestionEditor({
             { value: 'count', label: t('calculator.count') },
           ]}
           value={question.kind}
-          onChange={(kind) =>
-            onChange(
-              kind === 'sum'
-                ? { kind: 'sum', comparison: 'atLeast', value: 10 }
-                : {
-                    kind: 'count',
-                    atLeast: 1,
-                    condition: symbols.length
-                      ? { kind: 'symbol', label: symbols[0] }
-                      : { kind: 'equals', value: numericFaces.at(-1) ?? 6 },
-                  },
-            )
-          }
+          onChange={switchKind}
           testId="question-kind"
         />
       )}
@@ -165,8 +135,215 @@ export function QuestionEditor({
   );
 }
 
+/** What both layouts of the question need: the faces the dice offer, the condition as a select value and back. */
+function useQuestionModel(
+  question: Question,
+  onChange: (q: Question) => void,
+  pool: Pool | undefined,
+) {
+  const symbols = pool ? poolSymbols(pool) : [];
+  const numericFaces = pool ? poolNumericFaces(pool) : [];
+  const conditionValue = (condition: FaceCondition) =>
+    condition.kind === 'symbol'
+      ? `symbol:${condition.label}`
+      : `${condition.kind}:${condition.value}`;
+  const offered = [
+    ...symbols.map((symbol) => `symbol:${symbol}`),
+    ...numericFaces.flatMap((face) =>
+      (['equals', 'atLeast', 'atMost'] as const).map(
+        (kind) => `${kind}:${face}`,
+      ),
+    ),
+  ];
+  const parseCondition = (text: string): FaceCondition => {
+    const [kind, rest] = [
+      text.slice(0, text.indexOf(':')),
+      text.slice(text.indexOf(':') + 1),
+    ];
+    if (kind === 'symbol') return { kind: 'symbol', label: rest };
+    return {
+      kind: kind as 'equals' | 'atLeast' | 'atMost',
+      value: Number(rest),
+    };
+  };
+  const switchKind = (kind: Question['kind']) =>
+    onChange(
+      kind === 'sum'
+        ? { kind: 'sum', comparison: 'atLeast', value: 10 }
+        : {
+            kind: 'count',
+            atLeast: 1,
+            condition: symbols.length
+              ? { kind: 'symbol', label: symbols[0] }
+              : { kind: 'equals', value: numericFaces.at(-1) ?? 6 },
+          },
+    );
+  return {
+    symbols,
+    numericFaces,
+    conditionValue,
+    offered,
+    parseCondition,
+    switchKind,
+  };
+}
+
+/** A whole number with − and + beside it, for the question's sentence: the number reads large, the buttons step it. */
+export function Stepper({
+  value,
+  onChange,
+  min,
+  label,
+  testId,
+}: {
+  value: number;
+  onChange: (value: number) => void;
+  min?: number;
+  label: string;
+  testId: string;
+}) {
+  const { t } = useI18n();
+  const step =
+    'press inline-flex h-12 w-10 items-center justify-center rounded-xl bg-muted text-xl font-bold text-foreground hover:bg-border disabled:opacity-50';
+  return (
+    <span className="inline-flex items-center gap-1">
+      <button
+        type="button"
+        className={step}
+        onClick={() => onChange(value - 1)}
+        disabled={min !== undefined && value <= min}
+        aria-label={t('calculator.stepDown', { name: label })}
+      >
+        −
+      </button>
+      <NumberField
+        min={min}
+        className="h-12 w-24 rounded-xl border-2 border-control-border bg-muted px-2 text-center text-2xl font-bold text-foreground tabular focus-visible:border-foreground"
+        value={value}
+        onChange={onChange}
+        aria-label={label}
+        data-testid={testId}
+      />
+      <button
+        type="button"
+        className={step}
+        onClick={() => onChange(value + 1)}
+        aria-label={t('calculator.stepUp', { name: label })}
+      >
+        +
+      </button>
+    </span>
+  );
+}
+
+/**
+ * The question's controls one by one, for the sentence a wide screen asks it in ("What’s the chance that 3d6 rolls a
+ * sum of at least 15?"): the same fields and test ids as QuestionEditor, sized to stand among the words.
+ */
+export function useQuestionControls(
+  question: Question,
+  onChange: (q: Question) => void,
+  pool: Pool | undefined,
+) {
+  const { t } = useI18n();
+  const conditionText = useConditionText();
+  const {
+    symbols,
+    numericFaces,
+    conditionValue,
+    offered,
+    parseCondition,
+    switchKind,
+  } = useQuestionModel(question, onChange, pool);
+  const kind = (
+    <Segmented
+      label={t('calculator.questionKind')}
+      options={[
+        { value: 'sum', label: t('calculator.sum') },
+        { value: 'count', label: t('calculator.count') },
+      ]}
+      value={question.kind}
+      onChange={switchKind}
+      testId="question-kind"
+    />
+  );
+  if (question.kind === 'sum')
+    return {
+      kind,
+      comparison: (
+        <Segmented
+          large
+          label={t('calculator.comparison')}
+          options={COMPARISONS.map((comparison) => ({
+            value: comparison,
+            label: t(`calculator.${comparison}`),
+          }))}
+          value={question.comparison}
+          onChange={(comparison) => onChange({ ...question, comparison })}
+          testId="sum-comparison"
+        />
+      ),
+      value: (
+        <Stepper
+          label={t('calculator.value')}
+          value={question.value}
+          onChange={(value) => onChange({ ...question, value })}
+          testId="sum-value"
+        />
+      ),
+    };
+  return {
+    kind,
+    count: (
+      <Stepper
+        label={t('calculator.atLeastDice')}
+        min={0}
+        value={question.atLeast}
+        onChange={(atLeast) => onChange({ ...question, atLeast })}
+        testId="count-at-least"
+      />
+    ),
+    face: (
+      <select
+        className="h-12 rounded-xl border-2 border-control-border bg-muted px-3 text-2xl font-bold text-foreground focus-visible:border-foreground"
+        value={conditionValue(question.condition)}
+        onChange={(event) =>
+          onChange({
+            ...question,
+            condition: parseCondition(event.target.value),
+          })
+        }
+        aria-label={t('calculator.showing')}
+        data-testid="count-condition"
+      >
+        {!offered.includes(conditionValue(question.condition)) && (
+          <option value={conditionValue(question.condition)}>
+            {conditionText(question.condition)}
+          </option>
+        )}
+        {symbols.map((symbol) => (
+          <option key={symbol} value={`symbol:${symbol}`}>
+            {symbol}
+          </option>
+        ))}
+        {numericFaces.flatMap((face) => [
+          <option key={`equals:${face}`} value={`equals:${face}`}>
+            {t('calculator.faceEquals', { value: face })}
+          </option>,
+          <option key={`atLeast:${face}`} value={`atLeast:${face}`}>
+            {t('calculator.faceAtLeast', { value: face })}
+          </option>,
+          <option key={`atMost:${face}`} value={`atMost:${face}`}>
+            {t('calculator.faceAtMost', { value: face })}
+          </option>,
+        ])}
+      </select>
+    ),
+  };
+}
+
 /** A face condition in words: "★", "= 6", "≥ 5". */
-function useConditionText() {
+export function useConditionText() {
   const { t } = useI18n();
   return (condition: FaceCondition) =>
     condition.kind === 'symbol'

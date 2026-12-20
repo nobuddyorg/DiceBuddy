@@ -69,7 +69,8 @@
     "saveHintText": "Switch on favourites to keep it under a name and pick it again with one tap.",
     "saveHintEnable": "Switch on favourites",
     "saveHintDismiss": "Not now",
-    "removeModifier": "Remove the {modifier}"
+    "removeModifier": "Remove the {modifier}",
+    "removeDieCount": "Remove one {die} ({count} in the pool)"
   },
   "notation": {
     "empty": "Add at least one die.",
@@ -195,7 +196,8 @@
       "mode": "The total with the largest chance. Several totals can tie: on a single die every face is the most likely.",
       "median": "The value that half of all rolls reach or stay below.",
       "percentile": "The p-th percentile is the smallest total that a share p of all rolls stays at or below: at 5 % only one roll in twenty is lower, at 95 % one in twenty is higher."
-    }
+    },
+    "sd": "How far a roll typically lands from the mean: the square root of the average squared distance."
   },
   "manual": {
     "title": "Enter real dice",
@@ -436,7 +438,31 @@
     "symbolsNoSum": "These dice have symbols, so there is no sum. Ask how many dice show a face instead.",
     "compare": "Comparison",
     "best": "best",
-    "answerFor": "{chance} with {pool}"
+    "answerFor": "{chance} with {pool}",
+    "sentence": {
+      "chancesSum": "What’s the chance that {dice} rolls a sum of {comparison} {value}?",
+      "chancesCount": "What’s the chance that at least {count} of {dice} show {face}?",
+      "untilSum": "How many rolls until {dice} rolls a sum of {comparison} {value}?",
+      "untilCount": "How many rolls until at least {count} of {dice} show {face}?",
+      "rolls": "Rolls allowed: {rolls}",
+      "reverse": "Which dice give a {target} % chance that the sum is {comparison} {value}?",
+      "or": "or"
+    },
+    "stepDown": "One less: {name}",
+    "stepUp": "One more: {name}",
+    "thePool": "the pool",
+    "addTo": "Dice for {pool}",
+    "answer": "Answer",
+    "chartFor": "Chart for",
+    "clickBar": "Click a bar, or a row of the table, to ask about it.",
+    "everyTotal": "Every total of {pool}",
+    "everyCount": "Every count of {pool}",
+    "total": "Total",
+    "diceCountColumn": "Dice",
+    "askAbout": "Ask about {value}",
+    "never": "never",
+    "always": "every time",
+    "oneIn": "about 1 in {n}"
   },
   "until": {
     "setup": "What counts as success?",
@@ -448,7 +474,11 @@
     "withinLabel": "Rolls allowed",
     "within": "Within {count} rolls",
     "within_one": "Within {count} roll",
-    "forChance": "Rolls for {chance}"
+    "forChance": "Rolls for {chance}",
+    "chart": "Chance of a success within n rolls",
+    "chartDescription": "Each bar is the chance of at least one success within that many rolls. Hatched bars are the rolls allowed.",
+    "chartValue": "Chance within n rolls",
+    "clickBar": "Click a bar to set the rolls allowed."
   },
   "reverse": {
     "setup": "Which dice give this chance?",
@@ -457,7 +487,9 @@
     "range": "Pools of up to {max} dice are searched.",
     "results": "Closest to {target} for {condition}",
     "infoTitle": "Chance of {pool}",
-    "gap": "Difference"
+    "gap": "Difference",
+    "use": "Use",
+    "useLabel": "Open {pool} in Chances"
   },
   "dice": {
     "title": "Dice",

@@ -70,7 +70,8 @@
     "saveHintText": "Active les favoris pour les garder sous un nom et les reprendre d’un seul appui.",
     "saveHintEnable": "Activer les favoris",
     "saveHintDismiss": "Pas maintenant",
-    "removeModifier": "Retirer le {modifier}"
+    "removeModifier": "Retirer le {modifier}",
+    "removeDieCount": "Retirer un {die} ({count} dans le pool)"
   },
   "notation": {
     "empty": "Ajoute au moins un dé.",
@@ -196,7 +197,8 @@
       "mode": "Le total le plus probable. Plusieurs totaux peuvent être à égalité : sur un dé seul, chaque face est la plus probable.",
       "median": "La valeur que la moitié des lancers ne dépassent pas.",
       "percentile": "Le p-ième centile est le plus petit total qu’une part p des lancers ne dépasse pas : à 5 %, un seul lancer sur vingt est plus bas ; à 95 %, un sur vingt est plus haut."
-    }
+    },
+    "sd": "À quelle distance de la moyenne tombe un lancer, en général : la racine de l’écart quadratique moyen."
   },
   "manual": {
     "title": "Saisir de vrais dés",
@@ -445,7 +447,31 @@
     "symbolsNoSum": "Ces dés portent des symboles : il n’y a donc pas de somme. Demande plutôt combien de dés montrent une face.",
     "compare": "Comparaison",
     "best": "meilleur",
-    "answerFor": "{chance} avec {pool}"
+    "answerFor": "{chance} avec {pool}",
+    "sentence": {
+      "chancesSum": "Quelle est la probabilité que {dice} fasse une somme {comparison} {value} ?",
+      "chancesCount": "Quelle est la probabilité qu’au moins {count} de {dice} montrent {face} ?",
+      "untilSum": "Combien de lancers avant que {dice} fasse une somme {comparison} {value} ?",
+      "untilCount": "Combien de lancers avant qu’au moins {count} de {dice} montrent {face} ?",
+      "rolls": "Lancers permis : {rolls}",
+      "reverse": "Quels dés donnent {target} % de chances que la somme soit {comparison} {value} ?",
+      "or": "ou"
+    },
+    "stepDown": "Un de moins : {name}",
+    "stepUp": "Un de plus : {name}",
+    "thePool": "le pool",
+    "addTo": "Dés pour {pool}",
+    "answer": "Réponse",
+    "chartFor": "Graphique de",
+    "clickBar": "Cliquez sur une barre ou une ligne du tableau pour poser la question.",
+    "everyTotal": "Chaque somme de {pool}",
+    "everyCount": "Chaque compte de {pool}",
+    "total": "Somme",
+    "diceCountColumn": "Dés",
+    "askAbout": "Demander pour {value}",
+    "never": "jamais",
+    "always": "à chaque fois",
+    "oneIn": "environ 1 sur {n}"
   },
   "until": {
     "setup": "Qu’est-ce qui compte comme réussite ?",
@@ -458,7 +484,11 @@
     "within": "En {count} lancers au plus",
     "within_one": "En {count} lancer au plus",
     "within_many": "En {count} de lancers au plus",
-    "forChance": "Lancers pour {chance}"
+    "forChance": "Lancers pour {chance}",
+    "chart": "Probabilité d’un succès en n lancers",
+    "chartDescription": "Chaque barre est la probabilité d’au moins un succès en autant de lancers. Les barres hachurées sont les lancers permis.",
+    "chartValue": "Probabilité en n lancers",
+    "clickBar": "Cliquez sur une barre pour fixer les lancers permis."
   },
   "reverse": {
     "setup": "Quels dés donnent cette probabilité ?",
@@ -467,7 +497,9 @@
     "range": "La recherche porte sur les pools de {max} dés au plus.",
     "results": "Au plus près de {target} pour {condition}",
     "infoTitle": "Probabilité avec {pool}",
-    "gap": "Écart"
+    "gap": "Écart",
+    "use": "Utiliser",
+    "useLabel": "Ouvrir {pool} dans Probabilités"
   },
   "dice": {
     "title": "Dés",

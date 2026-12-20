@@ -142,107 +142,99 @@ export default function RollPage() {
   }
 
   return (
-    // On a wide screen the dice and the Roll button stand on the left, what came of the roll on the right.
-    <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
+    <div className="space-y-4">
       <h1 className="sr-only">{t('roll.title')}</h1>
-      <div className="space-y-4">
-        <Card
-          title={t('roll.yourDice')}
-          testId="pool-card"
-          actions={
-            (canRoll || features.gameMaster) && (
-              // Wide enough a gap for the link button's pull to the card's edge (-mr-2) not to reach the next button.
-              <div className="flex items-center gap-3">
-                {canRoll && <CopyLinkButton dice={app.settings.lastPool} />}
-                {features.gameMaster && (
-                  <GameMasterButton
-                    pool={
-                      canRoll && roller.parsed.ok
-                        ? roller.parsed.pool
-                        : undefined
-                    }
-                  />
-                )}
-              </div>
-            )
-          }
-        >
-          <PoolBuilder
-            notation={app.settings.lastPool}
-            onChange={(notation) => app.updateSettings({ lastPool: notation })}
-            showFavourites={features.favourites}
-          />
-          <SaveSetHint
-            pool={roller.parsed.ok ? roller.parsed.pool : undefined}
-          />
-        </Card>
-
-        {features.players && <PlayerTurn />}
-
-        {clips.panel}
-
-        <div className="space-y-2" ref={controlsRef}>
-          {manual && roller.parsed.ok && canRoll ? (
-            <Card title={t('manual.title')}>
-              {features.diceWorkshop && (
-                <CollectionPick
-                  notation={app.settings.lastPool}
-                  onPick={(notation) =>
-                    app.updateSettings({ lastPool: notation })
+      <Card
+        title={t('roll.yourDice')}
+        testId="pool-card"
+        actions={
+          (canRoll || features.gameMaster) && (
+            // Wide enough a gap for the link button's pull to the card's edge (-mr-2) not to reach the next button.
+            <div className="flex items-center gap-3">
+              {canRoll && <CopyLinkButton dice={app.settings.lastPool} />}
+              {features.gameMaster && (
+                <GameMasterButton
+                  pool={
+                    canRoll && roller.parsed.ok ? roller.parsed.pool : undefined
                   }
                 />
               )}
-              <ManualEntry
-                key={app.settings.lastPool}
-                pool={roller.parsed.pool}
-                onSave={(results) =>
-                  void roller.saveManual(results, hidden).then((record) => {
-                    if (!record) return;
-                    setMessage(announcement(record, t, locale));
-                    readAloud.speak(record);
-                  })
+            </div>
+          )
+        }
+      >
+        <PoolBuilder
+          notation={app.settings.lastPool}
+          onChange={(notation) => app.updateSettings({ lastPool: notation })}
+          showFavourites={features.favourites}
+        />
+        <SaveSetHint pool={roller.parsed.ok ? roller.parsed.pool : undefined} />
+      </Card>
+
+      {features.players && <PlayerTurn />}
+
+      {clips.panel}
+
+      <div className="space-y-2" ref={controlsRef}>
+        {manual && roller.parsed.ok && canRoll ? (
+          <Card title={t('manual.title')}>
+            {features.diceWorkshop && (
+              <CollectionPick
+                notation={app.settings.lastPool}
+                onPick={(notation) =>
+                  app.updateSettings({ lastPool: notation })
                 }
               />
-            </Card>
-          ) : (
-            <button
-              type="button"
-              className={`${primaryButton} roll-button min-h-16 w-full rounded-xl text-xl tracking-tight`}
-              onClick={() => void roll()}
-              disabled={!canRoll}
-              data-testid="roll-button"
-            >
-              <Icon name="roll" className="h-6 w-6" />
-              {t('roll.roll')}
-            </button>
-          )}
-          {(features.hiddenRolls || features.manualEntry) && (
-            <div className={`${panel} divide-y divide-border`}>
-              {features.hiddenRolls && (
-                <Switch
-                  label={t('roll.hidden')}
-                  description={t('roll.hiddenHelp')}
-                  checked={hidden}
-                  onChange={setHidden}
-                  testId="hidden-switch"
-                />
-              )}
-              {features.manualEntry && (
-                <Switch
-                  label={t('manual.switch')}
-                  description={t('manual.switchHelp')}
-                  checked={manual}
-                  onChange={setManual}
-                  testId="manual-switch"
-                />
-              )}
-            </div>
-          )}
-        </div>
+            )}
+            <ManualEntry
+              key={app.settings.lastPool}
+              pool={roller.parsed.pool}
+              onSave={(results) =>
+                void roller.saveManual(results, hidden).then((record) => {
+                  if (!record) return;
+                  setMessage(announcement(record, t, locale));
+                  readAloud.speak(record);
+                })
+              }
+            />
+          </Card>
+        ) : (
+          <button
+            type="button"
+            className={`${primaryButton} roll-button min-h-16 w-full rounded-xl text-xl tracking-tight`}
+            onClick={() => void roll()}
+            disabled={!canRoll}
+            data-testid="roll-button"
+          >
+            <Icon name="roll" className="h-6 w-6" />
+            {t('roll.roll')}
+          </button>
+        )}
+        {(features.hiddenRolls || features.manualEntry) && (
+          <div className={`${panel} divide-y divide-border`}>
+            {features.hiddenRolls && (
+              <Switch
+                label={t('roll.hidden')}
+                description={t('roll.hiddenHelp')}
+                checked={hidden}
+                onChange={setHidden}
+                testId="hidden-switch"
+              />
+            )}
+            {features.manualEntry && (
+              <Switch
+                label={t('manual.switch')}
+                description={t('manual.switchHelp')}
+                checked={manual}
+                onChange={setManual}
+                testId="manual-switch"
+              />
+            )}
+          </div>
+        )}
       </div>
 
-      {/* The result right under the button that made it (beside it on a wide screen); the other ways in (smart dice, the
-          camera) follow. */}
+      {/* The result right under the button that made it; the other ways in (smart dice, the camera) follow. */}
       <div
         aria-live="polite"
         className="sr-only"
@@ -252,98 +244,96 @@ export default function RollPage() {
       </div>
 
       {dice.overlay(() => void roll())}
-      <div className="space-y-4">
-        {last && (
-          <div className={dice.resultClass} ref={resultRef}>
-            <Card
-              title={t('roll.result')}
-              actions={
-                features.tableMode && (
-                  <Link
-                    href="/table/"
-                    className={secondaryButton}
-                    data-testid="table-mode-link"
-                  >
-                    {t('table.open')}
-                  </Link>
-                )
-              }
-              testId="result-card"
-            >
-              <RollResult
-                roll={last}
-                revealed={app.revealed.has(last.id)}
-                onReveal={() => app.reveal(last.id)}
-                animate={last.id === roller.latestId}
-              />
-              <p
-                className="mt-4 flex items-center gap-2 text-xs text-muted-foreground"
-                data-figure
-              >
-                {last.source === 'manual'
-                  ? t(
-                      last.via === 'bluetooth'
-                        ? 'roll.sourceBluetooth'
-                        : last.via === 'camera'
-                          ? 'roll.sourceCamera'
-                          : 'roll.sourceManual',
-                    )
-                  : t('roll.source', { source: app.random.name })}
-                <InfoButton title={t('roll.sourceTitle')}>
-                  <RandomSourceExplanation sourceName={app.random.name} />
-                </InfoButton>
-              </p>
-            </Card>
-          </div>
-        )}
-        {/* Once the 3D dice give way: under them it would play unseen. */}
-        <RareCelebration
-          roll={last}
-          active={last?.id === roller.latestId && !dice.shown}
-        />
-        {!app.ready && <SkeletonCard lines={3} testId="result-skeleton" />}
-        {!last && app.ready && (
-          <p
-            className="text-center text-muted-foreground"
-            data-testid="roll-empty"
+      {last && (
+        <div className={dice.resultClass} ref={resultRef}>
+          <Card
+            title={t('roll.result')}
+            actions={
+              features.tableMode && (
+                <Link
+                  href="/table/"
+                  className={secondaryButton}
+                  data-testid="table-mode-link"
+                >
+                  {t('table.open')}
+                </Link>
+              )
+            }
+            testId="result-card"
           >
-            {t('roll.empty')}
-          </p>
-        )}
-        {/* A first visit shows the core only; one quiet pointer to the rest, until rolling has begun or an extra is on. */}
-        {!last && app.ready && !Object.values(features).some((on) => on) && (
-          <div
-            className="flex flex-col items-center gap-2 text-center text-sm text-muted-foreground"
-            data-testid="roll-extras-hint"
-          >
-            <p>{t('roll.extrasHint')}</p>
-            <Link href="/settings/#features" className={secondaryButton}>
-              {t('roll.extrasLink')}
-            </Link>
-          </div>
-        )}
-
-        {features.smartDice && <SmartDicePanel />}
-        {features.cameraReader && (
-          <Card title={t('camera.title')} testId="camera-card">
-            <CameraReader
-              saveLabel={t('camera.saveRoll')}
-              onSave={(values) =>
-                void app
-                  .addRoll({
-                    ...cameraRoll(values),
-                    source: 'manual',
-                    via: 'camera',
-                    hidden,
-                  })
-                  .then((record) => setMessage(announcement(record, t, locale)))
-              }
+            <RollResult
+              roll={last}
+              revealed={app.revealed.has(last.id)}
+              onReveal={() => app.reveal(last.id)}
+              animate={last.id === roller.latestId}
             />
+            <p
+              className="mt-4 flex items-center gap-2 text-xs text-muted-foreground"
+              data-figure
+            >
+              {last.source === 'manual'
+                ? t(
+                    last.via === 'bluetooth'
+                      ? 'roll.sourceBluetooth'
+                      : last.via === 'camera'
+                        ? 'roll.sourceCamera'
+                        : 'roll.sourceManual',
+                  )
+                : t('roll.source', { source: app.random.name })}
+              <InfoButton title={t('roll.sourceTitle')}>
+                <RandomSourceExplanation sourceName={app.random.name} />
+              </InfoButton>
+            </p>
           </Card>
-        )}
+        </div>
+      )}
+      {/* Once the 3D dice give way: under them it would play unseen. */}
+      <RareCelebration
+        roll={last}
+        active={last?.id === roller.latestId && !dice.shown}
+      />
+      {!app.ready && <SkeletonCard lines={3} testId="result-skeleton" />}
+      {!last && app.ready && (
+        <p
+          className="text-center text-muted-foreground"
+          data-testid="roll-empty"
+        >
+          {t('roll.empty')}
+        </p>
+      )}
+      {/* A first visit shows the core only; one quiet pointer to the rest, until rolling has begun or an extra is on. */}
+      {!last && app.ready && !Object.values(features).some((on) => on) && (
+        <div
+          className="flex flex-col items-center gap-2 text-center text-sm text-muted-foreground"
+          data-testid="roll-extras-hint"
+        >
+          <p>{t('roll.extrasHint')}</p>
+          <Link href="/settings/#features" className={secondaryButton}>
+            {t('roll.extrasLink')}
+          </Link>
+        </div>
+      )}
 
-        <FallacyHint />
-      </div>
+      {features.smartDice && <SmartDicePanel />}
+      {features.cameraReader && (
+        <Card title={t('camera.title')} testId="camera-card">
+          <CameraReader
+            saveLabel={t('camera.saveRoll')}
+            onSave={(values) =>
+              void app
+                .addRoll({
+                  ...cameraRoll(values),
+                  source: 'manual',
+                  via: 'camera',
+                  hidden,
+                })
+                .then((record) => setMessage(announcement(record, t, locale)))
+            }
+          />
+        </Card>
+      )}
+
+      <FallacyHint />
     </div>
   );
 }

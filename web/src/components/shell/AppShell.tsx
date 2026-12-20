@@ -20,6 +20,7 @@ import { Header } from './Header';
 import { Icon } from './Icon';
 import { isInArea, transitionFor, visibleAreas } from './nav';
 import { useAppearance } from './useAppearance';
+import { isWidePage } from './widePages';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -92,7 +93,7 @@ function FullShell({
         className={
           tableMode
             ? 'flex-1'
-            : 'mx-auto w-full max-w-3xl flex-1 px-4 pb-28 pt-5 lg:max-w-5xl lg:px-8 lg:pb-12 lg:pt-8 print:max-w-none print:p-0'
+            : `mx-auto w-full max-w-3xl flex-1 px-4 pb-28 pt-5 lg:px-8 lg:pb-12 lg:pt-8 print:max-w-none print:p-0 ${isWidePage(pathname) ? 'lg:max-w-7xl' : ''}`
         }
       >
         <StorageBanner />

@@ -69,7 +69,8 @@
     "saveHintText": "Zet favorieten aan om hem onder een naam te bewaren en met één tik weer te kiezen.",
     "saveHintEnable": "Favorieten aanzetten",
     "saveHintDismiss": "Niet nu",
-    "removeModifier": "{modifier} verwijderen"
+    "removeModifier": "{modifier} verwijderen",
+    "removeDieCount": "Eén {die} verwijderen ({count} in de pool)"
   },
   "notation": {
     "empty": "Voeg minstens één dobbelsteen toe.",
@@ -195,7 +196,8 @@
       "mode": "Het totaal met de grootste kans. Meerdere totalen kunnen gelijk staan: bij één dobbelsteen is elke zijde de waarschijnlijkste.",
       "median": "De waarde waar de helft van alle worpen op of onder blijft.",
       "percentile": "Het p-de percentiel is het kleinste totaal waar een aandeel p van alle worpen op of onder blijft: bij 5% is maar één op de twintig worpen lager, bij 95% is één op de twintig hoger."
-    }
+    },
+    "sd": "Hoe ver een worp gewoonlijk van het gemiddelde ligt: de wortel uit de gemiddelde gekwadrateerde afstand."
   },
   "manual": {
     "title": "Echte dobbelstenen invoeren",
@@ -436,7 +438,31 @@
     "symbolsNoSum": "Deze dobbelstenen hebben symbolen, dus er is geen som. Vraag in plaats daarvan hoeveel dobbelstenen een bepaalde zijde tonen.",
     "compare": "Vergelijking",
     "best": "beste",
-    "answerFor": "{chance} met {pool}"
+    "answerFor": "{chance} met {pool}",
+    "sentence": {
+      "chancesSum": "Hoe groot is de kans dat {dice} een som van {comparison} {value} gooit?",
+      "chancesCount": "Hoe groot is de kans dat minstens {count} van {dice} {face} tonen?",
+      "untilSum": "Hoeveel worpen tot {dice} een som van {comparison} {value} gooit?",
+      "untilCount": "Hoeveel worpen tot minstens {count} van {dice} {face} tonen?",
+      "rolls": "Toegestane worpen: {rolls}",
+      "reverse": "Welke dobbelstenen geven {target} % kans dat de som {comparison} {value} is?",
+      "or": "of"
+    },
+    "stepDown": "Eén minder: {name}",
+    "stepUp": "Eén meer: {name}",
+    "thePool": "de pool",
+    "addTo": "Dobbelstenen voor {pool}",
+    "answer": "Antwoord",
+    "chartFor": "Grafiek van",
+    "clickBar": "Klik op een staaf of een rij van de tabel om ernaar te vragen.",
+    "everyTotal": "Elke som van {pool}",
+    "everyCount": "Elk aantal bij {pool}",
+    "total": "Som",
+    "diceCountColumn": "Stenen",
+    "askAbout": "Vraag naar {value}",
+    "never": "nooit",
+    "always": "elke keer",
+    "oneIn": "ongeveer 1 op {n}"
   },
   "until": {
     "setup": "Wat telt als succes?",
@@ -448,7 +474,11 @@
     "withinLabel": "Toegestane worpen",
     "within": "Binnen {count} worpen",
     "within_one": "Binnen {count} worp",
-    "forChance": "Worpen voor {chance}"
+    "forChance": "Worpen voor {chance}",
+    "chart": "Kans op een succes binnen n worpen",
+    "chartDescription": "Elke staaf is de kans op minstens één succes binnen zoveel worpen. Gearceerde staven zijn de toegestane worpen.",
+    "chartValue": "Kans binnen n worpen",
+    "clickBar": "Klik op een staaf om de toegestane worpen in te stellen."
   },
   "reverse": {
     "setup": "Welke dobbelstenen geven deze kans?",
@@ -457,7 +487,9 @@
     "range": "Er wordt gezocht in pools van maximaal {max} dobbelstenen.",
     "results": "Het dichtst bij {target} voor {condition}",
     "infoTitle": "Kans bij {pool}",
-    "gap": "Verschil"
+    "gap": "Verschil",
+    "use": "Gebruiken",
+    "useLabel": "{pool} openen in Kansen"
   },
   "dice": {
     "title": "Dobbelstenen",
