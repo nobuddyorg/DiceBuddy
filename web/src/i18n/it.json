@@ -118,7 +118,9 @@
     "groups": "Dadi per tipo",
     "groupAtLeast": "{value} o più: {percent}",
     "extrasHint": "Giocatori, modalità tavolo, test di equità e altro sono extra che partono disattivati.",
-    "extrasLink": "Scegli gli extra"
+    "extrasLink": "Scegli gli extra",
+    "thisSession": "Questa sessione",
+    "openSession": "Apri la sessione"
   },
   "odds": {
     "exactly": "Esattamente",

@@ -118,7 +118,9 @@
     "groups": "Dés par type",
     "groupAtLeast": "{value} ou plus : {percent}",
     "extrasHint": "Joueurs, mode table, tests d’équité et plus encore sont des extras, désactivés au départ.",
-    "extrasLink": "Choisir des extras"
+    "extrasLink": "Choisir des extras",
+    "thisSession": "Cette session",
+    "openSession": "Ouvrir la session"
   },
   "odds": {
     "exactly": "Exactement",

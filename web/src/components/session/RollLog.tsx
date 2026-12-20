@@ -11,7 +11,7 @@ import { RollFaces } from '../roll/RollFaces';
 import { quietButton, secondaryButton } from '../ui/classes';
 
 /** Every roll of the session, newest first, with who rolled, the faces and how it was rolled. */
-export function RollLog() {
+export function RollLog({ goRoll = true }: { goRoll?: boolean }) {
   const { t } = useI18n();
   const app = useAppState();
   const time = new Intl.DateTimeFormat(undefined, {
@@ -27,9 +27,11 @@ export function RollLog() {
         <p className="text-sm text-muted-foreground">
           {t('session.noRollsHint')}
         </p>
-        <Link href="/" className={secondaryButton} data-testid="roll-log-go">
-          {t('session.goRoll')}
-        </Link>
+        {goRoll && (
+          <Link href="/" className={secondaryButton} data-testid="roll-log-go">
+            {t('session.goRoll')}
+          </Link>
+        )}
       </div>
     );
   return (

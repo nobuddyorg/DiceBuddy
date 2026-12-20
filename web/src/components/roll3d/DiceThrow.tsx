@@ -1,6 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from 'react';
 import { createPortal } from 'react-dom';
 
 import { diceCount, type Pool } from '@/engine/dice';
@@ -216,11 +223,12 @@ export function useDiceThrow(tilt?: () => Tilt | undefined) {
   }, []);
 
   /** The dice, over the page; `again` rolls again from dice held at rest (the tap that gets there clears them first). */
-  const overlay = (again?: () => void) =>
+  const overlay = (again?: () => void, area?: RefObject<HTMLElement | null>) =>
     current && typeof document !== 'undefined'
       ? createPortal(
           <DiceOverlay
             key={current.key}
+            area={area}
             current={current}
             landed={phase !== 'throwing'}
             fading={phase === 'fading'}
@@ -258,8 +266,11 @@ function DiceOverlay({
   onDone,
   onAgain,
   settings,
+  area,
 }: {
   current: Current;
+  /** Where on the screen the dice land (the wide screen's tray); the whole screen when left out. */
+  area?: RefObject<HTMLElement | null>;
   /** The dice are at rest: with "until I tap", Roll again is offered on them. */
   landed: boolean;
   fading: boolean;
@@ -280,6 +291,20 @@ function DiceOverlay({
   });
   // Held at rest until the tap ("Keep the dice until I tap"): the e2e suite waits for it rather than for the clock.
   const [resting, setResting] = useState(false);
+  // The dice land where they were asked to, set before the stage measures its host; the veil still covers the page.
+  const areaRef = useRef(area);
+  useLayoutEffect(() => {
+    const rect = areaRef.current?.current?.getBoundingClientRect();
+    if (!rect) return;
+    const top = Math.max(0, rect.top);
+    Object.assign(host.current!.style, {
+      inset: 'auto',
+      left: `${rect.left}px`,
+      top: `${top}px`,
+      width: `${rect.width}px`,
+      height: `${Math.min(rect.bottom, window.innerHeight) - top}px`,
+    });
+  }, []);
 
   useEffect(() => {
     const element = host.current!;

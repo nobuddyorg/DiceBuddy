@@ -171,15 +171,20 @@ export function PoolPicker({
   onChange,
   testId,
   poolName,
+  label,
   extra,
+  className = 'px-5 py-3',
 }: {
   notation: string;
   onChange: (notation: string) => void;
   testId: string;
   /** "the pool", or "pool B" while several are compared. */
-  poolName: string;
+  poolName?: string;
+  /** The strip's label, in place of "Dice for {pool}". */
+  label?: string;
   /** More buttons at the end of the strip (compare another pool). */
   extra?: React.ReactNode;
+  className?: string;
 }) {
   const { t } = useI18n();
   const app = useAppState();
@@ -215,9 +220,9 @@ export function PoolPicker({
     'press relative inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50';
 
   return (
-    <div className="flex flex-wrap items-center gap-2 px-5 py-3">
+    <div className={`flex flex-wrap items-center gap-2 ${className}`}>
       <span className="mr-1 text-xs font-semibold text-muted-foreground">
-        {t('calculator.addTo', { pool: poolName })}
+        {label ?? t('calculator.addTo', { pool: poolName ?? '' })}
       </span>
       <div className="contents" role="group" aria-label={t('builder.addDice')}>
         {QUICK_SIDES.map((sides) => {

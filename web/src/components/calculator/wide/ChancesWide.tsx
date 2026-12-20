@@ -273,7 +273,7 @@ export function ChancesWide({
       )}
 
       {answered.length > 0 && charted && (
-        <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_24rem]">
           <section
             className={`${card} space-y-5`}
             aria-label={t('calculator.answer')}

@@ -117,7 +117,9 @@
     "groups": "Dobbelstenen per soort",
     "groupAtLeast": "{value} of meer: {percent}",
     "extrasHint": "Spelers, tafelmodus, eerlijkheidstests en meer zijn extra’s die in het begin uit staan.",
-    "extrasLink": "Extra’s kiezen"
+    "extrasLink": "Extra’s kiezen",
+    "thisSession": "Deze sessie",
+    "openSession": "Sessie openen"
   },
   "odds": {
     "exactly": "Precies",

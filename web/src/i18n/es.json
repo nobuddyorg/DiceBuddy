@@ -118,7 +118,9 @@
     "groups": "Dados por tipo",
     "groupAtLeast": "{value} o más: {percent}",
     "extrasHint": "Jugadores, modo mesa, pruebas de equidad y más son extras que empiezan desactivados.",
-    "extrasLink": "Elegir extras"
+    "extrasLink": "Elegir extras",
+    "thisSession": "Esta sesión",
+    "openSession": "Abrir la sesión"
   },
   "odds": {
     "exactly": "Exactamente",

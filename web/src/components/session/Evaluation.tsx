@@ -46,7 +46,7 @@ import { LuckMeter, LuckExplanation } from './LuckMeter';
 import { PlayerBadge } from './PlayerTurn';
 
 /** How the session went: luck, players, rolled vs expected, notable things and the luck curve. */
-export function Evaluation() {
+export function Evaluation({ wide }: { wide?: boolean }) {
   const { t } = useI18n();
   const app = useAppState();
   const scored = scoredRolls(app.rolls);
@@ -60,11 +60,33 @@ export function Evaluation() {
       </p>
     );
   }
+  const luck = (
+    <Card title={t('luck.title')} headingLevel={3}>
+      <LuckMeter luck={sessionLuck(scored)} />
+    </Card>
+  );
+  // A wide screen's dashboard, in two columns: luck over what was rolled against what was expected; the players, the
+  // luck curve and the notable things beside them.
+  if (wide)
+    return (
+      <div
+        className="grid items-start gap-5 lg:grid-cols-2"
+        data-testid="evaluation"
+      >
+        <div className="min-w-0 space-y-5">
+          {luck}
+          <RolledVsExpected />
+        </div>
+        <div className="min-w-0 space-y-5">
+          <Players />
+          <LuckCurve />
+          <Notable />
+        </div>
+      </div>
+    );
   return (
     <div className="space-y-4" data-testid="evaluation">
-      <Card title={t('luck.title')} headingLevel={3}>
-        <LuckMeter luck={sessionLuck(scored)} />
-      </Card>
+      {luck}
       <Players />
       <RolledVsExpected />
       <Notable />

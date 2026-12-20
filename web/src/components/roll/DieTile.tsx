@@ -10,29 +10,34 @@ export function DieTile({
   colour,
   animate,
   small,
+  large,
 }: {
   face: Face;
   label?: string;
   colour?: string;
   animate?: boolean;
   small?: boolean;
+  /** The tray's tiles on a wide screen: big, on the card's surface so they stand out of the tray. */
+  large?: boolean;
 }) {
   const text = String(face);
   return (
     <div className="flex flex-col items-center gap-1.5">
       <div
-        className={`numeral die-tile relative flex items-center justify-center overflow-hidden border border-control-border bg-muted font-semibold tracking-tight tabular ${small ? 'h-8 min-w-8 rounded-md px-1 text-sm' : 'h-14 min-w-14 rounded-lg px-2 text-2xl'} ${animate ? 'tumble' : ''}`}
+        className={`numeral die-tile relative flex items-center justify-center overflow-hidden border border-control-border font-semibold tracking-tight tabular ${small ? 'h-8 min-w-8 rounded-md bg-muted px-1 text-sm' : large ? 'h-20 min-w-20 rounded-2xl bg-card px-3 text-4xl shadow-[var(--card-shadow)]' : 'h-14 min-w-14 rounded-lg bg-muted px-2 text-2xl'} ${animate ? 'tumble' : ''}`}
       >
         {text}
         {colour && (
           <span
-            className={`absolute inset-x-0 bottom-0 ${small ? 'h-0.5' : 'h-1'}`}
+            className={`absolute inset-x-0 bottom-0 ${small ? 'h-0.5' : large ? 'h-1.5' : 'h-1'}`}
             style={{ background: colour }}
           />
         )}
       </div>
       {label !== undefined && (
-        <span className="max-w-16 truncate text-[0.6875rem] font-medium text-muted-foreground">
+        <span
+          className={`truncate font-medium text-muted-foreground ${large ? 'max-w-24 text-xs' : 'max-w-16 text-[0.6875rem]'}`}
+        >
           {label}
         </span>
       )}

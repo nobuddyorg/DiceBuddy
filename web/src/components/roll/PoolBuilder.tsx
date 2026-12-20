@@ -332,7 +332,7 @@ export function CustomDieDialog({
   );
 }
 
-function Favourites({
+export function Favourites({
   notation,
   onPick,
 }: {

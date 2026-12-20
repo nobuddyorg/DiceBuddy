@@ -117,7 +117,9 @@
     "groups": "Dice by kind",
     "groupAtLeast": "{value} or more: {percent}",
     "extrasHint": "Players, table mode, fairness tests and more are extras that start switched off.",
-    "extrasLink": "Choose extras"
+    "extrasLink": "Choose extras",
+    "thisSession": "This session",
+    "openSession": "Open the session"
   },
   "odds": {
     "exactly": "Exactly",

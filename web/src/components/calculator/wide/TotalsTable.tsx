@@ -55,27 +55,36 @@ export function TotalsTable({
       <h3 className="mb-2 px-5 text-sm font-semibold">{title}</h3>
       <div
         ref={scroller}
-        className="relative max-h-[26rem] flex-1 overflow-y-auto"
+        className="relative max-h-[26rem] flex-1 overflow-auto"
         tabIndex={-1}
       >
         <table className="w-full text-sm whitespace-nowrap tabular">
           <caption className="sr-only">{title}</caption>
           <thead className="sticky top-0 bg-card text-xs text-muted-foreground shadow-[0_1px_0_var(--border)]">
             <tr>
-              <th scope="col" className="px-5 py-1.5 text-left font-semibold">
+              <th
+                scope="col"
+                className="py-1.5 pr-1 pl-5 text-left font-semibold"
+              >
                 {valueName}
               </th>
-              <th scope="col" className="px-2 py-1.5 text-right font-semibold">
+              <th
+                scope="col"
+                className="px-1.5 py-1.5 text-right font-semibold"
+              >
                 <span aria-hidden="true">=</span>
                 <span className="sr-only">{t('calculator.exactly')}</span>
               </th>
-              <th scope="col" className="px-2 py-1.5 text-right font-semibold">
+              <th
+                scope="col"
+                className="px-1.5 py-1.5 text-right font-semibold"
+              >
                 <span aria-hidden="true">≥</span>
                 <span className="sr-only">{t('calculator.atLeast')}</span>
               </th>
               <th
                 scope="col"
-                className="py-1.5 pr-5 pl-2 text-right font-semibold"
+                className="py-1.5 pr-4 pl-1.5 text-right font-semibold"
               >
                 <span aria-hidden="true">≤</span>
                 <span className="sr-only">{t('calculator.atMost')}</span>
@@ -107,13 +116,13 @@ export function TotalsTable({
                       {formatBin(bin, locale)}
                     </button>
                   </th>
-                  <td className="px-2 text-right">
+                  <td className="px-1.5 text-right">
                     {formatPercent(probability, locale)}
                   </td>
-                  <td className="px-2 text-right">
+                  <td className="px-1.5 text-right">
                     {formatPercent(1 - atMost(bin.from - 1), locale)}
                   </td>
-                  <td className="pr-5 pl-2 text-right">
+                  <td className="pr-4 pl-1.5 text-right">
                     {formatPercent(atMost(bin.to), locale)}
                   </td>
                 </tr>

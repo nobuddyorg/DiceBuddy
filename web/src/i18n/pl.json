@@ -119,7 +119,9 @@
     "groups": "Kości według rodzaju",
     "groupAtLeast": "{value} lub więcej: {percent}",
     "extrasHint": "Gracze, tryb stołu, testy uczciwości i więcej to dodatki, które na początku są wyłączone.",
-    "extrasLink": "Wybierz dodatki"
+    "extrasLink": "Wybierz dodatki",
+    "thisSession": "Ta sesja",
+    "openSession": "Otwórz sesję"
   },
   "odds": {
     "exactly": "Dokładnie",

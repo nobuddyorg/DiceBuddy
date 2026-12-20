@@ -117,7 +117,9 @@
     "groups": "Würfel nach Art",
     "groupAtLeast": "{value} oder mehr: {percent}",
     "extrasHint": "Spielende, Tischmodus, Fairnesstests und mehr sind Extras, die zu Beginn ausgeschaltet sind.",
-    "extrasLink": "Extras auswählen"
+    "extrasLink": "Extras auswählen",
+    "thisSession": "Diese Runde",
+    "openSession": "Runde öffnen"
   },
   "odds": {
     "exactly": "Genau",

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 
 import { expandPool, poolModifier } from '@/engine/dice';
-import { dieNotation } from '@/engine/notation';
+import { dieNotation, formatPool } from '@/engine/notation';
 import { oneIn, rarity, type TotalOdds } from '@/engine/odds';
 import { useI18n } from '@/i18n/useI18n';
 import { totalOf } from '@/engine/random';
@@ -126,11 +126,14 @@ export function RollResult({
   revealed,
   onReveal,
   animate,
+  stage,
 }: {
   roll: RollRecord;
   revealed: boolean;
   onReveal: () => void;
   animate: boolean;
+  /** The wide screen's tray: the total and its odds along the top, the dice large in the middle. */
+  stage?: boolean;
 }) {
   const { t, locale } = useI18n();
   const app = useAppState();
@@ -145,7 +148,7 @@ export function RollResult({
       <button
         type="button"
         onClick={onReveal}
-        className="flex min-h-40 w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-control-border bg-muted text-base font-semibold transition-colors hover:border-accent"
+        className={`flex w-full flex-col items-center ${stage ? 'min-h-72 bg-card' : 'min-h-40 bg-muted'} justify-center gap-2 rounded-lg border border-dashed border-control-border text-base font-semibold transition-colors hover:border-accent`}
         data-testid="hidden-result"
       >
         <span
@@ -159,82 +162,112 @@ export function RollResult({
     );
   }
 
-  return (
-    <div className="space-y-4" data-testid="roll-result">
-      {showGrouped(roll.pool) ? (
-        <DiceGroups roll={roll} animate={animate} />
-      ) : (
-        <div className="flex flex-wrap justify-center gap-3" aria-hidden="true">
-          {roll.dice.map((outcome, index) => (
-            <DieTile
-              key={`${roll.id}-${index}`}
-              face={outcome.face}
-              label={dieNotation(dice[index])}
-              colour={colourOf(outcome.dieId)}
-              animate={animate}
-            />
-          ))}
-        </div>
-      )}
-      {odds.kind === 'sum' ? (
-        <>
-          <p className="flex flex-col items-center">
-            <span className="eyebrow">{t('roll.total')}</span>
-            {/* A new roll, a new total: a skin turned all the way up strikes each one (themes/world.css `.struck`). */}
-            <span
-              key={roll.id}
-              className={`numeral roll-total text-7xl leading-none font-semibold tracking-tighter tabular ${animate ? 'struck' : ''}`}
-              data-testid="roll-total"
-            >
-              {formatNumber(odds.total.value, locale)}
-            </span>
-            {modifier !== 0 && (
-              // The dice and the flat number apart: "= 13 + 1" under 14.
-              <span
-                className="mt-1 text-lg text-muted-foreground tabular"
-                data-testid="roll-breakdown"
-              >
-                {'= '}
-                {formatNumber(totalOf(roll.dice), locale)}
-                {formatModifierTerm(modifier, locale)}
+  const diceView = showGrouped(roll.pool) ? (
+    <DiceGroups roll={roll} animate={animate} stage={stage} />
+  ) : (
+    <div
+      className={`flex flex-wrap justify-center ${stage ? 'gap-5' : 'gap-3'}`}
+      aria-hidden="true"
+    >
+      {roll.dice.map((outcome, index) => (
+        <DieTile
+          key={`${roll.id}-${index}`}
+          face={outcome.face}
+          label={dieNotation(dice[index])}
+          colour={colourOf(outcome.dieId)}
+          animate={animate}
+          large={stage}
+        />
+      ))}
+    </div>
+  );
+  const trophy =
+    app.settings.features.trophies && !app.settings.features.gameMaster
+      ? rollMoment(roll)?.id
+      : undefined;
+
+  if (odds.kind === 'sum') {
+    const total = (
+      <p className={`flex flex-col ${stage ? 'items-start' : 'items-center'}`}>
+        <span className="eyebrow">
+          {t('roll.total')}
+          {stage && (
+            <>
+              {' · '}
+              <span className="font-mono normal-case">
+                {formatPool(roll.pool)}
               </span>
-            )}
+            </>
+          )}
+        </span>
+        {/* A new roll, a new total: a skin turned all the way up strikes each one (themes/world.css `.struck`). */}
+        <span
+          key={roll.id}
+          className={`numeral roll-total leading-none font-semibold tracking-tighter tabular ${stage ? 'text-8xl' : 'text-7xl'} ${animate ? 'struck' : ''}`}
+          data-testid="roll-total"
+        >
+          {formatNumber(odds.total.value, locale)}
+        </span>
+        {modifier !== 0 && (
+          <span
+            className="mt-1 text-lg text-muted-foreground tabular"
+            data-testid="roll-breakdown"
+          >
+            {'= '}
+            {formatNumber(totalOf(roll.dice), locale)}
+            {formatModifierTerm(modifier, locale)}
+          </span>
+        )}
+      </p>
+    );
+    const figures = (
+      <OddsFigures roll={roll} odds={odds.total} what={t('roll.theTotal')} />
+    );
+    if (stage)
+      return (
+        <div className="flex flex-col gap-8" data-testid="roll-result">
+          <div className="flex flex-wrap items-start justify-between gap-6">
+            {total}
+            <div className="w-full max-w-md rounded-lg bg-card">{figures}</div>
+          </div>
+          {diceView}
+          <RareCallout odds={odds.total} trophy={trophy} />
+        </div>
+      );
+    return (
+      <div className="space-y-4" data-testid="roll-result">
+        {diceView}
+        {total}
+        {figures}
+        <RareCallout odds={odds.total} trophy={trophy} />
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={stage ? 'flex flex-col gap-8' : 'space-y-4'}
+      data-testid="roll-result"
+    >
+      {diceView}
+      {odds.symbols.map((symbol) => (
+        <div key={symbol.label} className="space-y-2">
+          <p className="text-center text-lg font-semibold">
+            {t('roll.symbolCount', {
+              count: symbol.value,
+              symbol: symbol.label,
+            })}
           </p>
-          <OddsFigures
-            roll={roll}
-            odds={odds.total}
-            what={t('roll.theTotal')}
-          />
-          <RareCallout
-            odds={odds.total}
-            // A steered roll is no trophy: with the game master extra on no result links to the cabinet, so the
-            // link missing under a steered rare roll gives nothing away.
-            trophy={
-              app.settings.features.trophies &&
-              !app.settings.features.gameMaster
-                ? rollMoment(roll)?.id
-                : undefined
-            }
-          />
-        </>
-      ) : (
-        odds.symbols.map((symbol) => (
-          <div key={symbol.label} className="space-y-2">
-            <p className="text-center text-lg font-semibold">
-              {t('roll.symbolCount', {
-                count: symbol.value,
-                symbol: symbol.label,
-              })}
-            </p>
+          <div className={stage ? 'mx-auto max-w-md rounded-lg bg-card' : ''}>
             <OddsFigures
               roll={roll}
               odds={symbol}
               what={t('roll.symbolWhat', { symbol: symbol.label })}
             />
-            <RareCallout odds={symbol} />
           </div>
-        ))
-      )}
+          <RareCallout odds={symbol} />
+        </div>
+      ))}
     </div>
   );
 }
@@ -243,14 +276,22 @@ export function RollResult({
  * A big or mixed roll by kind of die: "22d100 = 1,183" over its dice, with how likely that subtotal or more was. Groups
  * of more than ten dice get small tiles, so 47 dice take a few lines instead of a screenful.
  */
-function DiceGroups({ roll, animate }: { roll: RollRecord; animate: boolean }) {
+function DiceGroups({
+  roll,
+  animate,
+  stage,
+}: {
+  roll: RollRecord;
+  animate: boolean;
+  stage?: boolean;
+}) {
   const { t, locale } = useI18n();
   const app = useAppState();
   const colourOf = (dieId: string) =>
     app.namedDice.find((die) => die.id === dieId)?.colour;
   return (
     <ul
-      className="divide-y divide-border rounded-lg border border-border"
+      className={`divide-y divide-border rounded-lg border border-border ${stage ? 'bg-card' : ''}`}
       aria-label={t('roll.groups')}
       data-testid="dice-groups"
     >
@@ -288,7 +329,7 @@ function DiceGroups({ roll, animate }: { roll: RollRecord; animate: boolean }) {
             </div>
             {/* One tumble per group, not per die: forty-seven animated tiles cost a phone a frame or two. */}
             <div
-              className={`flex flex-wrap ${small ? 'gap-1' : 'gap-2'} ${animate ? 'tumble' : ''}`}
+              className={`flex flex-wrap ${small ? 'gap-1' : stage ? 'gap-3' : 'gap-2'} ${animate ? 'tumble' : ''}`}
               aria-hidden="true"
             >
               {group.dice.map((outcome, die) => (
@@ -297,6 +338,7 @@ function DiceGroups({ roll, animate }: { roll: RollRecord; animate: boolean }) {
                   face={outcome.face}
                   colour={colourOf(outcome.dieId)}
                   small={small}
+                  large={stage && !small}
                 />
               ))}
             </div>
