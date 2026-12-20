@@ -1320,6 +1320,29 @@
       "early": "Erste Hälfte",
       "late": "Zweite Hälfte"
     },
+    "order": {
+      "title": "Reihenfolge der Würfe",
+      "intro": "Hängt ein Wurf vom vorigen ab? Die Tests oben zählen Seiten, diese hier schauen auf ihre Reihenfolge.",
+      "oneFace": "Bisher ist nur eine Seite gefallen, die Reihenfolge der Würfe sagt also noch nichts.",
+      "expected": "Erwartet",
+      "repeats": {
+        "label": "Dieselbe Seite noch mal",
+        "info": "Zählt, wie oft ein Wurf dieselbe Seite zeigt wie der Wurf davor, und vergleicht das mit jeder Reihenfolge derselben Würfe. So bleibt, wie oft jede Seite gefallen ist, wie es ist, und ein unfairer Würfel sieht nicht aus wie einer, der rutscht. Zu viele Wiederholungen deuten auf einen Wurf, der rutscht statt rollt; zu wenige auf Ergebnisse, die von Hand gelegt oder aufgeschrieben statt gewürfelt wurden. Zweiseitig, aus der Normalapproximation mit exaktem Erwartungswert und exakter Varianz. Eine Kennzahl für einen einzigen Blick, wie die Hälften oben.",
+        "observed": "Wiederholungen",
+        "notYet": "Der Wiederholungstest beginnt bei {needed} Würfen.",
+        "fine": "Zweimal dieselbe Seite hintereinander: {observed}, erwartet {expected} bei diesen Würfen – nichts Auffälliges.",
+        "often": "Zweimal dieselbe Seite hintereinander: {observed}, erwartet {expected} – mehr als der Zufall. Der Würfel rutscht vielleicht statt zu rollen: kräftiger werfen oder aus einem Becher.",
+        "rarely": "Zweimal dieselbe Seite hintereinander: {observed}, erwartet {expected} – weniger als der Zufall, wie bei Ergebnissen, die von Hand gelegt oder aufgeschrieben statt gewürfelt wurden."
+      },
+      "pairs": {
+        "label": "Seite auf Seite",
+        "info": "Zählt jede Seite gegen die Seite direkt danach – eine Tabelle aus k × k Paaren – und prüft, ob die nächste Seite von der vorigen abhängt (Chi-Quadrat-Unabhängigkeitstest; Anderson & Goodman 1957). So fällt ein Würfel auf, der gern auf derselben, der gegenüberliegenden oder einer benachbarten Seite landet. Er braucht etwa fünf Paare je Feld der Tabelle, also etwa 5k² Würfe. Eine Kennzahl für einen einzigen Blick, wie die Hälften oben.",
+        "largest": "Größter Überschuss (beobachtet / erwartet)",
+        "notYet": "Der Test Seite auf Seite beginnt bei {needed} Würfen: Seine {cells} Seitenpaare brauchen je etwa fünf Würfe.",
+        "fine": "Keine Seite bevorzugt eine Nachfolgerin. Größter Überschuss: {from} → {to}, {observed}, erwartet {expected}.",
+        "suspicious": "Die nächste Seite hängt von der vorigen ab: {from} → {to}, {observed}, erwartet {expected}."
+      }
+    },
     "card": {
       "title": "Prüfbericht und Daten",
       "help": "Ein Bild vom Test dieses Würfels zum Teilen: Name, Urteil, Kennzahlen und jede Seite mit ihrem Intervall. Es wird auf diesem Gerät erstellt.",

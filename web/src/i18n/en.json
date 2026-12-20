@@ -1320,6 +1320,29 @@
       "early": "Early half",
       "late": "Late half"
     },
+    "order": {
+      "title": "Order of the rolls",
+      "intro": "Does a roll depend on the one before? The tests above count faces; these look at their order.",
+      "oneFace": "Only one face has come up so far, so the order of the rolls says nothing yet.",
+      "expected": "Expected",
+      "repeats": {
+        "label": "Same face again",
+        "info": "Counts how often a roll shows the same face as the roll before and compares that with every order of the same rolls, so how often each face came up is taken as it is and a biased die does not look like a sliding one. Too many repeats suggest a throw that slides instead of tumbling; too few, results that were set down or written by hand rather than rolled. Two-sided, from the normal approximation with the exact mean and variance. A single-look figure, like the halves above.",
+        "observed": "Repeats",
+        "notYet": "The repeat test starts at {needed} rolls.",
+        "fine": "Same face twice in a row: {observed}, against {expected} expected from these rolls – nothing unusual.",
+        "often": "Same face twice in a row: {observed}, against {expected} expected – more than chance. The die may slide instead of tumbling: throw it harder or from a cup.",
+        "rarely": "Same face twice in a row: {observed}, against {expected} expected – fewer than chance, as with results set down or written by hand rather than rolled."
+      },
+      "pairs": {
+        "label": "Face after face",
+        "info": "Counts every face against the face right after it – a table of k × k pairs – and tests whether the next face depends on the one before (chi-square test of independence; Anderson & Goodman 1957). It catches a die that tends to land on the same face, the opposite face or a neighbour. It needs about five pairs per cell of the table, so about 5k² rolls. A single-look figure, like the halves above.",
+        "largest": "Largest excess (observed / expected)",
+        "notYet": "The face-after-face test starts at {needed} rolls: its {cells} pairs of faces need about five rolls each.",
+        "fine": "No face favours a follower. The largest excess: {from} → {to}, {observed} against {expected} expected.",
+        "suspicious": "The next face depends on the one before: {from} → {to}, {observed} against {expected} expected."
+      }
+    },
     "card": {
       "title": "Report card and data",
       "help": "A picture of this die's test to share: name, verdict, figures and every face with its interval. It is made on this device.",

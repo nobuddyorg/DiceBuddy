@@ -1320,6 +1320,29 @@
       "early": "Eerste helft",
       "late": "Tweede helft"
     },
+    "order": {
+      "title": "Volgorde van de worpen",
+      "intro": "Hangt een worp af van de vorige? De tests hierboven tellen zijden; deze kijken naar hun volgorde.",
+      "oneFace": "Er is tot nu toe maar één zijde gevallen, dus de volgorde van de worpen zegt nog niets.",
+      "expected": "Verwacht",
+      "repeats": {
+        "label": "Weer dezelfde zijde",
+        "info": "Telt hoe vaak een worp dezelfde zijde toont als de worp ervoor en vergelijkt dat met elke volgorde van dezelfde worpen. Hoe vaak elke zijde viel, blijft dus zoals het is, en een scheve dobbelsteen lijkt niet op een die glijdt. Te veel herhalingen wijzen op een worp die glijdt in plaats van rolt; te weinig op uitkomsten die met de hand zijn neergelegd of opgeschreven in plaats van gegooid. Tweezijdig, uit de normale benadering met het exacte gemiddelde en de exacte variantie. Een getal voor één blik, net als de helften hierboven.",
+        "observed": "Herhalingen",
+        "notYet": "De herhalingstest begint bij {needed} worpen.",
+        "fine": "Twee keer achter elkaar dezelfde zijde: {observed}, tegen {expected} verwacht bij deze worpen – niets bijzonders.",
+        "often": "Twee keer achter elkaar dezelfde zijde: {observed}, tegen {expected} verwacht – meer dan toeval. Misschien glijdt de dobbelsteen in plaats van te rollen: gooi harder of uit een beker.",
+        "rarely": "Twee keer achter elkaar dezelfde zijde: {observed}, tegen {expected} verwacht – minder dan toeval, zoals bij uitkomsten die met de hand zijn neergelegd of opgeschreven in plaats van gegooid."
+      },
+      "pairs": {
+        "label": "Zijde na zijde",
+        "info": "Zet elke zijde af tegen de zijde direct erna – een tabel van k × k paren – en toetst of de volgende zijde afhangt van de vorige (chi-kwadraattoets op onafhankelijkheid; Anderson & Goodman 1957). Zo valt een dobbelsteen op die graag op dezelfde, de tegenoverliggende of een naburige zijde landt. De toets heeft ongeveer vijf paren per vak van de tabel nodig, dus ongeveer 5k² worpen. Een getal voor één blik, net als de helften hierboven.",
+        "largest": "Grootste overschot (waargenomen / verwacht)",
+        "notYet": "De toets zijde na zijde begint bij {needed} worpen: de {cells} paren van zijden hebben elk ongeveer vijf worpen nodig.",
+        "fine": "Geen enkele zijde bevoordeelt een opvolger. Grootste overschot: {from} → {to}, {observed} tegen {expected} verwacht.",
+        "suspicious": "De volgende zijde hangt af van de vorige: {from} → {to}, {observed} tegen {expected} verwacht."
+      }
+    },
     "card": {
       "title": "Rapport en gegevens",
       "help": "Een afbeelding van de test van deze dobbelsteen om te delen: naam, oordeel, cijfers en elke zijde met zijn interval. Die wordt op dit apparaat gemaakt.",

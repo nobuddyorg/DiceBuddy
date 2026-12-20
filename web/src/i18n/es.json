@@ -1340,6 +1340,29 @@
       "early": "Primera mitad",
       "late": "Segunda mitad"
     },
+    "order": {
+      "title": "Orden de las tiradas",
+      "intro": "¿Depende una tirada de la anterior? Las pruebas de arriba cuentan caras; estas miran su orden.",
+      "oneFace": "Hasta ahora solo ha salido una cara, así que el orden de las tiradas aún no dice nada.",
+      "expected": "Esperado",
+      "repeats": {
+        "label": "Otra vez la misma cara",
+        "info": "Cuenta cuántas veces una tirada muestra la misma cara que la anterior y lo compara con todos los órdenes posibles de las mismas tiradas, de modo que cuántas veces salió cada cara se toma tal cual y un dado sesgado no parece uno que se desliza. Demasiadas repeticiones sugieren un lanzamiento que se desliza en vez de rodar; muy pocas, resultados colocados o anotados a mano en vez de tirados. Bilateral, con la aproximación normal y la media y la varianza exactas. Es un indicador para una sola mirada, como las mitades de arriba.",
+        "observed": "Repeticiones",
+        "notYet": "La prueba de repeticiones empieza con {needed} tiradas.",
+        "fine": "La misma cara dos veces seguidas: {observed}, frente a {expected} esperadas con estas tiradas: nada raro.",
+        "often": "La misma cara dos veces seguidas: {observed}, frente a {expected} esperadas: más que el azar. Puede que el dado se deslice en vez de rodar: lánzalo con más fuerza o desde un cubilete.",
+        "rarely": "La misma cara dos veces seguidas: {observed}, frente a {expected} esperadas: menos que el azar, como ocurre con resultados colocados o anotados a mano en vez de tirados."
+      },
+      "pairs": {
+        "label": "Cara tras cara",
+        "info": "Cuenta cada cara frente a la cara que sale justo después —una tabla de k × k pares— y comprueba si la siguiente cara depende de la anterior (prueba de independencia chi-cuadrado; Anderson y Goodman 1957). Detecta un dado que tiende a caer en la misma cara, la opuesta o una vecina. Necesita unos cinco pares por casilla de la tabla, es decir, unas 5k² tiradas. Es un indicador para una sola mirada, como las mitades de arriba.",
+        "largest": "Mayor exceso (observado / esperado)",
+        "notYet": "La prueba cara tras cara empieza con {needed} tiradas: sus {cells} pares de caras necesitan unas cinco tiradas cada uno.",
+        "fine": "Ninguna cara favorece a una sucesora. Mayor exceso: {from} → {to}, {observed} frente a {expected} esperadas.",
+        "suspicious": "La siguiente cara depende de la anterior: {from} → {to}, {observed} frente a {expected} esperadas."
+      }
+    },
     "card": {
       "title": "Informe y datos",
       "help": "Una imagen de la prueba de este dado para compartir: nombre, veredicto, cifras y cada cara con su intervalo. Se crea en este dispositivo.",

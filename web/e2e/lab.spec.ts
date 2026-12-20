@@ -130,6 +130,43 @@ test('an even record says keep rolling at first, then “looks fair” – never
   await expect(page.getByTestId('lab-funnel')).toBeVisible();
   await expect(page.getByTestId('lab-drift-summary')).toContainText('windows');
   await expect(page.getByTestId('lab-split')).toBeVisible();
+  // Every face equally often, but in a fixed cycle that never shows a face twice running: the counts look fair, the
+  // order does not.
+  await expect(page.getByTestId('lab-repeats-summary')).toHaveAttribute(
+    'data-verdict',
+    'rarely',
+  );
+  await expect(page.getByTestId('lab-pairs-summary')).toHaveAttribute(
+    'data-verdict',
+    'suspicious',
+  );
+});
+
+test('a die that slides shows the same face again too often', async ({
+  page,
+}) => {
+  await enableFeature(page, 'diceWorkshop');
+  await page.goto('dice/#bench');
+  await page.getByTestId('lab-view').getByText('Over time').click();
+  await expect(page.getByTestId('lab-repeats-not-yet')).toContainText('31');
+  // Each face three times in a row, ten rounds: 180 rolls, one short of the face-after-face test's 181.
+  const sliding = Array.from({ length: 180 }, (_, i) =>
+    String((Math.floor(i / 3) % 6) + 1),
+  ).join(' ');
+  await importList(page, sliding);
+  await expect(page.getByTestId('lab-repeats-summary')).toHaveAttribute(
+    'data-verdict',
+    'often',
+  );
+  await expect(page.getByTestId('lab-repeats-summary')).toContainText(
+    'slide instead of tumbling',
+  );
+  await expect(page.getByTestId('lab-pairs-not-yet')).toContainText('181');
+  await page.getByTestId('lab-repeats').locator('[data-info]').click();
+  await expect(
+    page.getByTestId('lab-repeats').getByTestId('info-dialog'),
+  ).toContainText('Σ cᵢ(cᵢ − 1) / n');
+  await expectNoViolations(page);
 });
 
 test('the report card is drawn on the device', async ({ page }) => {

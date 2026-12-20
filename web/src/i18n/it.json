@@ -1340,6 +1340,29 @@
       "early": "Prima metà",
       "late": "Seconda metà"
     },
+    "order": {
+      "title": "Ordine dei lanci",
+      "intro": "Un lancio dipende da quello prima? I test qui sopra contano le facce; questi ne guardano l’ordine.",
+      "oneFace": "Finora è uscita una sola faccia, quindi l’ordine dei lanci non dice ancora nulla.",
+      "expected": "Atteso",
+      "repeats": {
+        "label": "Di nuovo la stessa faccia",
+        "info": "Conta quante volte un lancio mostra la stessa faccia del lancio precedente e lo confronta con tutti gli ordini possibili degli stessi lanci: quante volte è uscita ogni faccia resta com’è, così un dado sbilanciato non sembra uno che scivola. Troppe ripetizioni indicano un lancio che scivola invece di rotolare; troppo poche, risultati messi o scritti a mano invece che lanciati. Bilaterale, dall’approssimazione normale con media e varianza esatte. Un valore da guardare una volta sola, come le metà qui sopra.",
+        "observed": "Ripetizioni",
+        "notYet": "Il test delle ripetizioni parte da {needed} lanci.",
+        "fine": "Stessa faccia due volte di fila: {observed}, contro {expected} attese con questi lanci – niente di strano.",
+        "often": "Stessa faccia due volte di fila: {observed}, contro {expected} attese – più del caso. Forse il dado scivola invece di rotolare: lancialo più forte o da un bicchiere.",
+        "rarely": "Stessa faccia due volte di fila: {observed}, contro {expected} attese – meno del caso, come per risultati messi o scritti a mano invece che lanciati."
+      },
+      "pairs": {
+        "label": "Faccia dopo faccia",
+        "info": "Incrocia ogni faccia con quella che esce subito dopo – una tabella di k × k coppie – e verifica se la faccia successiva dipende dalla precedente (test di indipendenza chi quadrato; Anderson e Goodman 1957). Scopre un dado che tende a cadere sulla stessa faccia, su quella opposta o su una vicina. Servono circa cinque coppie per casella della tabella, cioè circa 5k² lanci. Un valore da guardare una volta sola, come le metà qui sopra.",
+        "largest": "Eccesso maggiore (osservato / atteso)",
+        "notYet": "Il test faccia dopo faccia parte da {needed} lanci: le sue {cells} coppie di facce richiedono circa cinque lanci ciascuna.",
+        "fine": "Nessuna faccia favorisce una successiva. Eccesso maggiore: {from} → {to}, {observed} contro {expected} attese.",
+        "suspicious": "La faccia successiva dipende dalla precedente: {from} → {to}, {observed} contro {expected} attese."
+      }
+    },
     "card": {
       "title": "Pagella e dati",
       "help": "Un’immagine del test di questo dado da condividere: nome, verdetto, cifre e ogni faccia con il suo intervallo. Viene creata su questo dispositivo.",

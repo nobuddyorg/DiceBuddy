@@ -1340,6 +1340,29 @@
       "early": "Première moitié",
       "late": "Seconde moitié"
     },
+    "order": {
+      "title": "Ordre des lancers",
+      "intro": "Un lancer dépend-il du précédent ? Les tests ci-dessus comptent les faces ; ceux-ci regardent leur ordre.",
+      "oneFace": "Une seule face est sortie jusqu’ici : l’ordre des lancers ne dit donc encore rien.",
+      "expected": "Attendu",
+      "repeats": {
+        "label": "Encore la même face",
+        "info": "Compte combien de fois un lancer montre la même face que le précédent et compare avec tous les ordres possibles des mêmes lancers : la fréquence de chaque face est prise telle quelle, et un dé biaisé ne ressemble pas à un dé qui glisse. Trop de répétitions suggèrent un lancer qui glisse au lieu de rouler ; trop peu, des résultats posés ou notés à la main plutôt que lancés. Bilatéral, par l’approximation normale avec la moyenne et la variance exactes. Un indicateur à regarder une seule fois, comme les moitiés ci-dessus.",
+        "observed": "Répétitions",
+        "notYet": "Le test des répétitions commence à {needed} lancers.",
+        "fine": "Deux fois de suite la même face : {observed}, contre {expected} attendues pour ces lancers – rien d’inhabituel.",
+        "often": "Deux fois de suite la même face : {observed}, contre {expected} attendues – plus que le hasard. Le dé glisse peut-être au lieu de rouler : lancez-le plus fort ou depuis un gobelet.",
+        "rarely": "Deux fois de suite la même face : {observed}, contre {expected} attendues – moins que le hasard, comme pour des résultats posés ou notés à la main plutôt que lancés."
+      },
+      "pairs": {
+        "label": "Face après face",
+        "info": "Croise chaque face avec celle qui la suit immédiatement – un tableau de k × k paires – et teste si la face suivante dépend de la précédente (test d’indépendance du khi-deux ; Anderson et Goodman 1957). Il repère un dé qui retombe volontiers sur la même face, la face opposée ou une voisine. Il lui faut environ cinq paires par case du tableau, soit environ 5k² lancers. Un indicateur à regarder une seule fois, comme les moitiés ci-dessus.",
+        "largest": "Plus grand excès (observé / attendu)",
+        "notYet": "Le test face après face commence à {needed} lancers : ses {cells} paires de faces demandent environ cinq lancers chacune.",
+        "fine": "Aucune face ne favorise une suivante. Plus grand excès : {from} → {to}, {observed} contre {expected} attendues.",
+        "suspicious": "La face suivante dépend de la précédente : {from} → {to}, {observed} contre {expected} attendues."
+      }
+    },
     "card": {
       "title": "Rapport et données",
       "help": "Une image du test de ce dé à partager : nom, verdict, chiffres et chaque face avec son intervalle. Elle est créée sur cet appareil.",
