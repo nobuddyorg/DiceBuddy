@@ -249,7 +249,7 @@ export function PoolPicker({
         {count > 0 && (
           <button
             type="button"
-            className="absolute -top-2 -right-2 inline-flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-card bg-foreground px-1 text-xs font-extrabold text-background tabular"
+            className={`absolute -top-2 ${compact ? 'z-10 -right-1' : '-right-2'} inline-flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-card bg-foreground px-1 text-xs font-extrabold text-background tabular`}
             onClick={() => removeOne(standardDie(sides))}
             aria-label={t('builder.removeDieCount', {
               die: `d${sides}`,
@@ -282,6 +282,7 @@ export function PoolPicker({
       >
         {compact ? (
           // Each die grows from its own width, so a die's outline never squeezes; one row from the narrowest dock up.
+          // The gap is narrow, so a count badge keeps within it and stays above the next die (a whole 24 px target).
           <div className="flex w-full gap-1 [&>*]:flex-1">{quickDice}</div>
         ) : (
           quickDice
