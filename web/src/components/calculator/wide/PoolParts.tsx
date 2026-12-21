@@ -19,6 +19,8 @@ import { useI18n } from '@/i18n/useI18n';
 import { useAppState } from '@/state/AppState';
 import { namedDie } from '@/state/collection';
 
+import { quietButton } from '../../ui/classes';
+
 import {
   addDie,
   CustomDieDialog,
@@ -45,6 +47,7 @@ export function DieShape({ sides }: { sides: number }) {
   return (
     <svg
       aria-hidden="true"
+      className="shrink-0"
       width="18"
       height="18"
       viewBox="0 0 24 24"
@@ -173,6 +176,7 @@ export function PoolPicker({
   poolName,
   label,
   extra,
+  compact = false,
   className = 'px-5 py-3',
 }: {
   notation: string;
@@ -184,6 +188,11 @@ export function PoolPicker({
   label?: string;
   /** More buttons at the end of the strip (compare another pool). */
   extra?: React.ReactNode;
+  /**
+   * The Roll page's dock: the dice share one row and the label is left to screen readers. Custom die and Clear stand
+   * with the notation instead (CustomDieButton, and a clear button in the field), so the strip stays one row high.
+   */
+  compact?: boolean;
   className?: string;
 }) {
   const { t } = useI18n();
@@ -218,46 +227,66 @@ export function PoolPicker({
   );
   const chip =
     'press relative inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50';
+  // The same button, centred in a share of the row and with less padding (not added to `chip`: two paddings clash).
+  const compactChip =
+    'press relative inline-flex min-h-10 w-full items-center justify-center gap-1 rounded-lg border px-1 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50';
+
+  const quickDice = QUICK_SIDES.map((sides) => {
+    const count =
+      pool.entries.find((entry) => entry.die.id === `d${sides}`)?.count ?? 0;
+    return (
+      <span key={sides} className="relative inline-flex">
+        <button
+          type="button"
+          className={`${compact ? compactChip : chip} ${count ? 'border-foreground bg-muted' : 'border-control-border bg-card hover:bg-muted'}`}
+          disabled={full}
+          onClick={() => add(standardDie(sides))}
+          aria-label={t('builder.addDie', { die: `d${sides}` })}
+          data-testid={`${testId}-add-d${sides}`}
+        >
+          <DieShape sides={sides} />d{sides}
+        </button>
+        {count > 0 && (
+          <button
+            type="button"
+            className={`absolute -top-2 ${compact ? 'z-10 -right-1' : '-right-2'} inline-flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-card bg-foreground px-1 text-xs font-extrabold text-background tabular`}
+            onClick={() => removeOne(standardDie(sides))}
+            aria-label={t('builder.removeDieCount', {
+              die: `d${sides}`,
+              count,
+            })}
+            data-testid={`${testId}-remove-d${sides}`}
+          >
+            {count}
+          </button>
+        )}
+      </span>
+    );
+  });
 
   return (
     <div className={`flex flex-wrap items-center gap-2 ${className}`}>
-      <span className="mr-1 text-xs font-semibold text-muted-foreground">
+      <span
+        className={
+          compact
+            ? 'sr-only'
+            : 'mr-1 text-xs font-semibold text-muted-foreground'
+        }
+      >
         {label ?? t('calculator.addTo', { pool: poolName ?? '' })}
       </span>
-      <div className="contents" role="group" aria-label={t('builder.addDice')}>
-        {QUICK_SIDES.map((sides) => {
-          const count =
-            pool.entries.find((entry) => entry.die.id === `d${sides}`)?.count ??
-            0;
-          return (
-            <span key={sides} className="relative inline-flex">
-              <button
-                type="button"
-                className={`${chip} ${count ? 'border-foreground bg-muted' : 'border-control-border bg-card hover:bg-muted'}`}
-                disabled={full}
-                onClick={() => add(standardDie(sides))}
-                aria-label={t('builder.addDie', { die: `d${sides}` })}
-                data-testid={`${testId}-add-d${sides}`}
-              >
-                <DieShape sides={sides} />d{sides}
-              </button>
-              {count > 0 && (
-                <button
-                  type="button"
-                  className="absolute -top-2 -right-2 inline-flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-card bg-foreground px-1 text-xs font-extrabold text-background tabular"
-                  onClick={() => removeOne(standardDie(sides))}
-                  aria-label={t('builder.removeDieCount', {
-                    die: `d${sides}`,
-                    count,
-                  })}
-                  data-testid={`${testId}-remove-d${sides}`}
-                >
-                  {count}
-                </button>
-              )}
-            </span>
-          );
-        })}
+      <div
+        className={compact ? 'flex w-full flex-wrap gap-2' : 'contents'}
+        role="group"
+        aria-label={t('builder.addDice')}
+      >
+        {compact ? (
+          // Each die grows from its own width, so a die's outline never squeezes; one row from the narrowest dock up.
+          // The gap is narrow, so a count badge keeps within it and stays above the next die (a whole 24 px target).
+          <div className="flex w-full gap-1 [&>*]:flex-1">{quickDice}</div>
+        ) : (
+          quickDice
+        )}
         {usableNamed.map((record) => (
           <button
             key={record.id}
@@ -317,11 +346,55 @@ export function PoolPicker({
           )}
         </ul>
       )}
+      {!compact && (
+        <PickerTools
+          pool={pool}
+          onChange={onChange}
+          testId={testId}
+          full={full}
+          chip={chip}
+          onCustom={() => setCustomOpen(true)}
+        />
+      )}
+      {extra && (
+        <>
+          <span className="flex-1" />
+          {extra}
+        </>
+      )}
+      <CustomDieDialog
+        open={customOpen}
+        onClose={() => setCustomOpen(false)}
+        onAdd={(die, count) => setPool(addDie(pool, die, count))}
+      />
+    </div>
+  );
+}
+
+/** The divider, Custom die and Clear at the end of the strip. */
+function PickerTools({
+  pool,
+  onChange,
+  testId,
+  full,
+  chip,
+  onCustom,
+}: {
+  pool: Pool;
+  onChange: (notation: string) => void;
+  testId: string;
+  full: boolean;
+  chip: string;
+  onCustom: () => void;
+}) {
+  const { t } = useI18n();
+  return (
+    <>
       <span aria-hidden="true" className="mx-1 h-6 w-px bg-border" />
       <button
         type="button"
         className={`${chip} border-control-border bg-card hover:bg-muted`}
-        onClick={() => setCustomOpen(true)}
+        onClick={onCustom}
         disabled={full}
         data-testid={`${testId}-custom`}
       >
@@ -337,17 +410,42 @@ export function PoolPicker({
           {t('builder.clear')}
         </button>
       )}
-      {extra && (
-        <>
-          <span className="flex-1" />
-          {extra}
-        </>
-      )}
+    </>
+  );
+}
+
+/**
+ * Custom die as a quiet button, for a picker in its compact form: it stands beside the notation, as Copy link does,
+ * rather than taking a row of the strip.
+ */
+export function CustomDieButton({
+  notation,
+  onChange,
+  testId,
+}: {
+  notation: string;
+  onChange: (notation: string) => void;
+  testId: string;
+}) {
+  const { t } = useI18n();
+  const [open, setOpen] = useState(false);
+  const { pool } = usePool(notation);
+  return (
+    <>
+      <button
+        type="button"
+        className={`${quietButton} -my-2 px-2 text-muted-foreground hover:text-foreground`}
+        onClick={() => setOpen(true)}
+        disabled={diceCount(pool) >= MAX_DICE}
+        data-testid={`${testId}-custom`}
+      >
+        {t('builder.custom')}
+      </button>
       <CustomDieDialog
-        open={customOpen}
-        onClose={() => setCustomOpen(false)}
-        onAdd={(die, count) => setPool(addDie(pool, die, count))}
+        open={open}
+        onClose={() => setOpen(false)}
+        onAdd={(die, count) => onChange(formatPool(addDie(pool, die, count)))}
       />
-    </div>
+    </>
   );
 }
