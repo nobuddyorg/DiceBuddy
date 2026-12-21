@@ -153,7 +153,9 @@ export default function RollPage() {
   const poolActions = (canRoll || features.gameMaster) && (
     // Wide enough a gap for the link button's pull to the card's edge (-mr-2) not to reach the next button.
     <div className="flex items-center gap-3">
-      {canRoll && <CopyLinkButton dice={app.settings.lastPool} />}
+      {canRoll && (
+        <CopyLinkButton dice={app.settings.lastPool} compact={wide} />
+      )}
       {features.gameMaster && (
         <GameMasterButton
           pool={canRoll && roller.parsed.ok ? roller.parsed.pool : undefined}
@@ -288,98 +290,101 @@ export default function RollPage() {
 
   // A wide screen: the dice land in a tray with the total and its odds along the top, and a dock at its foot to pick
   // the dice and roll; the session runs down the side. Everything the phone's column offers is here, arranged for it.
+  // The title spans the page, as on Session and the Calculator, so the tray and the side start level below it.
   if (wide)
     return (
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="min-w-0 space-y-5">
-          <h1 className="text-2xl font-bold tracking-tight">
-            {t('roll.title')}
-          </h1>
-          <section
-            aria-label={t('roll.result')}
-            className="roll-tray relative flex min-h-[36rem] flex-col gap-6 rounded-[calc(var(--radius-card)*1.5)] border border-border bg-muted p-6 sm:p-8"
-            data-testid="roll-tray"
-          >
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-3 rounded-[var(--radius-card)] border border-dashed border-control-border opacity-40"
-            />
-            {dice.overlay(() => void roll(), stageRef)}
-            <div
-              className="relative flex flex-1 flex-col justify-center"
-              ref={stageRef}
+      <div className="space-y-5">
+        <h1 className="text-2xl font-bold tracking-tight">{t('roll.title')}</h1>
+        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+          <div className="min-w-0 space-y-5">
+            <section
+              aria-label={t('roll.result')}
+              className="roll-tray relative flex min-h-[36rem] flex-col gap-6 rounded-[calc(var(--radius-card)*1.5)] border border-border bg-muted p-6 sm:p-8"
+              data-testid="roll-tray"
             >
-              {last && (
-                <div
-                  className={`${dice.resultClass} space-y-5`}
-                  ref={resultRef}
-                  data-testid="result-card"
-                >
-                  <RollResult
-                    roll={last}
-                    revealed={app.revealed.has(last.id)}
-                    onReveal={() => app.reveal(last.id)}
-                    animate={last.id === roller.latestId}
-                    stage
-                  />
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    {source}
-                    {tableLink}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-3 rounded-[var(--radius-card)] border border-dashed border-control-border opacity-40"
+              />
+              {dice.overlay(() => void roll(), stageRef)}
+              <div
+                className="relative flex flex-1 flex-col justify-center"
+                ref={stageRef}
+              >
+                {last && (
+                  <div
+                    className={`${dice.resultClass} space-y-5`}
+                    ref={resultRef}
+                    data-testid="result-card"
+                  >
+                    <RollResult
+                      roll={last}
+                      revealed={app.revealed.has(last.id)}
+                      onReveal={() => app.reveal(last.id)}
+                      animate={last.id === roller.latestId}
+                      stage
+                    />
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      {source}
+                      {tableLink}
+                    </div>
                   </div>
-                </div>
-              )}
-              {!app.ready && (
-                <SkeletonCard lines={3} testId="result-skeleton" />
-              )}
-              {empty && (
-                <div className="space-y-6">
-                  <Icon
-                    name="roll"
-                    className="mx-auto h-16 w-16 text-muted-foreground opacity-50"
-                  />
-                  {empty}
-                  {extrasHint}
-                </div>
-              )}
-            </div>
-            <div className="relative space-y-4" ref={controlsRef}>
-              <RollDock
-                notation={app.settings.lastPool}
-                onChange={setPool}
-                actions={poolActions}
-                below={saveSetHint}
-                onRoll={() => void roll()}
-                canRoll={canRoll}
-                showRoll={!manualCard}
-              />
-              {manualCard}
-            </div>
-          </section>
-          {announcer}
-          {clips.panel}
-          {otherWays}
-          <FallacyHint />
+                )}
+                {!app.ready && (
+                  <SkeletonCard lines={3} testId="result-skeleton" />
+                )}
+                {empty && (
+                  <div className="space-y-6">
+                    <Icon
+                      name="roll"
+                      className="mx-auto h-16 w-16 text-muted-foreground opacity-50"
+                    />
+                    {empty}
+                    {extrasHint}
+                  </div>
+                )}
+              </div>
+              <div className="relative space-y-4" ref={controlsRef}>
+                <RollDock
+                  notation={app.settings.lastPool}
+                  onChange={setPool}
+                  actions={poolActions}
+                  below={saveSetHint}
+                  onRoll={() => void roll()}
+                  canRoll={canRoll}
+                  showRoll={!manualCard}
+                />
+                {manualCard}
+              </div>
+            </section>
+            {announcer}
+            {clips.panel}
+            {otherWays}
+            <FallacyHint />
+          </div>
+          <aside
+            // Beside the tray it stays in view under the header as the page scrolls, and scrolls on its own when taller.
+            className="space-y-4 xl:sticky xl:top-[4.5rem] xl:-mx-1 xl:max-h-[calc(100dvh-5.5rem)] xl:overflow-y-auto xl:px-1 xl:pb-1"
+            aria-label={t('roll.thisSession')}
+          >
+            {features.players && <PlayerTurn />}
+            {switches}
+            {features.favourites && (
+              <div className={panel}>
+                <Favourites
+                  notation={
+                    roller.parsed.ok
+                      ? formatPool(roller.parsed.pool)
+                      : undefined
+                  }
+                  onPick={setPool}
+                />
+              </div>
+            )}
+            <SessionSummary />
+          </aside>
+          {celebration}
         </div>
-        <aside
-          // Beside the tray it stays in view under the header as the page scrolls, and scrolls on its own when taller.
-          className="space-y-4 xl:sticky xl:top-[4.5rem] xl:-mx-1 xl:max-h-[calc(100dvh-5.5rem)] xl:overflow-y-auto xl:px-1 xl:pb-1"
-          aria-label={t('roll.thisSession')}
-        >
-          {features.players && <PlayerTurn />}
-          {switches}
-          {features.favourites && (
-            <div className={panel}>
-              <Favourites
-                notation={
-                  roller.parsed.ok ? formatPool(roller.parsed.pool) : undefined
-                }
-                onPick={setPool}
-              />
-            </div>
-          )}
-          <SessionSummary />
-        </aside>
-        {celebration}
       </div>
     );
 

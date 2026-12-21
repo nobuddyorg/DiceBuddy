@@ -36,6 +36,45 @@ test.describe('roll on a big screen', () => {
     );
   });
 
+  test('the title spans the page, and the session starts level with the tray', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('');
+    const title = await page.getByRole('heading', { level: 1 }).boundingBox();
+    const tray = await page.getByTestId('roll-tray').boundingBox();
+    const side = await page
+      .getByRole('complementary', { name: 'This session' })
+      .boundingBox();
+    expect(side!.x).toBeGreaterThan(tray!.x + tray!.width);
+    expect(side!.y).toBeGreaterThan(title!.y + title!.height);
+    expect(Math.abs(side!.y - tray!.y)).toBeLessThan(1);
+  });
+
+  test('the dock is two rows: the notation with its actions, and one button per die', async ({
+    page,
+  }) => {
+    // The narrowest screen with the session beside the tray.
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('');
+    const dock = page.getByTestId('pool-card');
+    const top = async (testId: string) =>
+      (await dock.getByTestId(testId).boundingBox())!.y;
+    const input = await dock.getByTestId('pool-builder-input').boundingBox();
+    for (const action of ['copy-link', 'pool-builder-custom'])
+      expect(await top(action)).toBeLessThan(input!.y + input!.height);
+    const d4 = await top('pool-builder-add-d4');
+    for (const sides of [6, 8, 10, 12, 20, 100])
+      expect(await top(`pool-builder-add-d${sides}`)).toBe(d4);
+    // The link and the clearing button keep their words as their names.
+    await expect(dock.getByTestId('copy-link')).toHaveAccessibleName(
+      'Copy link',
+    );
+    await dock.getByRole('button', { name: 'Clear' }).click();
+    await expect(dock.getByTestId('pool-builder-input')).toHaveValue('');
+    await expect(dock.getByTestId('pool-builder-clear')).toBeHidden();
+  });
+
   test('typed notation that is not dice yet says why and cannot be rolled', async ({
     page,
   }) => {

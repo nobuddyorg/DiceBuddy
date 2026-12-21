@@ -4,6 +4,7 @@ import { useId } from 'react';
 
 import {
   PoolMessage,
+  CustomDieButton,
   PoolPicker,
 } from '@/components/calculator/wide/PoolParts';
 import { Icon } from '@/components/shell/Icon';
@@ -15,9 +16,10 @@ import { useAppState } from '@/state/AppState';
 import { primaryButton } from '../../ui/classes';
 
 /**
- * The dock at the foot of the tray on a wide screen: the notation to type, a button per die with how many are in the
- * pool (its badge takes one away), and the Roll button at the end, with what it will roll and its key. While real dice
- * are entered by hand the button gives way and the entry form follows under the dock.
+ * The dock at the foot of the tray on a wide screen: the notation to type, with a button in it that clears it and its
+ * actions beside it (copy link, a custom die), a row of one button per die with how many are in the pool (its badge takes one away), and the Roll button at
+ * the end, with what it will roll and its key. Two rows, so the tray keeps its height for the dice. While real dice are
+ * entered by hand the button gives way and the entry form follows under the dock.
  */
 export function RollDock({
   notation,
@@ -46,36 +48,59 @@ export function RollDock({
     parsed.ok && diceCount(parsed.pool) > 0 ? formatPool(parsed.pool) : '';
   return (
     <div
-      className={`grid overflow-hidden rounded-[var(--radius-card)] border border-border bg-card shadow-[var(--card-shadow)] ${showRoll ? 'grid-cols-[minmax(0,1fr)_15rem]' : ''}`}
+      className={`grid overflow-hidden rounded-[var(--radius-card)] border border-border bg-card shadow-[var(--card-shadow)] ${showRoll ? 'grid-cols-[minmax(0,1fr)_13rem]' : ''}`}
       data-testid="pool-card"
     >
       <div className="min-w-0" data-testid="pool-builder">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border px-5 py-3">
-          <label htmlFor={inputId} className="text-sm font-semibold">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 border-b border-border px-5 py-2.5">
+          {/* The field speaks for itself here, between the tray and the dice; its name is for screen readers. */}
+          <label htmlFor={inputId} className="sr-only">
             {t('builder.notation')}
           </label>
-          <input
-            id={inputId}
-            className={`h-11 min-w-48 flex-1 rounded-lg border-2 bg-card px-3 font-mono text-lg font-bold text-foreground transition-[border-color] focus-visible:border-foreground ${parsed.ok ? 'border-control-border' : 'border-danger'}`}
-            value={notation}
-            onChange={(event) => onChange(event.target.value)}
-            autoCapitalize="off"
-            autoCorrect="off"
-            spellCheck={false}
-            placeholder="2d6+2d20"
-            aria-invalid={!parsed.ok}
-            aria-describedby="pool-builder-message"
-            data-testid="pool-builder-input"
-          />
+          <div className="relative min-w-28 flex-1 basis-28">
+            <input
+              id={inputId}
+              className={`h-11 w-full rounded-lg border-2 bg-card pr-11 pl-3 font-mono text-lg font-bold text-foreground transition-[border-color] focus-visible:border-foreground ${parsed.ok ? 'border-control-border' : 'border-danger'}`}
+              value={notation}
+              onChange={(event) => onChange(event.target.value)}
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
+              placeholder="2d6+2d20"
+              aria-invalid={!parsed.ok}
+              aria-describedby="pool-builder-message"
+              data-testid="pool-builder-input"
+            />
+            {notation.trim() !== '' && (
+              <button
+                type="button"
+                className="press absolute inset-y-1 right-1 inline-flex w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+                onClick={() => onChange('')}
+                aria-label={t('builder.clear')}
+                title={t('builder.clear')}
+                data-testid="pool-builder-clear"
+              >
+                <Icon name="close" className="h-4 w-4" />
+              </button>
+            )}
+          </div>
           <PoolMessage notation={notation} testId="pool-builder" />
-          {actions}
+          <div className="flex items-center gap-1">
+            {actions}
+            <CustomDieButton
+              notation={notation}
+              onChange={onChange}
+              testId="pool-builder"
+            />
+          </div>
         </div>
         <PoolPicker
           notation={notation}
           onChange={onChange}
           testId="pool-builder"
           label={t('builder.addDice')}
-          className="px-5 py-4"
+          compact
+          className="px-5 py-3"
         />
         {below && <div className="px-5 pb-4 [&>*]:mt-0">{below}</div>}
       </div>
