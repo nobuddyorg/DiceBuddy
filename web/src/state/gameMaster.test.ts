@@ -438,3 +438,73 @@ describe('pools with a flat modifier', () => {
     expect(fudgedRoll(roll, [5, 4]).total).toBe(12);
   });
 });
+
+describe('pools that take dice away', () => {
+  const d4 = standardDie(4);
+  // 1d20-1d4: the d4's face counts negative in every total.
+  const d20MinusD4: Pool = {
+    entries: [
+      { die: d20, count: 1 },
+      { die: d4, count: 1, negative: true },
+    ],
+  };
+  const none = new Map<string, number[]>();
+
+  it('marks the dice taken away for a steered roll', () => {
+    expect(steeredDice(d20MinusD4, none).map((die) => die.negative)).toEqual([
+      undefined,
+      true,
+    ]);
+  });
+
+  it('keys a pool apart from the same dice added', () => {
+    const added: Pool = {
+      entries: [
+        { die: d20, count: 1 },
+        { die: d4, count: 1 },
+      ],
+    };
+    expect(poolKey(d20MinusD4)).toBe('1×d20+-1×d4');
+    expect(poolKey(d20MinusD4)).not.toBe(poolKey(added));
+  });
+
+  it('picks faces that make the total, below 0 too', () => {
+    const source = seededSource(5);
+    for (let total = -3; total <= 19; total++) {
+      const faces = facesForTotal(d20MinusD4, total, source) as number[];
+      expect(faces[0] + 1 - (faces[1] + 1)).toBe(total);
+    }
+    expect(facesForTotal(d20MinusD4, 20, source)).toBeUndefined();
+    expect(facesForTotal(d20MinusD4, -4, source)).toBeUndefined();
+  });
+
+  it('keeps a limited total within its bounds', () => {
+    const setup = setLimit(empty, d20MinusD4, { max: 0 });
+    const source = seededSource(9);
+    for (let i = 0; i < 50; i++) {
+      const roll = gameMasterRoll(d20MinusD4, setup, none, source);
+      expect(roll.cheat).toBe('limited');
+      const [high, low] = roll.results.map((r) => r.face as number);
+      expect(high - low).toBeLessThanOrEqual(0);
+    }
+    expect(limitProblem(d20MinusD4, { min: 20 }, none)).toBe('impossible');
+    expect(limitProblem(d20MinusD4, { max: -3 }, none)).toBeUndefined();
+  });
+
+  it('takes the fudged faces away in the total', () => {
+    const roll: RollRecord = {
+      id: 'r',
+      sessionId: 's',
+      time: 1,
+      pool: d20MinusD4,
+      dice: [
+        { dieId: 'd20', faceIndex: 9, face: 10 },
+        { dieId: 'd4', faceIndex: 0, face: 1 },
+      ],
+      total: 9,
+      source: 'digital',
+      hidden: true,
+    };
+    expect(fudgedRoll(roll, [19, 3]).total).toBe(20 - 4);
+  });
+});

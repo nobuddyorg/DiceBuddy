@@ -1,4 +1,5 @@
 import type { Bin } from '@/engine/bins';
+import type { Face } from '@/engine/dice';
 
 /** The smallest chance six decimals of a percent show: 0.000001 %. */
 const SMALLEST_SHOWN = 1e-8;
@@ -94,6 +95,23 @@ export function formatModifierTerm(modifier: number, locale: string): string {
   const text = formatNumber(Math.abs(modifier), locale);
   // Stryker disable next-line EqualityOperator: modifier is never 0 here (returned above), so > 0 and >= 0 agree.
   return modifier > 0 ? ` + ${text}` : ` − ${text}`;
+}
+
+/** A face as shown for its die: `3`, or `−3` for a die taken away (the d4 of `1d20-1d4`), `−(−1)` for a face below 0. */
+export function formatFace(face: Face, negative = false): string {
+  if (!negative) return String(face);
+  return typeof face === 'number' && face < 0 ? `−(${face})` : `−${face}`;
+}
+
+/** Subtotals as one sum: "17 + 1,183 + 214", one below 0 taken away rather than added: "15 − 3". */
+export function formatSum(values: readonly number[], locale: string): string {
+  return values
+    .map((value, index) => {
+      const text = formatNumber(Math.abs(value), locale);
+      if (index === 0) return value < 0 ? `−${text}` : text;
+      return value < 0 ? ` − ${text}` : ` + ${text}`;
+    })
+    .join('');
 }
 
 /** A range of totals as a chart bar's name: "7", "1,300–1,349", or "≤ 799" / "≥ 1,850" for the open ends. */

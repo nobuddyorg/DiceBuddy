@@ -66,6 +66,34 @@ describe('the end card text', () => {
     ]);
   });
 
+  it('takes away the faces of dice taken away, so the line adds up', () => {
+    const d20 = standardDie(20);
+    const d4 = standardDie(4);
+    const record = rollRecord({
+      id: 'r',
+      sessionId: 's',
+      time: 1,
+      pool: {
+        entries: [
+          { die: d20, count: 1 },
+          { die: d4, count: 1, negative: true },
+        ],
+        modifier: 1,
+      },
+      results: [
+        { die: d20, faceIndex: 14, face: 15 },
+        { die: d4, faceIndex: 2, face: 3 },
+      ],
+      source: 'digital',
+      hidden: false,
+    });
+    expect(texts(endCardLines(record, t, 'en')).slice(0, 3)).toEqual([
+      'eyebrow: 1d20-1d4+1',
+      'headline: 13',
+      'body: 15 − 3 + 1',
+    ]);
+  });
+
   it('calls out a rare result, high or low, instead of the chance of this or more', () => {
     expect(texts(endCardLines(roll(standardDie(6), [6, 6]), t, 'en'))).toEqual([
       'eyebrow: 2d6',

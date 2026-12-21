@@ -14,6 +14,7 @@ import {
   groupAtLeast,
   rollRecord,
   showGrouped,
+  signedFaces,
   worthSaving,
 } from './rolls';
 
@@ -60,6 +61,16 @@ describe('pool keys', () => {
     expect(poolKey({ ...pool(6, 2), modifier: 1 })).toBe('2×d6+1');
     expect(poolKey({ ...pool(6, 2), modifier: -3 })).toBe('2×d6-3');
     expect(poolKey(pool(6, 2))).toBe('2×d6');
+    // Dice taken away make another pool: 1d20-1d4 is not 1d20+1d4.
+    expect(
+      poolKey({
+        entries: [
+          { die: standardDie(20), count: 1 },
+          { die: standardDie(4), count: 1, negative: true },
+        ],
+        modifier: 2,
+      }),
+    ).toBe('1×d20+-1×d4+2');
   });
 });
 
@@ -304,6 +315,40 @@ describe('a roll by kind of die', () => {
       roll.total,
     );
     expect(groups[1].dice.every((die) => die.dieId === 'd100')).toBe(true);
+  });
+
+  it('takes away the subtotal of dice taken away, so the subtotals add up to the total', () => {
+    const d20MinusD4: Pool = {
+      entries: [
+        { die: standardDie(20), count: 1 },
+        { die: standardDie(4), count: 2, negative: true },
+      ],
+      modifier: 1,
+    };
+    const roll = record(d20MinusD4, [15, 3, 1]);
+    expect(roll.total).toBe(15 - 3 - 1 + 1);
+    const [d20s, d4s] = diceGroups(roll);
+    expect(d20s.subtotal).toBe(15);
+    expect(d4s.subtotal).toBe(-4);
+    expect(d4s.dice.map((die) => die.face)).toEqual([3, 1]);
+    // −4 or more on −2d4: 2d4 showing 4 or less, 6 of 16.
+    expect(groupAtLeast(d4s)).toBeCloseTo(6 / 16, 12);
+    expect(signedFaces(roll)).toEqual([15, -3, -1]);
+    expect(cachedRollOdds(roll)).toEqual(
+      rollOdds(
+        d20MinusD4,
+        roll.dice.map((die) => die.face),
+      ),
+    );
+    // A 0 taken away is 0, never -0.
+    const zero = record(
+      { entries: [{ die: customDie([0, 1]), count: 1, negative: true }] },
+      [0],
+    );
+    expect(Object.is(diceGroups(zero)[0].subtotal, 0)).toBe(true);
+    expect(Object.is(signedFaces(zero)[0], 0)).toBe(true);
+    // Symbols stay as they are.
+    expect(signedFaces(record(symbols, ['★']))).toEqual(['★']);
   });
 
   it('gives a symbol group no subtotal and no odds', () => {

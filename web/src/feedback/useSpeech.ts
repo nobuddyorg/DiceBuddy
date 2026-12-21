@@ -12,7 +12,7 @@ import { poolModifier } from '@/engine/dice';
 import type { Language } from '@/i18n/languages';
 import { useI18n } from '@/i18n/useI18n';
 import { useAppState } from '@/state/AppState';
-import { cachedRollOdds } from '@/state/rolls';
+import { cachedRollOdds, signedFaces } from '@/state/rolls';
 import type { RollRecord, Settings } from '@/storage/schema';
 
 import { pickVoice, rollPhrase } from './speech';
@@ -119,7 +119,8 @@ export function useReadAloud() {
 function spoken(roll: RollRecord) {
   return {
     hidden: roll.hidden,
-    faces: roll.dice.map((die) => die.face),
+    // A die taken away (the d4 of 1d20-1d4) is read as minus its face, so the faces add up to the total.
+    faces: signedFaces(roll),
     modifier: poolModifier(roll.pool),
     odds: cachedRollOdds(roll),
   };

@@ -1,4 +1,11 @@
-import { faceList, standardDie, type Die, type PoolEntry } from '@/engine/dice';
+import {
+  entrySign,
+  faceList,
+  poolModifier,
+  standardDie,
+  type Die,
+  type PoolEntry,
+} from '@/engine/dice';
 import {
   maxValue,
   numericSumDistribution,
@@ -252,18 +259,24 @@ function sessionSum(
   // anyway, so the check only saves working its distribution out.
   // Stryker disable next-line ConditionalExpression,EqualityOperator: see above.
   if (sum <= expected || span > MAX_SESSION_SPAN) return undefined;
-  // Every die of every roll in one pool: its total is the session's sum. Same dice merge, so 300 rolls of 2d6 are 600d6.
+  // Every die of every roll in one pool, and every modifier in one: its total is the session's sum. Same dice merge, so
+  // 300 rolls of 2d6 are 600d6; dice taken away (1d20-1d4) stay apart from the same dice added.
   const entries = new Map<string, PoolEntry>();
-  for (const { roll } of scored)
+  let modifier = 0;
+  for (const { roll } of scored) {
+    modifier += poolModifier(roll.pool);
     for (const entry of roll.pool.entries) {
-      const key = `${entry.die.id}${faceList(entry.die.faces)}`;
+      const key = `${entrySign(entry)}${entry.die.id}${faceList(entry.die.faces)}`;
       entries.set(key, {
         die: entry.die,
         count: (entries.get(key)?.count ?? 0) + entry.count,
+        ...(entry.negative ? { negative: true } : {}),
       });
     }
+  }
   const distribution = numericSumDistribution({
     entries: [...entries.values()],
+    modifier,
   });
   const probability = probabilityAtLeast(distribution, sum);
   if (!rareEnough(probability)) return undefined;

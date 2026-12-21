@@ -3,9 +3,11 @@ import { describe, expect, it } from 'vitest';
 import {
   customDie,
   diceCount,
+  entrySign,
   expandPool,
   faceList,
   formatModifier,
+  hasNegativeDice,
   isNumericDie,
   isNumericPool,
   isStandardDie,
@@ -13,6 +15,7 @@ import {
   normalizePool,
   poolModifier,
   poolNumericFaces,
+  poolSigns,
   poolSpan,
   poolSymbols,
   standardDie,
@@ -109,6 +112,50 @@ describe('dice', () => {
         modifier: -2,
       }),
     ).toEqual({ entries: [{ die: standardDie(6), count: 2 }], modifier: -2 });
+  });
+
+  it('keeps dice taken away apart from the same dice added', () => {
+    const d6 = standardDie(6);
+    const d4 = standardDie(4);
+    const pool = normalizePool({
+      entries: [
+        { die: d6, count: 2 },
+        { die: d4, count: 1, negative: true },
+        { die: d6, count: 1, negative: true },
+        { die: d4, count: 2, negative: true },
+        { die: d6, count: 1 },
+        { die: d4, count: 0, negative: true },
+      ],
+      modifier: 1,
+    });
+    expect(pool).toEqual({
+      entries: [
+        { die: d6, count: 3 },
+        { die: d4, count: 3, negative: true },
+        { die: d6, count: 1, negative: true },
+      ],
+      modifier: 1,
+    });
+    // Added dice carry no flag at all, so a pool reads the same however it was built.
+    expect(pool.entries[0]).not.toHaveProperty('negative');
+    expect(diceCount(pool)).toBe(7);
+    expect(poolSpan(pool)).toBe(4 * 5 + 3 * 3);
+    expect(hasNegativeDice(pool)).toBe(true);
+    expect(hasNegativeDice({ entries: [{ die: d6, count: 2 }] })).toBe(false);
+    expect(entrySign(pool.entries[0])).toBe(1);
+    expect(entrySign(pool.entries[1])).toBe(-1);
+    // One sign per physical die, alongside expandPool.
+    expect(poolSigns(pool)).toEqual([1, 1, 1, -1, -1, -1, -1]);
+    expect(expandPool(pool).map((die) => die.id)).toEqual([
+      'd6',
+      'd6',
+      'd6',
+      'd4',
+      'd4',
+      'd4',
+      'd6',
+    ]);
+    expect(poolSigns({ entries: [] })).toEqual([]);
   });
 
   it('keeps a flat modifier with the pool, and none at all when it is 0', () => {

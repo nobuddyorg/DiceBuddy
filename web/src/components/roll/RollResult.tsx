@@ -2,12 +2,18 @@
 
 import Link from 'next/link';
 
-import { expandPool, poolModifier } from '@/engine/dice';
+import { expandPool, poolModifier, poolSigns } from '@/engine/dice';
 import { dieNotation, formatPool } from '@/engine/notation';
 import { oneIn, rarity, type TotalOdds } from '@/engine/odds';
 import { useI18n } from '@/i18n/useI18n';
-import { totalOf } from '@/engine/random';
-import { formatModifierTerm, formatNumber, formatPercent } from '@/lib/format';
+import { diceTotal } from '@/engine/random';
+import {
+  formatFace,
+  formatModifierTerm,
+  formatNumber,
+  formatPercent,
+  formatSum,
+} from '@/lib/format';
 import { useAppState } from '@/state/AppState';
 import {
   cachedRollOdds,
@@ -138,6 +144,7 @@ export function RollResult({
   const { t, locale } = useI18n();
   const app = useAppState();
   const dice = expandPool(roll.pool);
+  const signs = poolSigns(roll.pool);
   const odds = cachedRollOdds(roll);
   const modifier = poolModifier(roll.pool);
   const colourOf = (dieId: string) =>
@@ -173,7 +180,8 @@ export function RollResult({
         <DieTile
           key={`${roll.id}-${index}`}
           face={outcome.face}
-          label={dieNotation(dice[index])}
+          negative={signs[index] === -1}
+          label={`${signs[index] === -1 ? '−' : ''}${dieNotation(dice[index])}`}
           colour={colourOf(outcome.dieId)}
           animate={animate}
           large={stage}
@@ -214,7 +222,7 @@ export function RollResult({
             data-testid="roll-breakdown"
           >
             {'= '}
-            {formatNumber(totalOf(roll.dice), locale)}
+            {formatNumber(diceTotal(roll.pool, roll.dice), locale)}
             {formatModifierTerm(modifier, locale)}
           </span>
         )}
@@ -296,7 +304,7 @@ function DiceGroups({
       data-testid="dice-groups"
     >
       {diceGroups(roll).map((group, index) => {
-        const notation = `${group.entry.count}${dieNotation(group.entry.die)}`;
+        const notation = `${group.entry.negative ? '−' : ''}${group.entry.count}${dieNotation(group.entry.die)}`;
         const atLeast = groupAtLeast(group);
         const small = group.dice.length > GROUP_DICE_ABOVE;
         return (
@@ -311,7 +319,8 @@ function DiceGroups({
                 {group.subtotal !== undefined && (
                   <span data-testid="group-subtotal">
                     {' = '}
-                    {formatNumber(group.subtotal, locale)}
+                    {/* "−1d4 = −3": a group taken away, with its minus sign. */}
+                    {formatSum([group.subtotal], locale)}
                   </span>
                 )}
               </p>
@@ -321,7 +330,7 @@ function DiceGroups({
                   data-testid="group-odds"
                 >
                   {t('roll.groupAtLeast', {
-                    value: formatNumber(group.subtotal, locale),
+                    value: formatSum([group.subtotal], locale),
                     percent: formatPercent(atLeast, locale),
                   })}
                 </p>
@@ -336,6 +345,7 @@ function DiceGroups({
                 <DieTile
                   key={`${roll.id}-${index}-${die}`}
                   face={outcome.face}
+                  negative={group.entry.negative}
                   colour={colourOf(outcome.dieId)}
                   small={small}
                   large={stage && !small}
@@ -356,10 +366,12 @@ export function announcement(
   locale: string,
 ): string {
   if (roll.hidden) return t('roll.hiddenAnnouncement');
-  // "6, 7 + 1": the modifier after the faces, so the total adds up when read out.
+  // "6, 7 + 1": the modifier after the faces, so the total adds up when read out; "15, −3" for a die taken away.
+  const signs = poolSigns(roll.pool);
   const faces =
-    roll.dice.map((die) => String(die.face)).join(', ') +
-    formatModifierTerm(poolModifier(roll.pool), locale);
+    roll.dice
+      .map((die, index) => formatFace(die.face, signs[index] === -1))
+      .join(', ') + formatModifierTerm(poolModifier(roll.pool), locale);
   const odds = cachedRollOdds(roll);
   if (odds.kind === 'sum') {
     return t('roll.announcement', {

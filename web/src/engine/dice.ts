@@ -13,6 +13,11 @@ export interface Die {
 export interface PoolEntry {
   readonly die: Die;
   readonly count: number;
+  /**
+   * Set when these dice are taken away from the total, as the d4 of `1d20-1d4`; left out when they are added. The dice
+   * still show their own faces: only the total counts them negative. Only numeric dice are ever taken away.
+   */
+  readonly negative?: true;
 }
 
 export interface Pool {
@@ -113,6 +118,23 @@ export function poolSpan(pool: Pool): number {
   }, 0);
 }
 
+/** +1 for dice added to the total, -1 for dice taken away from it. */
+export function entrySign(entry: PoolEntry): 1 | -1 {
+  return entry.negative ? -1 : 1;
+}
+
+/** Whether the pool takes any dice away (`1d20-1d4`). */
+export function hasNegativeDice(pool: Pool): boolean {
+  return pool.entries.some((entry) => entry.negative);
+}
+
+/** The sign of every die of the pool in order, one element per physical die, alongside expandPool. */
+export function poolSigns(pool: Pool): (1 | -1)[] {
+  return pool.entries.flatMap((entry) =>
+    Array.from({ length: entry.count }, () => entrySign(entry)),
+  );
+}
+
 /** Every die of the pool in order, one element per physical die. */
 export function expandPool(pool: Pool): Die[] {
   return pool.entries.flatMap((entry) =>
@@ -142,15 +164,20 @@ export function poolNumericFaces(pool: Pool): number[] {
   return [...values].sort((a, b) => a - b);
 }
 
-/** Merges entries of the same die, drops empty ones, keeps first-seen order and the modifier. */
+/**
+ * Merges entries of the same die and sign, drops empty ones, keeps first-seen order and the modifier. A die added and
+ * the same die taken away stay two entries: `1d6-1d6` is not nothing, it runs from -5 to 5.
+ */
 export function normalizePool(pool: Pool): Pool {
   const merged = new Map<string, PoolEntry>();
   for (const entry of pool.entries) {
     if (entry.count <= 0) continue;
-    const existing = merged.get(entry.die.id);
-    merged.set(entry.die.id, {
+    const key = `${entrySign(entry)}${entry.die.id}`;
+    const existing = merged.get(key);
+    merged.set(key, {
       die: existing?.die ?? entry.die,
       count: (existing?.count ?? 0) + entry.count,
+      ...(entry.negative ? { negative: true } : {}),
     });
   }
   return withModifier({ entries: [...merged.values()] }, poolModifier(pool));

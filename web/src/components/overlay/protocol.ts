@@ -1,7 +1,11 @@
 import { formatPool } from '@/engine/notation';
 import { rollLuck } from '@/engine/luck';
 import { oneIn, rarity, type TotalOdds } from '@/engine/odds';
-import { cachedRollOdds, cachedSumDistribution } from '@/state/rolls';
+import {
+  cachedRollOdds,
+  cachedSumDistribution,
+  signedFaces,
+} from '@/state/rolls';
 import type { RollRecord } from '@/storage/schema';
 
 /**
@@ -106,7 +110,8 @@ export function rollMessage(
   return {
     ...base,
     type: 'roll',
-    faces: roll.dice.map((die) => die.face),
+    // A die taken away (the d4 of 1d20-1d4) goes out negative, so the faces the overlay shows add up to the total.
+    faces: signedFaces(roll),
     result,
   };
 }

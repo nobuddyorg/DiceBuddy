@@ -1,4 +1,4 @@
-import { poolModifier, poolSymbols, type Face, type Pool } from './dice';
+import { poolSymbols, type Face, type Pool } from './dice';
 import {
   countDistribution,
   probabilityAtLeast,
@@ -7,6 +7,7 @@ import {
   sumDistribution,
   type Distribution,
 } from './distribution';
+import { rollTotal } from './random';
 
 /** How likely a total was: exactly it, it or more, it or less. */
 export interface TotalOdds {
@@ -37,13 +38,14 @@ export type RollOdds =
   | { readonly kind: 'sum'; readonly total: TotalOdds }
   | { readonly kind: 'symbols'; readonly symbols: readonly SymbolOdds[] };
 
-/** The odds of a rolled result: of the total (the faces and the modifier) for numeric pools, of each symbol's count otherwise. */
+/** The odds of a rolled result: of the total (the signed faces and the modifier) for numeric pools, of each symbol's count otherwise. */
 export function rollOdds(pool: Pool, faces: readonly Face[]): RollOdds {
   const sum = sumDistribution(pool);
   if (sum.kind === 'sum') {
-    const total = faces.reduce<number>(
-      (acc, face) => acc + (face as number),
-      poolModifier(pool),
+    // Each face in pool order, taken away for the dice the pool takes away (1d20-1d4), and the modifier.
+    const total = rollTotal(
+      pool,
+      faces.map((face) => ({ face })),
     );
     return { kind: 'sum', total: totalOdds(sum.distribution, total) };
   }

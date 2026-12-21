@@ -4,6 +4,7 @@ import {
   expandPool,
   isNumericPool,
   poolModifier,
+  poolSigns,
   type Die,
   type Pool,
 } from '@/engine/dice';
@@ -119,13 +120,17 @@ export function setLimit(
   return withSteering(setup, pool, { next, ...limit });
 }
 
-/** The dice of a pool as a steered roll sees them: each with its weights, loaded or not, and 0 for a face not allowed. */
+/**
+ * The dice of a pool as a steered roll sees them: each with its weights, loaded or not, and 0 for a face not allowed;
+ * a die taken away (the d4 of 1d20-1d4) says so, so a limit on the total counts it negative.
+ */
 export function steeredDice(
   pool: Pool,
   loaded: LoadedDice,
   allowed?: PoolLimit['allowed'],
 ): SteeredDie[] {
-  return expandPool(pool).map((die) => {
+  const signs = poolSigns(pool);
+  return expandPool(pool).map((die, position) => {
     const weights = loaded.get(die.id) ?? die.faces.map(() => 1);
     const faces = allowed?.[die.id];
     return {
@@ -133,6 +138,7 @@ export function steeredDice(
       weights: weights.map((weight, index) =>
         faces === undefined || faces.includes(index) ? weight : 0,
       ),
+      ...(signs[position] === -1 ? { negative: true } : {}),
     };
   });
 }

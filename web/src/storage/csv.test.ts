@@ -54,7 +54,7 @@ describe('CSV export', () => {
     const lines = csv.trim().split('\r\n');
     expect(lines).toHaveLength(3);
     expect(lines[1]).toBe(
-      '"Friday, late",s,r,1970-01-01T00:00:00.000Z,Al,2d6,1,d6,d6,1,0,7,digital,false,,',
+      '"Friday, late",s,r,1970-01-01T00:00:00.000Z,Al,2d6,1,d6,d6,1,0,7,digital,false,,,1',
     );
     expect(
       toCsv({ sessions: [], players: [], rolls: [] }, 'other')
@@ -102,11 +102,11 @@ describe('CSV export details', () => {
   it('writes the header and every session without a filter', () => {
     expect(toCsv(data)).toBe(
       [
-        'session,session_id,roll_id,time,player,pool,die_index,die_id,die,face,modifier,total,source,hidden,cheat,original_face',
-        'A,a,r-a,1970-01-01T00:00:00.000Z,,1d6,1,d6,d6,3,0,3,digital,true,,',
-        'B,b,r-b,1970-01-01T00:00:00.000Z,,1d6,1,d6,d6,3,0,3,digital,true,,',
-        ',gone,r-gone,1970-01-01T00:00:00.000Z,,1d6,1,d6,d6,3,0,3,digital,true,,',
-        'A,a,r-a,1970-01-01T00:00:00.000Z,,1d6,1,d6,d6,3,0,3,digital,true,,',
+        'session,session_id,roll_id,time,player,pool,die_index,die_id,die,face,modifier,total,source,hidden,cheat,original_face,sign',
+        'A,a,r-a,1970-01-01T00:00:00.000Z,,1d6,1,d6,d6,3,0,3,digital,true,,,1',
+        'B,b,r-b,1970-01-01T00:00:00.000Z,,1d6,1,d6,d6,3,0,3,digital,true,,,1',
+        ',gone,r-gone,1970-01-01T00:00:00.000Z,,1d6,1,d6,d6,3,0,3,digital,true,,,1',
+        'A,a,r-a,1970-01-01T00:00:00.000Z,,1d6,1,d6,d6,3,0,3,digital,true,,,1',
         '',
       ].join('\r\n'),
     );
@@ -127,13 +127,49 @@ describe('CSV export details', () => {
       .trim()
       .split('\r\n');
     expect(lines[1]).toBe(
-      ',a,r-a,1970-01-01T00:00:00.000Z,,1d6-2,1,d6,d6,3,-2,1,digital,true,,',
+      ',a,r-a,1970-01-01T00:00:00.000Z,,1d6-2,1,d6,d6,3,-2,1,digital,true,,,1',
     );
   });
 
   it('keeps only the asked session', () => {
     const lines = toCsv(data, 'b').trim().split('\r\n');
     expect(lines.slice(1).map((line) => line.split(',')[1])).toEqual(['b']);
+  });
+});
+
+describe('CSV export of dice taken away', () => {
+  it('writes the sign of every die, so the faces add up to the total', () => {
+    const lines = toCsv({
+      sessions: [],
+      players: [],
+      rolls: [
+        {
+          id: 'r',
+          sessionId: 's',
+          time: 0,
+          pool: {
+            entries: [
+              { die: standardDie(20), count: 1 },
+              { die: standardDie(4), count: 1, negative: true },
+            ],
+            modifier: 1,
+          },
+          dice: [
+            { dieId: 'd20', faceIndex: 14, face: 15 },
+            { dieId: 'd4', faceIndex: 2, face: 3 },
+          ],
+          total: 13,
+          source: 'digital',
+          hidden: false,
+        },
+      ],
+    })
+      .trim()
+      .split('\r\n');
+    expect(lines.slice(1)).toEqual([
+      ',s,r,1970-01-01T00:00:00.000Z,,1d20-1d4+1,1,d20,d20,15,1,13,digital,false,,,1',
+      ',s,r,1970-01-01T00:00:00.000Z,,1d20-1d4+1,2,d4,d4,3,1,13,digital,false,,,-1',
+    ]);
   });
 });
 
@@ -153,13 +189,13 @@ describe('CSV export of steered rolls', () => {
       source: 'digital',
       hidden: true,
     };
-    // The last two columns of each row.
+    // The cheat and original face columns of each row, before the sign.
     const steering = (changes: Partial<RollRecord>) =>
       toCsv({ sessions: [], players: [], rolls: [{ ...roll, ...changes }] })
         .trim()
         .split('\r\n')
         .slice(1)
-        .map((line) => line.split(',').slice(-2).join(','));
+        .map((line) => line.split(',').slice(-3, -1).join(','));
     expect(
       steering({
         cheat: 'fudge',

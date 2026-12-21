@@ -5,12 +5,12 @@ import { useEffect, useId, useRef, useState } from 'react';
 
 import { useNotationMessage } from '@/components/roll/PoolBuilder';
 import { announcement } from '@/components/roll/RollResult';
-import { diceCount } from '@/engine/dice';
+import { diceCount, poolSigns } from '@/engine/dice';
 import { sumDistribution } from '@/engine/distribution';
 import { formatPool } from '@/engine/notation';
 import { oneIn, rarity, rollOdds } from '@/engine/odds';
 import { useI18n } from '@/i18n/useI18n';
-import { formatNumber, formatPercent } from '@/lib/format';
+import { formatFace, formatNumber, formatPercent } from '@/lib/format';
 import { cheapToPreview } from '@/lib/paletteQuery';
 import { useAppState } from '@/state/AppState';
 import type { RollRecord } from '@/storage/schema';
@@ -216,6 +216,7 @@ function QuickRollBody({
 function QuickResult({ record }: { record: RollRecord }) {
   const { t, locale } = useI18n();
   const faces = record.dice.map((die) => die.face);
+  const signs = poolSigns(record.pool);
   const odds = rollOdds(record.pool, faces);
   const shown = faces.slice(0, MAX_FACES_SHOWN);
   const sum = cheapToPreview(record.pool)
@@ -267,7 +268,7 @@ function QuickResult({ record }: { record: RollRecord }) {
             key={index}
             className="min-w-7 rounded-md border border-border bg-card px-1.5 py-0.5 text-center text-sm font-semibold tabular"
           >
-            {String(face)}
+            {formatFace(face, signs[index] === -1)}
           </li>
         ))}
         {faces.length > shown.length && (

@@ -92,6 +92,15 @@ describe('pools', () => {
         modifier: -1000,
       }),
     ).toBe(true);
+    // Dice taken away (1d20-1d4).
+    expect(
+      isPool({
+        entries: [
+          { die: standardDie(20), count: 1 },
+          { die: standardDie(4), count: 1, negative: true },
+        ],
+      }),
+    ).toBe(true);
   });
 
   it('refuses anything else', () => {
@@ -127,6 +136,16 @@ describe('pools', () => {
       { entries: [entry], modifier: 1001 },
       { entries: [entry], modifier: -1001 },
       { entries: [entry], modifier: '1' },
+      // Only `true` marks dice taken away, and only numeric pools take any away.
+      { entries: [{ ...entry, negative: false }] },
+      { entries: [{ ...entry, negative: 'yes' }] },
+      { entries: [{ die: customDie(['★', 2]), count: 1, negative: true }] },
+      {
+        entries: [
+          { die: customDie(['★', 2]), count: 1 },
+          { ...entry, negative: true },
+        ],
+      },
       // Totals a million apart: no distribution of them fits in memory.
       { entries: [{ die: customDie([1, 1_000_000]), count: 1 }] },
     ])

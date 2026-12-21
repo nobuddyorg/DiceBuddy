@@ -37,7 +37,7 @@ export type NotationErrorCode =
   | 'unknownDie'
   | 'jailedDie'
   | 'modifier'
-  | 'subtractDice'
+  | 'subtractSymbols'
   | 'modifierSymbols';
 
 export interface NotationError {
@@ -92,14 +92,15 @@ class Parser {
     private readonly named: NamedDiceLookup,
   ) {}
 
-  /** Terms joined by `+`, or by `-` before a number: `2d6+1d8+3`, `1d20-2`. The first may carry a sign too. */
+  /** Terms joined by `+` or `-`: `2d6+1d8+3`, `1d20-2`, `1d20-1d4`. The first may carry a sign too. */
   parse(): Pool {
     this.skipSpace();
     if (this.atEnd()) fail('empty', 0);
     const entries: PoolEntry[] = [];
     let modifier = 0;
-    // Where the first number was written: a pool with symbol dice is refused there.
+    // Where the first number and the first dice taken away were written: a pool with symbol dice is refused there.
     let numberAt: number | undefined;
+    let subtractAt: number | undefined;
     let minus = this.minus();
     for (;;) {
       this.skipSpace();
@@ -109,7 +110,8 @@ class Parser {
         modifier += minus ? -term : term;
         numberAt ??= start;
       } else if (minus) {
-        fail('subtractDice', start);
+        entries.push({ ...term, negative: true });
+        subtractAt ??= start;
       } else {
         entries.push(term);
       }
@@ -128,6 +130,8 @@ class Parser {
       fail('modifier', 0, String(MAX_MODIFIER));
     if (numberAt !== undefined && !isNumericPool(pool))
       fail('modifierSymbols', numberAt);
+    if (subtractAt !== undefined && !isNumericPool(pool))
+      fail('subtractSymbols', subtractAt);
     if (poolSpan(pool) > MAX_SPAN) fail('span', 0, String(MAX_SPAN));
     return pool;
   }
@@ -221,8 +225,9 @@ class Parser {
 }
 
 /**
- * Reads `2d6 + 1d8`, `d%`, `3d[1,1,2,2,3,4]`, `2d[★,☐]`, `1{Red d20}` and flat modifiers such as `2d10+1` or `1d20-2`
- * into a pool, or says what is wrong and where. Numbers anywhere in the sum are added up into one modifier.
+ * Reads `2d6 + 1d8`, `d%`, `3d[1,1,2,2,3,4]`, `2d[★,☐]`, `1{Red d20}`, flat modifiers such as `2d10+1` or `1d20-2` and
+ * dice taken away such as `1d20-1d4` into a pool, or says what is wrong and where. Numbers anywhere in the sum are
+ * added up into one modifier.
  */
 export function parsePool(
   text: string,
@@ -244,11 +249,23 @@ export function dieNotation(die: Die): string {
   return `d${faceList(die.faces)}`;
 }
 
-/** The pool in short notation, `2d6+1d8+3`: the dice, then the modifier; parsePool reads it back to the same pool. */
+/** One entry in notation, signed when its dice are taken away: `2d6`, `-1d4`. */
+export function entryNotation(entry: PoolEntry): string {
+  return `${entry.negative ? '-' : ''}${entry.count}${dieNotation(entry.die)}`;
+}
+
+/**
+ * The pool in short notation, `2d6+1d8+3` or `1d20-1d4`: the dice, then the modifier; parsePool reads it back to the
+ * same pool.
+ */
 export function formatPool(pool: Pool): string {
   return (
     pool.entries
-      .map((entry) => `${entry.count}${dieNotation(entry.die)}`)
-      .join('+') + formatModifier(poolModifier(pool))
+      .map((entry, index) =>
+        index > 0 && !entry.negative
+          ? `+${entryNotation(entry)}`
+          : entryNotation(entry),
+      )
+      .join('') + formatModifier(poolModifier(pool))
   );
 }
