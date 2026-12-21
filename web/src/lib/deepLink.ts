@@ -42,7 +42,10 @@ export interface CalculatorLink {
   readonly die?: string;
 }
 
-/** Each run of whitespace outside `[…]` and `{…}` (custom faces and named dice keep theirs) turned into `+`; `text` is trimmed. */
+/**
+ * Each run of whitespace outside `[…]` and `{…}` (custom faces and named dice keep theirs) turned into `+`, unless a
+ * sign stands next to it; `text` is trimmed.
+ */
 function plusOutsideBrackets(text: string): string {
   let depth = 0;
   let out = '';
@@ -53,7 +56,8 @@ function plusOutsideBrackets(text: string): string {
       continue;
     }
     if (pendingSpace) {
-      out += out.endsWith('+') || char === '+' ? '' : '+';
+      // Next to a sign the space was only a space: `2d6 - 1d4` keeps its minus.
+      out += /[+-]$/.test(out) || char === '+' || char === '-' ? '' : '+';
       pendingSpace = false;
     }
     if (char === '[' || char === '{') depth++;
@@ -78,8 +82,9 @@ export function notationFromParam(value: string, valid: NotationCheck): string {
 const TERM = String.raw`(?:\d+ ?)?(?:[dDwW](?:\d+|%|\[[^\]\n]*\])|\{[^}\n]+\})`;
 // A flat modifier after the dice (2d10+1, 1d20 - 2): a number that is not the count of more dice.
 const MODIFIER = String.raw`\d+(?!\s*[\d%dDwW\[{])`;
+// Further dice and modifiers, added or taken away: 2d6 + 1d8 + 3, 1d20 - 1d4 - 2.
 const POOL_IN_TEXT = new RegExp(
-  String.raw`(?<![\p{L}\p{N}])${TERM}(?:\s*(?:\+\s*(?:${TERM}|${MODIFIER})|-\s*${MODIFIER}))*`,
+  String.raw`(?<![\p{L}\p{N}])${TERM}(?:\s*[+-]\s*(?:${TERM}|${MODIFIER}))*`,
   'gu',
 );
 

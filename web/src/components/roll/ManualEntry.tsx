@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { expandPool, type Pool } from '@/engine/dice';
+import { expandPool, poolSigns, type Pool } from '@/engine/dice';
 import { dieNotation } from '@/engine/notation';
 import type { DieResult } from '@/engine/random';
 import { useI18n } from '@/i18n/useI18n';
@@ -33,6 +33,8 @@ export function ManualEntry({
 }) {
   const { t } = useI18n();
   const dice = expandPool(pool);
+  // A die taken away (the d4 of 1d20-1d4) is entered as it fell, and named with its minus sign.
+  const signs = poolSigns(pool);
   const [picked, setPicked] = useState<(number | undefined)[]>(() =>
     dice.map(() => undefined),
   );
@@ -52,7 +54,7 @@ export function ManualEntry({
           const options = distinctFaces(die.faces);
           const label = t('manual.die', {
             number: position + 1,
-            die: dieNotation(die),
+            die: `${signs[position] === -1 ? '−' : ''}${dieNotation(die)}`,
           });
           return (
             <li key={position}>

@@ -182,10 +182,12 @@ export function PoolBuilder({
         <ul className="flex flex-wrap gap-2" aria-label={t('builder.inPool')}>
           {pool.entries.map((entry) => (
             <li
-              key={entry.die.id}
+              key={`${entry.negative ? '-' : ''}${entry.die.id}`}
               className="flex items-center gap-1 rounded-lg border border-border bg-muted pl-3"
             >
+              {/* Dice taken away (1d20-1d4) carry their minus sign. */}
               <span className="font-mono text-sm font-semibold">
+                {entry.negative ? '−' : ''}
                 {entry.count}
                 {dieNotation(entry.die)}
               </span>
@@ -193,7 +195,7 @@ export function PoolBuilder({
                 type="button"
                 className={`${quietButton} min-w-11 px-2`}
                 aria-label={t('builder.removeDie', {
-                  die: dieNotation(entry.die),
+                  die: `${entry.negative ? '−' : ''}${dieNotation(entry.die)}`,
                 })}
                 onClick={() =>
                   setPool(

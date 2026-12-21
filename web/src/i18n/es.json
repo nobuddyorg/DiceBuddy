@@ -87,8 +87,8 @@
     "unknownDie": "No hay ningún dado llamado «{text}».",
     "jailedDie": "«{text}» está en la cárcel de dados. Libéralo antes en la página Dados.",
     "modifier": "El número que se suma a los dados puede ser como máximo 1000, en positivo o en negativo.",
-    "subtractDice": "Los dados solo se pueden sumar: solo se puede restar un número (posición {position}).",
-    "modifierSymbols": "Los dados con símbolos no tienen total, así que no se les puede sumar ningún número (posición {position})."
+    "modifierSymbols": "Los dados con símbolos no tienen total, así que no se les puede sumar ningún número (posición {position}).",
+    "subtractSymbols": "Los dados con símbolos no tienen total, así que no se puede restar ningún dado (posición {position})."
   },
   "roll": {
     "title": "Tirar",
@@ -133,6 +133,7 @@
   "explain": {
     "odds": "La probabilidad se calcula exactamente sobre todas las combinaciones de los dados, sin simular. Describe {what} antes de la tirada.",
     "convolution": "Cada dado es una lista de caras igual de probables. Al combinar dados (convolución) se suman todos los pares de resultados y se multiplican sus probabilidades.",
+    "subtract": "Un dado que se resta cuenta como menos su cara: sus caras se reflejan (de −4 a −1 en un d4) antes de combinarlo, así que los totales pueden bajar de cero.",
     "pool": "Reserva",
     "value": "Valor",
     "result": "Resultado",
@@ -1067,7 +1068,7 @@
     },
     "notation": {
       "title": "Notación de dados",
-      "text": "2d6+1d8: dos dados de seis caras y uno de ocho\n2d10+1: dos dados de diez caras más 1 (1d20-2: menos 2)\nd%: un d100\n3d[1,1,2]: tres dados con las caras 1, 1, 2\nd[★,☐]: un dado con símbolos\n2{d20 rojo}: dos de tus dados con nombre"
+      "text": "2d6+1d8: dos dados de seis caras y uno de ocho\n2d10+1: dos dados de diez caras más 1 (1d20-2: menos 2)\n1d20-1d4: un d20 menos un d4\nd%: un d100\n3d[1,1,2]: tres dados con las caras 1, 1, 2\nd[★,☐]: un dado con símbolos\n2{d20 rojo}: dos de tus dados con nombre"
     },
     "session": {
       "title": "Sesiones y suerte",

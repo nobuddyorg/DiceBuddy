@@ -1,4 +1,4 @@
-import { expandPool, poolModifier } from '@/engine/dice';
+import { expandPool, poolModifier, poolSigns } from '@/engine/dice';
 import { dieNotation, formatPool } from '@/engine/notation';
 
 import type { ExportData } from './schema';
@@ -14,7 +14,7 @@ const COLUMNS = [
   'die_id',
   'die',
   'face',
-  // The pool's flat modifier, 0 for none: a roll's total is its faces plus this.
+  // The pool's flat modifier, 0 for none: a roll's total is its faces, each times its sign, plus this.
   'modifier',
   'total',
   'source',
@@ -22,6 +22,8 @@ const COLUMNS = [
   // A game master's steered roll (issue #74): how it was steered, and for a fudged one the face the die really showed.
   'cheat',
   'original_face',
+  // -1 for a die taken away from the total (the d4 of 1d20-1d4), else 1. Last, so the columns before keep their place.
+  'sign',
 ];
 
 /** One CSV field, quoted when it holds a separator, quote or line break; a leading =+-@ is defused against formula injection. */
@@ -43,6 +45,7 @@ export function toCsv(
     .filter((roll) => sessionId === undefined || roll.sessionId === sessionId)
     .flatMap((roll) => {
       const dice = expandPool(roll.pool);
+      const signs = poolSigns(roll.pool);
       return roll.dice.map((outcome, index) =>
         [
           sessions.get(roll.sessionId)?.name,
@@ -64,6 +67,7 @@ export function toCsv(
           roll.hidden,
           roll.cheat,
           roll.fudgedFrom?.[index].face,
+          signs[index],
         ]
           .map(csvField)
           .join(','),

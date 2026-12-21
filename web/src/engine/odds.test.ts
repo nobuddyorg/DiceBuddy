@@ -17,6 +17,29 @@ describe('odds of a rolled result', () => {
     expect(odds.total.atMost).toBeCloseTo(30 / 36);
   });
 
+  it('takes away the faces of dice taken away for the total', () => {
+    const odds = rollOdds(
+      {
+        entries: [
+          { die: standardDie(20), count: 1 },
+          { die: standardDie(4), count: 1, negative: true },
+        ],
+        modifier: -1,
+      },
+      [2, 4],
+    );
+    // 2 − 4 − 1 = −3: the d20 less the d4 is −2 for 1 − 3 and 2 − 4, of 80 pairs; −3 only for 1 − 4.
+    expect(odds).toEqual({
+      kind: 'sum',
+      total: {
+        value: -3,
+        exactly: expect.closeTo(2 / 80, 12) as number,
+        atLeast: expect.closeTo(1 - 1 / 80, 12) as number,
+        atMost: expect.closeTo(3 / 80, 12) as number,
+      },
+    });
+  });
+
   it('adds the modifier to the faces for the total', () => {
     const odds = rollOdds({ ...twoD6, modifier: 1 }, [4, 5]);
     expect(odds).toEqual({

@@ -45,6 +45,15 @@ export function convolve(a: Distribution, b: Distribution): Distribution {
   return { min: a.min + b.min, probabilities };
 }
 
+/** The distribution of -X: the same chances, mirrored around 0. */
+export function negate(distribution: Distribution): Distribution {
+  return {
+    // 0 − max rather than −max: a die whose highest face is 0 starts at 0, never at −0 (which would print as "-0").
+    min: 0 - maxValue(distribution),
+    probabilities: [...distribution.probabilities].reverse(),
+  };
+}
+
 /** A die rolled `count` times, by repeated squaring so 100d20 costs a handful of convolutions. */
 function power(base: Distribution, count: number): Distribution {
   let result: Distribution = { min: 0, probabilities: [1] };
@@ -66,12 +75,15 @@ export type SumResult =
 /**
  * The exact distribution of the pool's total, its modifier included, or `symbols` when a die has symbol faces and
  * there is nothing to sum. A modifier moves every total by the same amount: the chances stay exactly those of the dice.
+ * Dice taken away (`1d20-1d4`) are added as their mirror image, -X, so the totals may run below zero.
  */
 export function sumDistribution(pool: Pool): SumResult {
   if (!isNumericPool(pool)) return { kind: 'symbols' };
   const distribution = pool.entries.reduce<Distribution>(
-    (total, entry) =>
-      convolve(total, power(dieDistribution(entry.die), entry.count)),
+    (total, entry) => {
+      const dice = power(dieDistribution(entry.die), entry.count);
+      return convolve(total, entry.negative ? negate(dice) : dice);
+    },
     { min: poolModifier(pool), probabilities: [1] },
   );
   return { kind: 'sum', distribution };

@@ -88,8 +88,8 @@
     "unknownDie": "Nie ma kości o nazwie „{text}”.",
     "jailedDie": "„{text}” siedzi w więzieniu dla kości. Najpierw uwolnij ją na stronie Kości.",
     "modifier": "Liczba dodawana do kości może wynosić najwyżej ±1000.",
-    "subtractDice": "Kości można tylko dodawać, odjąć da się tylko liczbę (pozycja {position}).",
-    "modifierSymbols": "Kości z symbolami nie mają sumy, więc nie można do nich dodać liczby (pozycja {position})."
+    "modifierSymbols": "Kości z symbolami nie mają sumy, więc nie można do nich dodać liczby (pozycja {position}).",
+    "subtractSymbols": "Kości z symbolami nie mają sumy, więc nie można odjąć żadnej kości (pozycja {position})."
   },
   "roll": {
     "title": "Rzut",
@@ -134,6 +134,7 @@
   "explain": {
     "odds": "Szansa jest liczona dokładnie ze wszystkich kombinacji kości, a nie symulowana. Opisuje, jaka może być {what}, zanim rzucisz.",
     "convolution": "Każda kość to lista jednakowo prawdopodobnych ścianek. Łączenie kości (splot) dodaje każdą parę wyników i mnoży ich szanse.",
+    "subtract": "Odjęta kość liczy się jako minus jej ścianka: jej ścianki są odbijane (od −4 do −1 dla d4), zanim zostanie połączona, więc sumy mogą spaść poniżej zera.",
     "pool": "Pula",
     "value": "Wartość",
     "result": "Wynik",
@@ -1082,7 +1083,7 @@
     },
     "notation": {
       "title": "Notacja kości",
-      "text": "2d6+1d8 – dwie kości sześciościenne i jedna ośmiościenna\n2d10+1 – dwie kości dziesięciościenne plus 1 (1d20-2: minus 2)\nd% – kość d100\n3d[1,1,2] – trzy kości ze ściankami 1, 1, 2\nd[★,☐] – kość z symbolami\n2{Czerwona d20} – dwie twoje nazwane kości"
+      "text": "2d6+1d8 – dwie kości sześciościenne i jedna ośmiościenna\n2d10+1 – dwie kości dziesięciościenne plus 1 (1d20-2: minus 2)\n1d20-1d4 – kość d20 minus kość d4\nd% – kość d100\n3d[1,1,2] – trzy kości ze ściankami 1, 1, 2\nd[★,☐] – kość z symbolami\n2{Czerwona d20} – dwie twoje nazwane kości"
     },
     "session": {
       "title": "Sesje i szczęście",

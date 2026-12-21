@@ -4,8 +4,13 @@ import { poolModifier } from '@/engine/dice';
 import { formatPool } from '@/engine/notation';
 import { oneIn, rarity } from '@/engine/odds';
 import type { TranslationKey, TranslationValues } from '@/i18n/I18nProvider';
-import { formatModifierTerm, formatNumber, formatPercent } from '@/lib/format';
-import { cachedRollOdds } from '@/state/rolls';
+import {
+  formatModifierTerm,
+  formatNumber,
+  formatPercent,
+  formatSum,
+} from '@/lib/format';
+import { cachedRollOdds, signedFaces } from '@/state/rolls';
 import type { RollRecord } from '@/storage/schema';
 
 export type Translate = (
@@ -68,9 +73,8 @@ export function endCardLines(
       brand,
     ];
   const total = odds.total;
-  const faces = roll.dice.map((die) =>
-    formatNumber(die.face as number, locale),
-  );
+  // A die taken away (the d4 of 1d20-1d4) counts negative: "15 − 3".
+  const faces = signedFaces(roll) as number[];
   // "17 + 3": a modifier after the faces, so the total adds up; on its own die too.
   const modifier = poolModifier(roll.pool);
   const rare = rarity(total);
@@ -80,7 +84,8 @@ export function endCardLines(
     ...((faces.length > 1 || modifier !== 0) && faces.length <= MAX_LISTED_FACES
       ? [
           {
-            text: faces.join(' + ') + formatModifierTerm(modifier, locale),
+            text:
+              formatSum(faces, locale) + formatModifierTerm(modifier, locale),
             role: 'body',
           } as const,
         ]

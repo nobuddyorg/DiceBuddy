@@ -1,4 +1,5 @@
 import type { Face } from '@/engine/dice';
+import { formatFace } from '@/lib/format';
 
 /**
  * One die's face, drawn as a tile; `label` names the die (d6, Red) under it. `small` tiles, without a label, fit a
@@ -6,6 +7,7 @@ import type { Face } from '@/engine/dice';
  */
 export function DieTile({
   face,
+  negative,
   label,
   colour,
   animate,
@@ -13,6 +15,8 @@ export function DieTile({
   large,
 }: {
   face: Face;
+  /** A die taken away from the total (the d4 of `1d20-1d4`): its face is shown with a minus sign. */
+  negative?: boolean;
   label?: string;
   colour?: string;
   animate?: boolean;
@@ -20,7 +24,7 @@ export function DieTile({
   /** The tray's tiles on a wide screen: big, on the card's surface so they stand out of the tray. */
   large?: boolean;
 }) {
-  const text = String(face);
+  const text = formatFace(face, negative);
   return (
     <div className="flex flex-col items-center gap-1.5">
       <div

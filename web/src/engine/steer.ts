@@ -1,7 +1,7 @@
 // Steered rolls for a game master (issue #74): loaded faces and range limits, drawn from the exact distribution they
 // leave, never by clamping a fair roll or by rejecting rolls until one fits.
 import { isNumericFace, type Die, type Face } from './dice';
-import { convolve, type Distribution } from './distribution';
+import { convolve, negate, type Distribution } from './distribution';
 import { uniformInt, type DieResult, type RandomSource } from './random';
 
 /** The heaviest a face can weigh: enough to load a die hard, small enough that every sum of weights stays exact. */
@@ -104,6 +104,13 @@ export function drawByMass(
 export interface SteeredDie {
   readonly die: Die;
   readonly weights: readonly number[];
+  /** Set for a die taken away from the total (the d4 of `1d20-1d4`): its face counts negative. */
+  readonly negative?: boolean;
+}
+
+/** What the die adds to the total when it shows this face: the face, or less the face for a die taken away. */
+function signed(entry: SteeredDie, face: number): number {
+  return entry.negative ? 0 - face : face;
 }
 
 /** Bounds on a roll's total, either or both; the total is the faces' sum plus the pool's flat modifier, if any. */
@@ -157,10 +164,9 @@ export function affordable(dice: readonly SteeredDie[]): boolean {
 function suffixSums(dice: readonly SteeredDie[], modifier = 0): Distribution[] {
   const suffixes: Distribution[] = [{ min: modifier, probabilities: [1] }];
   for (let index = dice.length - 1; index >= 0; index--) {
-    const { die, weights } = dice[index];
-    suffixes.unshift(
-      convolve(weightedDieDistribution(die.faces, weights), suffixes[0]),
-    );
+    const { die, weights, negative } = dice[index];
+    const own = weightedDieDistribution(die.faces, weights);
+    suffixes.unshift(convolve(negative ? negate(own) : own, suffixes[0]));
   }
   return suffixes;
 }
@@ -226,16 +232,18 @@ export function steeredRoll(
   const total = restrict(suffixes[0], limit);
   if (total === undefined) return { ok: false, problem: 'impossible' };
   let remaining = total.min + drawByMass(source, total.probabilities);
-  const results = dice.map(({ die, weights }, index) => {
+  const results = dice.map((entry, index) => {
+    const { die, weights } = entry;
     const rest = suffixes[index + 1];
     const chances = faceProbabilities(weights);
     const faceIndex = drawByMass(
       source,
       (die.faces as readonly number[]).map(
-        (face, at) => chances[at] * chanceOf(rest, remaining - face),
+        (face, at) =>
+          chances[at] * chanceOf(rest, remaining - signed(entry, face)),
       ),
     );
-    remaining -= die.faces[faceIndex] as number;
+    remaining -= signed(entry, die.faces[faceIndex] as number);
     return result(die, faceIndex);
   });
   return { ok: true, results };

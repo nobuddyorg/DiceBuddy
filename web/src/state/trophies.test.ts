@@ -367,6 +367,49 @@ describe('the moments of the stored rolls', () => {
     expect('player' in session).toBe(false);
   });
 
+  it('counts modifiers and dice taken away into the session sum exactly', () => {
+    const d4 = standardDie(4);
+    const pool = {
+      entries: [
+        { die: d20, count: 1 },
+        { die: d4, count: 1, negative: true as const },
+      ],
+      modifier: 2,
+    };
+    // 1d20-1d4+2 five times, each 18 − 1 + 2 = 19.
+    const rolls = many(5, 0).map(() =>
+      rollRecord({
+        id: `r${counter++}`,
+        sessionId: 's',
+        time: counter,
+        pool,
+        results: [
+          { die: d20, faceIndex: 17, face: 18 },
+          { die: d4, faceIndex: 0, face: 1 },
+        ],
+        source: 'digital',
+        hidden: false,
+      }),
+    );
+    const [session] = ofKind(moments(data(rolls)), 'session');
+    expect(session.sum).toBe(95);
+    expect(session.expected).toBeCloseTo(5 * (10.5 - 2.5 + 2), 9);
+    expect(session.probability).toBeCloseTo(
+      probabilityAtLeast(
+        numericSumDistribution({
+          entries: [
+            { die: d20, count: 5 },
+            { die: d4, count: 5, negative: true },
+          ],
+          modifier: 10,
+        }),
+        95,
+      ),
+      15,
+    );
+    expect(session.pools).toEqual(['1d20-1d4+2']);
+  });
+
   it('keeps a named die apart from the same die with other faces (edited between rolls)', () => {
     const before: Die = { id: 'named:x', name: 'X', faces: [1, 2] };
     const after: Die = { id: 'named:x', name: 'X', faces: [1, 2, 3, 4, 5, 6] };

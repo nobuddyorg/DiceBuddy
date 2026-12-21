@@ -1,6 +1,8 @@
 import {
   diceCount,
   expandPool,
+  hasNegativeDice,
+  isNumericPool,
   MAX_DICE,
   MAX_FACE_VALUE,
   MAX_MODIFIER,
@@ -74,7 +76,8 @@ export function isPool(value: unknown): value is Pool {
       (entry) =>
         isObject(entry) &&
         isDie(entry.die) &&
-        isWhole(entry.count, 1, MAX_DICE),
+        isWhole(entry.count, 1, MAX_DICE) &&
+        (entry.negative === undefined || entry.negative === true),
     )
   )
     return false;
@@ -82,6 +85,8 @@ export function isPool(value: unknown): value is Pool {
   return (
     (value.modifier === undefined ||
       isWhole(value.modifier, -MAX_MODIFIER, MAX_MODIFIER)) &&
+    // Only numeric dice are taken away (1d20-1d4): symbols have no total.
+    (!hasNegativeDice(pool) || isNumericPool(pool)) &&
     diceCount(pool) <= MAX_DICE &&
     poolSpan(pool) <= MAX_SPAN
   );

@@ -40,7 +40,9 @@ function useSingleDie(text: string): {
   if (!parsed.ok || parsed.pool.entries.length !== 1)
     return { problem: t('oddsLab.fewest.oneDie') };
   const [entry] = parsed.pool.entries;
-  if (entry.count !== 1) return { problem: t('oddsLab.fewest.oneDie') };
+  // A die taken away (-1d6) is no die to add more of.
+  if (entry.count !== 1 || entry.negative)
+    return { problem: t('oddsLab.fewest.oneDie') };
   if (!isNumericDie(entry.die)) return { problem: t('oddsLab.fewest.symbols') };
   return { die: entry.die, modifier: poolModifier(parsed.pool) };
 }

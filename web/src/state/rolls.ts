@@ -1,6 +1,7 @@
 import {
   formatModifier,
   poolModifier,
+  poolSigns,
   type Pool,
   type PoolEntry,
 } from '@/engine/dice';
@@ -19,11 +20,17 @@ import type {
   RollSource,
 } from '@/storage/schema';
 
-/** A key that is equal for equal pools: the dice ids, faces and counts, and the modifier (2d6 and 2d6+1 differ). */
+/**
+ * A key that is equal for equal pools: the dice ids, faces, counts and signs, and the modifier (2d6, 2d6+1 and
+ * 2d6-1d4 differ).
+ */
 export function poolKey(pool: Pool): string {
   return (
-    pool.entries.map((entry) => `${entry.count}×${entry.die.id}`).join('+') +
-    formatModifier(poolModifier(pool))
+    pool.entries
+      .map(
+        (entry) => `${entry.negative ? '-' : ''}${entry.count}×${entry.die.id}`,
+      )
+      .join('+') + formatModifier(poolModifier(pool))
   );
 }
 
@@ -148,7 +155,24 @@ export function cachedRollOdds(
   };
 }
 
-/** One kind of die of a roll: its pool entry, what each of its dice showed and, for a numeric die, their sum. */
+/**
+ * Each die's face as it counts towards the total: as shown, or negative for a die taken away (the d4 of 1d20-1d4
+ * showing 3 counts -3), so a list of them adds up. Only numeric dice are ever taken away.
+ */
+export function signedFaces(
+  roll: Pick<RollRecord, 'pool' | 'dice'>,
+): RollRecord['dice'][number]['face'][] {
+  const signs = poolSigns(roll.pool);
+  return roll.dice.map((die, index) =>
+    // 0 − face, not −face: a 0 taken away is 0, never −0 (which reads "-0").
+    signs[index] === -1 ? 0 - (die.face as number) : die.face,
+  );
+}
+
+/**
+ * One kind of die of a roll: its pool entry, what each of its dice showed and, for a numeric die, their sum, negative
+ * for dice taken away (the d4 of `1d20-1d4` showing 3 gives -3), so the subtotals add up to the total.
+ */
 export interface DiceGroup {
   readonly entry: PoolEntry;
   readonly dice: RollRecord['dice'];
@@ -169,7 +193,14 @@ export function diceGroups(
       dice,
       ...(numeric
         ? {
-            subtotal: dice.reduce((sum, die) => sum + (die.face as number), 0),
+            // Faces taken away one by one from 0, so a 0 taken away is 0 and never −0.
+            subtotal: dice.reduce(
+              (sum, die) =>
+                entry.negative
+                  ? sum - (die.face as number)
+                  : sum + (die.face as number),
+              0,
+            ),
           }
         : {}),
     };

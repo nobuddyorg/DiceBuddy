@@ -4,6 +4,7 @@ import { customDie, standardDie } from './dice';
 import { chiSquareCdf } from './chiSquare';
 import {
   cryptoSource,
+  diceTotal,
   rollDie,
   rollPool,
   seededSource,
@@ -117,6 +118,41 @@ describe('rolling', () => {
       5,
     );
     expect(rollDie(standardDie(4), scripted([3])).faceIndex).toBe(3);
+  });
+
+  it('takes away the faces of dice taken away', () => {
+    const pool = {
+      entries: [
+        { die: standardDie(20), count: 1 },
+        { die: standardDie(4), count: 2, negative: true as const },
+        { die: standardDie(6), count: 1 },
+      ],
+      modifier: 1,
+    };
+    // In pool order: the d20, the two d4 taken away, then the d6.
+    const results = rollPool(pool, scripted([14, 2, 0, 5]));
+    expect(results.map((result) => result.face)).toEqual([15, 3, 1, 6]);
+    expect(diceTotal(pool, results)).toBe(15 - 3 - 1 + 6);
+    expect(rollTotal(pool, results)).toBe(15 - 3 - 1 + 6 + 1);
+    // Without dice taken away it is the faces' sum; a 0 taken away is 0, not -0.
+    expect(
+      diceTotal(
+        { entries: [{ die: standardDie(6), count: 2 }] },
+        results.slice(0, 2),
+      ),
+    ).toBe(18);
+    const zero = {
+      entries: [{ die: customDie([0, 1]), count: 1, negative: true as const }],
+    };
+    expect(Object.is(diceTotal(zero, [{ face: 0 }]), 0)).toBe(true);
+    expect(rollTotal(zero, [{ face: 1 }])).toBe(-1);
+    // Symbols count nothing, wherever they stand.
+    expect(
+      diceTotal({ entries: [{ die: customDie(['★', 2]), count: 2 }] }, [
+        { face: '★' },
+        { face: 2 },
+      ]),
+    ).toBe(2);
   });
 });
 

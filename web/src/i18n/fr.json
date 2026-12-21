@@ -87,8 +87,8 @@
     "unknownDie": "Aucun dé ne s’appelle « {text} ».",
     "jailedDie": "« {text} » est en prison. Libère-le d’abord sur la page Dés.",
     "modifier": "Le nombre ajouté aux dés peut valoir au plus 1000, en plus ou en moins.",
-    "subtractDice": "Les dés ne peuvent qu’être ajoutés : seul un nombre peut être retiré (position {position}).",
-    "modifierSymbols": "Les dés à symboles n’ont pas de total : on ne peut pas leur ajouter de nombre (position {position})."
+    "modifierSymbols": "Les dés à symboles n’ont pas de total : on ne peut pas leur ajouter de nombre (position {position}).",
+    "subtractSymbols": "Les dés à symboles n’ont pas de total : on ne peut pas retirer de dé (position {position})."
   },
   "roll": {
     "title": "Lancer",
@@ -133,6 +133,7 @@
   "explain": {
     "odds": "La probabilité est calculée exactement sur toutes les combinaisons des dés, pas simulée. Elle décrit {what} avant le lancer.",
     "convolution": "Chaque dé est une liste de faces équiprobables. Combiner des dés (convolution) additionne chaque paire de résultats et multiplie leurs probabilités.",
+    "subtract": "Un dé retiré compte pour moins sa face : ses faces sont inversées (−4 à −1 pour un d4) avant d’être combinées, les totaux peuvent donc passer sous zéro.",
     "pool": "Pool",
     "value": "Valeur",
     "result": "Résultat",
@@ -1067,7 +1068,7 @@
     },
     "notation": {
       "title": "Notation des dés",
-      "text": "2d6+1d8 – deux dés à six faces et un à huit faces\n2d10+1 – deux dés à dix faces plus 1 (1d20-2 : moins 2)\nd% – un d100\n3d[1,1,2] – trois dés aux faces 1, 1, 2\nd[★,☐] – un dé à symboles\n2{d20 rouge} – deux de tes dés nommés"
+      "text": "2d6+1d8 – deux dés à six faces et un à huit faces\n2d10+1 – deux dés à dix faces plus 1 (1d20-2 : moins 2)\n1d20-1d4 – un d20 moins un d4\nd% – un d100\n3d[1,1,2] – trois dés aux faces 1, 1, 2\nd[★,☐] – un dé à symboles\n2{d20 rouge} – deux de tes dés nommés"
     },
     "session": {
       "title": "Sessions et chance",

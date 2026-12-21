@@ -86,8 +86,8 @@
     "unknownDie": "Es gibt keinen Würfel namens „{text}“.",
     "jailedDie": "„{text}“ sitzt im Würfelknast. Lass ihn erst auf der Würfel-Seite frei.",
     "modifier": "Die Zahl zu den Würfeln darf höchstens 1000 sein, nach oben wie nach unten.",
-    "subtractDice": "Würfel kannst du nur dazuzählen, abziehen geht nur mit einer Zahl (Position {position}).",
-    "modifierSymbols": "Würfel mit Symbolen haben keine Summe, also kann keine Zahl dazukommen (Position {position})."
+    "modifierSymbols": "Würfel mit Symbolen haben keine Summe, also kann keine Zahl dazukommen (Position {position}).",
+    "subtractSymbols": "Würfel mit Symbolen haben keine Summe, also kann kein Würfel abgezogen werden (Position {position})."
   },
   "roll": {
     "title": "Würfeln",
@@ -132,6 +132,7 @@
   "explain": {
     "odds": "Die Chance wird exakt über alle Kombinationen der Würfel gezählt, nicht simuliert. Sie beschreibt {what} vor dem Wurf.",
     "convolution": "Jeder Würfel ist eine Liste gleich wahrscheinlicher Seiten. Beim Kombinieren (Faltung) wird jedes Paar von Ergebnissen addiert und ihre Chancen multipliziert.",
+    "subtract": "Ein abgezogener Würfel zählt mit minus seiner Augenzahl: Seine Seiten werden gespiegelt (−4 bis −1 bei einem W4), bevor er dazukommt, so können Summen auch unter null fallen.",
     "pool": "Pool",
     "value": "Wert",
     "result": "Ergebnis",
@@ -1052,7 +1053,7 @@
     },
     "notation": {
       "title": "Würfelnotation",
-      "text": "2d6+1d8 – zwei sechsseitige und ein achtseitiger Würfel (auch 2w6)\n2d10+1 – zwei zehnseitige Würfel plus 1 (1d20-2: minus 2)\nd% – ein W100\n3d[1,1,2] – drei Würfel mit den Seiten 1, 1, 2\nd[★,☐] – ein Würfel mit Symbolen\n2{Roter W20} – zwei deiner benannten Würfel"
+      "text": "2d6+1d8 – zwei sechsseitige und ein achtseitiger Würfel (auch 2w6)\n2d10+1 – zwei zehnseitige Würfel plus 1 (1d20-2: minus 2)\n1d20-1d4 – ein W20 minus ein W4\nd% – ein W100\n3d[1,1,2] – drei Würfel mit den Seiten 1, 1, 2\nd[★,☐] – ein Würfel mit Symbolen\n2{Roter W20} – zwei deiner benannten Würfel"
     },
     "session": {
       "title": "Runden und Glück",

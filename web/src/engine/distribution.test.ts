@@ -8,6 +8,7 @@ import {
   dieDistribution,
   faceMeets,
   maxValue,
+  negate,
   numericSumDistribution,
   outcomes,
   probabilityAtLeast,
@@ -90,6 +91,87 @@ describe('sum distribution', () => {
     expect(minusTwo.min).toBe(-1);
     expect(maxValue(minusTwo)).toBe(18);
     expect(summarize(minusTwo).mean).toBeCloseTo(8.5);
+  });
+
+  it('takes dice away: 1d20-1d4 runs from -3 to 19', () => {
+    const distribution = numericSumDistribution({
+      entries: [
+        { die: d(20), count: 1 },
+        { die: d(4), count: 1, negative: true },
+      ],
+    });
+    expect(distribution.min).toBe(-3);
+    expect(maxValue(distribution)).toBe(19);
+    // Each of the 80 pairs once: -3 only as 1 - 4, 12 as 13 - 1 to 16 - 4.
+    expect(probabilityEqual(distribution, -3)).toBeCloseTo(1 / 80, 12);
+    expect(probabilityEqual(distribution, 0)).toBeCloseTo(4 / 80, 12);
+    expect(probabilityEqual(distribution, 12)).toBeCloseTo(4 / 80, 12);
+    expect(probabilityEqual(distribution, 19)).toBeCloseTo(1 / 80, 12);
+    // Below 0 only when the d4 beats the d20: (0 + 1 + 2 + 3) of 80.
+    expect(probabilityAtMost(distribution, -1)).toBeCloseTo(6 / 80, 12);
+    expect(probabilityAtLeast(distribution, 0)).toBeCloseTo(74 / 80, 12);
+    const summary = summarize(distribution);
+    expect(summary.mean).toBeCloseTo(10.5 - 2.5, 12);
+    expect(summary.variance).toBeCloseTo((400 - 1) / 12 + (16 - 1) / 12, 12);
+    expect(summary.min).toBe(-3);
+    expect(summary.max).toBe(19);
+  });
+
+  it('takes dice away with a modifier: 2d6-1d6+3', () => {
+    const distribution = numericSumDistribution({
+      entries: [
+        { die: d(6), count: 2 },
+        { die: d(6), count: 1, negative: true },
+      ],
+      modifier: 3,
+    });
+    expect(distribution.min).toBe(2 - 6 + 3);
+    expect(maxValue(distribution)).toBe(12 - 1 + 3);
+    // 2d6 equal to the d6: (0 + 1 + 2 + 3 + 4 + 5) of 216, then 3 more.
+    expect(probabilityEqual(distribution, 3)).toBeCloseTo(15 / 216, 12);
+    expect(probabilityEqual(distribution, -1)).toBeCloseTo(1 / 216, 12);
+    expect(probabilityEqual(distribution, 14)).toBeCloseTo(1 / 216, 12);
+    expect(summarize(distribution).mean).toBeCloseTo(7 - 3.5 + 3, 12);
+  });
+
+  it('gives a die less the same die a symmetric spread around 0', () => {
+    const distribution = numericSumDistribution({
+      entries: [
+        { die: d(6), count: 1 },
+        { die: d(6), count: 1, negative: true },
+      ],
+    });
+    expect(distribution.min).toBe(-5);
+    const expected = [1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1].map((n) => n / 36);
+    distribution.probabilities.forEach((p, i) =>
+      expect(p).toBeCloseTo(expected[i], 12),
+    );
+    // Only dice taken away: every total below 0.
+    const minus = numericSumDistribution({
+      entries: [{ die: d(4), count: 2, negative: true }],
+    });
+    expect(minus.min).toBe(-8);
+    expect(maxValue(minus)).toBe(-2);
+    expect(probabilityEqual(minus, -5)).toBeCloseTo(4 / 16, 12);
+  });
+
+  it('mirrors a distribution around 0', () => {
+    expect(negate({ min: 2, probabilities: [0.5, 0.25, 0.25] })).toEqual({
+      min: -4,
+      probabilities: [0.25, 0.25, 0.5],
+    });
+    expect(negate(dieDistribution(customDie([-1, 0, 0, 3])))).toEqual({
+      min: -3,
+      probabilities: [0.25, 0, 0, 0.5, 0.25],
+    });
+    // A die whose highest face is 0 starts at 0, not at -0.
+    expect(
+      Object.is(negate({ min: -2, probabilities: [0.5, 0, 0.5] }).min, 0),
+    ).toBe(true);
+    // The input is left as it was.
+    const input = { min: 1, probabilities: [0.75, 0.25] };
+    negate(input);
+    expect(input.probabilities).toEqual([0.75, 0.25]);
   });
 
   it('refuses to sum symbol dice', () => {
@@ -190,12 +272,17 @@ const dieArbitrary = fc.oneof(
     .array(fc.integer({ min: -3, max: 9 }), { minLength: 1, maxLength: 7 })
     .map((faces) => customDie(faces)),
 );
+// Some dice taken away (1d20-1d4), some added.
 const poolArbitrary = fc
-  .array(fc.tuple(dieArbitrary, fc.integer({ min: 1, max: 3 })), {
+  .array(fc.tuple(dieArbitrary, fc.integer({ min: 1, max: 3 }), fc.boolean()), {
     minLength: 1,
     maxLength: 4,
   })
-  .map((entries) => pool(...entries));
+  .map((entries): Pool => ({
+    entries: entries.map(([die, count, negative]) =>
+      negative ? { die, count, negative: true } : { die, count },
+    ),
+  }));
 
 describe('properties', () => {
   it('sums every distribution to 1', () => {
@@ -213,10 +300,12 @@ describe('properties', () => {
   it('has a mean equal to the sum of the dice means', () => {
     fc.assert(
       fc.property(poolArbitrary, (generated) => {
+        // A die taken away takes its mean away.
         const expected = generated.entries.reduce(
           (sum, entry) =>
             sum +
-            (entry.count *
+            ((entry.negative ? -1 : 1) *
+              entry.count *
               entry.die.faces.reduce<number>((a, f) => a + (f as number), 0)) /
               entry.die.faces.length,
           0,
@@ -238,6 +327,28 @@ describe('properties', () => {
         expect(b.min).toBe(a.min);
         a.probabilities.forEach((p, i) =>
           expect(b.probabilities[i]).toBeCloseTo(p, 12),
+        );
+      }),
+    );
+  });
+
+  it('mirrors the totals when every die is taken away instead of added', () => {
+    fc.assert(
+      fc.property(poolArbitrary, (generated) => {
+        const flipped: Pool = {
+          entries: generated.entries.map(({ die, count, negative }) =>
+            negative ? { die, count } : { die, count, negative: true },
+          ),
+        };
+        const a = numericSumDistribution(generated);
+        const b = numericSumDistribution(flipped);
+        expect(b.min).toBe(0 - maxValue(a));
+        expect(maxValue(b)).toBe(0 - a.min);
+        b.probabilities.forEach((p, i) =>
+          expect(p).toBeCloseTo(
+            a.probabilities[a.probabilities.length - 1 - i],
+            12,
+          ),
         );
       }),
     );

@@ -356,8 +356,8 @@ test.describe('game master', () => {
       page.getByTestId('export-csv').click(),
     ]);
     const text = await readFile((await csv.path()) as string, 'utf8');
-    expect(text.split('\r\n')[0]).toContain(',cheat,original_face');
-    expect(text.split('\r\n')[1]).toMatch(/,4,0,4,digital,false,forced,$/);
+    expect(text.split('\r\n')[0]).toContain(',cheat,original_face,sign');
+    expect(text.split('\r\n')[1]).toMatch(/,4,0,4,digital,false,forced,,1$/);
   });
 });
 

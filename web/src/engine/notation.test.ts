@@ -189,17 +189,76 @@ describe('parsePool', () => {
     expect(poolOf(parsePool('d6-1000')).modifier).toBe(-1000);
   });
 
-  it('refuses a modifier it cannot use', () => {
-    // Dice are added, never taken away.
-    expect(errorOf(parsePool('2d6-1d4'))).toEqual({
-      code: 'subtractDice',
+  it('reads dice taken away', () => {
+    const d20 = standardDie(20);
+    const d4 = standardDie(4);
+    const d6 = standardDie(6);
+    expect(poolOf(parsePool('1d20-1d4'))).toEqual({
+      entries: [
+        { die: d20, count: 1 },
+        { die: d4, count: 1, negative: true },
+      ],
+    });
+    expect(poolOf(parsePool('2d6 - 1d6 + 3'))).toEqual({
+      entries: [
+        { die: d6, count: 2 },
+        { die: d6, count: 1, negative: true },
+      ],
+      modifier: 3,
+    });
+    // First, alone, several times: the same die taken away merges, and stays apart from the same die added.
+    expect(poolOf(parsePool('-d6'))).toEqual({
+      entries: [{ die: d6, count: 1, negative: true }],
+    });
+    expect(poolOf(parsePool('-1d4+1d20-2d4-1d6+d20')).entries).toEqual([
+      { die: d4, count: 3, negative: true },
+      { die: d20, count: 2 },
+      { die: d6, count: 1, negative: true },
+    ]);
+    // Custom, d% and named dice too.
+    expect(poolOf(parsePool('d20-d[0,1]')).entries[1]).toEqual({
+      die: customDie([0, 1]),
+      count: 1,
+      negative: true,
+    });
+    expect(poolOf(parsePool('d20-d%')).entries[1]).toEqual({
+      die: standardDie(100),
+      count: 1,
+      negative: true,
+    });
+    // The limits count dice taken away like any others.
+    expect(poolOf(parsePool('50d6-50d6')).entries).toHaveLength(2);
+    expect(errorOf(parsePool('50d6-51d6'))).toMatchObject({
+      code: 'tooManyDice',
+    });
+    expect(errorOf(parsePool('99d1000-1d[0,1000]'))).toMatchObject({
+      code: 'span',
+    });
+  });
+
+  it('refuses to take dice away where there is no total', () => {
+    // A symbol die taken away, or any die taken away beside one: the message points at the first die taken away.
+    expect(errorOf(parsePool('2d6-1d[★,☐]'))).toEqual({
+      code: 'subtractSymbols',
       position: 4,
       text: '',
     });
-    expect(errorOf(parsePool('-d6'))).toMatchObject({
-      code: 'subtractDice',
+    expect(errorOf(parsePool('d[★,☐] - d6 - d4'))).toEqual({
+      code: 'subtractSymbols',
+      position: 9,
+      text: '',
+    });
+    expect(errorOf(parsePool('-d[★]'))).toMatchObject({
+      code: 'subtractSymbols',
       position: 1,
     });
+    // With a number as well, the number is named first.
+    expect(errorOf(parsePool('d[★]-d6+1'))).toMatchObject({
+      code: 'modifierSymbols',
+    });
+  });
+
+  it('refuses a modifier it cannot use', () => {
     // A number alone rolls nothing.
     expect(errorOf(parsePool('5'))).toEqual({
       code: 'empty',
@@ -297,6 +356,10 @@ describe('formatPool', () => {
     expect(formatPool(poolOf(parsePool('2d10 + 1')))).toBe('2d10+1');
     expect(formatPool(poolOf(parsePool('1-3+d20')))).toBe('1d20-2');
     expect(formatPool(poolOf(parsePool('d20+0')))).toBe('1d20');
+    expect(formatPool(poolOf(parsePool('d20 - d4')))).toBe('1d20-1d4');
+    expect(formatPool(poolOf(parsePool('2d6-d6+3')))).toBe('2d6-1d6+3');
+    expect(formatPool(poolOf(parsePool('-d4+d20-1')))).toBe('-1d4+1d20-1');
+    expect(formatPool(poolOf(parsePool('-d4-d6')))).toBe('-1d4-1d6');
     expect(dieNotation({ id: 'named:x', name: 'Lucky', faces: [1, 2] })).toBe(
       '{Lucky}',
     );
@@ -318,22 +381,29 @@ describe('formatPool', () => {
     );
     fc.assert(
       fc.property(
-        fc.array(fc.tuple(die, fc.integer({ min: 1, max: 9 })), {
+        fc.array(fc.tuple(die, fc.integer({ min: 1, max: 9 }), fc.boolean()), {
           minLength: 1,
           maxLength: 4,
         }),
         fc.option(fc.integer({ min: -1000, max: 1000 })),
         (entries, modifier) => {
           const dice = entries
-            .map(([d, count]) => `${count}${dieNotation(d)}`)
-            .join('+');
+            .map(
+              ([d, count, minus]) =>
+                `${minus ? '-' : '+'}${count}${dieNotation(d)}`,
+            )
+            .join('');
           const written =
             modifier === null ? '' : `${modifier < 0 ? '' : '+'}${modifier}`;
           const parsed = parsePool(`${dice}${written}`);
-          // Symbol dice take no modifier at all; numeric pools keep theirs.
+          // Symbol dice take no modifier and no dice taken away at all; numeric pools keep theirs.
           if (!parsed.ok) {
-            expect(parsed.error.code).toBe('modifierSymbols');
-            expect(modifier).not.toBeNull();
+            expect(['modifierSymbols', 'subtractSymbols']).toContain(
+              parsed.error.code,
+            );
+            expect(
+              modifier !== null || entries.some(([, , minus]) => minus),
+            ).toBe(true);
             return;
           }
           expect(parsed.pool.modifier ?? 0).toBe(modifier ?? 0);

@@ -205,12 +205,13 @@ export function PoolPicker({
     if (parsed.ok || typed === '') setPool(addDie(pool, die));
     else onChange(`${typed}+1${dieNotation(die)}`);
   };
-  const removeOne = (die: Die) =>
+  // One die fewer of the kind added, or of the kind taken away (the d4 of 1d20-1d4): they are separate entries.
+  const removeOne = (die: Die, negative = false) =>
     setPool(
       normalizePool({
         ...pool,
         entries: pool.entries.map((entry) =>
-          entry.die.id === die.id
+          entry.die.id === die.id && (entry.negative ?? false) === negative
             ? { ...entry, count: entry.count - 1 }
             : entry,
         ),
@@ -221,9 +222,12 @@ export function PoolPicker({
     ? app.namedDice.filter((die) => !die.jailed)
     : [];
   const quickIds = new Set(QUICK_SIDES.map((sides) => `d${sides}`));
-  // Dice without a button of their own (a d7, a custom or named die): a chip each, its − takes one away.
+  // Dice without a button of their own (a d7, a custom or named die, any die taken away): a chip each, its − takes one
+  // away.
   const others = pool.entries.filter(
-    (entry) => !(isStandardDie(entry.die) && quickIds.has(entry.die.id)),
+    (entry) =>
+      entry.negative ||
+      !(isStandardDie(entry.die) && quickIds.has(entry.die.id)),
   );
   const chip =
     'press relative inline-flex min-h-10 items-center gap-1.5 rounded-lg border px-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50';
@@ -233,7 +237,9 @@ export function PoolPicker({
 
   const quickDice = QUICK_SIDES.map((sides) => {
     const count =
-      pool.entries.find((entry) => entry.die.id === `d${sides}`)?.count ?? 0;
+      pool.entries.find(
+        (entry) => entry.die.id === `d${sides}` && !entry.negative,
+      )?.count ?? 0;
     return (
       <span key={sides} className="relative inline-flex">
         <button
@@ -309,18 +315,19 @@ export function PoolPicker({
         <ul className="contents" aria-label={t('builder.inPool')}>
           {others.map((entry) => (
             <li
-              key={entry.die.id}
+              key={`${entry.negative ? '-' : ''}${entry.die.id}`}
               className="inline-flex min-h-10 items-center gap-1 rounded-lg border border-foreground bg-muted pl-3 font-mono text-sm font-bold"
             >
+              {entry.negative ? '−' : ''}
               {entry.count}
               {dieNotation(entry.die)}
               <button
                 type="button"
                 className="press inline-flex h-10 min-w-10 items-center justify-center rounded-lg text-base hover:bg-card"
                 aria-label={t('builder.removeDie', {
-                  die: dieNotation(entry.die),
+                  die: `${entry.negative ? '−' : ''}${dieNotation(entry.die)}`,
                 })}
-                onClick={() => removeOne(entry.die)}
+                onClick={() => removeOne(entry.die, entry.negative)}
               >
                 −
               </button>

@@ -87,8 +87,8 @@
     "unknownDie": "Non c’è nessun dado chiamato “{text}”.",
     "jailedDie": "“{text}” è nella prigione dei dadi. Prima liberalo nella pagina Dadi.",
     "modifier": "Il numero aggiunto ai dadi può essere al massimo 1000, in più o in meno.",
-    "subtractDice": "I dadi si possono solo sommare: si può sottrarre solo un numero (posizione {position}).",
-    "modifierSymbols": "I dadi con simboli non hanno un totale, quindi non si può aggiungere un numero (posizione {position})."
+    "modifierSymbols": "I dadi con simboli non hanno un totale, quindi non si può aggiungere un numero (posizione {position}).",
+    "subtractSymbols": "I dadi con simboli non hanno un totale, quindi non si può sottrarre nessun dado (posizione {position})."
   },
   "roll": {
     "title": "Tira",
@@ -133,6 +133,7 @@
   "explain": {
     "odds": "La probabilità è calcolata esattamente su tutte le combinazioni dei dadi, non simulata. Descrive {what} prima del tiro.",
     "convolution": "Ogni dado è un elenco di facce ugualmente probabili. Combinare i dadi (convoluzione) somma ogni coppia di esiti e moltiplica le loro probabilità.",
+    "subtract": "Un dado sottratto conta come meno la sua faccia: le sue facce vengono rovesciate (da −4 a −1 per un d4) prima di combinarlo, quindi i totali possono scendere sotto lo zero.",
     "pool": "Pool",
     "value": "Valore",
     "result": "Risultato",
@@ -1067,7 +1068,7 @@
     },
     "notation": {
       "title": "Notazione dei dadi",
-      "text": "2d6+1d8 – due dadi a sei facce e uno a otto facce\n2d10+1 – due dadi a dieci facce più 1 (1d20-2: meno 2)\nd% – un d100\n3d[1,1,2] – tre dadi con le facce 1, 1, 2\nd[★,☐] – un dado con simboli\n2{Red d20} – due dei tuoi dadi con nome"
+      "text": "2d6+1d8 – due dadi a sei facce e uno a otto facce\n2d10+1 – due dadi a dieci facce più 1 (1d20-2: meno 2)\n1d20-1d4 – un d20 meno un d4\nd% – un d100\n3d[1,1,2] – tre dadi con le facce 1, 1, 2\nd[★,☐] – un dado con simboli\n2{Red d20} – due dei tuoi dadi con nome"
     },
     "session": {
       "title": "Sessioni e fortuna",

@@ -86,8 +86,8 @@
     "unknownDie": "Er is geen dobbelsteen met de naam ‘{text}’.",
     "jailedDie": "‘{text}’ zit in de dobbelbajes. Laat hem eerst vrij op de pagina Dobbelstenen.",
     "modifier": "Het getal bij de dobbelstenen mag hoogstens 1000 zijn, plus of min.",
-    "subtractDice": "Dobbelstenen kun je alleen optellen; aftrekken kan alleen met een getal (positie {position}).",
-    "modifierSymbols": "Dobbelstenen met symbolen hebben geen totaal, dus er kan geen getal bij (positie {position})."
+    "modifierSymbols": "Dobbelstenen met symbolen hebben geen totaal, dus er kan geen getal bij (positie {position}).",
+    "subtractSymbols": "Dobbelstenen met symbolen hebben geen totaal, dus er kan geen dobbelsteen af (positie {position})."
   },
   "roll": {
     "title": "Gooien",
@@ -132,6 +132,7 @@
   "explain": {
     "odds": "De kans wordt exact geteld over alle combinaties van de dobbelstenen, niet gesimuleerd. Die beschrijft {what} vóór de worp.",
     "convolution": "Elke dobbelsteen is een lijst van even waarschijnlijke zijden. Bij het combineren van dobbelstenen (convolutie) wordt elk paar uitkomsten opgeteld en worden hun kansen vermenigvuldigd.",
+    "subtract": "Een afgetrokken dobbelsteen telt als min zijn zijde: zijn zijden worden gespiegeld (−4 tot −1 bij een d4) voordat hij wordt gecombineerd, dus totalen kunnen onder nul uitkomen.",
     "pool": "Pool",
     "value": "Waarde",
     "result": "Resultaat",
@@ -1052,7 +1053,7 @@
     },
     "notation": {
       "title": "Dobbelsteennotatie",
-      "text": "2d6+1d8 – twee zeszijdige en één achtzijdige dobbelsteen\n2d10+1 – twee tienzijdige dobbelstenen plus 1 (1d20-2: min 2)\nd% – een d100\n3d[1,1,2] – drie dobbelstenen met de zijden 1, 1, 2\nd[★,☐] – een dobbelsteen met symbolen\n2{Rode d20} – twee van je benoemde dobbelstenen"
+      "text": "2d6+1d8 – twee zeszijdige en één achtzijdige dobbelsteen\n2d10+1 – twee tienzijdige dobbelstenen plus 1 (1d20-2: min 2)\n1d20-1d4 – een d20 min een d4\nd% – een d100\n3d[1,1,2] – drie dobbelstenen met de zijden 1, 1, 2\nd[★,☐] – een dobbelsteen met symbolen\n2{Rode d20} – twee van je benoemde dobbelstenen"
     },
     "session": {
       "title": "Sessies en geluk",

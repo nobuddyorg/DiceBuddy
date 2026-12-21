@@ -1,9 +1,14 @@
 'use client';
 
-import { poolModifier } from '@/engine/dice';
+import { poolModifier, poolSigns } from '@/engine/dice';
 import { dieNotation } from '@/engine/notation';
 import { useI18n } from '@/i18n/useI18n';
-import { formatModifierTerm, formatNumber } from '@/lib/format';
+import {
+  formatFace,
+  formatModifierTerm,
+  formatNumber,
+  formatSum,
+} from '@/lib/format';
 import { diceGroups, showGrouped } from '@/state/rolls';
 import type { RollRecord } from '@/storage/schema';
 
@@ -15,13 +20,16 @@ import type { RollRecord } from '@/storage/schema';
 export function RollFaces({ roll }: { roll: RollRecord }) {
   const { t, locale } = useI18n();
   const groups = diceGroups(roll);
-  const faces = (dice: RollRecord['dice']) =>
-    dice.map((die) => String(die.face)).join(', ');
+  // A die taken away shows its face with a minus sign: "[15, −3]".
+  const faces = (dice: RollRecord['dice'], signs: readonly number[]) =>
+    dice
+      .map((die, index) => formatFace(die.face, signs[index] === -1))
+      .join(', ');
   const modifier = formatModifierTerm(poolModifier(roll.pool), locale);
   if (!showGrouped(roll.pool) || roll.total === undefined) {
     return (
       <span className="tabular" data-testid="roll-faces">
-        [{faces(roll.dice)}]{modifier}
+        [{faces(roll.dice, poolSigns(roll.pool))}]{modifier}
         {roll.total !== undefined && <strong> = {roll.total}</strong>}
       </span>
     );
@@ -32,9 +40,10 @@ export function RollFaces({ roll }: { roll: RollRecord }) {
         {(groups.length > 1 || modifier !== '') && (
           <>
             {'→ '}
-            {groups
-              .map((group) => formatNumber(group.subtotal ?? 0, locale))
-              .join(' + ')}
+            {formatSum(
+              groups.map((group) => group.subtotal ?? 0),
+              locale,
+            )}
             {modifier}
           </>
         )}
@@ -51,10 +60,16 @@ export function RollFaces({ roll }: { roll: RollRecord }) {
           {groups.map((group, index) => (
             <li key={`${group.entry.die.id}-${index}`}>
               <span className="font-mono">
+                {group.entry.negative ? '−' : ''}
                 {group.entry.count}
                 {dieNotation(group.entry.die)}
               </span>
-              : [{faces(group.dice)}]
+              : [
+              {faces(
+                group.dice,
+                group.dice.map(() => (group.entry.negative ? -1 : 1)),
+              )}
+              ]
             </li>
           ))}
         </ul>

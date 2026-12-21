@@ -74,6 +74,9 @@ describe('notationFromParam', () => {
       '5d6+22d100+20d20',
     );
     expect(notationFromParam('2d6 + 1d8', valid)).toBe('2d6 + 1d8');
+    // A minus came through: only the lost pluses come back.
+    expect(notationFromParam('1d20 1d8 - 1d4', valid)).toBe('1d20+1d8-1d4');
+    expect(notationFromParam('1d20 1d8 -1d4 -2', valid)).toBe('1d20+1d8-1d4-2');
   });
 
   it('leaves the spaces inside custom faces and named dice alone', () => {
@@ -109,16 +112,20 @@ describe('extractNotation', () => {
     expect(extractNotation('2d6+1d8+3', valid)).toBe('2d6+1d8+3');
     expect(extractNotation('2W10+1', valid)).toBe('2d10+1');
     expect(extractNotation('3d6 +1 -2 then', valid)).toBe('3d6+1-2');
-    // Dice are never taken away: what follows a minus is a number or nothing.
-    expect(extractNotation('2d6-3d4', valid)).toBe('2d6');
-    expect(extractNotation('2d6 - 3 d4', valid)).toBe('2d6');
     expect(extractNotation('2d6+12d4', valid)).toBe('2d6+12d4');
     expect(extractNotation('2d6+1%', valid)).toBe('2d6');
     expect(extractNotation('2d6-1[', valid)).toBe('2d6');
-    expect(extractNotation('2d6-1{Red}', valid)).toBe('2d6');
     expect(extractNotation('2d6-1w', valid)).toBe('2d6');
     expect(extractNotation('2d6-1W', valid)).toBe('2d6');
     expect(extractNotation('2d6-1D', valid)).toBe('2d6');
+  });
+
+  it('takes dice taken away along', () => {
+    expect(extractNotation('Sneak: 1d20-1d4 to hit', valid)).toBe('1d20-1d4');
+    expect(extractNotation('2d6 - 3 d4 + 1', valid)).toBe('2d6-3d4+1');
+    expect(extractNotation('3W6-1W6', valid)).toBe('3d6-1d6');
+    // Symbols have no total to take dice away from.
+    expect(extractNotation('2d6-1d[★,☐]', valid)).toBe(undefined);
   });
 
   it('reads the German W as d', () => {

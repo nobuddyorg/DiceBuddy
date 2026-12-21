@@ -72,6 +72,20 @@ describe('the message for a roll', () => {
     });
   });
 
+  it('sends the faces of dice taken away negative, so they add up to the total', () => {
+    const d20MinusD4: Pool = {
+      entries: [
+        { die: standardDie(20), count: 1 },
+        { die: standardDie(4), count: 1, negative: true },
+      ],
+    };
+    expect(rollMessage(roll(d20MinusD4, [14, 2]), false)).toMatchObject({
+      notation: '1d20-1d4',
+      faces: [15, -3],
+      result: { kind: 'sum', total: 12, exactly: 4 / 80 },
+    });
+  });
+
   it('names no player when the roll has none', () => {
     expect(rollMessage(boxcars, false)).not.toHaveProperty('player');
   });

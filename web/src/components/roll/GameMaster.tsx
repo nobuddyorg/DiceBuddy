@@ -11,7 +11,13 @@ import {
   quietButton,
   secondaryButton,
 } from '@/components/ui/classes';
-import { expandPool, isNumericPool, MAX_FACES, type Pool } from '@/engine/dice';
+import {
+  expandPool,
+  isNumericPool,
+  MAX_FACES,
+  poolSigns,
+  type Pool,
+} from '@/engine/dice';
 import { dieNotation, formatPool } from '@/engine/notation';
 import { useI18n } from '@/i18n/useI18n';
 import { useAppState } from '@/state/AppState';
@@ -142,6 +148,7 @@ function FaceChooser({
   const [total, setTotal] = useState('');
   const [problem, setProblem] = useState('');
   const dice = expandPool(pool);
+  const signs = poolSigns(pool);
   const target = Number(total);
   const pick = () => {
     const faces = facesForTotal(pool, target, app.random);
@@ -154,7 +161,10 @@ function FaceChooser({
         {dice.map((die, index) => (
           <label key={index} className="block">
             <span className={label}>
-              {t('gm.die', { n: index + 1, die: dieNotation(die) })}
+              {t('gm.die', {
+                n: index + 1,
+                die: `${signs[index] === -1 ? '−' : ''}${dieNotation(die)}`,
+              })}
             </span>
             <select
               className={`${input} mt-1`}

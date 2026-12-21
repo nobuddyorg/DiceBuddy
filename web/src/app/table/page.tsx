@@ -14,12 +14,18 @@ import { OddsExplanation } from '@/components/roll/explanations';
 import { FeatureGate } from '@/components/settings/Features';
 import { TurnClockStrip } from '@/components/timer/TurnClockStrip';
 import { Switch } from '@/components/ui/Switch';
-import { diceCount, poolModifier } from '@/engine/dice';
+import { diceCount, poolModifier, poolSigns } from '@/engine/dice';
 import { formatPool } from '@/engine/notation';
 import { rollFeedback, useShakeToRoll } from '@/feedback/useRollFeedback';
 import { useReadAloud } from '@/feedback/useSpeech';
 import { useI18n } from '@/i18n/useI18n';
-import { formatModifierTerm, formatNumber, formatPercent } from '@/lib/format';
+import {
+  formatFace,
+  formatModifierTerm,
+  formatNumber,
+  formatPercent,
+  formatSum,
+} from '@/lib/format';
 import { useWakeLock } from '@/lib/useWakeLock';
 import { useAppState } from '@/state/AppState';
 import { cachedRollOdds, diceGroups, showGrouped } from '@/state/rolls';
@@ -45,6 +51,7 @@ function TableResult({ roll }: { roll: RollRecord }) {
   const odds = cachedRollOdds(roll);
   if (odds.kind === 'sum') {
     const groups = diceGroups(roll);
+    const signs = poolSigns(roll.pool);
     return (
       <div className="text-center" data-figure>
         <div
@@ -76,10 +83,11 @@ function TableResult({ roll }: { roll: RollRecord }) {
             formatPool(roll.pool),
             // A big or mixed roll by its subtotals per kind of die; its single faces are on the Roll page.
             (showGrouped(roll.pool)
-              ? groups
-                  .map((group) => formatNumber(group.subtotal ?? 0, locale))
-                  .join(' + ')
-              : `[${roll.dice.map((d) => String(d.face)).join(', ')}]`) +
+              ? formatSum(
+                  groups.map((group) => group.subtotal ?? 0),
+                  locale,
+                )
+              : `[${roll.dice.map((d, index) => formatFace(d.face, signs[index] === -1)).join(', ')}]`) +
               // The modifier after the dice: "[6, 7] + 1".
               formatModifierTerm(poolModifier(roll.pool), locale),
           ].join(' · ')}

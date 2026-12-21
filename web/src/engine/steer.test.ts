@@ -43,7 +43,7 @@ function enumerate(
   dice: readonly SteeredDie[],
 ): { indices: number[]; total: number; probability: number }[] {
   let rows = [{ indices: [] as number[], total: 0, probability: 1 }];
-  for (const { die, weights } of dice) {
+  for (const { die, weights, negative } of dice) {
     const chances = faceProbabilities(weights);
     rows = rows.flatMap((row) =>
       die.faces.flatMap((face, index) =>
@@ -51,7 +51,9 @@ function enumerate(
           ? [
               {
                 indices: [...row.indices, index],
-                total: row.total + (face as number),
+                // A die taken away counts its face negative.
+                total:
+                  row.total + (negative ? -(face as number) : (face as number)),
                 probability: row.probability * chances[index],
               },
             ]
@@ -323,6 +325,39 @@ describe('steeredRoll', () => {
     expect(chiSquarePValue(counts, chances)).toBeGreaterThan(1e-4);
   });
 
+  it('draws dice taken away from the exact conditional distribution (chi-square against enumeration)', () => {
+    // 1d20-1d4 limited to 10 or more, the d4 loaded towards 1: the d4's faces count negative.
+    const dice: SteeredDie[] = [
+      fair(standardDie(20)),
+      { die: standardDie(4), weights: [3, 1, 1, 1], negative: true },
+    ];
+    const limit = { min: 10, max: 14 };
+    const total = limitedTotal(dice, limit);
+    expect(total?.min).toBe(1 - 4);
+    const rows = enumerate(dice).filter((row) => within(row.total, limit));
+    const mass = rows.reduce((sum, row) => sum + row.probability, 0);
+    // The lowest total within the limit is 10 (11 − 1), and its chance is the enumerated one.
+    expect(rows.map((row) => row.total).sort((a, b) => a - b)[0]).toBe(10);
+    expect(total?.probabilities[10 - (1 - 4)]).toBeCloseTo(
+      rows
+        .filter((row) => row.total === 10)
+        .reduce((sum, row) => sum + row.probability, 0) / mass,
+      12,
+    );
+    const chances = rows.map((row) => row.probability / mass);
+    const keys = rows.map((row) => row.indices.join(','));
+    const counts = new Array<number>(rows.length).fill(0);
+    const source = seededSource(4);
+    for (let i = 0; i < 40_000; i++) {
+      const result = steeredRoll(dice, limit, source);
+      if (!result.ok) throw new Error('unexpected refusal');
+      const key = result.results.map((r) => r.faceIndex).join(',');
+      counts[keys.indexOf(key)]++;
+    }
+    expect(counts.every((count) => count > 0)).toBe(true);
+    expect(chiSquarePValue(counts, chances)).toBeGreaterThan(1e-4);
+  });
+
   it('only ever yields allowed faces and totals within the limit (property)', () => {
     const steeredDie = fc
       .array(fc.integer({ min: -3, max: 8 }), { minLength: 2, maxLength: 5 })
@@ -335,6 +370,8 @@ describe('steeredRoll', () => {
               maxLength: faces.length,
             })
             .filter((weights) => weights.some((w) => w > 0)),
+          // Some dice taken away (1d20-1d4).
+          negative: fc.boolean(),
         }),
       );
     fc.assert(
@@ -357,7 +394,9 @@ describe('steeredRoll', () => {
             expect(dice[index].weights[r.faceIndex]).toBeGreaterThan(0),
           );
           const total = result.results.reduce(
-            (sum, r) => sum + (r.face as number),
+            (sum, r, index) =>
+              sum +
+              (dice[index].negative ? -(r.face as number) : (r.face as number)),
             0,
           );
           expect(within(total + modifier, limit)).toBe(true);

@@ -4,11 +4,13 @@ import {
   formatBin,
   formatBinTick,
   formatExpectedCount,
+  formatFace,
   formatModifierTerm,
   formatNumber,
   formatPercent,
   formatPValue,
   formatSigned,
+  formatSum,
   formatWholePercent,
   percentDigits,
 } from './format';
@@ -85,6 +87,23 @@ describe('format', () => {
     expect(formatModifierTerm(-2, 'en')).toBe(' − 2');
     expect(formatModifierTerm(1000, 'de')).toBe(' + 1.000');
     expect(formatModifierTerm(0, 'en')).toBe('');
+  });
+
+  it('shows the face of a die taken away with a minus sign', () => {
+    expect(formatFace(3)).toBe('3');
+    expect(formatFace('★')).toBe('★');
+    expect(formatFace(-1)).toBe('-1');
+    expect(formatFace(3, true)).toBe('−3');
+    expect(formatFace(0, true)).toBe('−0');
+    expect(formatFace(-1, true)).toBe('−(-1)');
+  });
+
+  it('writes subtotals as one sum, taking away those below 0', () => {
+    expect(formatSum([17, 1183, 214], 'en')).toBe('17 + 1,183 + 214');
+    expect(formatSum([15, -3], 'en')).toBe('15 − 3');
+    expect(formatSum([-3, 15], 'de')).toBe('−3 + 15');
+    expect(formatSum([0, 0], 'en')).toBe('0 + 0');
+    expect(formatSum([], 'en')).toBe('');
   });
 
   it('never shows a small expected count as 0', () => {

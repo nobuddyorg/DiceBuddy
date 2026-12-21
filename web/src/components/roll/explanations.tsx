@@ -1,7 +1,12 @@
 'use client';
 
 import { formatPool } from '@/engine/notation';
-import { formatModifier, poolModifier, type Pool } from '@/engine/dice';
+import {
+  formatModifier,
+  hasNegativeDice,
+  poolModifier,
+  type Pool,
+} from '@/engine/dice';
 import type { TotalOdds } from '@/engine/odds';
 import { oneIn } from '@/engine/odds';
 import { useI18n } from '@/i18n/useI18n';
@@ -33,6 +38,7 @@ export function OddsExplanation({
       <p>{t('explain.odds', { what })}</p>
       <Formula>{formula}</Formula>
       <p>{t('explain.convolution')}</p>
+      {hasNegativeDice(pool) && <p>{t('explain.subtract')}</p>}
       {poolModifier(pool) !== 0 && (
         <p>
           {t('explain.modifier', {

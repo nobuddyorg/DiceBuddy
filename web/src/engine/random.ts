@@ -1,6 +1,7 @@
 import {
   expandPool,
   poolModifier,
+  poolSigns,
   type Die,
   type Face,
   type Pool,
@@ -55,12 +56,27 @@ export function totalOf(results: readonly { readonly face: Face }[]): number {
   );
 }
 
-/** A roll's total: the sum of its faces and the pool's modifier. */
+/**
+ * What the dice of a roll add up to, without the modifier: each face in pool order, taken away for the dice the pool
+ * takes away (`1d20-1d4` showing 15 and 3 makes 12).
+ */
+export function diceTotal(
+  pool: Pool,
+  results: readonly { readonly face: Face }[],
+): number {
+  const signs = poolSigns(pool);
+  return results.reduce((sum, result, index) => {
+    if (typeof result.face !== 'number') return sum;
+    return signs[index] === -1 ? sum - result.face : sum + result.face;
+  }, 0);
+}
+
+/** A roll's total: the sum of its faces, less those of dice taken away, and the pool's modifier. */
 export function rollTotal(
   pool: Pool,
   results: readonly { readonly face: Face }[],
 ): number {
-  return totalOf(results) + poolModifier(pool);
+  return diceTotal(pool, results) + poolModifier(pool);
 }
 
 interface CryptoLike {
