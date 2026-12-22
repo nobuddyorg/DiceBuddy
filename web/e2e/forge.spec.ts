@@ -68,7 +68,8 @@ test('no figure breaks over two lines, whatever the phone', async ({
     .getByTestId('forge-base')
     .getByText('d20', { exact: true })
     .click();
-  for (const width of [320, 360, 390, 412, 480, 640]) {
+  // 300: the narrowest phone, less a scrollbar.
+  for (const width of [300, 320, 360, 390, 412, 480, 640]) {
     await page.setViewportSize({ width, height: 800 });
     const broken = await page
       .locator('[data-figure-value]')

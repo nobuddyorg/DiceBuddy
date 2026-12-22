@@ -48,13 +48,17 @@ export function FaceFigures({
   const { standard, average, risk } = compareWithStandard(stats, faces.length);
   const die = standardDie(faces.length).id;
   const number = (value: number) => formatNumber(value, locale);
+  // On the narrowest phone the label takes a second line, never the number.
+  const figure = (text: string) => (
+    <span className="whitespace-nowrap">{text}</span>
+  );
   return (
     <div className="space-y-2">
       <div className="@container/figures">
         <div className="grid grid-cols-2 gap-3 @max-md/figures:grid-cols-1">
           <Figure
             label={t('calculator.mean')}
-            value={number(stats.mean)}
+            value={figure(number(stats.mean))}
             infoTitle={`${t('calculator.mean')}: ${name}`}
             info={
               <>
@@ -71,7 +75,7 @@ export function FaceFigures({
           />
           <Figure
             label={t('calculator.sd')}
-            value={`±${number(stats.standardDeviation)}`}
+            value={figure(`±${number(stats.standardDeviation)}`)}
             infoTitle={`${t('calculator.sd')}: ${name}`}
             info={
               <>
