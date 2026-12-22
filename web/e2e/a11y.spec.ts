@@ -89,11 +89,12 @@ for (const theme of ['light', 'dark'] as const) {
       await page
         .getByTestId('die-weights')
         .fill('1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 5');
+      // Filling the last field scrolled a button half under the sticky header, which axe counts as a too-small target.
+      // Judged from the top, here and after saving.
+      await page.evaluate(() => window.scrollTo(0, 0));
       await expectLoadedPageClean(page);
       await page.getByTestId('die-save').click();
       await expect(page.getByTestId('loaded-odds')).toBeVisible();
-      // Filling the editor scrolled the page, and the shorter page after saving can leave a figure's info button half
-      // under the sticky header, which axe counts as a too-small target. The page is judged from its top.
       await page.evaluate(() => window.scrollTo(0, 0));
       await expectLoadedPageClean(page);
       // In jail, its title carries a red badge: white on the dark theme's light red failed the contrast minimum.
