@@ -22,12 +22,16 @@ async function storedAnswers(page: Page) {
 /** Answers the question on screen: 35 % for an estimate, the first option for a pick. */
 async function answer(page: Page) {
   const slider = page.getByTestId('quiz-slider');
+  const choice = page.locator('[data-testid^="quiz-choice-"]').first();
+  // After a reload the page is there but hidden until the app has opened (lib/boot.ts), and isVisible does not wait: a
+  // look too early took a slider question for a choice.
+  await expect(slider.or(choice)).toBeVisible();
   if (await slider.isVisible()) {
     await slider.fill('35');
     await expect(page.getByTestId('quiz-estimate')).toHaveText('35%');
     await page.getByTestId('quiz-check').click();
   } else {
-    await page.locator('[data-testid^="quiz-choice-"]').first().click();
+    await choice.click();
   }
   await expect(page.getByTestId('quiz-verdict')).not.toBeEmpty();
   await expect(page.getByTestId('quiz-solution')).toBeVisible();
