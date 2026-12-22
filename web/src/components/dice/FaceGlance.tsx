@@ -51,7 +51,7 @@ export function FaceFigures({
   return (
     <div className="space-y-2">
       <div className="@container/figures">
-        <div className="grid grid-cols-2 gap-3 @max-xs/figures:grid-cols-1">
+        <div className="grid grid-cols-2 gap-3 @max-md/figures:grid-cols-1">
           <Figure
             label={t('calculator.mean')}
             value={number(stats.mean)}

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { STANDARD_SIDES, type Face } from '@/engine/dice';
+import { standardDie, STANDARD_SIDES, type Face } from '@/engine/dice';
 import { RECIPES, twistFaces, TWISTS, type Recipe } from '@/engine/forge';
 import { useI18n } from '@/i18n/useI18n';
 import { newId } from '@/lib/id';
@@ -28,7 +28,7 @@ const RECIPE_NAMES = Object.keys(RECIPES) as Recipe[];
 export function Forge({ onShowDice }: { onShowDice: () => void }) {
   const { t } = useI18n();
   const [sides, setSides] = useState('6');
-  const [editing, setEditing] = useState<{ readonly template?: DieTemplate }>();
+  const [editing, setEditing] = useState<DieTemplate>();
   const [forged, setForged] = useState<NamedDieRecord>();
   const rollDie = useRollDie();
 
@@ -36,7 +36,7 @@ export function Forge({ onShowDice }: { onShowDice: () => void }) {
     return (
       <DieEditor
         die={undefined}
-        template={editing.template}
+        template={editing}
         onDone={(die) => {
           setEditing(undefined);
           setForged(die);
@@ -45,8 +45,8 @@ export function Forge({ onShowDice }: { onShowDice: () => void }) {
       />
     );
 
-  const edit = (template?: DieTemplate) => {
-    setEditing({ template });
+  const edit = (template: DieTemplate) => {
+    setEditing(template);
     window.scrollTo(0, 0);
   };
   return (
@@ -86,7 +86,7 @@ export function Forge({ onShowDice }: { onShowDice: () => void }) {
         <button
           type="button"
           className={`${primaryButton} mt-3 w-full sm:w-auto`}
-          onClick={() => edit()}
+          onClick={() => edit({ name: '', faces: standardDie(6).faces })}
           data-testid="forge-new"
         >
           {t('forge.own')}

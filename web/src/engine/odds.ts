@@ -1,4 +1,4 @@
-import { poolSymbols, type Face, type Pool } from './dice';
+import { isNumericFace, poolSymbols, type Face, type Pool } from './dice';
 import {
   countDistribution,
   probabilityAtLeast,
@@ -38,7 +38,11 @@ export type RollOdds =
   | { readonly kind: 'sum'; readonly total: TotalOdds }
   | { readonly kind: 'symbols'; readonly symbols: readonly SymbolOdds[] };
 
-/** The odds of a rolled result: of the total (the signed faces and the modifier) for numeric pools, of each symbol's count otherwise. */
+/**
+ * The odds of a rolled result: of the total (the signed faces and the modifier) for numeric pools, of each symbol's
+ * count otherwise. A single die that shows a symbol (yes or no) has that one only: that it does not show the others
+ * says nothing more.
+ */
 export function rollOdds(pool: Pool, faces: readonly Face[]): RollOdds {
   const sum = sumDistribution(pool);
   if (sum.kind === 'sum') {
@@ -49,9 +53,13 @@ export function rollOdds(pool: Pool, faces: readonly Face[]): RollOdds {
     );
     return { kind: 'sum', total: totalOdds(sum.distribution, total) };
   }
+  const single = faces.length === 1 && !isNumericFace(faces[0]);
+  const labels = poolSymbols(pool).filter(
+    (label) => !single || label === faces[0],
+  );
   return {
     kind: 'symbols',
-    symbols: poolSymbols(pool).map((label) => {
+    symbols: labels.map((label) => {
       const count = faces.filter((face) => face === label).length;
       return {
         label,

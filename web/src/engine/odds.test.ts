@@ -53,6 +53,25 @@ describe('odds of a rolled result', () => {
     });
   });
 
+  it('gives a single die only the symbol it shows', () => {
+    const pool = (count: number) => ({
+      entries: [{ die: customDie(['Yes', 'No', 'No', 7]), count }],
+    });
+    const labels = (count: number, faces: (string | number)[]) => {
+      const odds = rollOdds(pool(count), faces);
+      return odds.kind === 'symbols' && odds.symbols.map((s) => s.label);
+    };
+    expect(rollOdds(pool(1), ['No'])).toEqual({
+      kind: 'symbols',
+      symbols: [
+        { label: 'No', value: 1, exactly: 0.5, atLeast: 0.5, atMost: 1 },
+      ],
+    });
+    // A number on a die with symbols: how often each symbol came up is all there is to say.
+    expect(labels(1, [7])).toEqual(['Yes', 'No']);
+    expect(labels(2, ['No', 'No'])).toEqual(['Yes', 'No']);
+  });
+
   it('gives each symbol count its odds', () => {
     const pool = { entries: [{ die: customDie(['★', '☐', '☐']), count: 2 }] };
     const odds = rollOdds(pool, ['★', '★']);

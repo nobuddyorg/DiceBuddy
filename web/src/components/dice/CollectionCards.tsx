@@ -242,15 +242,16 @@ export function NamedDieCard({
         <div className="flex items-start gap-3">
           <Photo id={die.id} name={die.name} />
           <div className="min-w-0 space-y-1">
-            <p className="font-mono text-sm break-all text-muted-foreground">
-              {faceList(die.faces)}
+            {/* A space after each comma: the line breaks between two faces, not inside one. */}
+            <p className="font-mono text-sm wrap-anywhere text-muted-foreground">
+              {faceList(die.faces).replaceAll(',', ', ')}
             </p>
             <Provenance material={die.material} origin={die.origin} />
           </div>
         </div>
         {/* Side by side where there is room, one figure a row in a narrow card (a set's die on a phone). */}
         <div className="@container/figures">
-          <div className="grid grid-cols-2 gap-3 @max-xs/figures:grid-cols-1">
+          <div className="grid grid-cols-2 gap-3 @max-md/figures:grid-cols-1">
             <Figure
               label={t('dice.rolls')}
               value={formatNumber(outcomes.length, locale)}

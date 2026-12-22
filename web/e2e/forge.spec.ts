@@ -59,6 +59,33 @@ test('every standard die can be re-made', async ({ page }) => {
   );
 });
 
+test('no figure breaks over two lines, whatever the phone', async ({
+  page,
+}) => {
+  await enableFeature(page, 'diceWorkshop');
+  await page.goto('dice/#forge');
+  await page
+    .getByTestId('forge-base')
+    .getByText('d20', { exact: true })
+    .click();
+  for (const width of [320, 360, 390, 412, 480, 640]) {
+    await page.setViewportSize({ width, height: 800 });
+    const broken = await page
+      .locator('[data-figure-value]')
+      .evaluateAll((values) =>
+        values
+          .filter((value) => {
+            const range = document.createRange();
+            range.selectNodeContents(value);
+            const tops = [...range.getClientRects()].map((r) => r.top);
+            return new Set(tops).size !== 1;
+          })
+          .map((value) => value.textContent),
+      );
+    expect({ width, broken }).toEqual({ width, broken: [] });
+  }
+});
+
 test('a yes-or-no die rolls its words', async ({ page }) => {
   await enableFeature(page, 'diceWorkshop');
   await page.goto('dice/#forge');
@@ -69,6 +96,10 @@ test('a yes-or-no die rolls its words', async ({ page }) => {
   await yesNo.getByTestId('forge-roll').click();
   await page.getByTestId('roll-button').click();
   await expect(page.locator('.die-tile').first()).toHaveText(/^(Yes|No)$/);
+  // One figure, the chance of the word it shows; nothing about the word it does not.
+  const figures = page.getByTestId('roll-result').locator('[data-figure]');
+  await expect(figures).toHaveCount(1);
+  await expect(figures).toContainText('50.0%');
 });
 
 test('a die of your own is forged face by face, from a ready-made one or from scratch', async ({
