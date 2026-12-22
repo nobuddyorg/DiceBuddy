@@ -187,7 +187,8 @@ async function collisionsEverywhere(
   await page.evaluate(() => document.fonts.ready);
   const found = await collisionsOn(page, 'roll result');
 
-  for (const route of ROUTES) {
+  // The dice forge is a tab of its own, full of buttons and words of every length.
+  for (const route of [...ROUTES, 'dice/#forge']) {
     await page.goto(route);
     await page.evaluate(() => document.fonts.ready);
     found.push(...(await collisionsOn(page, `/${route}`)));

@@ -499,6 +499,7 @@
     "tabs": "Dice section",
     "tab": {
       "set": "My dice",
+      "forge": "Forge",
       "bench": "Test bench",
       "compare": "Compare"
     },
@@ -532,6 +533,80 @@
     "trueMeanExplain": "The average of the faces, each weighted by its chance: the sum of face × weight over the sum of the weights.",
     "chance": "Chance",
     "fairChance": "Fair"
+  },
+  "forge": {
+    "ownTitle": "Your own die",
+    "ownHelp": "Any faces you like: numbers, words or symbols, such as chores, dares or moves.",
+    "own": "Forge your own die",
+    "done": "“{name}” is ready and saved with your dice.",
+    "roll": "Roll it",
+    "keep": "Add to my dice",
+    "kept": "In my dice ✓",
+    "change": "Change it first",
+    "link": "Make a die to keep in the dice forge",
+    "twistTitle": "Same average, other risk",
+    "twistHelp": "Each has exactly the average of the die it is made from. The further down, the riskier.",
+    "base": "Made from",
+    "twist": {
+      "steady": {
+        "name": "Steady",
+        "text": "Only the two middle faces: hardly any surprises."
+      },
+      "extremes": {
+        "name": "All or nothing",
+        "text": "Only the lowest and the highest face."
+      },
+      "swing": {
+        "name": "Swing",
+        "text": "Low rolls get lower, high rolls get higher."
+      },
+      "jackpot": {
+        "name": "Jackpot",
+        "text": "Nothing, unless you hit the one big face."
+      }
+    },
+    "recipeTitle": "Dice that decide",
+    "recipeHelp": "Ready-made dice with words instead of numbers. Change one to make it say what you need.",
+    "recipe": {
+      "yesNo": {
+        "name": "Yes or no",
+        "faces": "Yes, No"
+      },
+      "maybe": {
+        "name": "Yes, no, maybe",
+        "faces": "Yes, No, Maybe"
+      },
+      "coin": {
+        "name": "Coin",
+        "faces": "Heads, Tails"
+      },
+      "hands": {
+        "name": "Rock, paper, scissors",
+        "faces": "Rock, Paper, Scissors"
+      },
+      "direction": {
+        "name": "Direction",
+        "faces": "↑, →, ↓, ←"
+      },
+      "action": {
+        "name": "Action",
+        "faces": "Attack, Attack, Defend, Heal, Flee, Miss a turn"
+      }
+    },
+    "average": {
+      "less": "Lower average than a {die}",
+      "same": "Same average as a {die}",
+      "more": "Higher average than a {die}"
+    },
+    "risk": {
+      "less": "less risk",
+      "same": "same risk",
+      "more": "more risk"
+    },
+    "face": "Face {number}",
+    "moreFaces": "One more face",
+    "fewerFaces": "One face fewer",
+    "asList": "Or all faces as a list, separated by commas"
   },
   "bench": {
     "pick": "Which die?",
@@ -834,7 +909,7 @@
     },
     "diceWorkshop": {
       "label": "Dice workshop",
-      "help": "Name your real dice, collect them in sets with photos, follow their luck and test them for fairness. Adds the Dice tab."
+      "help": "Name your real dice, collect them in sets with photos, follow their luck and test them for fairness. Forge dice of your own: riskier ones, yes or no, any faces. Adds the Dice tab."
     },
     "learn": {
       "label": "Learn",
@@ -1065,7 +1140,7 @@
     },
     "dice": {
       "title": "Named dice and test bench",
-      "text": "Name your physical dice to follow their luck. The test bench runs a chi-square test and says how many rolls it needs to spot a loaded die."
+      "text": "Name your physical dice to follow their luck. The test bench runs a chi-square test and says how many rolls it needs to spot a loaded die. The forge makes dice of your own: standard dice with the same average but more risk, dice that say yes or no, or any faces you like. They are saved on this device."
     },
     "learn": {
       "title": "Learn",

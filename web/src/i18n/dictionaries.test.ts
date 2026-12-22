@@ -3,6 +3,9 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import { RECIPES } from '@/engine/forge';
+import { parsePool } from '@/engine/notation';
+
 import en from './en.json';
 import { baseLanguage, LANGUAGE_REGISTRY, loadDictionary } from './languages';
 import { pluralKey, pluralVariants, splitPluralKey } from './plural';
@@ -274,5 +277,23 @@ describe('the completeness check', () => {
     const keys = expectedKeys('ja');
     expect(keys).toContain('palette.count');
     expect(keys.filter((key) => splitPluralKey(key))).toEqual([]);
+  });
+});
+
+describe('the dice forge’s ready-made dice', () => {
+  const recipes = Object.entries(RECIPES) as [keyof typeof RECIPES, number][];
+
+  it.each(DICTIONARIES)('say what they should in $code', ({ dictionary }) => {
+    const words = new Map(entries(dictionary));
+    expect(Object.keys(en.forge.recipe)).toEqual(recipes.map(([name]) => name));
+    for (const [name, sides] of recipes) {
+      // Faces a die can have, as many as the solid needs, and all of them words: a die that decides has no sum.
+      const parsed = parsePool(
+        `1d[${words.get(`forge.recipe.${name}.faces`)}]`,
+      );
+      const faces = parsed.ok ? parsed.pool.entries[0].die.faces : [];
+      expect({ name, sides: faces.length }).toEqual({ name, sides });
+      expect(faces.every((face) => typeof face === 'string')).toBe(true);
+    }
   });
 });

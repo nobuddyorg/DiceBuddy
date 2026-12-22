@@ -519,6 +519,7 @@
     "tabs": "Sekcja kości",
     "tab": {
       "set": "Moje kości",
+      "forge": "Kuźnia",
       "bench": "Tester",
       "compare": "Porównanie"
     },
@@ -552,6 +553,80 @@
     "trueMeanExplain": "Średnia ze ścianek, każda ważona swoją szansą: suma iloczynów ścianka × waga podzielona przez sumę wag.",
     "chance": "Szansa",
     "fairChance": "Uczciwa"
+  },
+  "forge": {
+    "ownTitle": "Twoja własna kość",
+    "ownHelp": "Dowolne ścianki: liczby, słowa lub symbole, na przykład obowiązki, wyzwania albo ruchy.",
+    "own": "Wykuj własną kość",
+    "done": "„{name}” jest gotowa i zapisana wśród twoich kości.",
+    "roll": "Rzuć",
+    "keep": "Dodaj do moich kości",
+    "kept": "W moich kościach ✓",
+    "change": "Najpierw zmień",
+    "link": "Zrób w kuźni kość na stałe",
+    "twistTitle": "Ta sama średnia, inne ryzyko",
+    "twistHelp": "Każda ma dokładnie średnią kości, z której powstała. Im niżej, tym większe ryzyko.",
+    "base": "Zrobiona z",
+    "twist": {
+      "steady": {
+        "name": "Spokojna",
+        "text": "Tylko dwie środkowe ścianki: prawie bez niespodzianek."
+      },
+      "extremes": {
+        "name": "Wszystko albo nic",
+        "text": "Tylko najniższa i najwyższa ścianka."
+      },
+      "swing": {
+        "name": "Dzika",
+        "text": "Niskie rzuty są niższe, a wysokie wyższe."
+      },
+      "jackpot": {
+        "name": "Jackpot",
+        "text": "Nic, chyba że trafisz jedyną dużą ściankę."
+      }
+    },
+    "recipeTitle": "Kości, które decydują",
+    "recipeHelp": "Gotowe kości ze słowami zamiast liczb. Zmień jedną, by mówiła to, czego potrzebujesz.",
+    "recipe": {
+      "yesNo": {
+        "name": "Tak lub nie",
+        "faces": "Tak, Nie"
+      },
+      "maybe": {
+        "name": "Tak, nie, może",
+        "faces": "Tak, Nie, Może"
+      },
+      "coin": {
+        "name": "Moneta",
+        "faces": "Orzeł, Reszka"
+      },
+      "hands": {
+        "name": "Kamień, papier, nożyce",
+        "faces": "Kamień, Papier, Nożyce"
+      },
+      "direction": {
+        "name": "Kierunek",
+        "faces": "↑, →, ↓, ←"
+      },
+      "action": {
+        "name": "Akcja",
+        "faces": "Atak, Atak, Obrona, Leczenie, Ucieczka, Tracisz turę"
+      }
+    },
+    "average": {
+      "less": "Niższa średnia niż {die}",
+      "same": "Ta sama średnia co {die}",
+      "more": "Wyższa średnia niż {die}"
+    },
+    "risk": {
+      "less": "mniejsze ryzyko",
+      "same": "to samo ryzyko",
+      "more": "większe ryzyko"
+    },
+    "face": "Ścianka {number}",
+    "moreFaces": "Jedna ścianka więcej",
+    "fewerFaces": "Jedna ścianka mniej",
+    "asList": "Albo wszystkie ścianki jako lista, oddzielone przecinkami"
   },
   "bench": {
     "pick": "Która kość?",
@@ -856,7 +931,7 @@
     },
     "diceWorkshop": {
       "label": "Warsztat kości",
-      "help": "Nazwij swoje prawdziwe kości, zbieraj je w zestawy ze zdjęciami, śledź ich szczęście i sprawdzaj, czy są uczciwe. Dodaje kartę Kości."
+      "help": "Nazwij swoje prawdziwe kości, zbieraj je w zestawy ze zdjęciami, śledź ich szczęście i sprawdzaj, czy są uczciwe. Wykuwaj własne kości: bardziej ryzykowne, z tak lub nie, z dowolnymi ściankami. Dodaje kartę Kości."
     },
     "learn": {
       "label": "Nauka",
@@ -1095,7 +1170,7 @@
     },
     "dice": {
       "title": "Nazwane kości i tester",
-      "text": "Nazwij swoje fizyczne kości, by śledzić ich szczęście. Tester przeprowadza test chi-kwadrat i mówi, ilu rzutów potrzebuje, by wykryć obciążoną kość."
+      "text": "Nazwij swoje fizyczne kości, by śledzić ich szczęście. Tester przeprowadza test chi-kwadrat i mówi, ilu rzutów potrzebuje, by wykryć obciążoną kość. Kuźnia tworzy własne kości: standardowe o tej samej średniej, ale większym ryzyku, z tak lub nie albo z dowolnymi ściankami. Są zapisywane na tym urządzeniu."
     },
     "learn": {
       "title": "Nauka",

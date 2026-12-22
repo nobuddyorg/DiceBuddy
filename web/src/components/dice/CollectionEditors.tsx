@@ -3,6 +3,12 @@
 import { useId, useState } from 'react';
 
 import { standardDie, STANDARD_SIDES, type Face } from '@/engine/dice';
+import {
+  faceFields,
+  withField,
+  withOneLess,
+  withOneMore,
+} from '@/engine/forge';
 import { parseFace } from '@/engine/notation';
 import { isUniform, validWeights } from '@/engine/steer';
 import { useI18n } from '@/i18n/useI18n';
@@ -20,6 +26,7 @@ import {
 } from '../ui/classes';
 import { Formula } from '../ui/Info';
 
+import { FaceFigures, FaceTiles } from './FaceGlance';
 import { applyPhotoChange, PhotoField, type PhotoChange } from './Photo';
 
 /** The swatches a die or a set can take; a new one takes the next in turn. */
@@ -32,6 +39,11 @@ const COLOURS = [
   '#111827',
   '#f5f5f4',
 ];
+
+/** The colour a new die or set takes when there are `count` already. */
+export function nextColour(count: number): string {
+  return COLOURS[count % COLOURS.length];
+}
 
 /** The materials offered as you type; anything else can be typed. */
 const MATERIALS = [
@@ -160,7 +172,7 @@ export function SetEditor({
   const app = useAppState();
   const [name, setName] = useState(set?.name ?? '');
   const [colour, setColour] = useState(
-    set?.colour ?? COLOURS[app.diceSets.length % COLOURS.length],
+    set?.colour ?? nextColour(app.diceSets.length),
   );
   const [material, setMaterial] = useState(set?.material ?? '');
   const [origin, setOrigin] = useState(set?.origin ?? '');
@@ -225,29 +237,36 @@ export function SetEditor({
   );
 }
 
-/** A die's form: new, or one to change; in a set when it is opened from one. */
+/** What a new die starts from: a ready-made one of the forge. */
+export interface DieTemplate {
+  readonly name: string;
+  readonly faces: readonly Face[];
+}
+
+/** A die's form: new, perhaps from a template, or one to change; in a set when it is opened from one. */
 export function DieEditor({
   die,
   setId: initialSet,
+  template,
   onDone,
 }: {
   die: NamedDieRecord | undefined;
   setId?: string;
-  onDone: () => void;
+  template?: DieTemplate;
+  /** With the die when it was saved, without one when the form was cancelled. */
+  onDone: (saved?: NamedDieRecord) => void;
 }) {
   const { t } = useI18n();
   const app = useAppState();
   const inSet = app.diceSets.find(
     (candidate) => candidate.id === (die?.setId ?? initialSet),
   );
-  const [name, setName] = useState(die?.name ?? '');
+  const [name, setName] = useState(die?.name ?? template?.name ?? '');
   const [colour, setColour] = useState(
-    die?.colour ??
-      inSet?.colour ??
-      COLOURS[app.namedDice.length % COLOURS.length],
+    die?.colour ?? inSet?.colour ?? nextColour(app.namedDice.length),
   );
   const [faces, setFaces] = useState(
-    die ? die.faces.join(', ') : standardDie(20).faces.join(', '),
+    (die?.faces ?? template?.faces ?? standardDie(20).faces).join(', '),
   );
   const [material, setMaterial] = useState(
     die?.material ?? inSet?.material ?? '',
@@ -292,20 +311,19 @@ export function DieEditor({
           event.preventDefault();
           if (!valid || !parsedFaces) return;
           const id = die?.id ?? `named:${newId()}`;
-          void app
-            .saveDie({
-              id,
-              name: name.trim(),
-              colour,
-              faces: parsedFaces,
-              createdAt: die?.createdAt ?? Date.now(),
-              jailed: die?.jailed ?? false,
-              ...described(material, origin),
-              ...(setId ? { setId } : {}),
-              ...(weights ? { weights } : {}),
-            })
-            .then(() => applyPhotoChange(app, id, photo));
-          onDone();
+          const saved: NamedDieRecord = {
+            id,
+            name: name.trim(),
+            colour,
+            faces: parsedFaces,
+            createdAt: die?.createdAt ?? Date.now(),
+            jailed: die?.jailed ?? false,
+            ...described(material, origin),
+            ...(setId ? { setId } : {}),
+            ...(weights ? { weights } : {}),
+          };
+          void app.saveDie(saved).then(() => applyPhotoChange(app, id, photo));
+          onDone(saved);
         }}
       >
         <NameField
@@ -321,6 +339,18 @@ export function DieEditor({
           onChange={setFaces}
           understood={parsedFaces !== undefined}
         />
+        {parsedFaces && parsedFaces.length >= 2 && (
+          <div className="space-y-3 rounded-lg border border-border p-3">
+            <FaceTiles faces={parsedFaces} />
+            {/* A loaded die's average is another one: its card shows the true odds. */}
+            {!weights && (
+              <FaceFigures
+                name={name.trim() || t('dice.notationExample')}
+                faces={parsedFaces}
+              />
+            )}
+          </div>
+        )}
         {app.diceSets.length > 0 && (
           <SetField sets={app.diceSets} setId={setId} onChange={setSetId} />
         )}
@@ -344,7 +374,11 @@ export function DieEditor({
             problem={weightsProblem}
           />
         )}
-        <FormActions valid={valid} onCancel={onDone} saveTestId="die-save" />
+        <FormActions
+          valid={valid}
+          onCancel={() => onDone()}
+          saveTestId="die-save"
+        />
         <div className="text-sm text-muted-foreground">
           <Formula>
             {t('dice.notationHint', {
@@ -394,7 +428,10 @@ function NameField({
   );
 }
 
-/** The faces as a comma list, with a standard die's faces one tap away. */
+/** More faces than this are edited as the list only: a field each would be a wall of them. */
+const MAX_FACE_FIELDS = 24;
+
+/** The faces: a standard die's one tap away, a field for each with one more or one less, and all as a comma list. */
 function FacesField({
   text,
   onChange,
@@ -406,11 +443,10 @@ function FacesField({
 }) {
   const { t } = useI18n();
   const id = useId();
+  const fields = faceFields(text);
   return (
     <div>
-      <label htmlFor={id} className={label}>
-        {t('dice.faces')}
-      </label>
+      <p className={label}>{t('dice.faces')}</p>
       <div className="mt-1 flex flex-wrap gap-2">
         {STANDARD_SIDES.map((sides) => (
           <button
@@ -423,6 +459,52 @@ function FacesField({
           </button>
         ))}
       </div>
+      {fields.length <= MAX_FACE_FIELDS && (
+        <>
+          <div
+            className="mt-1 grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2"
+            role="group"
+            aria-label={t('dice.faces')}
+          >
+            {fields.map((field, index) => (
+              <input
+                key={index}
+                className={`${input} text-center font-semibold`}
+                value={field}
+                onChange={(event) =>
+                  onChange(withField(text, index, event.target.value))
+                }
+                aria-label={t('forge.face', { number: index + 1 })}
+                autoCapitalize="off"
+                data-testid={`die-face-${index + 1}`}
+              />
+            ))}
+          </div>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button
+              type="button"
+              className={secondaryButton}
+              onClick={() => onChange(withOneMore(text))}
+              disabled={fields.length >= MAX_FACE_FIELDS}
+              data-testid="die-face-more"
+            >
+              {t('forge.moreFaces')}
+            </button>
+            <button
+              type="button"
+              className={secondaryButton}
+              onClick={() => onChange(withOneLess(text))}
+              disabled={fields.length <= 2}
+              data-testid="die-face-less"
+            >
+              {t('forge.fewerFaces')}
+            </button>
+          </div>
+        </>
+      )}
+      <label htmlFor={id} className="mt-3 block text-sm text-muted-foreground">
+        {t('forge.asList')}
+      </label>
       <input
         id={id}
         className={`${input} mt-1 font-mono`}

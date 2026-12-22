@@ -2,7 +2,7 @@
 // record (rolls, luck, fairness tests), the highlights ("your luckiest die", "most tested set"), the pool a pick from
 // the collection rolls, and the size a photo is kept at. Pure.
 
-import type { Die } from '@/engine/dice';
+import type { Die, Face } from '@/engine/dice';
 import type { NamedDiceLookup } from '@/engine/notation';
 import { sequentialTest, type LabVerdict } from '@/engine/sequential';
 import type {
@@ -93,6 +93,23 @@ export function uniqueName(base: string, taken: readonly string[]): string {
   let name = base;
   for (let n = 2; used.has(name.toLowerCase()); n++) name = `${base} ${n}`;
   return name;
+}
+
+/**
+ * A die of the collection with exactly these faces that can be rolled as a fair one: the forge offers to roll it rather
+ * than make it twice. Jailed and loaded dice do not count.
+ */
+export function dieWithFaces(
+  dice: readonly NamedDieRecord[],
+  faces: readonly Face[],
+): NamedDieRecord | undefined {
+  return dice.find(
+    (die) =>
+      !die.jailed &&
+      !die.weights &&
+      die.faces.length === faces.length &&
+      die.faces.every((face, index) => face === faces[index]),
+  );
 }
 
 /** A die's record so far: how often it was rolled, how lucky it was, and what its fairness tests say. */

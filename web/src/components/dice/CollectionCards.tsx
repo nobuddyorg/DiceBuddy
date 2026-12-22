@@ -33,6 +33,7 @@ import {
 import { Figure, Inputs } from '../ui/Info';
 
 import { Photo } from './Photo';
+import { useRollDie } from './useRollDie';
 
 /** What a die or a set is made of and where it came from, as one quiet line. */
 function Provenance({
@@ -199,6 +200,7 @@ export function NamedDieCard({
 }) {
   const { t, locale, tCount } = useI18n();
   const app = useAppState();
+  const rollDie = useRollDie();
   const outcomes = dieOutcomes(rolls, die.id);
   const luck = dieLuck(rolls, die.id);
   const counts = die.faces.map(
@@ -293,6 +295,16 @@ export function NamedDieCard({
             : t('collection.untested')}
         </p>
         <div className="relative z-20 flex flex-wrap gap-2">
+          {!die.jailed && (
+            <button
+              type="button"
+              className={secondaryButton}
+              onClick={() => rollDie(die)}
+              data-testid="die-roll"
+            >
+              {t('forge.roll')}
+            </button>
+          )}
           {onTest && (
             <button
               type="button"

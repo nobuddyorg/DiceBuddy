@@ -509,6 +509,7 @@
     "tabs": "Sezione dadi",
     "tab": {
       "set": "I miei dadi",
+      "forge": "Forgia",
       "bench": "Banco di prova",
       "compare": "Confronta"
     },
@@ -542,6 +543,80 @@
     "trueMeanExplain": "La media delle facce, ognuna pesata con la sua probabilità: la somma di faccia × peso divisa per la somma dei pesi.",
     "chance": "Probabilità",
     "fairChance": "Equo"
+  },
+  "forge": {
+    "ownTitle": "Il tuo dado",
+    "ownHelp": "Le facce che vuoi: numeri, parole o simboli, per esempio faccende, penitenze o mosse.",
+    "own": "Forgia un dado tuo",
+    "done": "“{name}” è pronto e salvato tra i tuoi dadi.",
+    "roll": "Tira",
+    "keep": "Aggiungi ai miei dadi",
+    "kept": "Tra i miei dadi ✓",
+    "change": "Prima modificalo",
+    "link": "Crea un dado da conservare nella forgia",
+    "twistTitle": "Stessa media, altro rischio",
+    "twistHelp": "Ognuno ha esattamente la media del dado da cui nasce. Più in basso, più è rischioso.",
+    "base": "Ricavato da",
+    "twist": {
+      "steady": {
+        "name": "Tranquillo",
+        "text": "Solo le due facce centrali: quasi nessuna sorpresa."
+      },
+      "extremes": {
+        "name": "Tutto o niente",
+        "text": "Solo la faccia più bassa e la più alta."
+      },
+      "swing": {
+        "name": "Selvaggio",
+        "text": "I tiri bassi si abbassano, quelli alti si alzano."
+      },
+      "jackpot": {
+        "name": "Jackpot",
+        "text": "Niente, a meno che esca l’unica faccia grande."
+      }
+    },
+    "recipeTitle": "Dadi che decidono",
+    "recipeHelp": "Dadi già pronti con parole al posto dei numeri. Modificane uno per fargli dire ciò che ti serve.",
+    "recipe": {
+      "yesNo": {
+        "name": "Sì o no",
+        "faces": "Sì, No"
+      },
+      "maybe": {
+        "name": "Sì, no, forse",
+        "faces": "Sì, No, Forse"
+      },
+      "coin": {
+        "name": "Moneta",
+        "faces": "Testa, Croce"
+      },
+      "hands": {
+        "name": "Sasso, carta, forbici",
+        "faces": "Sasso, Carta, Forbici"
+      },
+      "direction": {
+        "name": "Direzione",
+        "faces": "↑, →, ↓, ←"
+      },
+      "action": {
+        "name": "Azione",
+        "faces": "Attacca, Attacca, Difendi, Cura, Fuggi, Salta il turno"
+      }
+    },
+    "average": {
+      "less": "Media più bassa di un {die}",
+      "same": "Stessa media di un {die}",
+      "more": "Media più alta di un {die}"
+    },
+    "risk": {
+      "less": "meno rischio",
+      "same": "stesso rischio",
+      "more": "più rischio"
+    },
+    "face": "Faccia {number}",
+    "moreFaces": "Una faccia in più",
+    "fewerFaces": "Una faccia in meno",
+    "asList": "Oppure tutte le facce in un elenco, separate da virgole"
   },
   "bench": {
     "pick": "Quale dado?",
@@ -845,7 +920,7 @@
     },
     "diceWorkshop": {
       "label": "Officina dei dadi",
-      "help": "Dai un nome ai tuoi dadi veri, raccoglili in set con foto, seguine la fortuna e mettili alla prova. Aggiunge la scheda Dadi."
+      "help": "Dai un nome ai tuoi dadi veri, raccoglili in set con foto, seguine la fortuna e mettili alla prova. Forgia dadi tuoi: più rischiosi, da sì o no, con le facce che vuoi. Aggiunge la scheda Dadi."
     },
     "learn": {
       "label": "Impara",
@@ -1080,7 +1155,7 @@
     },
     "dice": {
       "title": "Dadi con nome e banco di prova",
-      "text": "Dai un nome ai tuoi dadi fisici per seguirne la fortuna. Il banco di prova esegue un test del chi quadrato e dice quanti tiri servono per scovare un dado truccato."
+      "text": "Dai un nome ai tuoi dadi fisici per seguirne la fortuna. Il banco di prova esegue un test del chi quadrato e dice quanti tiri servono per scovare un dado truccato. La forgia crea dadi tuoi: dadi standard con la stessa media ma più rischio, dadi da sì o no, o con le facce che vuoi. Vengono salvati su questo dispositivo."
     },
     "learn": {
       "title": "Impara",

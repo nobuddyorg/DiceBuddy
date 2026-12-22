@@ -509,6 +509,7 @@
     "tabs": "Sección de dados",
     "tab": {
       "set": "Mis dados",
+      "forge": "Forja",
       "bench": "Banco de pruebas",
       "compare": "Comparar"
     },
@@ -542,6 +543,80 @@
     "trueMeanExplain": "La media de las caras, cada una ponderada por su probabilidad: la suma de cara × peso entre la suma de los pesos.",
     "chance": "Probabilidad",
     "fairChance": "Justo"
+  },
+  "forge": {
+    "ownTitle": "Tu propio dado",
+    "ownHelp": "Las caras que quieras: números, palabras o símbolos, por ejemplo tareas, retos o jugadas.",
+    "own": "Forjar un dado propio",
+    "done": "«{name}» está listo y guardado con tus dados.",
+    "roll": "Tirar",
+    "keep": "Añadir a mis dados",
+    "kept": "En mis dados ✓",
+    "change": "Cambiarlo antes",
+    "link": "Crear un dado para guardarlo en la forja",
+    "twistTitle": "Misma media, otro riesgo",
+    "twistHelp": "Cada uno tiene exactamente la media del dado del que sale. Cuanto más abajo, más arriesgado.",
+    "base": "Hecho a partir de",
+    "twist": {
+      "steady": {
+        "name": "Tranquilo",
+        "text": "Solo las dos caras centrales: casi sin sorpresas."
+      },
+      "extremes": {
+        "name": "Todo o nada",
+        "text": "Solo la cara más baja y la más alta."
+      },
+      "swing": {
+        "name": "Salvaje",
+        "text": "Las tiradas bajas bajan más y las altas suben más."
+      },
+      "jackpot": {
+        "name": "Premio gordo",
+        "text": "Nada, salvo que salga la única cara grande."
+      }
+    },
+    "recipeTitle": "Dados que deciden",
+    "recipeHelp": "Dados listos con palabras en lugar de números. Cambia uno para que diga lo que necesitas.",
+    "recipe": {
+      "yesNo": {
+        "name": "Sí o no",
+        "faces": "Sí, No"
+      },
+      "maybe": {
+        "name": "Sí, no, quizás",
+        "faces": "Sí, No, Quizás"
+      },
+      "coin": {
+        "name": "Moneda",
+        "faces": "Cara, Cruz"
+      },
+      "hands": {
+        "name": "Piedra, papel o tijera",
+        "faces": "Piedra, Papel, Tijera"
+      },
+      "direction": {
+        "name": "Dirección",
+        "faces": "↑, →, ↓, ←"
+      },
+      "action": {
+        "name": "Acción",
+        "faces": "Atacar, Atacar, Defender, Curar, Huir, Pierde turno"
+      }
+    },
+    "average": {
+      "less": "Media más baja que un {die}",
+      "same": "La misma media que un {die}",
+      "more": "Media más alta que un {die}"
+    },
+    "risk": {
+      "less": "menos riesgo",
+      "same": "el mismo riesgo",
+      "more": "más riesgo"
+    },
+    "face": "Cara {number}",
+    "moreFaces": "Una cara más",
+    "fewerFaces": "Una cara menos",
+    "asList": "O todas las caras en una lista, separadas por comas"
   },
   "bench": {
     "pick": "¿Qué dado?",
@@ -845,7 +920,7 @@
     },
     "diceWorkshop": {
       "label": "Taller de dados",
-      "help": "Ponles nombre a tus dados reales, agrúpalos en juegos con fotos, sigue su suerte y comprueba si son justos. Añade la pestaña Dados."
+      "help": "Ponles nombre a tus dados reales, agrúpalos en juegos con fotos, sigue su suerte y comprueba si son justos. Forja dados propios: más arriesgados, de sí o no, con las caras que quieras. Añade la pestaña Dados."
     },
     "learn": {
       "label": "Aprender",
@@ -1080,7 +1155,7 @@
     },
     "dice": {
       "title": "Dados con nombre y banco de pruebas",
-      "text": "Ponles nombre a tus dados físicos para seguir su suerte. El banco de pruebas hace una prueba de chi cuadrado y dice cuántas tiradas necesita para detectar un dado cargado."
+      "text": "Ponles nombre a tus dados físicos para seguir su suerte. El banco de pruebas hace una prueba de chi cuadrado y dice cuántas tiradas necesita para detectar un dado cargado. La forja crea dados propios: dados estándar con la misma media pero más riesgo, dados de sí o no, o con las caras que quieras. Se guardan en este dispositivo."
     },
     "learn": {
       "title": "Aprender",

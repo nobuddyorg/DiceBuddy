@@ -12,6 +12,7 @@ import type {
 
 import {
   collectionGroups,
+  dieWithFaces,
   lookupFor,
   luckiestDie,
   namedDie,
@@ -313,5 +314,31 @@ describe('named dice for the engine', () => {
     });
     expect(lookup.find('Blue')).toBeUndefined();
     expect(lookupFor([]).find('Red d20')).toBeUndefined();
+  });
+});
+
+describe('dieWithFaces', () => {
+  const faces = [-1, 0, 1, 6, 7, 8];
+  const swing = named('Swing', { faces });
+
+  it('finds the die with the same faces in the same order', () => {
+    expect(dieWithFaces([named('d6'), swing], faces)).toBe(swing);
+  });
+
+  it('finds none with other faces', () => {
+    for (const other of [
+      [-1, 0, 1, 6, 7],
+      [-1, 0, 1, 6, 7, 8, 9],
+      [-1, 0, 1, 6, 8, 7],
+      ['-1', 0, 1, 6, 7, 8],
+    ])
+      expect(dieWithFaces([swing], other)).toBeUndefined();
+  });
+
+  it('passes over a jailed and a loaded one', () => {
+    const jailed = named('Jailed', { faces, jailed: true });
+    const loaded = named('Loaded', { faces, weights: [1, 1, 1, 1, 1, 2] });
+    expect(dieWithFaces([jailed, loaded], faces)).toBeUndefined();
+    expect(dieWithFaces([jailed, loaded, swing], faces)).toBe(swing);
   });
 });

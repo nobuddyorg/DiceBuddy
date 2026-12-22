@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useId, useState } from 'react';
 
 import {
@@ -330,6 +331,15 @@ export function CustomDieDialog({
       >
         {t('builder.addCustom')}
       </button>
+      <p>
+        <Link
+          href="/dice/#forge"
+          className="inline-flex min-h-11 items-center font-semibold text-accent underline"
+          data-testid="custom-die-forge"
+        >
+          {t('forge.link')}
+        </Link>
+      </p>
     </Dialog>
   );
 }

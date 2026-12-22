@@ -3,6 +3,7 @@
 import { useState } from 'react';
 
 import { CompareLab } from '@/components/dice/CompareLab';
+import { Forge } from '@/components/dice/Forge';
 import { NamedDice } from '@/components/dice/NamedDice';
 import { TestBench } from '@/components/dice/TestBench';
 import { FeatureGate } from '@/components/settings/Features';
@@ -10,7 +11,7 @@ import { Segmented } from '@/components/ui/Segmented';
 import { useI18n } from '@/i18n/useI18n';
 import { useHashTab } from '@/lib/useHashTab';
 
-const TABS = ['set', 'bench', 'compare'] as const;
+const TABS = ['set', 'forge', 'bench', 'compare'] as const;
 
 export default function DicePage() {
   return (
@@ -45,6 +46,8 @@ function DiceWorkshop() {
             setTab('bench');
           }}
         />
+      ) : tab === 'forge' ? (
+        <Forge onShowDice={() => setTab('set')} />
       ) : tab === 'bench' ? (
         <TestBench initialDie={benchDie} />
       ) : (
