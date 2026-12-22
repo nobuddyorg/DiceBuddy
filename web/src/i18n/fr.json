@@ -509,6 +509,7 @@
     "tabs": "Rubrique Dés",
     "tab": {
       "set": "Mes dés",
+      "forge": "Forge",
       "bench": "Banc d’essai",
       "compare": "Comparer"
     },
@@ -542,6 +543,80 @@
     "trueMeanExplain": "La moyenne des faces, chacune pondérée par sa probabilité : la somme des produits face × poids divisée par la somme des poids.",
     "chance": "Probabilité",
     "fairChance": "Équilibré"
+  },
+  "forge": {
+    "ownTitle": "Ton propre dé",
+    "ownHelp": "Les faces de ton choix, avec des nombres, des mots ou des symboles, par exemple des corvées, des gages ou des actions.",
+    "own": "Forger un dé à toi",
+    "done": "« {name} » est prêt et enregistré avec tes dés.",
+    "roll": "Lancer",
+    "keep": "Ajouter à mes dés",
+    "kept": "Dans mes dés ✓",
+    "change": "Modifier d’abord",
+    "link": "Créer un dé à garder dans la forge",
+    "twistTitle": "Même moyenne, autre risque",
+    "twistHelp": "Chacun a exactement la moyenne du dé dont il est tiré. Plus on descend, plus c’est risqué.",
+    "base": "Tiré du",
+    "twist": {
+      "steady": {
+        "name": "Calme",
+        "text": "Seulement les deux faces du milieu, presque sans surprise."
+      },
+      "extremes": {
+        "name": "Tout ou rien",
+        "text": "Seulement la face la plus basse et la plus haute."
+      },
+      "swing": {
+        "name": "Sauvage",
+        "text": "Les petits lancers baissent, les grands montent."
+      },
+      "jackpot": {
+        "name": "Jackpot",
+        "text": "Rien, sauf si tu tombes sur la seule grande face."
+      }
+    },
+    "recipeTitle": "Des dés qui décident",
+    "recipeHelp": "Des dés tout prêts avec des mots au lieu de nombres. Modifies-en un pour qu’il dise ce qu’il te faut.",
+    "recipe": {
+      "yesNo": {
+        "name": "Oui ou non",
+        "faces": "Oui, Non"
+      },
+      "maybe": {
+        "name": "Oui, non, peut-être",
+        "faces": "Oui, Non, Peut-être"
+      },
+      "coin": {
+        "name": "Pièce",
+        "faces": "Pile, Face"
+      },
+      "hands": {
+        "name": "Pierre, feuille, ciseaux",
+        "faces": "Pierre, Feuille, Ciseaux"
+      },
+      "direction": {
+        "name": "Direction",
+        "faces": "↑, →, ↓, ←"
+      },
+      "action": {
+        "name": "Action",
+        "faces": "Attaquer, Attaquer, Défendre, Soigner, Fuir, Passer"
+      }
+    },
+    "average": {
+      "less": "Moyenne plus basse qu’un {die}",
+      "same": "Même moyenne qu’un {die}",
+      "more": "Moyenne plus haute qu’un {die}"
+    },
+    "risk": {
+      "less": "moins de risque",
+      "same": "même risque",
+      "more": "plus de risque"
+    },
+    "face": "Face {number}",
+    "moreFaces": "Une face de plus",
+    "fewerFaces": "Une face de moins",
+    "asList": "Ou toutes les faces en liste, séparées par des virgules"
   },
   "bench": {
     "pick": "Quel dé ?",
@@ -845,7 +920,7 @@
     },
     "diceWorkshop": {
       "label": "Atelier des dés",
-      "help": "Nomme tes vrais dés, range-les en sets avec photos, suis leur chance et teste leur équité. Ajoute l’onglet Dés."
+      "help": "Nomme tes vrais dés, range-les en sets avec photos, suis leur chance et teste leur équité. Forge tes propres dés, plus risqués, pour dire oui ou non, ou avec les faces de ton choix. Ajoute l’onglet Dés."
     },
     "learn": {
       "label": "Apprendre",
@@ -1080,7 +1155,7 @@
     },
     "dice": {
       "title": "Dés nommés et banc d’essai",
-      "text": "Nomme tes dés physiques pour suivre leur chance. Le banc d’essai fait un test du khi-deux et indique combien de lancers il lui faut pour repérer un dé pipé."
+      "text": "Nomme tes dés physiques pour suivre leur chance. Le banc d’essai fait un test du khi-deux et indique combien de lancers il lui faut pour repérer un dé pipé. La forge crée tes propres dés, des dés standard de même moyenne mais plus risqués, des dés qui disent oui ou non, ou avec les faces de ton choix. Ils sont enregistrés sur cet appareil."
     },
     "learn": {
       "title": "Apprendre",

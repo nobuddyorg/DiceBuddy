@@ -499,6 +499,7 @@
     "tabs": "Onderdeel dobbelstenen",
     "tab": {
       "set": "Mijn dobbelstenen",
+      "forge": "Smederij",
       "bench": "Testbank",
       "compare": "Vergelijken"
     },
@@ -532,6 +533,80 @@
     "trueMeanExplain": "Het gemiddelde van de zijden, elk gewogen naar zijn kans: de som van zijde × gewicht gedeeld door de som van de gewichten.",
     "chance": "Kans",
     "fairChance": "Eerlijk"
+  },
+  "forge": {
+    "ownTitle": "Je eigen dobbelsteen",
+    "ownHelp": "Alle zijden die je wilt: getallen, woorden of symbolen, zoals klusjes, opdrachten of zetten.",
+    "own": "Eigen dobbelsteen smeden",
+    "done": "‘{name}’ is klaar en bij je dobbelstenen opgeslagen.",
+    "roll": "Gooien",
+    "keep": "Bij mijn dobbelstenen zetten",
+    "kept": "Bij mijn dobbelstenen ✓",
+    "change": "Eerst aanpassen",
+    "link": "Een dobbelsteen om te bewaren maken in de smederij",
+    "twistTitle": "Zelfde gemiddelde, ander risico",
+    "twistHelp": "Elk heeft precies het gemiddelde van de dobbelsteen waarvan hij is gemaakt. Hoe lager in de lijst, hoe riskanter.",
+    "base": "Gemaakt van",
+    "twist": {
+      "steady": {
+        "name": "Rustige",
+        "text": "Alleen de twee middelste zijden: nauwelijks verrassingen."
+      },
+      "extremes": {
+        "name": "Alles of niets",
+        "text": "Alleen de laagste en de hoogste zijde."
+      },
+      "swing": {
+        "name": "Wilde",
+        "text": "Lage worpen worden lager, hoge hoger."
+      },
+      "jackpot": {
+        "name": "Jackpot",
+        "text": "Niets, tenzij je die ene grote zijde gooit."
+      }
+    },
+    "recipeTitle": "Dobbelstenen die beslissen",
+    "recipeHelp": "Kant-en-klare dobbelstenen met woorden in plaats van getallen. Pas er een aan zodat hij zegt wat jij nodig hebt.",
+    "recipe": {
+      "yesNo": {
+        "name": "Ja of nee",
+        "faces": "Ja, Nee"
+      },
+      "maybe": {
+        "name": "Ja, nee, misschien",
+        "faces": "Ja, Nee, Misschien"
+      },
+      "coin": {
+        "name": "Munt",
+        "faces": "Kop, Munt"
+      },
+      "hands": {
+        "name": "Steen, papier, schaar",
+        "faces": "Steen, Papier, Schaar"
+      },
+      "direction": {
+        "name": "Richting",
+        "faces": "↑, →, ↓, ←"
+      },
+      "action": {
+        "name": "Actie",
+        "faces": "Aanvallen, Aanvallen, Verdedigen, Genezen, Vluchten, Beurt overslaan"
+      }
+    },
+    "average": {
+      "less": "Lager gemiddelde dan een {die}",
+      "same": "Zelfde gemiddelde als een {die}",
+      "more": "Hoger gemiddelde dan een {die}"
+    },
+    "risk": {
+      "less": "minder risico",
+      "same": "zelfde risico",
+      "more": "meer risico"
+    },
+    "face": "Zijde {number}",
+    "moreFaces": "Eén zijde meer",
+    "fewerFaces": "Eén zijde minder",
+    "asList": "Of alle zijden als lijst, gescheiden door komma’s"
   },
   "bench": {
     "pick": "Welke dobbelsteen?",
@@ -834,7 +909,7 @@
     },
     "diceWorkshop": {
       "label": "Dobbelwerkplaats",
-      "help": "Geef je echte dobbelstenen een naam, verzamel ze in sets met foto’s, volg hun geluk en test ze op eerlijkheid. Voegt het tabblad Dobbelstenen toe."
+      "help": "Geef je echte dobbelstenen een naam, verzamel ze in sets met foto’s, volg hun geluk en test ze op eerlijkheid. Smeed eigen dobbelstenen: riskantere, ja of nee, alle zijden die je wilt. Voegt het tabblad Dobbelstenen toe."
     },
     "learn": {
       "label": "Leren",
@@ -1065,7 +1140,7 @@
     },
     "dice": {
       "title": "Benoemde dobbelstenen en testbank",
-      "text": "Geef je echte dobbelstenen een naam om hun geluk te volgen. De testbank doet een chikwadraattoets en zegt hoeveel worpen nodig zijn om een verzwaarde dobbelsteen te ontdekken."
+      "text": "Geef je echte dobbelstenen een naam om hun geluk te volgen. De testbank doet een chikwadraattoets en zegt hoeveel worpen nodig zijn om een verzwaarde dobbelsteen te ontdekken. De smederij maakt eigen dobbelstenen: standaarddobbelstenen met hetzelfde gemiddelde maar meer risico, dobbelstenen voor ja of nee, of met alle zijden die je wilt. Ze worden op dit apparaat opgeslagen."
     },
     "learn": {
       "title": "Leren",

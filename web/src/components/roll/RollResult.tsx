@@ -4,7 +4,7 @@ import Link from 'next/link';
 
 import { expandPool, poolModifier, poolSigns } from '@/engine/dice';
 import { dieNotation, formatPool } from '@/engine/notation';
-import { oneIn, rarity, type TotalOdds } from '@/engine/odds';
+import { oneIn, rarity, type SymbolOdds, type TotalOdds } from '@/engine/odds';
 import { useI18n } from '@/i18n/useI18n';
 import { diceTotal } from '@/engine/random';
 import {
@@ -68,6 +68,33 @@ export function OddsFigures({
           />
         ))}
       </div>
+    </div>
+  );
+}
+
+/** A single word die's one figure: how likely the word it shows was. "At least" and "at most" one of it say no more. */
+function WordChance({ roll, odds }: { roll: RollRecord; odds: SymbolOdds }) {
+  const { t, locale } = useI18n();
+  const what = t('roll.symbolWhat', { symbol: odds.label });
+  return (
+    <div
+      className="rounded-lg border border-border px-2.5 py-2.5"
+      data-testid="roll-odds"
+    >
+      <Figure
+        label={`${t('dice.chance')} · ${odds.label}`}
+        value={formatPercent(odds.exactly, locale)}
+        infoTitle={t('odds.exactlyTitle', { what, value: odds.value })}
+        info={
+          <OddsExplanation
+            pool={roll.pool}
+            odds={odds}
+            kind="exactly"
+            what={what}
+          />
+        }
+        testId="odds-exactly"
+      />
     </div>
   );
 }
@@ -252,6 +279,8 @@ export function RollResult({
     );
   }
 
+  // One die that says yes or no: how likely that word was, not how often each word came up.
+  const oneWord = dice.length === 1 && typeof roll.dice[0].face === 'string';
   return (
     <div
       className={stage ? 'flex flex-col gap-8' : 'space-y-4'}
@@ -260,18 +289,24 @@ export function RollResult({
       {diceView}
       {odds.symbols.map((symbol) => (
         <div key={symbol.label} className="space-y-2">
-          <p className="text-center text-lg font-semibold">
-            {t('roll.symbolCount', {
-              count: symbol.value,
-              symbol: symbol.label,
-            })}
-          </p>
+          {!oneWord && (
+            <p className="text-center text-lg font-semibold">
+              {t('roll.symbolCount', {
+                count: symbol.value,
+                symbol: symbol.label,
+              })}
+            </p>
+          )}
           <div className={stage ? 'mx-auto max-w-md rounded-lg bg-card' : ''}>
-            <OddsFigures
-              roll={roll}
-              odds={symbol}
-              what={t('roll.symbolWhat', { symbol: symbol.label })}
-            />
+            {oneWord ? (
+              <WordChance roll={roll} odds={symbol} />
+            ) : (
+              <OddsFigures
+                roll={roll}
+                odds={symbol}
+                what={t('roll.symbolWhat', { symbol: symbol.label })}
+              />
+            )}
           </div>
           <RareCallout odds={symbol} />
         </div>

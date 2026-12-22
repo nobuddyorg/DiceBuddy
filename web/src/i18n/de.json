@@ -499,6 +499,7 @@
     "tabs": "Würfelbereich",
     "tab": {
       "set": "Meine Würfel",
+      "forge": "Schmiede",
       "bench": "Prüfstand",
       "compare": "Vergleich"
     },
@@ -532,6 +533,80 @@
     "trueMeanExplain": "Der Durchschnitt der Seiten, jede gewichtet mit ihrer Chance: die Summe aus Seite × Gewicht geteilt durch die Summe der Gewichte.",
     "chance": "Chance",
     "fairChance": "Fair"
+  },
+  "forge": {
+    "ownTitle": "Dein eigener Würfel",
+    "ownHelp": "Beliebige Seiten: Zahlen, Wörter oder Symbole, zum Beispiel Aufgaben, Mutproben oder Spielzüge.",
+    "own": "Eigenen Würfel schmieden",
+    "done": "„{name}“ ist fertig und bei deinen Würfeln gespeichert.",
+    "roll": "Würfeln",
+    "keep": "Zu meinen Würfeln",
+    "kept": "Bei meinen Würfeln ✓",
+    "change": "Erst anpassen",
+    "link": "Einen Würfel zum Behalten in der Würfelschmiede machen",
+    "twistTitle": "Gleicher Mittelwert, anderes Risiko",
+    "twistHelp": "Jeder hat genau den Mittelwert des Würfels, aus dem er gemacht ist. Je weiter unten, desto riskanter.",
+    "base": "Gemacht aus",
+    "twist": {
+      "steady": {
+        "name": "Ruhiger",
+        "text": "Nur die beiden mittleren Seiten: kaum Überraschungen."
+      },
+      "extremes": {
+        "name": "Alles oder nichts",
+        "text": "Nur die niedrigste und die höchste Seite."
+      },
+      "swing": {
+        "name": "Wilder",
+        "text": "Niedrige Würfe werden niedriger, hohe höher."
+      },
+      "jackpot": {
+        "name": "Jackpot",
+        "text": "Nichts, außer du triffst die eine große Seite."
+      }
+    },
+    "recipeTitle": "Würfel, die entscheiden",
+    "recipeHelp": "Fertige Würfel mit Wörtern statt Zahlen. Pass einen an, damit er sagt, was du brauchst.",
+    "recipe": {
+      "yesNo": {
+        "name": "Ja oder nein",
+        "faces": "Ja, Nein"
+      },
+      "maybe": {
+        "name": "Ja, nein, vielleicht",
+        "faces": "Ja, Nein, Vielleicht"
+      },
+      "coin": {
+        "name": "Münze",
+        "faces": "Kopf, Zahl"
+      },
+      "hands": {
+        "name": "Schere, Stein, Papier",
+        "faces": "Schere, Stein, Papier"
+      },
+      "direction": {
+        "name": "Richtung",
+        "faces": "↑, →, ↓, ←"
+      },
+      "action": {
+        "name": "Aktion",
+        "faces": "Angriff, Angriff, Abwehr, Heilen, Flucht, Aussetzen"
+      }
+    },
+    "average": {
+      "less": "Niedrigerer Mittelwert als ein {die}",
+      "same": "Gleicher Mittelwert wie ein {die}",
+      "more": "Höherer Mittelwert als ein {die}"
+    },
+    "risk": {
+      "less": "weniger Risiko",
+      "same": "gleiches Risiko",
+      "more": "mehr Risiko"
+    },
+    "face": "Seite {number}",
+    "moreFaces": "Eine Seite mehr",
+    "fewerFaces": "Eine Seite weniger",
+    "asList": "Oder alle Seiten als Liste, mit Kommas getrennt"
   },
   "bench": {
     "pick": "Welcher Würfel?",
@@ -834,7 +909,7 @@
     },
     "diceWorkshop": {
       "label": "Würfelwerkstatt",
-      "help": "Benenne deine echten Würfel, sammle sie in Sets mit Fotos, verfolge ihr Glück und prüfe sie auf Fairness. Fügt den Tab „Würfel“ hinzu."
+      "help": "Benenne deine echten Würfel, sammle sie in Sets mit Fotos, verfolge ihr Glück und prüfe sie auf Fairness. Schmiede eigene Würfel: riskantere, Ja oder Nein, beliebige Seiten. Fügt den Tab „Würfel“ hinzu."
     },
     "learn": {
       "label": "Lernen",
@@ -1065,7 +1140,7 @@
     },
     "dice": {
       "title": "Benannte Würfel und Prüfstand",
-      "text": "Benenne deine echten Würfel, um ihr Glück zu verfolgen. Der Prüfstand macht einen Chi-Quadrat-Test und sagt, wie viele Würfe er braucht, um einen gezinkten Würfel zu erkennen."
+      "text": "Benenne deine echten Würfel, um ihr Glück zu verfolgen. Der Prüfstand macht einen Chi-Quadrat-Test und sagt, wie viele Würfe er braucht, um einen gezinkten Würfel zu erkennen. Die Schmiede macht eigene Würfel: Standardwürfel mit gleichem Mittelwert, aber mehr Risiko, Würfel für Ja oder Nein oder beliebige Seiten. Sie werden auf diesem Gerät gespeichert."
     },
     "learn": {
       "title": "Lernen",
