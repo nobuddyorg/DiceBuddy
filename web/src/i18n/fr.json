@@ -1137,6 +1137,7 @@
     "extrasLink": "Les activer dans les Réglages",
     "about": "À propos",
     "version": "Version",
+    "legal": "Mentions légales",
     "roll": {
       "title": "Lancer",
       "text": "Choisis des dés avec les boutons ou tape une notation, puis lance. Chaque résultat affiche la probabilité d’obtenir exactement ce résultat, au moins celui-ci et au plus celui-ci. Lance en caché pour garder le résultat masqué, ou passe aux vrais dés et saisis ce qu’ils montrent."
