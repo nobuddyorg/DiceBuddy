@@ -135,6 +135,18 @@ test.describe('the first visit', () => {
   );
 });
 
+test('the help page links the legal notice, named in the chosen language', async ({
+  page,
+}) => {
+  await page.goto('help/');
+  const link = page.getByTestId('legal-link');
+  await expect(link).toHaveText('Legal notice');
+  await expect(link).toHaveAttribute('href', 'https://nobuddy.org/about');
+  await page.evaluate(() => localStorage.setItem('lang', 'de'));
+  await page.reload();
+  await expect(link).toHaveText('Impressum');
+});
+
 test('switches theme and remembers it', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');

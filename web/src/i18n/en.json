@@ -1122,6 +1122,7 @@
     "extrasLink": "Switch them on in Settings",
     "about": "About",
     "version": "Version",
+    "legal": "Legal notice",
     "roll": {
       "title": "Rolling",
       "text": "Pick dice with the buttons or type notation, then roll. Each result shows the chance of exactly this, at least this and at most this. Roll hidden to keep the result covered, or switch to real dice and enter what they show."

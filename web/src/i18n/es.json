@@ -1137,6 +1137,7 @@
     "extrasLink": "Actívalas en Ajustes",
     "about": "Acerca de",
     "version": "Versión",
+    "legal": "Aviso legal",
     "roll": {
       "title": "Tirar",
       "text": "Elige dados con los botones o escribe la notación, y tira. Cada resultado muestra la probabilidad de exactamente esto, al menos esto y como máximo esto. Haz una tirada oculta para mantener tapado el resultado, o cambia a dados reales e introduce lo que muestran."

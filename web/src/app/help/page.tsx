@@ -68,6 +68,15 @@ export default function HelpPage() {
           </Link>
           {' · '}
           <a
+            href="https://nobuddy.org/about"
+            className="font-semibold text-accent underline"
+            rel="noopener noreferrer"
+            data-testid="legal-link"
+          >
+            {t('help.legal')}
+          </a>
+          {' · '}
+          <a
             href="https://github.com/nobuddyorg/DiceBuddy"
             className="font-semibold text-accent underline"
             rel="noopener noreferrer"
