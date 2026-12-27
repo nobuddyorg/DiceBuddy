@@ -53,7 +53,7 @@ test.describe('command palette', () => {
     );
     await page.keyboard.press('Enter');
 
-    await expect(page).toHaveURL(/\/DiceBuddy\/$/);
+    await expect(page).toHaveURL('./');
     await expect(page.getByTestId('pool-builder-input')).toHaveValue('3d6+1d8');
     const total = Number(await page.getByTestId('roll-total').textContent());
     expect(total).toBeGreaterThanOrEqual(4);
@@ -142,7 +142,7 @@ test.describe('keyboard shortcuts', () => {
     await expect(page.getByTestId('shortcut-sheet')).toBeVisible();
     // With a dialog open the keys are the dialog's.
     await page.keyboard.press('3');
-    await expect(page).toHaveURL(/\/DiceBuddy\/$/);
+    await expect(page).toHaveURL('./');
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('shortcut-sheet')).toBeHidden();
 
@@ -168,7 +168,7 @@ test.describe('keyboard shortcuts', () => {
     await page.keyboard.press('n');
     await page.keyboard.press('2');
     await page.keyboard.press('?');
-    await expect(page).toHaveURL(/\/DiceBuddy\/$/);
+    await expect(page).toHaveURL('./');
     await expect(page.getByTestId('shortcut-sheet')).toBeHidden();
     await expect(page.getByTestId('roll-empty')).toBeVisible();
     await expect(field).toHaveValue('2d6 + 1d4n2?');
@@ -177,7 +177,7 @@ test.describe('keyboard shortcuts', () => {
   test('/ jumps to the dice field, from any page', async ({ page }) => {
     await page.goto('help/');
     await page.keyboard.press('/');
-    await expect(page).toHaveURL(/\/DiceBuddy\/$/);
+    await expect(page).toHaveURL('./');
     await expect(page.getByTestId('pool-builder-input')).toBeFocused();
   });
 
@@ -282,7 +282,7 @@ test.describe('links', () => {
     expect(total).toBeGreaterThanOrEqual(47);
     expect(total).toBeLessThanOrEqual(2950);
     // The address is cleaned, so a reload does not roll again.
-    await expect(page).toHaveURL(/\/DiceBuddy\/$/);
+    await expect(page).toHaveURL('./');
     await page.reload();
     expect(await logCount(page)).toBe(1);
   });
