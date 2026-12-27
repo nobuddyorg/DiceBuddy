@@ -87,6 +87,8 @@ The pickers, the command palette, the pre-paint script that sets `<html lang>` a
 
 CI ([`ci.yml`](.github/workflows/ci.yml)) builds, type-checks, checks formatting, lints, runs the unit tests with coverage, and in six parallel parts the Playwright suite on desktop and phone Chromium: every page through axe in both themes, offline use, and a two-device shared session. [`pages-deploy.yml`](.github/workflows/pages-deploy.yml) deploys to GitHub Pages only a commit on `main` that passed CI, then runs the tests tagged `@live` against the live site: every page, offline use, links and the device APIs that need https.
 
+The address, `dice.nobuddy.org`, is set in the repository's Pages settings, and its DNS record comes from [`dns/main.tf`](dns/main.tf): [`dns.yml`](.github/workflows/dns.yml) applies it to Cloudflare on `main`, with the organisation secret `CLOUDFLARE_DNS`. To rename the site, change the Pages setting first, then the file, and remove the old record in Cloudflare by hand, since the workflow stores no state and never deletes.
+
 [`mutation.yml`](.github/workflows/mutation.yml) mutation-tests the logic modules ([`mutation-targets.mjs`](web/mutation-targets.mjs), the same list the coverage report measures) with Stryker in three shards, then merges the reports and fails below the threshold in [`stryker.config.mjs`](web/stryker.config.mjs). Pull requests and pushes reuse earlier results incrementally; the weekly run starts from scratch.
 
 ## License
