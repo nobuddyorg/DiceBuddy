@@ -40,6 +40,8 @@
     "reports",
     ".stryker-tmp",
     "test-results",
-    "playwright-report"
+    "playwright-report",
+    "lighthouse-reports",
+    ".lighthouseci"
   ]
 }

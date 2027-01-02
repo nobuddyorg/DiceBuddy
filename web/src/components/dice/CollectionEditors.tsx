@@ -188,7 +188,6 @@ export function SetEditor({
           ? t('collection.editSetTitle', { name: set.name })
           : t('collection.addSetTitle')
       }
-      headingLevel={3}
       testId="set-editor"
     >
       <form
@@ -302,7 +301,6 @@ export function DieEditor({
   return (
     <Card
       title={die ? t('dice.editTitle', { name: die.name }) : t('dice.addTitle')}
-      headingLevel={3}
       testId="die-editor"
     >
       <form

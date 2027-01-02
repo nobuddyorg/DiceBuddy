@@ -12,3 +12,5 @@ src/app/themes/tokens.css
 src/app/themes/skins.css
 # Written by scripts/make-dice-images.mjs.
 src/camera/testset
+lighthouse-reports
+.lighthouseci

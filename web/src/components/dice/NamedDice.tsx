@@ -58,6 +58,7 @@ export function NamedDice({ onTest }: { onTest?: (dieId: string) => void }) {
       die={die}
       rolls={rolls}
       record={records.get(die.id)}
+      headingLevel={groups.sets.length > 0 ? 3 : 2}
       onEdit={() => setEditing({ kind: 'die', die })}
       onTest={onTest && (() => onTest(die.id))}
     />
@@ -92,9 +93,9 @@ export function NamedDice({ onTest }: { onTest?: (dieId: string) => void }) {
         </SetCard>
       ))}
       {groups.sets.length > 0 && groups.singles.length > 0 && (
-        <h3 className="pt-2 text-sm font-semibold text-muted-foreground uppercase tracking-wide">
+        <h2 className="pt-2 text-sm font-semibold text-muted-foreground uppercase tracking-wide">
           {t('collection.singles')}
-        </h3>
+        </h2>
       )}
       {groups.singles.map(card)}
       {editor ?? (

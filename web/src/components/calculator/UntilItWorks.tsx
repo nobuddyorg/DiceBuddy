@@ -89,7 +89,6 @@ export function UntilItWorks({ initial }: { initial?: CalculatorLink } = {}) {
     <div className="space-y-4" data-testid="until">
       <Card
         title={t('until.setup')}
-        headingLevel={3}
         actions={<CopyLinkButton calculator={link} />}
       >
         <div className="space-y-4">

@@ -109,14 +109,14 @@ export function SetCard({
       <div className="flex items-start gap-3">
         <Photo id={set.id} name={set.name} size="large" />
         <div className="min-w-0 flex-1">
-          <h3 className="flex items-center gap-2 text-lg font-semibold">
+          <h2 className="flex items-center gap-2 text-lg font-semibold">
             <span
               className="inline-block h-4 w-4 shrink-0 rounded-full border border-control-border"
               style={{ background: set.colour }}
               aria-hidden="true"
             />
             {set.name}
-          </h3>
+          </h2>
           <Provenance material={set.material} origin={set.origin} />
           <p
             className="text-sm text-muted-foreground tabular"
@@ -189,12 +189,15 @@ export function NamedDieCard({
   die,
   rolls,
   record,
+  headingLevel,
   onEdit,
   onTest,
 }: {
   die: NamedDieRecord;
   rolls: readonly RollRecord[];
   record: TrackRecord | undefined;
+  /** 3 under a set's or the single dice's heading, 2 when no heading stands above the card. */
+  headingLevel: 2 | 3;
   onEdit: () => void;
   onTest?: () => void;
 }) {
@@ -223,7 +226,7 @@ export function NamedDieCard({
           )}
         </span>
       }
-      headingLevel={3}
+      headingLevel={headingLevel}
       testId="named-die"
     >
       <div className={`relative space-y-3 ${die.jailed ? 'opacity-80' : ''}`}>

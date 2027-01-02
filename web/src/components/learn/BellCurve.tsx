@@ -28,7 +28,7 @@ export function BellCurve() {
 
   return (
     <div className="space-y-4" data-testid="bell-curve">
-      <Card title={t('bell.title')} headingLevel={3}>
+      <Card title={t('bell.title')}>
         <p className="mb-3 text-sm">{t('bell.text')}</p>
         <div className="flex flex-wrap items-end gap-3">
           <label className="text-sm font-semibold">
@@ -87,10 +87,7 @@ export function BellCurve() {
           testId="bell-overlay"
         />
       </Card>
-      <Card
-        title={t('bell.distribution', { pool: `${count}d${sides}` })}
-        headingLevel={3}
-      >
+      <Card title={t('bell.distribution', { pool: `${count}d${sides}` })}>
         <div className="mb-4 grid grid-cols-2 gap-3">
           <Figure
             label={t('calculator.mean')}

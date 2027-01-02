@@ -90,7 +90,7 @@ export function CompareLab() {
 
   return (
     <div className="space-y-4" data-testid="lab-compare">
-      <Card title={t('compare.title')} headingLevel={3} testId="bench-compare">
+      <Card title={t('compare.title')} testId="bench-compare">
         <p className="text-sm text-muted-foreground">{t('compare.help')}</p>
         {tested.length === 0 ? (
           <p className="mt-3 text-sm" data-testid="compare-empty">
@@ -222,7 +222,7 @@ function RankingCard({
   const ticks = niceTicks(low, high, 4);
 
   return (
-    <Card title={title} headingLevel={3} testId={`compare-${kind}`}>
+    <Card title={title} testId={`compare-${kind}`}>
       <p
         className="mb-3 text-base font-semibold"
         data-testid={`compare-${kind}-verdict`}

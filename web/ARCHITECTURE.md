@@ -60,4 +60,8 @@ server code, so "backend" below means the browser's IndexedDB.
   on every page. `@live` tests also run against the deployed site after a deploy. What more than one spec needs lives in
   `e2e/fixture.ts` (the fixture itself, stored records and settings, switching extras, language and look on) and
   `e2e/axe.ts` (the WCAG 2.2 AA check); a spec keeps only the helpers that are its own.
+- `npm run lighthouse`: Lighthouse CI over four pages of the export, three runs each, judged by the median. Accessibility
+  must be 100; the other budgets in `lighthouserc.json` leave a margin below what was measured. The server compresses
+  (`serve-export.mjs --gzip`) as Pages does, and WebGL is off: without a graphics card, preparing the 3D dice blocks the
+  page for two seconds no visitor waits. So it says nothing about the 3D dice, which `roll3d.spec.ts` covers.
 - `npm run test:mutation`: Stryker over `mutation-targets.mjs`; CI runs it in shards (`.github/workflows/mutation.yml`).
