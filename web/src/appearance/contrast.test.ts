@@ -5,7 +5,12 @@ import { describe, expect, it } from 'vitest';
 
 import { checkTokens, contrast, resolveTokens } from './themeCheck';
 import { schemesOf } from './themeCss';
-import { ACCENT_DEFINITIONS, THEMES, type ThemeDefinition } from './themes';
+import {
+  ACCENT_DEFINITIONS,
+  THEMES,
+  type AccentDefinition,
+  type ThemeDefinition,
+} from './themes';
 
 /** Every look someone can pick: each theme in each scheme it comes in, with each accent. */
 const LOOKS = THEMES.flatMap((theme) =>
@@ -29,6 +34,18 @@ describe('the looks', () => {
   // WCAG 4.5:1 for text on every surface it sits on, 3:1 for control edges, focus rings and chart marks.
   it.each(LOOKS)('$title clears every contrast minimum', ({ tokens }) => {
     expect(checkTokens(tokens)).toEqual([]);
+  });
+
+  it('keep the text on a brighter button fill readable, hovered too', () => {
+    const fills = (ACCENT_DEFINITIONS as readonly AccentDefinition[]).flatMap(
+      ({ lightFill }) => lightFill ?? [],
+    );
+    expect(fills).toHaveLength(1);
+    for (const fill of fills)
+      for (const ground of [fill.accent, fill['accent-hover']])
+        expect(
+          contrast(fill['accent-foreground'], ground),
+        ).toBeGreaterThanOrEqual(4.5);
   });
 });
 

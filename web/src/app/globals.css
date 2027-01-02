@@ -12,7 +12,7 @@
 /*
  * The tokens (--background, --accent, --card-shadow, …) come from the theme registry, appearance/themes.ts, as data, compiled
  * into themes/tokens.css (appearance/themeCss.ts; a unit test keeps the file in step) and keyed on three attributes of <html>:
- *   data-theme    light or dark: the base theme (Graphite) and the default accent (indigo) in that scheme;
+ *   data-theme    light or dark: the base theme (Graphite) and the default accent (emerald) in that scheme;
  *   data-palette  another theme's tokens;
  *   data-accent   another accent, in the scheme's variant;
  *   data-skin     a world skin's tokens (themes/skins.css, from appearance/worldSkins.ts), over palette and accent, with
@@ -40,6 +40,9 @@
  * and the two chance bands a chart shades (±1σ stronger than ±2σ). A skin may set its own (themes/skins.css).
  */
 :where(:root, [data-theme], [data-palette], [data-accent], [data-skin]) {
+  --accent-fill: var(--accent);
+  --accent-fill-hover: var(--accent-hover);
+  --accent-fill-foreground: var(--accent-foreground);
   --accent-glow: color-mix(in oklab, var(--accent) 55%, transparent);
   --chart-band-1: color-mix(in oklab, var(--chart-highlight) 18%, transparent);
   --chart-band-2: color-mix(in oklab, var(--chart-highlight) 9%, transparent);
@@ -56,6 +59,9 @@
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-foreground: var(--accent-foreground);
+  --color-accent-fill: var(--accent-fill);
+  --color-accent-fill-hover: var(--accent-fill-hover);
+  --color-accent-fill-foreground: var(--accent-fill-foreground);
   --color-danger: var(--danger);
   --font-sans:
     ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;

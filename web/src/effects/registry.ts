@@ -42,7 +42,7 @@ export interface EffectDefinition {
 export const EFFECTS: Readonly<Record<EffectId, EffectDefinition>> = {
   shockwave: {
     id: 'shockwave',
-    tint: '#4f46e5',
+    tint: '#036b4f',
     load: () => import('./renderers/shockwave').then((m) => m.create),
   },
   starburst: {

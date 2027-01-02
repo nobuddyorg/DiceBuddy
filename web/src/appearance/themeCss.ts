@@ -73,6 +73,19 @@ export function themeStylesheet(
       `[data-theme='dark'][data-accent='${accent.id}']{${declarations({ ...accent.dark, 'chart-highlight': accent.dark.accent })}}`,
     );
   }
+  // Screen only, and never under a world skin, which brings its own accent.
+  for (const { id, lightFill } of accents)
+    if (lightFill)
+      rules.push(
+        `@media screen{[data-theme='light'][data-accent='${id}']:not([data-skin]){${declarations(
+          Object.fromEntries(
+            Object.entries(lightFill).map(([name, value]) => [
+              name.replace('accent', 'accent-fill'),
+              value,
+            ]),
+          ),
+        )}}}`,
+      );
   rules.push(printRule());
   return rules.join('\n');
 }

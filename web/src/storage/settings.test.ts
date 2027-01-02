@@ -297,10 +297,10 @@ describe('withDefaults and the last pool', () => {
 });
 
 describe('withDefaults and the look', () => {
-  it('starts in Graphite with the indigo accent, no grain and the system motion', () => {
+  it('starts in Graphite with the emerald accent, no grain and the system motion', () => {
     expect(DEFAULT_SETTINGS.appearance).toEqual({
       palette: 'graphite',
-      accent: 'indigo',
+      accent: 'emerald',
       grain: false,
       reduceMotion: false,
       skin: 'none',
@@ -318,7 +318,7 @@ describe('withDefaults and the look', () => {
       }).appearance,
     ).toEqual({
       palette: 'aurora',
-      accent: 'indigo',
+      accent: 'emerald',
       grain: true,
       reduceMotion: false,
       skin: 'none',

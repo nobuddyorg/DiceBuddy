@@ -80,7 +80,7 @@ function FullShell({
       <OverlayBroadcast />
       <a
         href="#main-content"
-        className="sr-only z-50 rounded-lg print:hidden bg-accent px-4 py-2 font-semibold text-accent-foreground focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+        className="sr-only z-50 rounded-lg print:hidden bg-accent-fill px-4 py-2 font-semibold text-accent-fill-foreground focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
       >
         {t('shell.skipLink')}
       </a>
@@ -123,7 +123,7 @@ function FullShell({
                     data-testid={area.testId}
                     {...(area.href === '/' ? quickRollPress : {})}
                   >
-                    <span className="nav-pill flex h-8 w-14 items-center justify-center rounded-full group-hover:bg-muted group-aria-[current=page]:bg-accent group-aria-[current=page]:text-accent-foreground">
+                    <span className="nav-pill flex h-8 w-14 items-center justify-center rounded-full group-hover:bg-muted group-aria-[current=page]:bg-accent-fill group-aria-[current=page]:text-accent-fill-foreground">
                       <Icon name={area.icon} className="h-5 w-5" />
                     </span>
                     {t(area.label)}

@@ -122,7 +122,7 @@ describe('choosing the effect', () => {
     expect(
       Object.fromEntries(EFFECT_IDS.map((id) => [id, EFFECTS[id].tint])),
     ).toEqual({
-      shockwave: '#4f46e5',
+      shockwave: '#036b4f',
       starburst: '#1d4ed8',
       ribbons: '#0d9488',
       confetti: '#be7c8a',

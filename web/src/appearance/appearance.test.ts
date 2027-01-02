@@ -176,7 +176,7 @@ describe('a look with a world skin', () => {
   it('names the skin and its firing effect on <html>', () => {
     expect(appearanceAttributes(look('mono', 'cosmic-horror'))).toEqual({
       'data-palette': 'mono',
-      'data-accent': 'indigo',
+      'data-accent': 'emerald',
       'data-grain': undefined,
       'data-motion': undefined,
       'data-skin': 'cosmic-horror',
@@ -189,7 +189,7 @@ describe('appearanceAttributes', () => {
   it('names palette and accent always, grain and motion only when on', () => {
     expect(appearanceAttributes(DEFAULT_APPEARANCE)).toEqual({
       'data-palette': 'graphite',
-      'data-accent': 'indigo',
+      'data-accent': 'emerald',
       'data-grain': undefined,
       'data-motion': undefined,
       'data-skin': undefined,
@@ -249,11 +249,11 @@ describe('burstPower', () => {
 });
 
 describe('the head script', () => {
-  it('starts a first visit in Graphite and indigo, in the scheme the system prefers', () => {
+  it('starts a first visit in Graphite and emerald, in the scheme the system prefers', () => {
     expect(runInitScript({})).toEqual({
       'data-theme': 'light',
       'data-palette': 'graphite',
-      'data-accent': 'indigo',
+      'data-accent': 'emerald',
     });
     expect(runInitScript({}, true)['data-theme']).toBe('dark');
   });
@@ -301,7 +301,7 @@ describe('the head script', () => {
     ).toEqual({
       'data-theme': 'light',
       'data-palette': 'graphite',
-      'data-accent': 'indigo',
+      'data-accent': 'emerald',
     });
     expect(
       runInitScript({ [APPEARANCE_STORAGE_KEY]: '{' })['data-palette'],
@@ -347,7 +347,7 @@ describe('the head script', () => {
     expect(attributes).toEqual({
       'data-theme': 'light',
       'data-palette': 'midnight',
-      'data-accent': 'indigo',
+      'data-accent': 'emerald',
       'data-skin': 'western',
       'data-pick-effect': 'gunsmoke',
       [`style#${SKIN_FONTS_ID}`]: fontFaceCss(WORLD_SKINS[4], '/Base'),
@@ -412,7 +412,7 @@ describe('the head script', () => {
     expect(run('my-forge')).toEqual({
       'data-theme': 'light',
       'data-palette': 'midnight',
-      'data-accent': 'indigo',
+      'data-accent': 'emerald',
       'data-skin': 'my-forge',
       'data-pick-effect': 'forge',
       [`style#${SKIN_FONTS_ID}`]: '[data-skin]{}',

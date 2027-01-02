@@ -12,9 +12,9 @@ import {
 } from '../kit';
 import type { Burst, EffectFactory } from '../types';
 
-// Graphite: a clean indigo shockwave – a flash, three expanding rings – and a spray of sparks.
+// Graphite: a clean green shockwave – a flash, three expanding rings – and a spray of sparks.
 
-const INDIGO = '#818cf8';
+const GREEN = '#4fe0b0';
 const DURATION = 1.6;
 
 interface Wave {
@@ -46,7 +46,7 @@ export const create: EffectFactory = (random) => {
               random() < 0.5
                 ? burst.colour
                 : random() < 0.5
-                  ? INDIGO
+                  ? GREEN
                   : '#ffffff',
           }),
         );
@@ -61,7 +61,7 @@ export const create: EffectFactory = (random) => {
         // Stryker disable next-line ConditionalExpression,EqualityOperator: glow() draws nothing at an alpha of 0 or less.
         if (flash > 0) {
           glow(ctx, x, y, wave.reach * 0.9, '#ffffff', 0.55 * flash);
-          glow(ctx, x, y, wave.reach * 1.4, INDIGO, 0.5 * flash);
+          glow(ctx, x, y, wave.reach * 1.4, GREEN, 0.5 * flash);
         }
         // An afterglow that lingers under the winner's ring.
         const after = Math.max(0, 1 - wave.t / DURATION);
@@ -87,10 +87,10 @@ export const create: EffectFactory = (random) => {
             y,
             radius,
             10 * fade + 1,
-            index === 0 ? colour : INDIGO,
+            index === 0 ? colour : GREEN,
             0.9 * fade,
           );
-          ring(ctx, x, y, radius, 26 * fade + 2, INDIGO, 0.12 * fade);
+          ring(ctx, x, y, radius, 26 * fade + 2, GREEN, 0.12 * fade);
         }
       }
       for (let index = waves.length - 1; index >= 0; index--)

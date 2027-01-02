@@ -70,7 +70,7 @@ export interface Appearance {
 
 export const DEFAULT_APPEARANCE: Appearance = {
   palette: 'graphite',
-  accent: 'indigo',
+  accent: 'emerald',
   grain: false,
   reduceMotion: false,
   skin: NO_SKIN,

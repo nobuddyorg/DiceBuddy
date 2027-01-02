@@ -87,9 +87,15 @@ describe('themeStylesheet', () => {
     const light = rule(css, ":root,[data-theme='light']");
     expect(light['color-scheme']).toBe('light');
     expect(light['--background']).toBe('#fafafa');
-    expect(light['--accent']).toBe('#4f46e5');
-    expect(light['--chart-highlight']).toBe('#4f46e5');
-    expect(rule(css, "[data-theme='dark']")['--accent']).toBe('#818cf8');
+    expect(light['--accent']).toBe('#036b4f');
+    expect(light['--chart-highlight']).toBe('#036b4f');
+    expect(rule(css, "[data-theme='dark']")['--accent']).toBe('#4fe0b0');
+  });
+
+  it('fills buttons brighter on a light screen for the accent that has such a shade, and only there', () => {
+    expect(css.match(/@media screen\{[^\n]*/g)).toEqual([
+      "@media screen{[data-theme='light'][data-accent='emerald']:not([data-skin]){--accent-fill:#4fe0b0;--accent-fill-hover:#3dcf9f;--accent-fill-foreground:#03140d;}}",
+    ]);
   });
 
   it('keys a one-scheme theme on its palette and a two-scheme one on palette and scheme', () => {
