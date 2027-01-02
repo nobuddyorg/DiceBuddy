@@ -7,10 +7,17 @@ import { chooseLook, expect, storedRecords, test } from './fixture';
 /** Picks a world skin in Settings → Appearance and waits until it is on the page and stored for the head script. */
 async function chooseSkin(page: Page, skin: string) {
   await page.goto('settings/');
+  // With motion, the browser first takes a picture of the page for the circle the look opens in. Without a graphics
+  // card that took a CI runner five seconds, and these tests are about the skin, so it is chosen without.
+  const moving = await page.evaluate(
+    () => !matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+  if (moving) await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.getByTestId(`skin-${skin}`).click();
   const html = page.locator('html');
   if (skin === 'none') await expect(html).not.toHaveAttribute('data-skin');
   else await expect(html).toHaveAttribute('data-skin', skin);
+  if (moving) await page.emulateMedia({ reducedMotion: 'no-preference' });
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem('appearance') ?? ''))
     .toContain(`"skin":"${skin}"`);
