@@ -18,6 +18,8 @@ const eslintConfig = [
       '.next/**',
       'test-results/**',
       'playwright-report/**',
+      'lighthouse-reports/**',
+      '.lighthouseci/**',
       'next-env.d.ts',
       'public/sw.js',
     ],

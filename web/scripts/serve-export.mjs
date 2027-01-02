@@ -1,4 +1,4 @@
-// Serves out/ under the base path playwright.config.ts passes (`<port> [basePath]`), as GitHub Pages does; at `/` it 404s.
+// Serves out/ under the base path playwright.config.ts passes (`<port> [basePath] [--gzip]`), as GitHub Pages does; at `/` it 404s.
 //
 // Its own few lines of node:http rather than `serve`: serve-handler opens a read stream before it checks If-None-Match
 // and never closes it on a 304, and pipes without destroying the file when the browser hangs up. A suite that reloads
@@ -10,6 +10,7 @@ import { createServer } from 'node:http';
 import { extname, resolve, sep } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
+import { createGzip } from 'node:zlib';
 
 const TYPES = {
   '.css': 'text/css; charset=utf-8',
@@ -23,6 +24,17 @@ const TYPES = {
   '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.woff2': 'font/woff2',
 };
+
+/** What Pages compresses: text, not the images and fonts that already are. */
+const COMPRESSED = new Set([
+  '.css',
+  '.html',
+  '.js',
+  '.json',
+  '.svg',
+  '.txt',
+  '.webmanifest',
+]);
 
 /** The file a request path names under `root`, or undefined when it is outside the base path or escapes the root. */
 export function fileFor(root, basePath, pathname) {
@@ -53,7 +65,7 @@ async function lookUp(file) {
   return undefined;
 }
 
-async function send(request, response, status, file, stats) {
+async function send(request, response, status, file, stats, gzip) {
   const etag = `"${stats.size.toString(16)}-${stats.mtimeMs.toString(16)}"`;
   response.setHeader(
     'Content-Type',
@@ -67,18 +79,29 @@ async function send(request, response, status, file, stats) {
     response.writeHead(304).end();
     return;
   }
-  response.setHeader('Content-Length', stats.size);
+  const compress =
+    gzip &&
+    COMPRESSED.has(extname(file)) &&
+    /\bgzip\b/.test(request.headers['accept-encoding'] ?? '');
+  if (compress) response.setHeader('Content-Encoding', 'gzip');
+  else response.setHeader('Content-Length', stats.size);
   response.writeHead(status);
   if (request.method === 'HEAD') {
     response.end();
     return;
   }
   // Closes the file when the response finishes, fails or the browser hangs up.
-  await pipeline(createReadStream(file), response).catch(() => undefined);
+  const body = createReadStream(file);
+  await (
+    compress ? pipeline(body, createGzip(), response) : pipeline(body, response)
+  ).catch(() => undefined);
 }
 
-/** A server for the export at `root`, under `basePath` (`/DiceBuddy`, or empty for the root). */
-export function exportServer(root, basePath) {
+/**
+ * A server for the export at `root`, under `basePath` (`/DiceBuddy`, or empty for the root). `gzip` compresses as Pages
+ * does, which Lighthouse needs to judge the download; the e2e suite does without the work.
+ */
+export function exportServer(root, basePath, { gzip = false } = {}) {
   const notFound = resolve(root, '404.html');
   return createServer(async (request, response) => {
     try {
@@ -97,12 +120,12 @@ export function exportServer(root, basePath) {
         return;
       }
       if (found) {
-        await send(request, response, 200, found.file, found.stats);
+        await send(request, response, 200, found.file, found.stats, gzip);
         return;
       }
       const notFoundStats = await stat(notFound).catch(() => undefined);
       if (notFoundStats)
-        await send(request, response, 404, notFound, notFoundStats);
+        await send(request, response, 404, notFound, notFoundStats, gzip);
       else response.writeHead(404).end();
     } catch {
       if (!response.headersSent) response.writeHead(500);
@@ -119,6 +142,7 @@ function main() {
   const server = exportServer(
     root,
     basePath ? `/${basePath.replace(/^\//, '')}` : '',
+    { gzip: process.argv.includes('--gzip') },
   );
   server.listen(port, '127.0.0.1', () => {
     console.log(`Serving ${root} at http://127.0.0.1:${port}${basePath}/`);

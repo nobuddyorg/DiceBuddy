@@ -82,3 +82,35 @@ jobs:
           name: playwright-report-${{ matrix.shard }}
           path: web/playwright-report
           retention-days: 7
+
+  # Accessibility, best practices, SEO and loading speed of four pages of the export, against web/lighthouserc.json's budgets.
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: ./web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup-web
+
+      - name: Install Playwright's Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Lighthouse CI
+        run: npm run lighthouse
+
+      - name: Add Lighthouse scores to job summary
+        if: always()
+        run: npm run lighthouse:summary
+
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse-reports
+          path: web/lighthouse-reports
+          retention-days: 30

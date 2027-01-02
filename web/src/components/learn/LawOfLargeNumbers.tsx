@@ -121,7 +121,7 @@ export function LawOfLargeNumbers() {
       >
         {t('learn.simulated')}
       </p>
-      <Card title={t('learn.setup')} headingLevel={3}>
+      <Card title={t('learn.setup')}>
         <div className="space-y-3">
           <PoolBuilder
             notation={notation}
@@ -227,7 +227,6 @@ export function LawOfLargeNumbers() {
             rolls: formatNumber(tally.rolls, locale),
             max: formatNumber(max, locale),
           })}
-          headingLevel={3}
           testId="lln-results"
         >
           <div className="mb-4 grid grid-cols-2 gap-3">

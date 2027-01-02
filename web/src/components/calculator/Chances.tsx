@@ -89,7 +89,6 @@ export function Chances({ initial }: { initial?: CalculatorLink } = {}) {
     <div className="space-y-4" data-testid="chances">
       <Card
         title={t('calculator.question')}
-        headingLevel={3}
         actions={<CopyLinkButton calculator={{ dice: notations, question }} />}
       >
         <QuestionEditor

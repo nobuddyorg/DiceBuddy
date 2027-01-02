@@ -27,6 +27,7 @@ beforeAll(async () => {
   writeFileSync(join(root, 'session', 'index.html'), '<p>session</p>');
   // Big enough that a response cannot leave in one write, so a hang-up comes while the file is still open.
   writeFileSync(join(root, 'big.js'), 'x'.repeat(4 * 1024 * 1024));
+  writeFileSync(join(root, 'dot.png'), 'not really');
   server = exportServer(root, '/Base');
   await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
   origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -112,6 +113,28 @@ describe('exportServer', () => {
     expect((await fetch(`${origin}/Base/`, { method: 'POST' })).status).toBe(
       405,
     );
+  });
+
+  it('compresses text when asked to, as Pages does, and nothing else', async () => {
+    const zipping = exportServer(root, '/Base', { gzip: true });
+    await new Promise<void>((done) => zipping.listen(0, '127.0.0.1', done));
+    const base = `http://127.0.0.1:${(zipping.address() as AddressInfo).port}/Base`;
+    try {
+      const script = await fetch(`${base}/big.js`);
+      expect(script.headers.get('content-encoding')).toBe('gzip');
+      expect((await script.text()).length).toBe(4 * 1024 * 1024);
+      const image = await fetch(`${base}/dot.png`);
+      expect(image.headers.get('content-encoding')).toBeNull();
+      await image.arrayBuffer();
+      const plain = await fetch(`${base}/`, {
+        headers: { 'Accept-Encoding': 'identity' },
+      });
+      expect(plain.headers.get('content-encoding')).toBeNull();
+      expect(await plain.text()).toBe('<p>start</p>');
+    } finally {
+      zipping.closeAllConnections();
+      await new Promise((done) => zipping.close(done));
+    }
   });
 
   // `serve` leaked a descriptor on each of these, and a long e2e run died of EMFILE.

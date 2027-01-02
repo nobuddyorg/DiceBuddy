@@ -44,6 +44,8 @@ const config = {
     'test-results',
     'playwright-report',
     'blob-report',
+    'lighthouse-reports',
+    '.lighthouseci',
   ],
   // Over the default 5 s: a mutant that slows a fast-check property down is not an infinite loop.
   timeoutMS: 10_000,

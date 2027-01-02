@@ -139,7 +139,7 @@ export function DiceBoard() {
       >
         {t('board.notSaved')}
       </p>
-      <Card title={t('board.title')} headingLevel={3}>
+      <Card title={t('board.title')}>
         <p className="mb-3 text-sm">{t('board.text')}</p>
         <div className="space-y-3">
           <PoolBuilder
@@ -178,9 +178,9 @@ export function DiceBoard() {
         aria-labelledby="board-heading"
         data-testid="board-stage"
       >
-        <h3 id="board-heading" className="sr-only">
+        <h2 id="board-heading" className="sr-only">
           {t('board.chart', { pool: poolName })}
-        </h3>
+        </h2>
         <div
           className="mb-3 flex flex-wrap items-center gap-2"
           role="group"

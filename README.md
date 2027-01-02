@@ -64,6 +64,7 @@ npm test           # unit and property tests (Vitest, fast-check)
 npm run test:mutation  # Stryker mutation testing of the logic; report in reports/mutation/
 npm run lint       # ESLint, type-aware, with jsx-a11y
 npm run e2e        # Playwright against the built export; run `npm run build` first
+npm run lighthouse # Lighthouse CI against the export, which it builds first; budgets in lighthouserc.json
 npm run icons      # re-render the icons and preview.png from public/logo.svg
 ```
 
@@ -85,7 +86,7 @@ npm run icons      # re-render the icons and preview.png from public/logo.svg
 
 The pickers, the command palette, the pre-paint script that sets `<html lang>` and the layout tests read the registry; nothing else needs to change. Each dictionary is a chunk of the app's own bundle, loaded when the language is first used and precached for offline use like the rest; nothing comes from anywhere else.
 
-CI ([`ci.yml`](.github/workflows/ci.yml)) builds, type-checks, checks formatting, lints, runs the unit tests with coverage, and in six parallel parts the Playwright suite on desktop and phone Chromium: every page through axe in both themes, offline use, and a two-device shared session. [`pages-deploy.yml`](.github/workflows/pages-deploy.yml) deploys to GitHub Pages only a commit on `main` that passed CI, then runs the tests tagged `@live` against the live site: every page, offline use, links and the device APIs that need https.
+CI ([`ci.yml`](.github/workflows/ci.yml)) builds, type-checks, checks formatting, lints, runs the unit tests with coverage, and in six parallel parts the Playwright suite on desktop and phone Chromium: every page through axe in both themes, offline use, and a two-device shared session. Lighthouse CI holds the roll page, the calculator, the session page and the help to the budgets in [`lighthouserc.json`](web/lighthouserc.json). [`pages-deploy.yml`](.github/workflows/pages-deploy.yml) deploys to GitHub Pages only a commit on `main` that passed CI, then runs the tests tagged `@live` against the live site: every page, offline use, links and the device APIs that need https.
 
 The address, `dice.nobuddy.org`, is set in the repository's Pages settings, and its DNS record comes from [`dns/main.tf`](dns/main.tf): [`dns.yml`](.github/workflows/dns.yml) applies it to Cloudflare on `main`, with the organisation secret `CLOUDFLARE_DNS`. To rename the site, change the Pages setting first, then the file, and remove the old record in Cloudflare by hand, since the workflow stores no state and never deletes.
 

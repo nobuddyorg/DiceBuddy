@@ -84,7 +84,6 @@ export function Reverse({ initial }: { initial?: CalculatorLink } = {}) {
     <div className="space-y-4" data-testid="reverse">
       <Card
         title={t('reverse.setup')}
-        headingLevel={3}
         actions={<CopyLinkButton calculator={link} />}
       >
         <div className="flex flex-wrap items-end gap-3">
