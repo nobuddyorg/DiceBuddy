@@ -99,6 +99,8 @@ export interface AccentDefinition {
   /** The accent on light surfaces (also the picker's swatch) and on dark ones. */
   readonly light: AccentTokens;
   readonly dark: AccentTokens;
+  /** What fills a button on a light surface, when that is a brighter shade than the one for text and lines. */
+  readonly lightFill?: AccentTokens;
 }
 
 // Chart series: Okabe-Ito, distinguishable with every common colour-vision deficiency.
@@ -326,8 +328,26 @@ export const THEMES = [
 
 export type Palette = (typeof THEMES)[number]['id'];
 
-/** The accents, the first the default. Indigo, lifted for dark surfaces; Ink is no hue at all, the type colour. */
+/** The accents, the first the default: DiceBuddy's green on nobuddy.org. Ink is no hue at all, the type colour. */
 export const ACCENT_DEFINITIONS = [
+  {
+    id: 'emerald',
+    light: {
+      accent: '#036b4f',
+      'accent-hover': '#02573f',
+      'accent-foreground': '#ffffff',
+    },
+    dark: {
+      accent: '#4fe0b0',
+      'accent-hover': '#8aeccb',
+      'accent-foreground': '#03140d',
+    },
+    lightFill: {
+      accent: '#4fe0b0',
+      'accent-hover': '#3dcf9f',
+      'accent-foreground': '#03140d',
+    },
+  },
   {
     id: 'indigo',
     light: {
@@ -365,19 +385,6 @@ export const ACCENT_DEFINITIONS = [
       accent: '#38bdf8',
       'accent-hover': '#7dd3fc',
       'accent-foreground': '#03131c',
-    },
-  },
-  {
-    id: 'emerald',
-    light: {
-      accent: '#047857',
-      'accent-hover': '#065f46',
-      'accent-foreground': '#ffffff',
-    },
-    dark: {
-      accent: '#34d399',
-      'accent-hover': '#6ee7b7',
-      'accent-foreground': '#03140d',
     },
   },
   {

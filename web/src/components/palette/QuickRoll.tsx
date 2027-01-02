@@ -107,7 +107,7 @@ function QuickRollBody({
   return (
     <div className="flex max-h-[inherit] flex-col">
       <div className="flex items-center gap-2 border-b border-border px-5 pt-4 pb-3">
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-fill text-accent-fill-foreground">
           <PowerIcon name="bolt" className="h-4.5 w-4.5" />
         </span>
         <h2 id={titleId} className="mr-auto text-base font-semibold">

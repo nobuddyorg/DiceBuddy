@@ -60,7 +60,7 @@ export function drawCertificate(
   const muted = cssColour('--muted-foreground', '#52525b');
   const mutedFill = cssColour('--muted', '#f1f1f3');
   const border = cssColour('--border', '#e4e4e7');
-  const accent = cssColour('--accent', '#4f46e5');
+  const accent = cssColour('--accent', '#036b4f');
   const card = cssColour('--card', '#ffffff');
   const often = cssColour('--series-2', '#c75b00');
   const rarely = cssColour('--series-1', '#0072b2');

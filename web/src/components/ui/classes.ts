@@ -2,7 +2,7 @@
 const base =
   'press inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50';
 
-export const primaryButton = `${base} bg-accent text-accent-foreground hover:bg-accent-hover`;
+export const primaryButton = `${base} bg-accent-fill text-accent-fill-foreground hover:bg-accent-fill-hover`;
 export const secondaryButton = `${base} border border-control-border bg-card text-foreground shadow-[inset_0_1px_0_var(--highlight)] hover:bg-muted`;
 export const quietButton = `${base} text-foreground hover:bg-muted`;
 export const dangerButton = `${base} border border-danger text-danger hover:bg-danger/10`;

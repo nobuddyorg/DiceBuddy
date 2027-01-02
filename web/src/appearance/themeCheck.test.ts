@@ -191,7 +191,7 @@ describe('ensureContrast', () => {
       'chart-bar': '#2a2a2f',
       accent: '#060606',
       'accent-foreground': '#767676',
-      'chart-highlight': '#25216a',
+      'chart-highlight': '#033125',
     });
     expect(checkTokens(fixed).map((issue) => issue.kind)).toEqual([
       'contrast',

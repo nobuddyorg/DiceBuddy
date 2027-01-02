@@ -60,7 +60,7 @@ function themeColours(): Record<EndCardRole | 'background', string> {
     headline: foreground,
     title: foreground,
     body: muted,
-    accent: cssColour('--accent', '#4f46e5'),
+    accent: cssColour('--accent', '#036b4f'),
     brand: muted,
   };
 }

@@ -239,7 +239,7 @@ test.describe('stream overlay', () => {
     await page.goto('settings/');
     const url = page.getByTestId('overlay-url');
     await expect(url).toHaveValue(
-      /\/overlay\/\?layout=lower-third&hidden=wait&theme=(light|dark)&palette=graphite&accent=indigo$/,
+      /\/overlay\/\?layout=lower-third&hidden=wait&theme=(light|dark)&palette=graphite&accent=emerald$/,
     );
     await page.getByTestId('overlay-layout').getByText('Corner badge').click();
     await page.getByTestId('overlay-placeholder').check();

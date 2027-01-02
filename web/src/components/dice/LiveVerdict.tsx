@@ -33,7 +33,7 @@ const BADGE: Record<
   },
   looksFair: {
     glyph: '✓',
-    tone: 'border-accent bg-accent text-accent-foreground',
+    tone: 'border-accent bg-accent-fill text-accent-fill-foreground',
   },
   biased: {
     glyph: '!',

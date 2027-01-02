@@ -344,7 +344,7 @@ function Comparison({
               <th scope="row" className="py-1 text-left font-mono">
                 {row.notation}{' '}
                 {row === best && (
-                  <span className="ml-1 rounded bg-accent px-1 font-sans text-xs text-accent-foreground">
+                  <span className="ml-1 rounded bg-accent-fill px-1 font-sans text-xs text-accent-fill-foreground">
                     {t('calculator.best')}
                   </span>
                 )}

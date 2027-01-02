@@ -219,7 +219,7 @@ function PaletteBody({ onClose }: { onClose: () => void }) {
                   <span
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
                       command.pinned
-                        ? 'border-accent/40 bg-accent text-accent-foreground'
+                        ? 'border-accent/40 bg-accent-fill text-accent-fill-foreground'
                         : 'border-border bg-card text-muted-foreground'
                     }`}
                   >

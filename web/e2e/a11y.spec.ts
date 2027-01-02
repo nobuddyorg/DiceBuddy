@@ -171,7 +171,7 @@ const LOOKS = [
   { palette: 'porcelain', accent: 'amber' },
   { palette: 'mono', accent: 'ink', scheme: 'light' },
   { palette: 'mono', accent: 'rose', scheme: 'dark' },
-  { palette: 'graphite', accent: 'emerald', scheme: 'dark' },
+  { palette: 'graphite', accent: 'indigo', scheme: 'dark' },
 ] as const;
 
 /** The pages people spend their time on, each with a result or a log to show. */

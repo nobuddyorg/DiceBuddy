@@ -123,7 +123,7 @@ export function RollDock({
           {canRoll && (
             <div
               id={`${inputId}-next`}
-              className="pointer-events-none absolute inset-x-0 top-1/2 flex translate-y-1 flex-col items-center gap-1.5 px-4 text-accent-foreground"
+              className="pointer-events-none absolute inset-x-0 top-1/2 flex translate-y-1 flex-col items-center gap-1.5 px-4 text-accent-fill-foreground"
             >
               <span className="max-w-full truncate font-mono text-sm font-semibold">
                 {next}

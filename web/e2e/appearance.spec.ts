@@ -42,18 +42,18 @@ test.describe('appearance', () => {
   test('a chosen style and accent survive a reload, set before the page hydrates and never changed after', async ({
     page,
   }) => {
-    await chooseLook(page, { palette: 'midnight', accent: 'emerald' });
+    await chooseLook(page, { palette: 'midnight', accent: 'indigo' });
     await recordAttributes(page);
     await page.reload();
     const html = page.locator('html');
     await expect(html).toHaveAttribute('data-palette', 'midnight');
-    await expect(html).toHaveAttribute('data-accent', 'emerald');
+    await expect(html).toHaveAttribute('data-accent', 'indigo');
     // Midnight is dark whatever the light/dark choice: the system here asks for light.
     await expect(html).toHaveAttribute('data-theme', 'dark');
     // The head script set each once, before the first paint; hydration and the saved settings changed nothing.
     const values = await seen(page);
     expect(values['data-palette']).toEqual(['midnight']);
-    expect(values['data-accent']).toEqual(['emerald']);
+    expect(values['data-accent']).toEqual(['indigo']);
     expect(values['data-theme']).toEqual(['dark']);
     // The static HTML itself has none of them: it is the head script that put them there.
     const served = await (await page.request.get(page.url())).text();

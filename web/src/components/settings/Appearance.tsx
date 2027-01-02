@@ -434,7 +434,7 @@ function AccentOption({
         aria-hidden="true"
         data-theme={scheme}
         data-accent={accent}
-        className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_4px_12px_-4px_var(--accent-glow)] ring-1 ring-black/10 ring-inset"
+        className="flex h-8 w-8 items-center justify-center rounded-full bg-accent-fill text-accent-fill-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_4px_12px_-4px_var(--accent-glow)] ring-1 ring-black/10 ring-inset"
       >
         {checked && <Icon name="check" className="h-4 w-4" />}
       </span>

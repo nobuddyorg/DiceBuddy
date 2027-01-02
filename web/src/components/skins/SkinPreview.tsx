@@ -71,7 +71,7 @@ export function SkinPreview({
               {t('skinEditor.previewLink')}
             </p>
           </div>
-          <span className="inline-flex min-h-9 items-center rounded-lg bg-accent px-3 text-sm font-semibold text-accent-foreground shadow-[0_4px_12px_-4px_var(--accent-glow)]">
+          <span className="inline-flex min-h-9 items-center rounded-lg bg-accent-fill px-3 text-sm font-semibold text-accent-fill-foreground shadow-[0_4px_12px_-4px_var(--accent-glow)]">
             {t('skinEditor.previewButton')}
           </span>
         </div>

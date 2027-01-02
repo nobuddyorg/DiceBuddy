@@ -175,7 +175,7 @@ function OverlayCard({
       )}
       {rare && (
         <p
-          className="rounded-md bg-accent px-3 py-1 text-lg font-bold text-accent-foreground"
+          className="rounded-md bg-accent-fill px-3 py-1 text-lg font-bold text-accent-fill-foreground"
           data-testid="overlay-rare"
         >
           {t(

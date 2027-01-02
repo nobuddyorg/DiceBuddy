@@ -7,33 +7,26 @@ const publicDirectory = new URL('../public/', import.meta.url);
 const logo = readFileSync(new URL('logo.svg', publicDirectory), 'utf8');
 const logoUri = `data:image/svg+xml;base64,${Buffer.from(logo).toString('base64')}`;
 
-// The dark page background (`--background` of the dark theme, the manifest's background_color).
-const NIGHT = '#09090b';
-
-// A maskable icon may be cropped to the inner 80% circle, so the artwork must sit inside it. The sticker is
-// square, not round: its farthest points (the die's lower corners and the spike's tips) lie about 1.01
-// half-widths from its centre, so it is drawn at 0.8 / 1.01 of the icon, a little less for room.
-const SAFE_CIRCLE = 0.7;
-
-// iOS rounds the corners itself: a margin keeps the die's corners clear of them.
-const APPLE_MARGIN = 0.8;
+// The logo's own ground, DiceBuddy's colour on nobuddy.org; continued to the edges where a launcher cuts its own shape.
+// The artwork lies inside the inner 80% circle, all a maskable icon is sure to keep.
+const GROUND = '#4fe0b0';
 
 const targets = [
   // The two sizes Android looks for: home screen, then splash screen and install prompt.
-  { file: 'icon-192.png', size: 192, artwork: 1, background: 'transparent' },
-  { file: 'icon-512.png', size: 512, artwork: 1, background: 'transparent' },
+  { file: 'icon-192-v2.png', size: 192, artwork: 1, background: 'transparent' },
+  { file: 'icon-512-v2.png', size: 512, artwork: 1, background: 'transparent' },
   {
-    file: 'icon-maskable-512.png',
+    file: 'icon-maskable-512-v2.png',
     size: 512,
-    artwork: SAFE_CIRCLE,
-    background: NIGHT,
+    artwork: 1,
+    background: GROUND,
   },
-  // iOS asks for exactly 180 and composites transparency onto black, so opaque, on the dark page background.
+  // iOS asks for exactly 180 and composites transparency onto black, so opaque.
   {
     file: 'apple-touch-icon.png',
     size: 180,
-    artwork: APPLE_MARGIN,
-    background: NIGHT,
+    artwork: 1,
+    background: GROUND,
   },
   {
     file: 'favicon-32x32.png',

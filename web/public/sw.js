@@ -83,7 +83,7 @@ function precacheUrls(scope, manifest) {
     'site.webmanifest',
     'logo.svg',
     'favicon.ico',
-    'icon-192.png',
+    'icon-192-v2.png',
     ...manifest,
   ].map((path) => new URL(path, scope).href);
 }

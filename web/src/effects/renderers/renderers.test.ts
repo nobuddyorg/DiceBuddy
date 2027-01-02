@@ -85,7 +85,7 @@ const GOLDEN: Record<
   EffectId,
   { frames: number; calls: number; digest: string }
 > = {
-  shockwave: { frames: 97, calls: 206010, digest: 'd55fa5872d75f25a' },
+  shockwave: { frames: 97, calls: 206010, digest: '379b969242cb3d15' },
   starburst: { frames: 115, calls: 152157, digest: '25976d411295eb36' },
   ribbons: { frames: 125, calls: 349921, digest: '0274dd5edfee64a1' },
   confetti: { frames: 160, calls: 302277, digest: '658e220b6533e4fe' },
@@ -126,7 +126,7 @@ const EVEN: Record<
   EffectId,
   { frames: number; calls: number; digest: string }
 > = {
-  shockwave: { frames: 104, calls: 204260, digest: 'f2d33856d5c539ff' },
+  shockwave: { frames: 104, calls: 204260, digest: 'fb3edfadea46bd1c' },
   starburst: { frames: 129, calls: 149870, digest: 'c70b689202c36973' },
   ribbons: { frames: 133, calls: 354448, digest: 'efab9f62df8f18fa' },
   confetti: { frames: 155, calls: 286604, digest: '5feee26c2aaf074e' },
